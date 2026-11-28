@@ -3,7 +3,7 @@ import type { KeyboardEvent, MouseEvent } from 'react';
 import { cn } from '@shared/lib/cn';
 import { HAND_CARD_BASE, HAND_CARD_STATE, HAND_SLOT } from '@views/gostop/config/cardStyle';
 import { GOSTOP_COPY } from '@views/gostop/config/copy';
-import { focusNeighborCard, moveHandFocus } from '@views/gostop/lib/focus';
+import { focusNeighborCard, isKeyboardClick, moveHandFocus } from '@views/gostop/lib/focus';
 import { isShownMine } from '@views/gostop/lib/shakeView';
 import { handCardState } from '@views/gostop/lib/view';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
@@ -15,7 +15,7 @@ interface HandCardProps {
 }
 
 export function HandCard({ id }: HandCardProps) {
-  const { isMyTurn, matchable, shownLead, play } = useGostopContext();
+  const { isMyTurn, matchable, shownLead, play, requestHandFocus } = useGostopContext();
   const state = handCardState(isMyTurn, matchable.has(id));
   const isMatch = state === 'match';
   const isShown = isShownMine(shownLead?.value ?? null, id);
@@ -23,6 +23,7 @@ export function HandCard({ id }: HandCardProps) {
   const handlePlay = (event: MouseEvent<HTMLButtonElement>) => {
     if (!isMyTurn) return;
     focusNeighborCard(event.currentTarget);
+    if (isKeyboardClick(event)) requestHandFocus();
     play(id);
   };
 

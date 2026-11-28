@@ -7,6 +7,12 @@ export function focusNeighborCard(button: HTMLButtonElement): void {
   neighbor?.querySelector<HTMLButtonElement>('button')?.focus();
 }
 
+export function focusHandStart(list: HTMLUListElement | null): void {
+  const hasFocusInside = list?.contains(document.activeElement) ?? false;
+  if (hasFocusInside) return;
+  list?.querySelector('button')?.focus();
+}
+
 export const isKeyboardClick = (event: Pick<MouseEvent, 'detail'>): boolean => event.detail === KEYBOARD_CLICK_DETAIL;
 
 export function shouldFocusHand(isPending: boolean, isSettled: boolean, handSize: number): boolean {
