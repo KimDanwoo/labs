@@ -29,13 +29,13 @@ export function HandCard({ id }: HandCardProps) {
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => moveHandFocus(event);
 
   return (
-    <li data-card={id} className={cn(HAND_SLOT, isShown && [styles.tremble, styles.shownRing])}>
+    <li data-card={id} className={cn(HAND_SLOT, isShown && styles.shownRing)}>
       <button
         type="button"
         aria-disabled={!isMyTurn}
         onClick={handlePlay}
         onKeyDown={handleKeyDown}
-        className={cn(HAND_CARD_BASE, HAND_CARD_STATE[state])}
+        className={cn(HAND_CARD_BASE, HAND_CARD_STATE[state], isShown && styles.tremble)}
       >
         <HwatuCard id={id} className="shadow-[0_4px_10px_rgb(0_0_0/0.45)]" />
         {isMatch && <span className="sr-only">{GOSTOP_COPY.matchHint}</span>}
