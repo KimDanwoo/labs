@@ -28,3 +28,4 @@ export const ADDITIVE_GO_LIMIT = 2;
 export const PI_BAK_MAX_PI = 7;
 export const MEONG_TTA_YEOL_COUNT = 7;
 export const BAK_MULTIPLIER = 2;
+export const SHAKE_MULTIPLIER = 2;

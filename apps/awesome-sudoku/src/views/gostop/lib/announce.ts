@@ -25,9 +25,15 @@ function stolenLine(report: TurnReport): string {
   return `${label} ${count}${GOSTOP_COPY.cardUnit}.`;
 }
 
+function playedLine(report: TurnReport): string {
+  const who = whoOf(report.side);
+  if (report.played.length === 0) return `${who} ${ANNOUNCE_COPY.passed}`;
+  return `${who} ${report.played.map(cardLabel).join(', ')} ${ANNOUNCE_COPY.played}`;
+}
+
 function turnLine(report: TurnReport): string {
   const parts = [
-    `${whoOf(report.side)} ${cardLabel(report.played)} ${ANNOUNCE_COPY.played}`,
+    playedLine(report),
     report.flipped === null ? '' : `${cardLabel(report.flipped)} ${ANNOUNCE_COPY.flipped}`,
     report.taken.length > 0 ? `${report.taken.length}${ANNOUNCE_COPY.taken}` : ANNOUNCE_COPY.placed,
     report.events.map((event) => `${EVENT_LABEL[event]}!`).join(' '),
@@ -36,7 +42,7 @@ function turnLine(report: TurnReport): string {
   return parts.filter(Boolean).join(' ');
 }
 
-const TURN_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.PLAY, GAME_ACTION.CHOOSE]);
+const TURN_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.PLAY, GAME_ACTION.CHOOSE, GAME_ACTION.PASS]);
 
 const joinLines = (...lines: string[]): string => lines.filter(Boolean).join(' ');
 

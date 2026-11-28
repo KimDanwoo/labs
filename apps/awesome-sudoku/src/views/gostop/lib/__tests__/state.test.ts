@@ -48,9 +48,16 @@ describe('고 보너스', () => {
   });
 });
 
-const win = (points: number): GameResult => ({ winner: SIDE.ME, base: points, goCount: 0, baks: [], points });
-const lose: GameResult = { winner: SIDE.COMPUTER, base: 7, goCount: 0, baks: [], points: 7 };
-const draw: GameResult = { winner: null, base: 0, goCount: 0, baks: [], points: 0 };
+const win = (points: number): GameResult => ({
+  winner: SIDE.ME,
+  base: points,
+  goCount: 0,
+  baks: [],
+  shakes: 0,
+  points,
+});
+const lose: GameResult = { winner: SIDE.COMPUTER, base: 7, goCount: 0, baks: [], shakes: 0, points: 7 };
+const draw: GameResult = { winner: null, base: 0, goCount: 0, baks: [], shakes: 0, points: 0 };
 
 describe('전적', () => {
   it('판 결과를 세고 연승과 최고 점수를 갱신한다', () => {

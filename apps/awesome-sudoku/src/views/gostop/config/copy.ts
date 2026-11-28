@@ -86,6 +86,8 @@ export const MARK_LABEL: Record<CardMark, string> = {
 export const EVENT_LABEL: Record<TurnEvent, string> = {
   [TURN_EVENT.JJOK]: '쪽',
   [TURN_EVENT.PPUK]: '뻑',
+  [TURN_EVENT.SHAKE]: '흔들기',
+  [TURN_EVENT.BOMB]: '폭탄',
   [TURN_EVENT.TTADAK]: '따닥',
   [TURN_EVENT.COLLECT]: '뻑 먹기',
   [TURN_EVENT.SWEEP]: '싹쓸이',
@@ -108,7 +110,9 @@ export const GOSTOP_RULES = [
   '쪽·따닥·뻑 먹기·싹쓸이(마지막 차례 제외)를 하면 상대 피 1장을 가져와요. 뻑이 나면 세 장이 바닥에 남아요.',
   '피박(상대 피 7장 이하, 쌍피는 2장), 광박(상대 광 0장), 멍따(열끗 7장 이상), 고박(고를 부른 쪽이 지면)은 각각 두 배예요.',
   '아무도 스톱하지 못하고 패가 떨어지면 나가리예요. 고를 한 뒤 점수를 더 내지 못한 채 끝나도 나가리예요.',
-  '흔들기·폭탄·총통은 없어요.',
+  '손에 같은 달 3장을 들고 그 달 패를 내면 흔들기예요. 3장을 상대에게 보여 주고, 그 판을 이기면 점수가 2배예요.',
+  '손에 같은 달 3장이 있고 바닥에 나머지 1장이 있으면 폭탄이에요. 3장을 한꺼번에 내 4장을 모두 먹고 상대 피 1장을 뺏어요. 이기면 점수가 2배고, 손패 대신 더미만 뒤집는 폭탄패 2장을 받아요.',
+  '폭탄패는 내 차례에 아무 때나 낼 수 있어요. 총통은 없어요.',
   '머니는 이 게임 안에서만 쓰는 게임머니예요. 진짜 돈이 아니고, 이 기기에만 저장되며 현금이나 상품으로 바꿀 수 없어요.',
   `판돈은 점당 ${STAKE}원이에요. 이긴 쪽이 점수 × ${STAKE}원을 받는데, 진 쪽이 가진 만큼까지만 받아요.`,
   `하루에 한 번, 그날 처음 들어오면 출석 보너스로 ${manWon(DAILY_BONUS)}을 받아요.`,
@@ -119,6 +123,8 @@ export const CUT_IN_COPY = {
   events: {
     [TURN_EVENT.JJOK]: '쪽!',
     [TURN_EVENT.PPUK]: '뻑!',
+    [TURN_EVENT.SHAKE]: '흔들기!',
+    [TURN_EVENT.BOMB]: '폭탄!',
     [TURN_EVENT.TTADAK]: '따닥!',
     [TURN_EVENT.COLLECT]: '뻑 먹기!',
     [TURN_EVENT.SWEEP]: '싹쓸이!',
@@ -131,6 +137,7 @@ export const CUT_IN_COPY = {
 export const ANNOUNCE_COPY = {
   dealt: '패를 돌렸어요.',
   played: '냄.',
+  passed: '폭탄패를 내고',
   flipped: '뒤집음.',
   taken: '장 먹음.',
   placed: '바닥에 둠.',

@@ -11,6 +11,7 @@ import {
   MEONG_TTA_YEOL_COUNT,
   PI_BAK_MAX_PI,
   PI_BASE_COUNT,
+  SHAKE_MULTIPLIER,
   THREE_GWANG_COUNT,
   TTI_BASE_COUNT,
   YEOL_BASE_COUNT,
@@ -78,8 +79,9 @@ export function winResult(state: GameState, winner: Side): GameResult {
   const score = scoreOf(state.table.captured[winner]);
   const goCount = state.goCount[winner];
   const baks = baksOf(state, winner, score);
-  const points = goPoints(score.total, goCount) * BAK_MULTIPLIER ** baks.length;
-  return { winner, base: score.total, goCount, baks, points };
+  const shakes = state.shakes[winner].length;
+  const points = goPoints(score.total, goCount) * BAK_MULTIPLIER ** baks.length * SHAKE_MULTIPLIER ** shakes;
+  return { winner, base: score.total, goCount, baks, shakes, points };
 }
 
-export const DRAW_RESULT: GameResult = { winner: null, base: 0, goCount: 0, baks: [], points: 0 };
+export const DRAW_RESULT: GameResult = { winner: null, base: 0, goCount: 0, baks: [], shakes: 0, points: 0 };

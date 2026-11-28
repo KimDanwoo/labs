@@ -5,7 +5,6 @@ import { without } from '@views/gostop/lib/cards';
 import { cutInPower } from '@views/gostop/lib/cutIn';
 import { choiceStage, playedTable, revealedTable } from '@views/gostop/lib/stage';
 import type {
-  ChoiceSource,
   GameAction,
   GameResult,
   GameState,
@@ -49,13 +48,8 @@ const RESULT_SOUND: Record<string, SoundName> = {
 
 const resultSound = (result: GameResult | null): SoundName => RESULT_SOUND[result?.winner ?? ''] ?? 'draw';
 
-const SHOWN_TURN_STEPS: Record<ChoiceSource, number> = {
-  [CHOICE_SOURCE.PLAYED]: 0,
-  [CHOICE_SOURCE.FLIPPED]: 2,
-};
-
-const playStep = (prev: Table, side: Side, card: number): PlaybackStep =>
-  step(STEP_KIND.PLAY, playedTable(prev, side, card), { side, sound: 'place' });
+const playSteps = (prev: Table, side: Side, cards: readonly number[]): PlaybackStep[] =>
+  cards.length > 0 ? [step(STEP_KIND.PLAY, playedTable(prev, side, cards), { side, sound: 'place' })] : [];
 
 const revealStep = (table: Table, side: Side, flipped: number): PlaybackStep =>
   step(STEP_KIND.REVEAL, revealedTable(table), { side, revealed: flipped, sound: 'flip' });
@@ -105,11 +99,10 @@ function padToMinimum(steps: readonly PlaybackStep[], minimumMs: number): Playba
 }
 
 export function turnSteps(prev: Table, report: TurnReport, next: Table, shownCount = 0): PlaybackStep[] {
-  const { side, played } = report;
-  const play = playStep(prev, side, played);
-  const flips = flipSteps(play.table, report);
-  const captures = captureSteps(lastTableOf(flips, play.table), report, next);
-  const steps = withPlainCutIn([play, ...flips, ...captures], report);
+  const plays = playSteps(prev, report.side, report.played);
+  const flips = flipSteps(lastTableOf(plays, prev), report);
+  const captures = captureSteps(lastTableOf([...plays, ...flips], prev), report, next);
+  const steps = withPlainCutIn([...plays, ...flips, ...captures], report);
   const settled = steps.map((item, index) => (index === steps.length - 1 ? { ...item, table: next } : item));
   const shownMs = settled.slice(0, shownCount).reduce((sum, item) => sum + item.durationMs, 0);
   return padToMinimum(settled.slice(shownCount), TURN_MIN_MS - shownMs);
@@ -121,11 +114,16 @@ function choiceLeadSteps(table: Table, side: Side, pending: PendingPlay): Playba
   if (stage.held !== null) {
     return [step(STEP_KIND.LIFT, stage.table, { side, held: stage.held, sound: 'place' }), ask];
   }
-  const play = playStep(table, side, pending.card);
-  return [play, revealStep(play.table, side, pending.choice.card), ask];
+  const plays = playSteps(table, side, pending.lead.cards);
+  return [...plays, revealStep(lastTableOf(plays, table), side, pending.choice.card), ask];
 }
 
-const shownTurnSteps = (prev: GameState): number => (prev.pending ? SHOWN_TURN_STEPS[prev.pending.choice.source] : 0);
+function shownTurnSteps(prev: GameState): number {
+  const { pending } = prev;
+  const isFlipChoice = pending?.choice.source === CHOICE_SOURCE.FLIPPED;
+  if (!isFlipChoice) return 0;
+  return playSteps(prev.table, prev.turn, pending.lead.cards).length + 1;
+}
 
 const resultStep = (next: GameState): PlaybackStep =>
   step(STEP_KIND.RESULT, next.table, { sound: resultSound(next.result) });
@@ -142,7 +140,7 @@ function callStep(prev: GameState, next: GameState, action: GameAction): Playbac
   return isGo ? [call] : [call, resultStep(next)];
 }
 
-function playSteps(prev: GameState, next: GameState): PlaybackStep[] {
+function turnTransition(prev: GameState, next: GameState): PlaybackStep[] {
   if (next.pending) return choiceLeadSteps(next.table, next.turn, next.pending);
   const report = next.lastTurn;
   if (!report) return [];
@@ -150,13 +148,13 @@ function playSteps(prev: GameState, next: GameState): PlaybackStep[] {
   return next.phase === PHASE.OVER ? [...steps, resultStep(next)] : steps;
 }
 
-const TURN_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.PLAY, GAME_ACTION.CHOOSE]);
+const TURN_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.PLAY, GAME_ACTION.CHOOSE, GAME_ACTION.PASS]);
 
 const dealSteps = (next: GameState): PlaybackStep[] => [step(STEP_KIND.DEAL, next.table, { sound: 'deal' })];
 
 export function transitionSteps(prev: GameState, next: GameState, action: GameAction): PlaybackStep[] {
   if (action.type === GAME_ACTION.DEAL) return dealSteps(next);
-  if (TURN_ACTIONS.has(action.type)) return playSteps(prev, next);
+  if (TURN_ACTIONS.has(action.type)) return turnTransition(prev, next);
   if (action.type === GAME_ACTION.RESET) return [];
   return callStep(prev, next, action);
 }

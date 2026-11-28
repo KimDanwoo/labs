@@ -13,8 +13,7 @@ const RESULT_REACTION: Record<string, Reaction> = {
 
 const resultReaction = (result: GameResult | null): Reaction => RESULT_REACTION[result?.winner ?? ''] ?? REACTION.DRAW;
 
-const isBlunder = (turn: TurnReport | null): boolean =>
-  turn !== null && turn.events.length > 0 && turn.events.every((event) => event === TURN_EVENT.PPUK);
+const isBlunder = (turn: TurnReport | null): boolean => turn !== null && turn.events.includes(TURN_EVENT.PPUK);
 
 function eventReaction(isRival: boolean, turn: TurnReport | null): Reaction {
   if (isBlunder(turn)) return isRival ? REACTION.RIVAL_BLUNDER : REACTION.MY_BLUNDER;

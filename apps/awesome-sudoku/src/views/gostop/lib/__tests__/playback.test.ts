@@ -2,10 +2,10 @@ import type { RandomInt } from '@shared/lib/random';
 import { DECK_SIZE } from '@views/gostop/config/cards';
 import { GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { MOTION, PLAYBACK_ACTION, SPEED_FACTOR, STEP_KIND } from '@views/gostop/config/playback';
-import { chooseCard, shouldGo } from '@views/gostop/lib/ai';
+import { shouldGo, turnAction } from '@views/gostop/lib/ai';
 import { shuffleDealableDeck } from '@views/gostop/lib/deck';
 import { collapseSteps, totalDuration, transitionSteps, turnSteps } from '@views/gostop/lib/playback';
-import { bestPicks, resolveTurn } from '@views/gostop/lib/turn';
+import { plainLead, resolveTurn } from '@views/gostop/lib/turn';
 import { gameReducer, INITIAL_STATE } from '@views/gostop/model/reducer/gameReducer';
 import { INITIAL_PLAYBACK, isPlaybackRunning, playbackReducer } from '@views/gostop/model/reducer/playbackReducer';
 import type { GameAction, GameState, Table } from '@views/gostop/model/types/gostop';
@@ -57,8 +57,7 @@ const settle = (state: PlaybackState): PlaybackState => {
 const nextAction = (game: GameState, random: RandomInt): GameAction => {
   const side = game.turn;
   if (game.phase === PHASE.DECIDE) return { type: shouldGo(game, side) ? GAME_ACTION.GO : GAME_ACTION.STOP, side };
-  const card = chooseCard(game.table, side, random);
-  return { type: GAME_ACTION.PLAY, side, card, picks: bestPicks(game.table, card) };
+  return turnAction(game, side, random);
 };
 
 function playWholeGame(
@@ -126,7 +125,7 @@ describe('차례 단계 순서', () => {
   };
 
   it('내기 → 뒤집기 → 놓기 → 모으기 → 먹기 순으로 재생한다', () => {
-    const { table: next, report } = resolveTurn(table, SIDE.ME, 0);
+    const { table: next, report } = resolveTurn(table, SIDE.ME, plainLead(0));
     const steps = turnSteps(table, report, next);
     expect(steps.map((step) => step.kind)).toEqual([
       STEP_KIND.PLAY,
@@ -142,7 +141,7 @@ describe('차례 단계 순서', () => {
 
   it('쪽이면 모으기 단계에 컷인을 달고, 뺏은 피는 마지막 단계에서 넘어온다', () => {
     const jjokTable: Table = { ...table, floor: [8], deck: [1, 30] };
-    const { table: next, report } = resolveTurn(jjokTable, SIDE.ME, 0);
+    const { table: next, report } = resolveTurn(jjokTable, SIDE.ME, plainLead(0));
     expect(report.events).toContain(TURN_EVENT.JJOK);
     const steps = turnSteps(jjokTable, report, next);
     const gather = steps.find((step) => step.kind === STEP_KIND.GATHER);
@@ -153,7 +152,7 @@ describe('차례 단계 순서', () => {
 
   it('뻑처럼 먹은 패가 없으면 놓기 단계에 컷인을 단다', () => {
     const ppukTable: Table = { ...table, floor: [2, 8], deck: [1, 30] };
-    const { table: next, report } = resolveTurn(ppukTable, SIDE.ME, 0);
+    const { table: next, report } = resolveTurn(ppukTable, SIDE.ME, plainLead(0));
     expect(report.events).toEqual([TURN_EVENT.PPUK]);
     const steps = turnSteps(ppukTable, report, next);
     expect(steps.at(-1)?.kind).toBe(STEP_KIND.LAND);
@@ -182,7 +181,7 @@ describe('차례 단계 순서', () => {
 
   it('여러 단계를 접으면 컷인 글자를 합치고 결과 소리를 남긴다', () => {
     const jjokTable: Table = { ...table, floor: [], deck: [1, 30] };
-    const { table: next, report } = resolveTurn(jjokTable, SIDE.ME, 0);
+    const { table: next, report } = resolveTurn(jjokTable, SIDE.ME, plainLead(0));
     const turn = turnSteps(jjokTable, report, next);
     const result = turn.slice(-1).map((step) => ({ ...step, kind: STEP_KIND.RESULT, sound: 'win' as const }));
     const steps = collapseSteps([...turn, ...result]);

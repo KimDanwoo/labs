@@ -28,6 +28,7 @@ const resultOf = (winner: GameResult['winner'], points: number): GameResult => (
   base: points,
   goCount: 0,
   baks: [],
+  shakes: 0,
   points,
 });
 

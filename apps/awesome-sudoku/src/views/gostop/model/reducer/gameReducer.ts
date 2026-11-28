@@ -1,12 +1,14 @@
-import { GAME_ACTION, PHASE, SIDE } from '@views/gostop/config/game';
+import { BOMB_PASSES, GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { WIN_SCORE } from '@views/gostop/config/score';
-import { rivalOf } from '@views/gostop/lib/cards';
+import { monthOf, rivalOf } from '@views/gostop/lib/cards';
 import { dealTable } from '@views/gostop/lib/deck';
+import { movesLeft } from '@views/gostop/lib/moves';
 import { DRAW_RESULT, scoreOf, winResult } from '@views/gostop/lib/score';
-import { nextChoice, resolveTurn } from '@views/gostop/lib/turn';
-import type { GameAction, GameState, Side } from '@views/gostop/model/types/gostop';
+import { leadOf, nextChoice, PASS_LEAD, resolveTurn } from '@views/gostop/lib/turn';
+import type { GameAction, GameState, Lead, Side } from '@views/gostop/model/types/gostop';
 
 const NO_GO = { [SIDE.ME]: 0, [SIDE.COMPUTER]: 0 };
+const NO_SHAKES = { [SIDE.ME]: [], [SIDE.COMPUTER]: [] };
 
 export const INITIAL_STATE: GameState = {
   phase: PHASE.READY,
@@ -19,6 +21,8 @@ export const INITIAL_STATE: GameState = {
   turn: SIDE.ME,
   goCount: NO_GO,
   goScore: NO_GO,
+  shakes: NO_SHAKES,
+  passes: NO_GO,
   lastTurn: null,
   pending: null,
   result: null,
@@ -38,30 +42,64 @@ function afterTurn(state: GameState, side: Side): GameState {
   const score = scoreNow(state, side);
   const canDecide = score >= WIN_SCORE && score > state.goScore[side];
   if (canDecide) {
-    const isHandEmpty = state.table.hands[side].length === 0;
-    return isHandEmpty ? stop(state, side) : { ...state, phase: PHASE.DECIDE };
+    const isOutOfMoves = movesLeft(state, side) === 0;
+    return isOutOfMoves ? stop(state, side) : { ...state, phase: PHASE.DECIDE };
   }
-  const isOutOfCards = Object.values(state.table.hands).every((hand) => hand.length === 0);
-  if (isOutOfCards) return { ...state, phase: PHASE.OVER, result: DRAW_RESULT };
+  const isOver = movesLeft(state, side) + movesLeft(state, rivalOf(side)) === 0;
+  if (isOver) return { ...state, phase: PHASE.OVER, result: DRAW_RESULT };
   return { ...state, turn: rivalOf(side) };
 }
 
 interface Play {
   side: Side;
+  lead: Lead;
+  picks: readonly number[];
+}
+
+function passesAfter(passes: number, lead: Lead): number {
+  if (lead.cards.length === 0) return passes - 1;
+  return lead.event === TURN_EVENT.BOMB ? passes + BOMB_PASSES : passes;
+}
+
+function shakesAfter(shaken: readonly number[], lead: Lead): readonly number[] {
+  const [card] = lead.cards;
+  const isNewShake = lead.event !== null && card !== undefined && !shaken.includes(monthOf(card));
+  return isNewShake ? [...shaken, monthOf(card)] : shaken;
+}
+
+function resolvePlay(state: GameState, { side, lead, picks }: Play): GameState {
+  const choice = nextChoice(state.table, lead.cards, picks);
+  if (choice) return { ...state, phase: PHASE.CHOOSE, pending: { lead, picks, choice } };
+  const { table, report } = resolveTurn(state.table, side, lead, picks);
+  const played: GameState = {
+    ...state,
+    phase: PHASE.PLAY,
+    table,
+    lastTurn: report,
+    pending: null,
+    shakes: { ...state.shakes, [side]: shakesAfter(state.shakes[side], lead) },
+    passes: { ...state.passes, [side]: passesAfter(state.passes[side], lead) },
+  };
+  return afterTurn(played, side);
+}
+
+const isOnTurn = (state: GameState, side: Side): boolean => state.phase === PHASE.PLAY && state.turn === side;
+
+interface CardPlay {
+  side: Side;
   card: number;
   picks: readonly number[];
 }
 
-function resolvePlay(state: GameState, { side, card, picks }: Play): GameState {
-  const choice = nextChoice(state.table, card, picks);
-  if (choice) return { ...state, phase: PHASE.CHOOSE, pending: { card, picks, choice } };
-  const { table, report } = resolveTurn(state.table, side, card, picks);
-  return afterTurn({ ...state, phase: PHASE.PLAY, table, lastTurn: report, pending: null }, side);
+function play(state: GameState, { side, card, picks }: CardPlay): GameState {
+  const isAllowed = isOnTurn(state, side) && state.table.hands[side].includes(card);
+  if (!isAllowed) return state;
+  return resolvePlay(state, { side, lead: leadOf(state.table, side, card, state.shakes[side]), picks });
 }
 
-function play(state: GameState, { side, card, picks }: Play): GameState {
-  const isAllowed = state.phase === PHASE.PLAY && state.turn === side && state.table.hands[side].includes(card);
-  return isAllowed ? resolvePlay(state, { side, card, picks }) : state;
+function pass(state: GameState, side: Side, picks: readonly number[]): GameState {
+  const isAllowed = isOnTurn(state, side) && state.passes[side] > 0 && state.table.deck.length > 0;
+  return isAllowed ? resolvePlay(state, { side, lead: PASS_LEAD, picks }) : state;
 }
 
 function choose(state: GameState, side: Side, pick: number): GameState {
@@ -69,7 +107,7 @@ function choose(state: GameState, side: Side, pick: number): GameState {
   const isChoosing = state.phase === PHASE.CHOOSE && state.turn === side && pending !== null;
   if (!isChoosing) return state;
   if (!pending.choice.options.includes(pick)) return state;
-  return resolvePlay(state, { side, card: pending.card, picks: [...pending.picks, pick] });
+  return resolvePlay(state, { side, lead: pending.lead, picks: [...pending.picks, pick] });
 }
 
 const isDeciding = (state: GameState, side: Side): boolean => state.phase === PHASE.DECIDE && state.turn === side;
@@ -90,6 +128,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   if (action.type === GAME_ACTION.PLAY)
     return play(state, { side: action.side, card: action.card, picks: action.picks ?? [] });
   if (action.type === GAME_ACTION.CHOOSE) return choose(state, action.side, action.pick);
+  if (action.type === GAME_ACTION.PASS) return pass(state, action.side, action.picks ?? []);
   if (action.type === GAME_ACTION.GO) return go(state, action.side);
   if (action.type === GAME_ACTION.STOP) return isDeciding(state, action.side) ? stop(state, action.side) : state;
   return INITIAL_STATE;
