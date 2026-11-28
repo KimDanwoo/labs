@@ -8,7 +8,7 @@ import { SettlementFormula } from '@views/gostop/ui/SettlementFormula';
 export function ResultSummary() {
   const { result } = useGostopContext();
   if (!result?.winner) return null;
-  const hasMultiplier = result.goCount > 0 || result.baks.length > 0;
+  const hasMultiplier = [result.goCount, result.baks.length, result.shakes].some((count) => count > 0);
 
   return (
     <dl className="grid gap-2">

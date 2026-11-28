@@ -2,6 +2,7 @@ import { BOARD_COPY, GOSTOP_COPY } from '@views/gostop/config/copy';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import type { Side } from '@views/gostop/model/types/gostop';
 import { GoChip } from '@views/gostop/ui/GoChip';
+import { ShakeChip } from '@views/gostop/ui/ShakeChip';
 
 interface SideScoreProps {
   side: Side;
@@ -18,6 +19,7 @@ export function SideScore({ side }: SideScoreProps) {
         <span className="ml-0.5 text-[12px] font-bold text-lemon/80">{GOSTOP_COPY.points}</span>
       </dd>
       <GoChip side={side} />
+      <ShakeChip side={side} />
     </dl>
   );
 }
