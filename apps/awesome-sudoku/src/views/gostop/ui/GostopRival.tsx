@@ -8,7 +8,6 @@ import { CapturedRow } from '@views/gostop/ui/CapturedRow';
 import { RivalAvatar } from '@views/gostop/ui/RivalAvatar';
 import { RivalBacks } from '@views/gostop/ui/RivalBacks';
 import { RivalBubble } from '@views/gostop/ui/RivalBubble';
-import { RivalPasses } from '@views/gostop/ui/RivalPasses';
 import { RivalProfile } from '@views/gostop/ui/RivalProfile';
 import { RivalShown } from '@views/gostop/ui/RivalShown';
 import { SideScore } from '@views/gostop/ui/SideScore';
@@ -31,7 +30,6 @@ export function GostopRival() {
         <div className="flex items-center gap-2 lg:flex-col lg:items-start lg:gap-1.5">
           <RivalProfile />
           <RivalBacks />
-          <RivalPasses />
         </div>
         <RivalBubble />
         <RivalShown />

@@ -14,7 +14,7 @@ export function RivalShown() {
     <figure
       key={shownLead?.id}
       className={cn(
-        'pointer-events-none absolute top-full left-0 z-30 mt-8 grid lg:mt-1 gap-1 rounded-xl bg-ink/95 p-1.5 shadow-[0_8px_20px_rgb(0_0_0/0.45)] ring-1 ring-lemon/50',
+        'pointer-events-none absolute top-full left-0 z-30 mt-12 grid lg:mt-1 gap-1 rounded-xl bg-ink/95 p-1.5 shadow-[0_8px_20px_rgb(0_0_0/0.45)] ring-1 ring-lemon/50',
         styles.fanIn,
       )}
     >

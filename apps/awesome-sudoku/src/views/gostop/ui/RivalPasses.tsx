@@ -15,7 +15,7 @@ export function RivalPasses() {
     <span
       key={count}
       className={cn(
-        'inline-flex h-[22px] shrink-0 items-center gap-0.5 rounded-full bg-hwatu-red px-1.5 text-[12px] leading-none font-black text-white tabular-nums ring-1 ring-lemon/60 [&_svg]:size-3.5',
+        'absolute -top-1.5 left-0 z-10 lg:-top-1 inline-flex h-[18px] items-center gap-0.5 rounded-full bg-hwatu-red px-1.5 text-[12px] leading-none font-black text-white tabular-nums ring-1 ring-lemon/60 [&_svg]:size-3',
         styles.pop,
       )}
     >
