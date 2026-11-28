@@ -1,5 +1,5 @@
 import { CUT_IN_COPY } from '@views/gostop/config/copy';
-import { CHOICE_SOURCE, GAME_ACTION, PHASE, SIDE } from '@views/gostop/config/game';
+import { CHOICE_SOURCE, DOUBLING_EVENTS, GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { CUT_IN_POWER, REDUCED_STEP_MS, STEP_KIND, STEP_MS, TURN_MIN_MS } from '@views/gostop/config/playback';
 import { without } from '@views/gostop/lib/cards';
 import { cutInPower } from '@views/gostop/lib/cutIn';
@@ -8,12 +8,14 @@ import type {
   GameAction,
   GameResult,
   GameState,
+  Lead,
   PendingPlay,
   Side,
   Table,
+  TurnEvent,
   TurnReport,
 } from '@views/gostop/model/types/gostop';
-import type { CutIn, PlaybackStep, SoundName, StepKind } from '@views/gostop/model/types/playback';
+import type { CutIn, PlaybackStep, ShownLead, SoundName, StepKind } from '@views/gostop/model/types/playback';
 
 type StepExtra = Partial<Omit<PlaybackStep, 'kind' | 'table'>>;
 
@@ -32,12 +34,45 @@ const step = (kind: StepKind, table: Table, extra: StepExtra = {}): PlaybackStep
 
 const toneOf = (side: Side): CutIn['tone'] => (side === SIDE.ME ? 'mine' : 'rival');
 
+const isDoubling = (event: TurnEvent): boolean => DOUBLING_EVENTS.has(event);
+
 function eventCutIn(report: TurnReport): CutIn | null {
-  if (report.events.length === 0) return null;
+  const events = report.events.filter((event) => !isDoubling(event));
+  if (events.length === 0) return null;
   return {
-    label: report.events.map((event) => CUT_IN_COPY.events[event]).join(' '),
+    label: events.map((event) => CUT_IN_COPY.events[event]).join(' '),
     tone: toneOf(report.side),
-    power: cutInPower(report.events.length),
+    power: cutInPower(events.length),
+  };
+}
+
+const LEAD_POWER: Record<string, number> = {
+  [TURN_EVENT.SHAKE]: CUT_IN_POWER.stop,
+  [TURN_EVENT.BOMB]: CUT_IN_POWER.max,
+};
+
+const LEAD_SOUND: Record<string, SoundName> = {
+  [TURN_EVENT.SHAKE]: 'shake',
+  [TURN_EVENT.BOMB]: 'bomb',
+};
+
+const reportLead = (report: TurnReport): Lead => ({
+  cards: report.played,
+  shown: report.shown,
+  event: report.events.find(isDoubling) ?? null,
+});
+
+const shownOf = (side: Side, lead: Lead): ShownLead | undefined =>
+  lead.event === TURN_EVENT.SHAKE ? { side, cards: lead.shown } : undefined;
+
+function leadExtra(side: Side, lead: Lead): StepExtra {
+  const { event } = lead;
+  if (event === null) return { side, sound: 'place' };
+  return {
+    side,
+    sound: LEAD_SOUND[event] ?? 'cutIn',
+    cutIn: { label: CUT_IN_COPY.events[event], tone: toneOf(side), power: LEAD_POWER[event] ?? CUT_IN_POWER.min },
+    shown: shownOf(side, lead),
   };
 }
 
@@ -48,8 +83,8 @@ const RESULT_SOUND: Record<string, SoundName> = {
 
 const resultSound = (result: GameResult | null): SoundName => RESULT_SOUND[result?.winner ?? ''] ?? 'draw';
 
-const playSteps = (prev: Table, side: Side, cards: readonly number[]): PlaybackStep[] =>
-  cards.length > 0 ? [step(STEP_KIND.PLAY, playedTable(prev, side, cards), { side, sound: 'place' })] : [];
+const playSteps = (prev: Table, side: Side, lead: Lead): PlaybackStep[] =>
+  lead.cards.length > 0 ? [step(STEP_KIND.PLAY, playedTable(prev, side, lead.cards), leadExtra(side, lead))] : [];
 
 const revealStep = (table: Table, side: Side, flipped: number): PlaybackStep =>
   step(STEP_KIND.REVEAL, revealedTable(table), { side, revealed: flipped, sound: 'flip' });
@@ -83,7 +118,7 @@ const lastTableOf = (steps: readonly PlaybackStep[], fallback: Table): Table => 
 
 function withPlainCutIn(steps: PlaybackStep[], report: TurnReport): PlaybackStep[] {
   const cutIn = eventCutIn(report);
-  const hasCutInStep = steps.some((item) => item.cutIn !== null);
+  const hasCutInStep = steps.some((item) => item.cutIn !== null && item.kind !== STEP_KIND.PLAY);
   const shouldAttach = cutIn !== null && !hasCutInStep;
   if (!shouldAttach) return steps;
   return steps.map((item, index) => (index === steps.length - 1 ? { ...item, cutIn, sound: 'cutIn' } : item));
@@ -99,7 +134,7 @@ function padToMinimum(steps: readonly PlaybackStep[], minimumMs: number): Playba
 }
 
 export function turnSteps(prev: Table, report: TurnReport, next: Table, shownCount = 0): PlaybackStep[] {
-  const plays = playSteps(prev, report.side, report.played);
+  const plays = playSteps(prev, report.side, reportLead(report));
   const flips = flipSteps(lastTableOf(plays, prev), report);
   const captures = captureSteps(lastTableOf([...plays, ...flips], prev), report, next);
   const steps = withPlainCutIn([...plays, ...flips, ...captures], report);
@@ -114,7 +149,7 @@ function choiceLeadSteps(table: Table, side: Side, pending: PendingPlay): Playba
   if (stage.held !== null) {
     return [step(STEP_KIND.LIFT, stage.table, { side, held: stage.held, sound: 'place' }), ask];
   }
-  const plays = playSteps(table, side, pending.lead.cards);
+  const plays = playSteps(table, side, pending.lead);
   return [...plays, revealStep(lastTableOf(plays, table), side, pending.choice.card), ask];
 }
 
@@ -122,7 +157,7 @@ function shownTurnSteps(prev: GameState): number {
   const { pending } = prev;
   const isFlipChoice = pending?.choice.source === CHOICE_SOURCE.FLIPPED;
   if (!isFlipChoice) return 0;
-  return playSteps(prev.table, prev.turn, pending.lead.cards).length + 1;
+  return playSteps(prev.table, prev.turn, pending.lead).length + 1;
 }
 
 const resultStep = (next: GameState): PlaybackStep =>
@@ -172,8 +207,9 @@ function mergedCutIn(steps: readonly PlaybackStep[]): CutIn | null {
 
 function mergedSound(steps: readonly PlaybackStep[]): SoundName | null {
   const result = steps.find((item) => item.kind === STEP_KIND.RESULT);
+  const ask = steps.find((item) => item.kind === STEP_KIND.ASK);
   const cutIn = steps.find((item) => item.cutIn !== null);
-  return result?.sound ?? cutIn?.sound ?? steps.at(-1)?.sound ?? null;
+  return result?.sound ?? ask?.sound ?? cutIn?.sound ?? steps.at(-1)?.sound ?? null;
 }
 
 export function collapseSteps(steps: readonly PlaybackStep[]): PlaybackStep[] {
@@ -184,6 +220,7 @@ export function collapseSteps(steps: readonly PlaybackStep[]): PlaybackStep[] {
       ...last,
       gathering: [],
       cutIn: mergedCutIn(steps),
+      shown: steps.find((item) => item.shown)?.shown,
       sound: mergedSound(steps),
       durationMs: REDUCED_STEP_MS,
     },

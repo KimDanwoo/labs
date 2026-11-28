@@ -1,4 +1,4 @@
-import { PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
+import { DOUBLING_EVENTS, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { STEP_KIND } from '@views/gostop/config/playback';
 import { REACTION, REACTION_LINES, REACTION_MOOD } from '@views/gostop/config/rival';
 import { scoreOf } from '@views/gostop/lib/score';
@@ -15,8 +15,14 @@ const resultReaction = (result: GameResult | null): Reaction => RESULT_REACTION[
 
 const isBlunder = (turn: TurnReport | null): boolean => turn !== null && turn.events.includes(TURN_EVENT.PPUK);
 
+const hasDoubled = (turn: TurnReport | null): boolean =>
+  turn !== null && turn.events.some((event) => DOUBLING_EVENTS.has(event));
+
+const doubleReaction = (isRival: boolean): Reaction => (isRival ? REACTION.RIVAL_DOUBLE : REACTION.MY_DOUBLE);
+
 function eventReaction(isRival: boolean, turn: TurnReport | null): Reaction {
   if (isBlunder(turn)) return isRival ? REACTION.RIVAL_BLUNDER : REACTION.MY_BLUNDER;
+  if (hasDoubled(turn)) return doubleReaction(isRival);
   const hasRobbed = !isRival && turn !== null && turn.stolen.length > 0;
   if (hasRobbed) return REACTION.ROBBED;
   return isRival ? REACTION.RIVAL_EVENT : REACTION.MY_EVENT;
@@ -25,6 +31,7 @@ function eventReaction(isRival: boolean, turn: TurnReport | null): Reaction {
 function stepReaction(step: PlaybackStep, game: GameState): Reaction {
   if (!step.cutIn) return REACTION.QUIET;
   const isRival = step.cutIn.tone === 'rival';
+  if (step.kind === STEP_KIND.PLAY) return doubleReaction(isRival);
   if (step.kind !== STEP_KIND.CALL) return eventReaction(isRival, game.lastTurn);
   if (game.phase === PHASE.OVER) return REACTION.QUIET;
   return isRival ? REACTION.RIVAL_GO : REACTION.MY_GO;

@@ -28,3 +28,19 @@ export function moveChoiceFocus(
   event.preventDefault();
   other.focus();
 }
+
+const HAND_MOVE_OFFSET: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
+
+export function moveHandFocus(
+  event: Pick<KeyboardEvent, 'key' | 'preventDefault'> & { currentTarget: HTMLElement },
+): void {
+  const offset = HAND_MOVE_OFFSET[event.key];
+  if (offset === undefined) return;
+  const buttons = Array.from(event.currentTarget.closest('ul')?.querySelectorAll<HTMLButtonElement>('button') ?? []);
+  const current = buttons.findIndex((button) => button === event.currentTarget);
+  const target = buttons[current + offset];
+  const canMove = current >= 0 && target !== undefined;
+  if (!canMove) return;
+  event.preventDefault();
+  target.focus();
+}

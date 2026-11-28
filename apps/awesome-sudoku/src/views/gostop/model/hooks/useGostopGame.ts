@@ -5,19 +5,23 @@ import {
   GAME_ID_PARTS,
   GAME_ID_RADIX,
   MOTION,
+  PASS_LEAVE_MS,
   PLAYBACK_ACTION,
+  SHOWN_MS,
   SPEED_FACTOR,
 } from '@views/gostop/config/playback';
 import { boardView, type BoardView } from '@views/gostop/lib/board';
 import { shuffleDealableDeck } from '@views/gostop/lib/deck';
 import { flightPlanOf, type FlightPlan } from '@views/gostop/lib/flight';
 import { withMoneyLine, type DailyBonus } from '@views/gostop/lib/moneyView';
+import { shownLeadOf } from '@views/gostop/lib/shakeView';
 import { useAudioContext } from '@views/gostop/model/hooks/useAudioContext';
 import { useCapturedSheet, type CapturedSheetControl } from '@views/gostop/model/hooks/useCapturedSheet';
 import { useCoinSound } from '@views/gostop/model/hooks/useCoinSound';
 import { useComputerTurn } from '@views/gostop/model/hooks/useComputerTurn';
 import { useCutIn, type ShownCutIn } from '@views/gostop/model/hooks/useCutIn';
 import { useDecideSheet, type DecideSheetControl } from '@views/gostop/model/hooks/useDecideSheet';
+import { useFlash, type Flash } from '@views/gostop/model/hooks/useFlash';
 import { useGameRecord } from '@views/gostop/model/hooks/useGameRecord';
 import { useGameSound } from '@views/gostop/model/hooks/useGameSound';
 import { useGostopSettings, type GostopSettingsControl } from '@views/gostop/model/hooks/useGostopSettings';
@@ -27,9 +31,9 @@ import { useReducedMotion } from '@views/gostop/model/hooks/useReducedMotion';
 import { useRival, type RivalView } from '@views/gostop/model/hooks/useRival';
 import { useWallet } from '@views/gostop/model/hooks/useWallet';
 import { INITIAL_PLAYBACK, playbackReducer } from '@views/gostop/model/reducer/playbackReducer';
-import type { GameAction } from '@views/gostop/model/types/gostop';
+import type { GameAction, Side } from '@views/gostop/model/types/gostop';
 import type { Settlement, Wallet } from '@views/gostop/model/types/money';
-import type { PlaybackStep } from '@views/gostop/model/types/playback';
+import type { PlaybackStep, ShownLead } from '@views/gostop/model/types/playback';
 import type { GameRecord } from '@views/gostop/model/types/record';
 import { useCallback, useMemo, useReducer, useState } from 'react';
 
@@ -37,6 +41,8 @@ export interface GostopGame
   extends BoardView, GostopSettingsControl, CapturedSheetControl, DecideSheetControl, HandFocusControl, RivalView {
   announcement: string;
   cutIn: ShownCutIn | null;
+  shownLead: Flash<ShownLead> | null;
+  spentPass: Flash<Side> | null;
   step: PlaybackStep | null;
   flight: FlightPlan | null;
   record: GameRecord;
@@ -48,6 +54,7 @@ export interface GostopGame
   deal: () => void;
   play: (card: number) => void;
   choose: (pick: number) => void;
+  pass: () => void;
   go: () => void;
   stop: () => void;
 }
@@ -80,6 +87,8 @@ export const useGostopGame = (): GostopGame => {
   const audioRef = useAudioContext();
   useGameSound(step, settings.isMuted, audioRef);
   const cutIn = useCutIn(step);
+  const shownLead = useFlash(shownLeadOf(step), SHOWN_MS);
+  const spentPass = useFlash(board.spendingPass, PASS_LEAVE_MS);
   const rivalView = useRival(playback.game, step);
   const record = useGameRecord(playback.game, playback.gameId, isSettled);
   const { wallet, settlement, settledGameId, bonus, dismissBonus, prepareWallet } = useWallet(
@@ -99,6 +108,7 @@ export const useGostopGame = (): GostopGame => {
       },
       play: (card: number) => act({ type: GAME_ACTION.PLAY, side: SIDE.ME, card }),
       choose: (pick: number) => act({ type: GAME_ACTION.CHOOSE, side: SIDE.ME, pick }),
+      pass: () => act({ type: GAME_ACTION.PASS, side: SIDE.ME }),
       go: () => act({ type: GAME_ACTION.GO, side: SIDE.ME }),
       stop: () => act({ type: GAME_ACTION.STOP, side: SIDE.ME }),
     }),
@@ -116,6 +126,8 @@ export const useGostopGame = (): GostopGame => {
       ...rivalView,
       announcement: isSettled ? withMoneyLine(playback.announcement, settlement, wallet.money) : '',
       cutIn,
+      shownLead,
+      spentPass,
       step,
       flight: flightPlanOf(step, speedFactor, isReducedMotion),
       record,
@@ -137,6 +149,8 @@ export const useGostopGame = (): GostopGame => {
       rivalView,
       isSettled,
       cutIn,
+      shownLead,
+      spentPass,
       speedFactor,
       isReducedMotion,
       record,

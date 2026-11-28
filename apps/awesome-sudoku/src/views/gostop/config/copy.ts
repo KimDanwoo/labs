@@ -138,6 +138,9 @@ export const ANNOUNCE_COPY = {
   dealt: '패를 돌렸어요.',
   played: '냄.',
   passed: '폭탄패를 내고',
+  shown: '보여 줌.',
+  passName: '폭탄패',
+  passGained: '받음.',
   flipped: '뒤집음.',
   taken: '장 먹음.',
   placed: '바닥에 둠.',
@@ -262,6 +265,18 @@ export const SHEET_COPY = {
 export const HAND_COPY = {
   waiting: RIVAL_TURN,
   ready: '내 차례',
+  passAction: '폭탄패 내기',
+  passLeft: '남음',
+  passMark: '폭탄패',
+} as const;
+
+export const SHAKE_COPY = {
+  label: '흔들기',
+  times: '×',
+  monthUnit: '월',
+  monthJoin: '·',
+  shook: '흔듦',
+  rivalPasses: `${RIVAL_NAME} 폭탄패`,
 } as const;
 
 export const GO_CHIP_COPY = {

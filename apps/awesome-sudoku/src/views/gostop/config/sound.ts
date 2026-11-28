@@ -40,6 +40,12 @@ const NOTE = {
   g6: 1567.98,
 } as const;
 
+const RATTLE_HITS: readonly SoundFilter[] = [2200, 3000, 2200, 3000, 2400].map((frequency) => ({
+  type: 'bandpass',
+  frequency,
+}));
+const RATTLE_GAP_SECONDS = 0.07;
+
 const COIN_START_SECONDS = 0.32;
 const COIN_GAP_SECONDS = 0.075;
 const COIN_PITCHES = [NOTE.e6, NOTE.g6, NOTE.c6, NOTE.g6, NOTE.e6];
@@ -96,6 +102,24 @@ export const SOUND_RECIPES: Record<SoundName, readonly SoundVoice[]> = {
     },
     { wave: 'triangle', frequency: NOTE.e5, startAt: 0.02, duration: 0.3, gain: 0.14 },
     { wave: 'triangle', frequency: NOTE.g5, startAt: 0.02, duration: 0.32, gain: 0.12 },
+  ],
+  shake: [
+    ...RATTLE_HITS.map((filter, index) => ({
+      wave: 'noise' as const,
+      frequency: 0,
+      startAt: index * RATTLE_GAP_SECONDS,
+      duration: 0.045,
+      gain: 0.26,
+      filter,
+    })),
+    { wave: 'triangle', frequency: NOTE.e5, startAt: 0.02, duration: 0.34, gain: 0.12 },
+    { wave: 'triangle', frequency: NOTE.a5, startAt: 0.16, duration: 0.3, gain: 0.12 },
+  ],
+  bomb: [
+    { wave: 'noise', frequency: 0, startAt: 0, duration: 0.42, gain: 0.7, filter: { type: 'lowpass', frequency: 520 } },
+    { wave: 'sine', frequency: 150, endFrequency: 38, startAt: 0, duration: 0.5, gain: 0.9 },
+    { wave: 'sawtooth', frequency: 90, endFrequency: 45, startAt: 0.02, duration: 0.3, gain: 0.08 },
+    { wave: 'triangle', frequency: NOTE.c5, startAt: 0.18, duration: 0.3, gain: 0.1 },
   ],
   go: [NOTE.c5, NOTE.e5, NOTE.g5, NOTE.c6].map((frequency, index) => ({
     wave: 'triangle',
