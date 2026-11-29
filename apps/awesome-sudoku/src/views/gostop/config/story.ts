@@ -21,9 +21,9 @@ export const RIVAL_NAMES: Record<RivalId, string> = {
 
 export const STAGES: readonly Stage[] = [
   { rival: RIVAL_ID.CHICK, level: LEVEL.EASY, stake: 500, money: 20_000 },
-  { rival: RIVAL_ID.RACCOON, level: LEVEL.NORMAL, stake: 1000, money: 50_000 },
-  { rival: RIVAL_ID.FOX, level: LEVEL.HARD, stake: 2000, money: 120_000 },
-  { rival: RIVAL_ID.BEAR, level: LEVEL.HARD, stake: 5000, money: 300_000 },
+  { rival: RIVAL_ID.RACCOON, level: LEVEL.EASY, stake: 1000, money: 50_000 },
+  { rival: RIVAL_ID.FOX, level: LEVEL.NORMAL, stake: 2000, money: 120_000 },
+  { rival: RIVAL_ID.BEAR, level: LEVEL.NORMAL, stake: 5000, money: 300_000 },
   { rival: RIVAL_ID.TIGER, level: LEVEL.HARD, stake: 10_000, money: 800_000 },
   { rival: RIVAL_ID.ROBOT, level: LEVEL.EXPERT, stake: 20_000, money: 2_000_000 },
 ];

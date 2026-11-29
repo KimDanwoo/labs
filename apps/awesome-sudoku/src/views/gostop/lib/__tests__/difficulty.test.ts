@@ -52,14 +52,15 @@ function netPoints(mine: Level, rivals: Level, games: number): number {
 
 const HEURISTIC_GAMES = 2000;
 const SEARCH_GAMES = 300;
+const EASY_LOSS_PER_GAME = 8;
 
 describe('난이도별 실력', () => {
   it('같은 단계끼리는 거의 비긴다', () => {
     expect(Math.abs(netPoints(LEVEL.NORMAL, LEVEL.NORMAL, HEURISTIC_GAMES)) / HEURISTIC_GAMES).toBeLessThan(1);
   });
 
-  it('쉬움은 보통에게 점수를 잃는다', () => {
-    expect(netPoints(LEVEL.EASY, LEVEL.NORMAL, HEURISTIC_GAMES)).toBeLessThan(-HEURISTIC_GAMES);
+  it('쉬움은 보통에게 판마다 평균 8점 넘게 잃는다', () => {
+    expect(netPoints(LEVEL.EASY, LEVEL.NORMAL, HEURISTIC_GAMES)).toBeLessThan(-HEURISTIC_GAMES * EASY_LOSS_PER_GAME);
   });
 
   it('어려움은 보통에게서 점수를 딴다', () => {

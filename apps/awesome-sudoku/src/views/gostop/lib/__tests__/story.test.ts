@@ -54,6 +54,17 @@ describe('스토리 단계', () => {
     expect(STAGES.at(-1)?.level).toBe(LEVEL.EXPERT);
   });
 
+  it('실력은 쉬움 둘, 보통 둘, 어려움, 최고 순으로 올라간다', () => {
+    expect(STAGES.map((stage) => stage.level)).toEqual([
+      LEVEL.EASY,
+      LEVEL.EASY,
+      LEVEL.NORMAL,
+      LEVEL.NORMAL,
+      LEVEL.HARD,
+      LEVEL.EXPERT,
+    ]);
+  });
+
   it('첫 판을 열면 상대 머니를 그 단계 금액으로 채우고 내 머니는 그대로 둔다', () => {
     const { story, wallet } = preparedTable(INITIAL_STORY, walletOf(1_000_000, 777));
     expect(story).toEqual({ ...INITIAL_STORY, seeded: 0 });
@@ -114,7 +125,7 @@ describe('판 설정', () => {
     const wallet = { ...walletOf(1, 1), stake: 10_000 };
     expect(tableSetupOf({ ...INITIAL_STORY, stage: 2, seeded: 2 }, wallet, LEVEL.EASY)).toEqual({
       rival: RIVAL_ID.FOX,
-      level: LEVEL.HARD,
+      level: LEVEL.NORMAL,
       stake: 2000,
       stage: 2,
     });

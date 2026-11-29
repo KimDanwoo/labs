@@ -15,7 +15,7 @@ export const LEVEL = {
 export const DEFAULT_LEVEL: Level = LEVEL.NORMAL;
 
 export const AI_PROFILE: Record<Level, AiProfile> = {
-  [LEVEL.EASY]: { blunderPercent: 35, readsTable: false, playouts: 0, goMinMoves: 6, goMaxRivalScore: 0 },
+  [LEVEL.EASY]: { blunderPercent: 75, readsTable: false, playouts: 0, goMinMoves: 6, goMaxRivalScore: 0 },
   [LEVEL.NORMAL]: {
     blunderPercent: 0,
     readsTable: false,
