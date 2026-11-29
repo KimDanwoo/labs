@@ -33,21 +33,6 @@ export const DECK_BACK_LAYERS = [
   'translate-0',
 ] as const;
 
-export const CAPTURED_CARD: Record<Side, string> = {
-  [SIDE.ME]: 'w-7 lg:w-[34px]',
-  [SIDE.COMPUTER]: 'w-[22px] lg:w-7',
-};
-
-export const CAPTURED_PILE_HEIGHT: Record<Side, string> = {
-  [SIDE.ME]: 'h-[42px] lg:h-[51px]',
-  [SIDE.COMPUTER]: 'h-[33px] lg:h-[42px]',
-};
-
-export const CAPTURED_SLOT: Record<Side, string> = {
-  [SIDE.ME]: 'basis-7 lg:basis-[34px]',
-  [SIDE.COMPUTER]: 'basis-[22px] lg:basis-7',
-};
-
 export const GO_STOP_DETAIL: Record<Side, string> = {
   [SIDE.ME]: 'inline-flex items-center gap-1',
   [SIDE.COMPUTER]: 'inline-flex items-center gap-1 max-lg:sr-only',

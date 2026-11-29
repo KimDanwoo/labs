@@ -18,7 +18,7 @@ export function CapturedRow({ side }: CapturedRowProps) {
   return (
     <ul aria-label={label} className="grid grid-cols-[1fr_1fr_1fr_1.5fr] gap-1.5 lg:gap-2">
       {CAPTURE_KINDS.map((kind) => (
-        <CapturedPile key={kind} side={side} kind={kind} ids={groups[kind]} points={kindPoints(kind, scores[side])} />
+        <CapturedPile key={kind} kind={kind} ids={groups[kind]} points={kindPoints(kind, scores[side])} />
       ))}
     </ul>
   );
