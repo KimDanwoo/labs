@@ -19,7 +19,7 @@ export function GostopTable({ children }: GostopTableProps) {
   return (
     <div
       className={cn(
-        'w-full [container-type:inline-size] fit-viewport:min-h-0 fit-viewport:flex-1 fit-viewport:pt-2 fit-viewport:[container-type:size]',
+        'w-full [container-type:inline-size] fit-viewport:min-h-0 fit-viewport:flex-1 fit-viewport:pt-2 fit-viewport:pb-1.5 fit-viewport:[container-type:size]',
         styles.stage,
       )}
     >
