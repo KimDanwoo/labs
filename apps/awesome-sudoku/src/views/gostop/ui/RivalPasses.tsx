@@ -1,13 +1,13 @@
 import { LuBomb } from 'react-icons/lu';
 
 import { cn } from '@shared/lib/cn';
-import { GOSTOP_COPY, SHAKE_COPY } from '@views/gostop/config/copy';
+import { GOSTOP_COPY } from '@views/gostop/config/copy';
 import { SIDE } from '@views/gostop/config/game';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import styles from '@views/gostop/styles/pass.module.css';
 
 export function RivalPasses() {
-  const { passes } = useGostopContext();
+  const { passes, rivalCopy } = useGostopContext();
   const count = passes[SIDE.COMPUTER];
   if (count === 0) return null;
 
@@ -21,7 +21,7 @@ export function RivalPasses() {
     >
       <LuBomb aria-hidden="true" />
       <span aria-hidden="true">{count}</span>
-      <span className="sr-only">{`${SHAKE_COPY.rivalPasses} ${count}${GOSTOP_COPY.cardUnit}`}</span>
+      <span className="sr-only">{`${rivalCopy.passes} ${count}${GOSTOP_COPY.cardUnit}`}</span>
     </span>
   );
 }

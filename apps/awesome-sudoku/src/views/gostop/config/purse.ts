@@ -1,6 +1,4 @@
 import { MONEY_COPY } from '@views/gostop/config/copy';
-import { SIDE } from '@views/gostop/config/game';
-import type { Side } from '@views/gostop/model/types/gostop';
 
 export const COIN_FLIGHT_START_MS = 380;
 export const COIN_FLYER_GAP_MS = 110;
@@ -24,21 +22,6 @@ export const COIN_RAIN = [
   { left: 89, delayMs: 20, spin: 500 },
   { left: 95, delayMs: 280, spin: -560 },
 ] as const;
-
-export const PURSE_NAME: Record<Side, string> = {
-  [SIDE.ME]: MONEY_COPY.me,
-  [SIDE.COMPUTER]: MONEY_COPY.rival,
-};
-
-export const PURSE_LABEL: Record<Side, string> = {
-  [SIDE.ME]: MONEY_COPY.myPurse,
-  [SIDE.COMPUTER]: MONEY_COPY.rivalPurse,
-};
-
-export const MOOD_CAPTION = {
-  jackpot: { badge: MONEY_COPY.allInStamp, note: `${MONEY_COPY.allInLine} ${MONEY_COPY.allInNote}` },
-  broke: { badge: MONEY_COPY.brokeStamp, note: MONEY_COPY.brokeNote },
-} as const;
 
 export const MONEY_RECORD_FIELDS = [
   { key: 'bestMoney', label: MONEY_COPY.bestMoney },

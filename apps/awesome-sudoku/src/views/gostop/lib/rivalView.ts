@@ -1,10 +1,13 @@
-import { MOOD_LABEL, RIVAL_IMAGE, RIVAL_NAME } from '@views/gostop/config/rival';
+import { RIVAL_COPY } from '@views/gostop/config/copy';
+import { MOOD_LABEL, RIVAL_IMAGE } from '@views/gostop/config/rival';
 import type { GameState } from '@views/gostop/model/types/gostop';
 import type { BubbleCue, Mood, RivalReaction, ShownBubble } from '@views/gostop/model/types/rival';
+import type { RivalId } from '@views/gostop/model/types/story';
 
-export const rivalImageSrc = (mood: Mood): string => `${RIVAL_IMAGE.folder}${mood}${RIVAL_IMAGE.extension}`;
+export const rivalImageSrc = (rival: RivalId, mood: Mood): string =>
+  `${RIVAL_IMAGE.folder}${rival}/${mood}${RIVAL_IMAGE.extension}`;
 
-export const rivalAlt = (mood: Mood): string => `${RIVAL_NAME}, ${MOOD_LABEL[mood]}`;
+export const rivalAlt = (name: string, mood: Mood): string => `${name}${RIVAL_COPY.moodJoin}${MOOD_LABEL[mood]}`;
 
 export function bubbleCueOf(game: GameState, rival: RivalReaction): BubbleCue | null {
   if (rival.line === null) return null;

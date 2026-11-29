@@ -65,9 +65,8 @@ export function parseWallet(raw: unknown): Wallet {
   };
 }
 
-export function settlementOf(wallet: Wallet, result: GameResult): Settlement {
+export function settlementOf(wallet: Wallet, result: GameResult, stake: number = wallet.stake): Settlement {
   const { winner, points } = result;
-  const { stake } = wallet;
   if (winner === null) return { winner, points: 0, stake, amount: 0, isAllIn: false };
   const loserMoney = wallet.money[rivalOf(winner)];
   const amount = Math.min(points * stake, loserMoney);
@@ -80,9 +79,9 @@ function transfer(money: Record<Side, number>, { winner, amount }: Settlement): 
   return { ...money, [winner]: capped(money[winner] + amount), [loser]: money[loser] - amount };
 }
 
-export function settleGame(wallet: Wallet, gameId: string, result: GameResult): Wallet {
+export function settleGame(wallet: Wallet, gameId: string, result: GameResult, stake: number = wallet.stake): Wallet {
   if (wallet.lastGameId === gameId) return wallet;
-  const settlement = settlementOf(wallet, result);
+  const settlement = settlementOf(wallet, result, stake);
   const money = transfer(wallet.money, settlement);
   const myWin = settlement.winner === SIDE.ME ? settlement.amount : 0;
   return {

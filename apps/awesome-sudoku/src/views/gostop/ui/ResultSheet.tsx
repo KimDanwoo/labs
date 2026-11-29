@@ -1,8 +1,7 @@
 import { useDismissible } from '@shared/lib/useDismissible';
 import { BottomSheet } from '@shared/ui/bottom-sheet';
-import { OUTCOME_TITLE } from '@views/gostop/config/copy';
 import { PHASE } from '@views/gostop/config/game';
-import { outcomeOf } from '@views/gostop/lib/view';
+import { resultTitleOf } from '@views/gostop/lib/storyView';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import { useHeldValue } from '@views/gostop/model/hooks/useHeldValue';
 import { GostopContext } from '@views/gostop/model/store/gostopContext';
@@ -16,7 +15,11 @@ export function ResultSheet() {
 
   return (
     <GostopContext.Provider value={shownGame}>
-      <BottomSheet isOpen={isOpen} onClose={dismiss} title={OUTCOME_TITLE[outcomeOf(shownGame.result)]}>
+      <BottomSheet
+        isOpen={isOpen}
+        onClose={dismiss}
+        title={resultTitleOf(shownGame.result, shownGame.stageClear, shownGame.rivalCopy)}
+      >
         <ResultSheetBody />
       </BottomSheet>
     </GostopContext.Provider>

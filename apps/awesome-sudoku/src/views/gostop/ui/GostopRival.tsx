@@ -1,5 +1,4 @@
 import { cn } from '@shared/lib/cn';
-import { GOSTOP_COPY } from '@views/gostop/config/copy';
 import { SIDE } from '@views/gostop/config/game';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import styles from '@views/gostop/styles/table.module.css';
@@ -8,16 +7,17 @@ import { CapturedRow } from '@views/gostop/ui/CapturedRow';
 import { RivalAvatar } from '@views/gostop/ui/RivalAvatar';
 import { RivalBacks } from '@views/gostop/ui/RivalBacks';
 import { RivalBubble } from '@views/gostop/ui/RivalBubble';
+import { RivalEntrance } from '@views/gostop/ui/RivalEntrance';
 import { RivalProfile } from '@views/gostop/ui/RivalProfile';
 import { RivalShown } from '@views/gostop/ui/RivalShown';
 import { SideScore } from '@views/gostop/ui/SideScore';
 
 export function GostopRival() {
-  const { activeSide } = useGostopContext();
+  const { activeSide, rivalCopy } = useGostopContext();
 
   return (
     <section
-      aria-label={GOSTOP_COPY.rivalLabel}
+      aria-label={rivalCopy.name}
       data-active={activeSide === SIDE.COMPUTER}
       className={cn(
         'relative grid items-center gap-x-2 [grid-area:rival] gap-y-1.5 px-2.5 py-2 lg:gap-x-4 lg:px-3',
@@ -26,7 +26,9 @@ export function GostopRival() {
       )}
     >
       <div className="relative flex items-center gap-2 [grid-area:head] lg:gap-2.5">
-        <RivalAvatar className="-mt-1 -mb-2 size-[42px] lg:my-0 lg:size-[60px]" />
+        <RivalEntrance>
+          <RivalAvatar className="-mt-1 -mb-2 size-[42px] lg:my-0 lg:size-[60px]" />
+        </RivalEntrance>
         <div className="flex items-center gap-2 lg:flex-col lg:items-start lg:gap-1.5">
           <RivalProfile />
           <RivalBacks />

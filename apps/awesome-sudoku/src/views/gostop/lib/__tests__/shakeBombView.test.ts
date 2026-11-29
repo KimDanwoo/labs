@@ -2,12 +2,14 @@ import { CUT_IN_COPY } from '@views/gostop/config/copy';
 import { GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { CUT_IN_POWER, STEP_KIND } from '@views/gostop/config/playback';
 import { REACTION } from '@views/gostop/config/rival';
+import { RIVAL_ID } from '@views/gostop/config/story';
 import { announce } from '@views/gostop/lib/announce';
 import { boardView } from '@views/gostop/lib/board';
 import { moveHandFocus } from '@views/gostop/lib/focus';
 import { passViewOf } from '@views/gostop/lib/passes';
 import { collapseSteps, transitionSteps } from '@views/gostop/lib/playback';
 import { rivalReaction } from '@views/gostop/lib/rival';
+import { rivalCopy } from '@views/gostop/lib/rivalCopy';
 import { isShownMine, passLabelOf, shakeReasonOf, shakeTagOf, shownLeadOf } from '@views/gostop/lib/shakeView';
 import { gameReducer, INITIAL_STATE } from '@views/gostop/model/reducer/gameReducer';
 import type { GameAction, GameState, Side } from '@views/gostop/model/types/gostop';
@@ -163,18 +165,20 @@ describe('흔들기 표시 문구', () => {
   });
 });
 
+const TIGER = rivalCopy(RIVAL_ID.TIGER);
+
 describe('흔들기·폭탄 안내와 반응', () => {
   it('흔들기 안내에 공개한 세 장이, 폭탄 안내에 받은 폭탄패가 들어간다', () => {
     const shake = shakeTurn();
-    expect(announce(shake.before, shake.after, shake.action)).toContain('1월 광, 1월 홍단 띠, 1월 피 보여 줌.');
+    expect(announce(shake.before, shake.after, shake.action, TIGER)).toContain('1월 광, 1월 홍단 띠, 1월 피 보여 줌.');
     const bomb = bombTurn();
-    expect(announce(bomb.before, bomb.after, bomb.action)).toContain('폭탄! ');
-    expect(announce(bomb.before, bomb.after, bomb.action)).toContain('폭탄패 2장 받음.');
+    expect(announce(bomb.before, bomb.after, bomb.action, TIGER)).toContain('폭탄! ');
+    expect(announce(bomb.before, bomb.after, bomb.action, TIGER)).toContain('폭탄패 2장 받음.');
   });
 
   it('폭탄패 안내는 뒤집은 패를 말한다', () => {
     const pass = passTurn([20]);
-    expect(announce(pass.before, pass.after, pass.action)).toContain('내가 폭탄패를 내고 6월 피 뒤집음.');
+    expect(announce(pass.before, pass.after, pass.action, TIGER)).toContain('내가 폭탄패를 내고 6월 피 뒤집음.');
   });
 
   it('호 사장은 내 흔들기·폭탄에 싫은 기색을, 자기 흔들기·폭탄에 신난 기색을 보인다', () => {

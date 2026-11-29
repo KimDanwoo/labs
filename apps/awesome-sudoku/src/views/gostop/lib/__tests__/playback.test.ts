@@ -2,6 +2,7 @@ import type { RandomInt } from '@shared/lib/random';
 import { DECK_SIZE } from '@views/gostop/config/cards';
 import { GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { MOTION, PLAYBACK_ACTION, SPEED_FACTOR, STEP_KIND } from '@views/gostop/config/playback';
+import { RIVAL_ID } from '@views/gostop/config/story';
 import { shouldGo, turnAction } from '@views/gostop/lib/ai';
 import { shuffleDealableDeck } from '@views/gostop/lib/deck';
 import { collapseSteps, totalDuration, transitionSteps, turnSteps } from '@views/gostop/lib/playback';
@@ -45,7 +46,7 @@ const allIds = (table: Table, revealed: number | null): number[] => [
 ];
 
 const apply = (state: PlaybackState, action: GameAction, motion: Motion = MOTION.FULL, gameId?: string) =>
-  playbackReducer(state, { type: PLAYBACK_ACTION.APPLY, action, motion, gameId });
+  playbackReducer(state, { type: PLAYBACK_ACTION.APPLY, action, motion, rival: RIVAL_ID.TIGER, gameId });
 
 const settle = (state: PlaybackState): PlaybackState => {
   let current = state;

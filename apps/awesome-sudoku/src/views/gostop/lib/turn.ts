@@ -93,9 +93,22 @@ export function stealPi(captured: readonly number[], count: number): number[] {
     .slice(0, count);
 }
 
+function isSameWorth(ids: readonly number[]): boolean {
+  const [first, ...rest] = ids.map(cardOf);
+  if (!first) return true;
+  return rest.every(
+    (card) =>
+      card.kind === first.kind &&
+      card.piValue === first.piValue &&
+      card.ribbon === first.ribbon &&
+      card.isGodori === first.isGodori,
+  );
+}
+
 function openChoice(floor: readonly number[], card: number, picks: readonly number[]): readonly number[] | null {
   const same = sameMonthOn(floor, card);
-  const isOpen = same.length === PAIR_CHOICE_COUNT && pickedAmong(same, picks) === undefined;
+  const isPair = same.length === PAIR_CHOICE_COUNT;
+  const isOpen = isPair && !isSameWorth(same) && pickedAmong(same, picks) === undefined;
   return isOpen ? same : null;
 }
 

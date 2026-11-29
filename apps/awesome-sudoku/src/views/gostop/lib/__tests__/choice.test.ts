@@ -3,6 +3,7 @@ import { DECK_SIZE } from '@views/gostop/config/cards';
 import { ANNOUNCE_COPY } from '@views/gostop/config/copy';
 import { CHOICE_SOURCE, GAME_ACTION, PHASE, SIDE } from '@views/gostop/config/game';
 import { MOTION, PLAYBACK_ACTION, STEP_KIND } from '@views/gostop/config/playback';
+import { RIVAL_ID } from '@views/gostop/config/story';
 import { shouldGo, turnAction } from '@views/gostop/lib/ai';
 import { boardView } from '@views/gostop/lib/board';
 import { choiceKindLabel, choicePickLabel, choicePoseStyle, choiceRoleOf } from '@views/gostop/lib/choice';
@@ -57,7 +58,7 @@ const expectFullDeck = (stage: TableStage) => {
 };
 
 const apply = (state: PlaybackState, action: GameAction, motion: Motion = MOTION.FULL) =>
-  playbackReducer(state, { type: PLAYBACK_ACTION.APPLY, action, motion });
+  playbackReducer(state, { type: PLAYBACK_ACTION.APPLY, action, motion, rival: RIVAL_ID.TIGER });
 
 const settle = (state: PlaybackState): PlaybackState => {
   let current = state;

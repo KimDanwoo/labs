@@ -1,6 +1,7 @@
+import { LEVEL } from '@views/gostop/config/ai';
 import { PHASE, SIDE } from '@views/gostop/config/game';
 import { DAILY_BONUS, DEFAULT_STAKE, MONEY_LIMIT, RIVAL_MONEY } from '@views/gostop/config/money';
-import { RIVAL_NAME } from '@views/gostop/config/rival';
+import { RIVAL_ID } from '@views/gostop/config/story';
 import { INITIAL_WALLET, settleGame } from '@views/gostop/lib/money';
 import {
   allInMoodOf,
@@ -19,6 +20,8 @@ import {
   walletView,
   withMoneyLine,
 } from '@views/gostop/lib/moneyView';
+import { rivalCopy } from '@views/gostop/lib/rivalCopy';
+import type { TableVoice } from '@views/gostop/model/types/copy';
 import type { GameResult } from '@views/gostop/model/types/gostop';
 import type { Settlement, Wallet } from '@views/gostop/model/types/money';
 import { describe, expect, it } from 'vitest';
@@ -47,6 +50,18 @@ const settlementOf = (overrides: Partial<Settlement>): Settlement => ({
 });
 
 const at = (iso: string) => () => new Date(iso);
+
+const TIGER = rivalCopy(RIVAL_ID.TIGER);
+const FREE: TableVoice = {
+  rival: TIGER,
+  setup: { rival: RIVAL_ID.TIGER, level: LEVEL.NORMAL, stake: DEFAULT_STAKE, stage: null },
+  stageClear: null,
+};
+const CHICK_STAGE: TableVoice = {
+  rival: rivalCopy(RIVAL_ID.CHICK),
+  setup: { rival: RIVAL_ID.CHICK, level: LEVEL.EASY, stake: 500, stage: 0 },
+  stageClear: null,
+};
 
 describe('머니 표기', () => {
   it('천 단위 쉼표와 원을 붙인다', () => {
@@ -83,15 +98,16 @@ describe('정산 한 줄', () => {
   it('나가리는 변동 없음이다', () => {
     const line = settlementLine(settlementOf({ winner: null, points: 0, amount: 0 }));
     expect(line.flow).toBe('even');
-    expect(cappedNote(line, 0)).toBe('');
+    expect(cappedNote(line, 0, TIGER)).toBe('');
   });
 
   it('가진 만큼만 오가면 실제로 오간 금액과 함께 알린다', () => {
     const gain = settlementLine(settlementOf({ amount: 3_000, isAllIn: true }));
     const loss = settlementLine(settlementOf({ winner: SIDE.COMPUTER, amount: 2_000, isAllIn: true }));
     expect(gain.isCapped).toBe(true);
-    expect(cappedNote(gain, 3_000)).toBe(`${RIVAL_NAME}이 가진 만큼만 받았어요 (3,000원)`);
-    expect(cappedNote(loss, 2_000)).toBe('내가 가진 만큼만 냈어요 (2,000원)');
+    expect(cappedNote(gain, 3_000, TIGER)).toBe('호 사장이 가진 만큼만 받았어요 (3,000원)');
+    expect(cappedNote(gain, 3_000, rivalCopy(RIVAL_ID.FOX))).toBe('여우 QA가 가진 만큼만 받았어요 (3,000원)');
+    expect(cappedNote(loss, 2_000, TIGER)).toBe('내가 가진 만큼만 냈어요 (2,000원)');
   });
 });
 
@@ -127,32 +143,63 @@ describe('스크린리더 머니 안내', () => {
   const money = { [SIDE.ME]: 1_003_200, [SIDE.COMPUTER]: 996_800 };
 
   it('받은 금액과 양쪽 머니를 읽는다', () => {
-    expect(moneyAnnouncement(settlementOf({}), money)).toBe(
-      `3,200원을 받았어요. 내 머니 1,003,200원, ${RIVAL_NAME} 머니 996,800원.`,
+    expect(moneyAnnouncement(settlementOf({}), money, FREE)).toBe(
+      `3,200원을 받았어요. 내 머니 1,003,200원, 호 사장 머니 996,800원.`,
     );
   });
 
   it('나가리는 변동 없음을, 빈털터리는 다시 채움을 읽는다', () => {
-    expect(moneyAnnouncement(settlementOf({ winner: null, points: 0, amount: 0 }), money)).toMatch(/^머니 변동 없음\./);
-    const broke = moneyAnnouncement(settlementOf({ winner: SIDE.COMPUTER, amount: 2_000, isAllIn: true }), money);
+    expect(moneyAnnouncement(settlementOf({ winner: null, points: 0, amount: 0 }), money, FREE)).toMatch(
+      /^머니 변동 없음\./,
+    );
+    const broke = moneyAnnouncement(settlementOf({ winner: SIDE.COMPUTER, amount: 2_000, isAllIn: true }), money, FREE);
     expect(broke).toMatch(/^2,000원을 잃었어요\./);
     expect(broke).toContain('다음 판에 10만 원을 다시 채워 드려요.');
   });
 
   it('올인 승은 호 사장이 100만 원으로 다시 채운다고 읽는다', () => {
-    expect(moneyAnnouncement(settlementOf({ isAllIn: true }), money)).toContain(
-      `${RIVAL_NAME}은 다음 판에 100만 원을 다시 채워요.`,
+    expect(moneyAnnouncement(settlementOf({ isAllIn: true }), money, FREE)).toContain(
+      `호 사장은 다음 판에 100만 원을 다시 채워요.`,
+    );
+  });
+
+  it('도장깨기에서 올인되면 같은 상대와 다시 붙고 단계 판돈의 50점어치를 받는다고 읽는다', () => {
+    const broke = moneyAnnouncement(
+      settlementOf({ winner: SIDE.COMPUTER, amount: 2_000, isAllIn: true }),
+      money,
+      CHICK_STAGE,
+    );
+    expect(broke).toContain('빈털터리가 됐어요. 병아리 인턴과 다시 붙어요. 다음 판에 25,000원을 채워 드려요.');
+    expect(broke).not.toContain('10만 원');
+  });
+
+  it('도장깨기에서 상대 머니를 다 따면 통과와 다음 상대를 읽는다', () => {
+    const voice = { ...CHICK_STAGE, stageClear: { cleared: RIVAL_ID.CHICK, next: RIVAL_ID.RACCOON } };
+    const line = moneyAnnouncement(settlementOf({ isAllIn: true }), money, voice);
+    expect(line).toContain('통과! 병아리 인턴을 털었어요! 다음 상대는 너구리 기획자예요.');
+    expect(line).toContain('병아리 인턴 머니 996,800원.');
+    expect(line).not.toContain('100만 원');
+  });
+
+  it('마지막 상대를 꺾으면 자유 대전을 알린다', () => {
+    const voice: TableVoice = {
+      rival: rivalCopy(RIVAL_ID.ROBOT),
+      setup: { rival: RIVAL_ID.ROBOT, level: LEVEL.EXPERT, stake: 20_000, stage: 5 },
+      stageClear: { cleared: RIVAL_ID.ROBOT, next: null },
+    };
+    expect(moneyAnnouncement(settlementOf({ isAllIn: true }), money, voice)).toContain(
+      'AI 개발자를 털었어요! 6명을 모두 꺾었어요. 이제 자유 대전이에요.',
     );
   });
 
   it('정산이 없으면 아무것도 읽지 않는다', () => {
-    expect(moneyAnnouncement(null, money)).toBe('');
-    expect(withMoneyLine('내 차례예요.', null, money)).toBe('내 차례예요.');
+    expect(moneyAnnouncement(null, money, FREE)).toBe('');
+    expect(withMoneyLine('내 차례예요.', null, money, FREE)).toBe('내 차례예요.');
   });
 
   it('결과 안내 뒤에 머니 변동을 붙인다', () => {
-    expect(withMoneyLine('스톱했어요. 이겼어요! 32점', settlementOf({}), money)).toBe(
-      `스톱했어요. 이겼어요! 32점 3,200원을 받았어요. 내 머니 1,003,200원, ${RIVAL_NAME} 머니 996,800원.`,
+    expect(withMoneyLine('스톱했어요. 이겼어요! 32점', settlementOf({}), money, FREE)).toBe(
+      `스톱했어요. 이겼어요! 32점 3,200원을 받았어요. 내 머니 1,003,200원, 호 사장 머니 996,800원.`,
     );
   });
 });

@@ -1,5 +1,3 @@
-export const RIVAL_NAME = '호 사장';
-
 export const MOOD = {
   IDLE: 'idle',
   HAPPY: 'happy',
@@ -47,17 +45,17 @@ export const REACTION_MOOD: Record<ReactionName, MoodName> = {
 
 export const REACTION_LINES: Record<ReactionName, readonly string[]> = {
   [REACTION.QUIET]: [],
-  [REACTION.RIVAL_EVENT]: ['이 맛에 치지!', '어흥, 잘 붙는다', '패가 말을 듣네'],
+  [REACTION.RIVAL_EVENT]: ['이 맛에 치지!', '오, 잘 붙는다', '패가 말을 듣네'],
   [REACTION.MY_EVENT]: ['어? 그게 붙어?', '잠깐, 방금 뭐였지', '운이 좋구먼'],
   [REACTION.RIVAL_DOUBLE]: ['흔들어 볼까나?', '두 배로 받아 가지', '펑! 맛 좀 봐라'],
   [REACTION.MY_DOUBLE]: ['흔들어? 겁 안 나', '두 배라니, 너무하네', '폭탄이라니!'],
   [REACTION.RIVAL_BLUNDER]: ['아이고, 뻑이네', '이게 왜 안 붙어', '손이 미끄러졌어'],
-  [REACTION.MY_BLUNDER]: ['뻑! 고맙구먼', '그건 내가 먹지', '어흥, 잘 쌌다'],
+  [REACTION.MY_BLUNDER]: ['뻑! 고맙구먼', '그건 내가 먹지', '옳지, 잘 쌌다'],
   [REACTION.ROBBED]: ['내 피를 가져가?', '그건 두고 가지', '두고 보자고'],
   [REACTION.RIVAL_GO]: ['고! 더 먹어야겠어', '아직 배고프다, 고!', '여기서 멈출 순 없지'],
   [REACTION.MY_GO]: ['고라고? 간이 크네', '후회하게 될걸', '어디 한번 가 보자고'],
   [REACTION.MY_DECIDING]: ['스톱하지? 응?', '욕심내다 다쳐', '천천히 골라, 천천히'],
-  [REACTION.RIVAL_WON]: ['어흥! 내가 이겼다', '다음에 또 오라고', '판돈은 잘 받아 가지'],
+  [REACTION.RIVAL_WON]: ['봤지? 내가 이겼다', '다음에 또 오라고', '판돈은 잘 받아 가지'],
   [REACTION.RIVAL_LOST]: ['이번 판은 봐준 거야', '한 판 더! 한 판 더 해', '손이 미끄러졌을 뿐이야'],
   [REACTION.DRAW]: ['싱겁게 끝났구먼', '다음 판에 가리자고'],
 };
@@ -76,6 +74,7 @@ export const RIVAL_IMAGE = {
   folder: '/rival/',
   extension: '.webp',
   sizes: '(min-width: 1024px) 99px, 69px',
+  faceSizes: '66px',
 } as const;
 
 export const BUBBLE_MS = 2500;

@@ -4,6 +4,7 @@ import { SIDE } from '@views/gostop/config/game';
 import { cardOf, rivalOf } from '@views/gostop/lib/cards';
 import { completedDans } from '@views/gostop/lib/jokbo';
 import { countPi } from '@views/gostop/lib/score';
+import type { RivalCopy } from '@views/gostop/model/types/copy';
 import type { Bak, CardKind, GameResult, ScoreBreakdown, Side } from '@views/gostop/model/types/gostop';
 import type { GameRecord } from '@views/gostop/model/types/record';
 import type { ScorePart } from '@views/gostop/model/types/view';
@@ -35,8 +36,8 @@ export const scoreLines = (score: ScoreBreakdown, captured: readonly number[]): 
     points: score[part],
   }));
 
-const POSSESSIVE: Record<Side, string> = { [SIDE.ME]: RESULT_COPY.me, [SIDE.COMPUTER]: RESULT_COPY.rival };
-const SUBJECT: Record<Side, string> = { [SIDE.ME]: RESULT_COPY.meSubject, [SIDE.COMPUTER]: RESULT_COPY.rivalSubject };
+const possessiveOf = (side: Side, rival: RivalCopy): string => (side === SIDE.ME ? RESULT_COPY.me : rival.name);
+const subjectOf = (side: Side, rival: RivalCopy): string => (side === SIDE.ME ? RESULT_COPY.meSubject : rival.subject);
 
 const kindCount = (captured: readonly number[], kind: CardKind): number =>
   captured.filter((id) => cardOf(id).kind === kind).length;
@@ -47,15 +48,17 @@ export function bakLines(
   result: GameResult,
   captured: Record<Side, readonly number[]>,
   goCount: Record<Side, number>,
+  rival: RivalCopy,
 ): BakLine[] {
   const { winner } = result;
   if (!winner) return [];
   const loser = rivalOf(winner);
+  const loserName = possessiveOf(loser, rival);
   const reasons: Record<Bak, string> = {
-    piBak: `${POSSESSIVE[loser]} ${RESULT_COPY.pi} ${cards(countPi(captured[loser]))}`,
-    gwangBak: `${POSSESSIVE[loser]} ${RESULT_COPY.gwang} ${cards(kindCount(captured[loser], CARD_KIND.GWANG))}`,
-    meongTta: `${POSSESSIVE[winner]} ${RESULT_COPY.yeol} ${cards(kindCount(captured[winner], CARD_KIND.YEOL))}`,
-    goBak: `${SUBJECT[loser]} ${goCount[loser]}${RESULT_COPY.goBakTail}`,
+    piBak: `${loserName} ${RESULT_COPY.pi} ${cards(countPi(captured[loser]))}`,
+    gwangBak: `${loserName} ${RESULT_COPY.gwang} ${cards(kindCount(captured[loser], CARD_KIND.GWANG))}`,
+    meongTta: `${possessiveOf(winner, rival)} ${RESULT_COPY.yeol} ${cards(kindCount(captured[winner], CARD_KIND.YEOL))}`,
+    goBak: `${subjectOf(loser, rival)} ${goCount[loser]}${RESULT_COPY.goBakTail}`,
   };
   return result.baks.map((bak) => ({ bak, reason: reasons[bak] }));
 }

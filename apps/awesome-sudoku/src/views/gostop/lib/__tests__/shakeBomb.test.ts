@@ -2,11 +2,13 @@ import { ANNOUNCE_COPY } from '@views/gostop/config/copy';
 import { CHOICE_SOURCE, GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { STEP_KIND } from '@views/gostop/config/playback';
 import { REACTION } from '@views/gostop/config/rival';
+import { RIVAL_ID } from '@views/gostop/config/story';
 import { turnAction } from '@views/gostop/lib/ai';
 import { announce } from '@views/gostop/lib/announce';
 import { movesLeft } from '@views/gostop/lib/moves';
 import { transitionSteps } from '@views/gostop/lib/playback';
 import { rivalReaction } from '@views/gostop/lib/rival';
+import { rivalCopy } from '@views/gostop/lib/rivalCopy';
 import { winResult } from '@views/gostop/lib/score';
 import { gameReducer, INITIAL_STATE } from '@views/gostop/model/reducer/gameReducer';
 import type { GameAction, GameState, Side, Table } from '@views/gostop/model/types/gostop';
@@ -216,7 +218,7 @@ describe('폭탄패', () => {
     const after = gameReducer(before, action);
     const steps = transitionSteps(before, after, action);
     expect(steps[0]?.kind).toBe(STEP_KIND.REVEAL);
-    expect(announce(before, after, action)).toContain(ANNOUNCE_COPY.passed);
+    expect(announce(before, after, action, rivalCopy(RIVAL_ID.TIGER))).toContain(ANNOUNCE_COPY.passed);
   });
 
   it('손패가 없어도 폭탄패가 남았으면 고·스톱을 고를 수 있다', () => {

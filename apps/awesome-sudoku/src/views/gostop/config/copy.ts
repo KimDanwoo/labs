@@ -2,28 +2,23 @@ import { LEVEL } from '@views/gostop/config/ai';
 import { CARD_KIND } from '@views/gostop/config/cards';
 import { CHOICE_SOURCE, TURN_EVENT } from '@views/gostop/config/game';
 import { DAILY_BONUS, RELIEF_MONEY, RIVAL_MONEY, STAKES } from '@views/gostop/config/money';
-import { RIVAL_NAME } from '@views/gostop/config/rival';
+import { STAGES, STORY_RELIEF_POINTS } from '@views/gostop/config/story';
 import type { Level } from '@views/gostop/model/types/ai';
 import type { Bak, CardKind, ChoiceSource, TurnEvent } from '@views/gostop/model/types/gostop';
+import type { RungState } from '@views/gostop/model/types/storyView';
 import type { BakRisk, CardMark, GameStatus, JokboKey, Outcome, ScorePart } from '@views/gostop/model/types/view';
 
 const MAN = 10_000;
 const manWon = (amount: number): string => `${amount / MAN}만 원`;
-const RIVAL_SUBJECT = `${RIVAL_NAME}이`;
-const RIVAL_TOPIC = `${RIVAL_NAME}은`;
-const RIVAL_PURSE = `${RIVAL_NAME} 머니`;
-const RIVAL_TURN = `${RIVAL_NAME} 차례`;
 
 export const GOSTOP_COPY = {
   tableLabel: '맞고 판',
   floorLabel: '바닥 패',
   handLabel: '내 손패',
   capturedLabel: '내가 먹은 패',
-  rivalLabel: RIVAL_NAME,
   rivalHand: '장',
   cardUnit: '장',
   matchHint: '바닥과 짝',
-  rivalCapturedLabel: `${RIVAL_SUBJECT} 먹은 패`,
   deckLabel: '더미',
   deal: '패 돌리기',
   dealHint: '패를 돌리면 내가 먼저 내요',
@@ -39,15 +34,14 @@ export const GOSTOP_COPY = {
   points: '점',
   goUnit: '고',
   turnMe: '내가',
-  turnComputer: RIVAL_SUBJECT,
   ruleTitle: '맞고 규칙',
   ruleCaption: '같은 달끼리 짝을 맞춰 먼저 7점',
 } as const;
 
 export const STATUS_TEXT: Record<GameStatus, string> = {
   ready: '패를 돌려요',
+  rivalTurn: '상대 차례',
   myTurn: '내 차례예요',
-  rivalTurn: RIVAL_TURN,
   choosing: '패를 골라요',
   deciding: '고? 스톱?',
   over: '',
@@ -59,9 +53,8 @@ export const OUTCOME_TITLE: Record<Outcome, string> = {
   draw: '나가리',
 };
 
-export const RESULT_POINTS_LABEL: Record<Outcome, string> = {
+export const RESULT_POINTS_LABEL: Record<Exclude<Outcome, 'lose'>, string> = {
   win: '내 최종 점수',
-  lose: `${RIVAL_NAME} 최종 점수`,
   draw: '',
 };
 
@@ -104,7 +97,7 @@ export const BAK_LABEL: Record<Bak, string> = {
 
 export const GOSTOP_RULES = [
   '같은 달끼리 짝을 맞춰 가져와요. 패를 낸 뒤 더미에서 한 장을 뒤집어 한 번 더 맞춰요.',
-  '바닥에 같은 달이 2장 있으면 둘 중 먹을 패를 직접 골라요. 낸 패와 뒤집은 패에서 한 번씩, 한 차례에 두 번까지 고를 수 있어요.',
+  '바닥에 같은 달이 2장 있으면 둘 중 먹을 패를 직접 골라요. 둘이 똑같은 피면 묻지 않고 한 장을 가져와요. 낸 패와 뒤집은 패에서 한 번씩, 한 차례에 두 번까지 고를 수 있어요.',
   '광은 3장 3점(비광이 끼면 2점), 4장 4점, 5장 15점이에요.',
   '열끗·띠는 5장부터, 피는 10장부터 1점이고 한 장 늘 때마다 1점씩 더해요. 쌍피는 피 2장으로 세요.',
   '고도리는 5점, 홍단·청단·초단은 각각 3점이에요.',
@@ -116,9 +109,14 @@ export const GOSTOP_RULES = [
   '폭탄: 손에 같은 달 3장, 바닥에 나머지 1장이 있으면 그 달 패를 낼 때 세 장을 한꺼번에 내요. 4장을 모두 먹고 상대 피 1장을 뺏어요. 흔들기처럼 이기면 2배가 붙고, 폭탄패 2장을 받아요.',
   '폭탄패: 손패 대신 내는 차례예요. 내면 손패는 그대로 두고 더미만 1장 뒤집어요. 내 차례에 아무 때나 낼 수 있고, 손패가 없으면 폭탄패만 내요. 총통은 없어요.',
   '머니는 이 게임 안에서만 쓰는 게임머니예요. 진짜 돈이 아니고, 이 기기에만 저장되며 현금이나 상품으로 바꿀 수 없어요.',
-  `점당 판돈은 ${STAKES.map((stake) => stake.toLocaleString('ko-KR')).join('·')}원 중에서 골라요. 판이 진행 중일 때는 바꿀 수 없어요. 이긴 쪽이 점수 × 점당 판돈을 받는데, 진 쪽이 가진 만큼까지만 받아요.`,
+  '이긴 쪽이 점수 × 점당 판돈을 받는데, 진 쪽이 가진 만큼까지만 받아요.',
   `하루에 한 번, 그날 처음 들어오면 출석 보너스로 ${manWon(DAILY_BONUS)}을 받아요.`,
-  `머니가 0이 되면 올인이에요. 다음 판을 시작할 때 내 머니는 ${manWon(RELIEF_MONEY)}, ${RIVAL_PURSE}는 ${manWon(RIVAL_MONEY)}으로 다시 채워요.`,
+  `도장깨기: 상대 ${STAGES.length}명과 차례로 붙어요. 상대마다 실력과 점당 판돈이 정해져 있어요.`,
+  '상대 머니를 모두 따면 통과예요. 다음 판에서 다음 상대가 새 머니를 들고 앉아요.',
+  `내 머니가 0이 되면 올인이에요. 같은 상대와 다시 붙고, 다음 판을 시작할 때 그 상대 점당 판돈의 ${STORY_RELIEF_POINTS}점어치를 채워 드려요.`,
+  '마지막 상대까지 꺾으면 자유 대전이에요. 상대·실력·점당 판돈을 직접 골라요.',
+  `자유 대전의 점당 판돈은 ${STAKES.map((stake) => stake.toLocaleString('ko-KR')).join('·')}원 중에서 고르고, 판이 진행 중일 때는 바꿀 수 없어요.`,
+  `자유 대전에서 머니가 0이 되면 다음 판을 시작할 때 내 머니는 ${manWon(RELIEF_MONEY)}, 상대 머니는 ${manWon(RIVAL_MONEY)}으로 다시 채워요.`,
 ] as const;
 
 export const CUT_IN_COPY = {
@@ -133,7 +131,7 @@ export const CUT_IN_COPY = {
   } satisfies Record<TurnEvent, string>,
   go: '고!',
   stop: '스톱!',
-  who: { mine: '나', rival: RIVAL_NAME },
+  mine: '나',
 } as const;
 
 export const ANNOUNCE_COPY = {
@@ -151,7 +149,6 @@ export const ANNOUNCE_COPY = {
   go: '고를 불렀어요.',
   stop: '스톱했어요.',
   myTurn: '내 차례예요.',
-  rivalTurn: `${RIVAL_TURN}예요.`,
   deciding: '고 또는 스톱을 고르세요.',
   choosing: '바닥에 같은 달이 두 장 있어요. 먹을 패를 고르세요.',
 } as const;
@@ -170,7 +167,6 @@ export const BOARD_COPY = {
   score: '점수',
   goBonus: '고 횟수와 지금 스톱하면 받는 점수',
   risks: '박 위험',
-  computerName: RIVAL_NAME,
   mineLabel: '내 점수와 먹은 패',
 } as const;
 
@@ -204,9 +200,8 @@ export const LEVEL_LABEL: Record<Level, string> = {
   [LEVEL.EXPERT]: '최고',
 };
 
-export const LEVEL_HINT: Record<Level, string> = {
+export const LEVEL_HINT: Record<Exclude<Level, typeof LEVEL.NORMAL>, string> = {
   [LEVEL.EASY]: '가끔 엉뚱한 패를 내고, 고를 잘 안 불러요.',
-  [LEVEL.NORMAL]: `${RIVAL_NAME}의 평소 실력이에요.`,
   [LEVEL.HARD]: '내 족보를 끊고, 위험한 패는 안 버려요.',
   [LEVEL.EXPERT]: '남은 판을 미리 돌려 보고 고·스톱을 정해요.',
 };
@@ -271,9 +266,7 @@ export const RESULT_COPY = {
   times: '×',
   danJoin: '·',
   me: '내',
-  rival: RIVAL_NAME,
   meSubject: '내가',
-  rivalSubject: RIVAL_SUBJECT,
   pi: '피',
   gwang: '광',
   yeol: '열끗',
@@ -293,14 +286,12 @@ export const SHEET_COPY = {
   openCaptured: '먹은 패 크게 보기',
   title: '먹은 패',
   mine: '나',
-  rival: RIVAL_NAME,
   empty: '아직 없어요',
   jokbo: '족보 진행',
   close: '닫기',
 } as const;
 
 export const HAND_COPY = {
-  waiting: RIVAL_TURN,
   ready: '내 차례',
   passAction: '폭탄패 내기',
   passLeft: '남음',
@@ -313,7 +304,6 @@ export const SHAKE_COPY = {
   monthUnit: '월',
   monthJoin: '·',
   shook: '흔듦',
-  rivalPasses: `${RIVAL_NAME} 폭탄패`,
 } as const;
 
 export const GO_CHIP_COPY = {
@@ -330,29 +320,69 @@ export const MONEY_COPY = {
   stakePrefix: '점당',
   purse: '머니',
   myPurse: '내 머니',
-  rivalPurse: RIVAL_PURSE,
   me: '나',
-  rival: RIVAL_NAME,
   settleTitle: '머니 정산',
   noChange: '머니 변동 없음',
-  cappedGain: `${RIVAL_SUBJECT} 가진 만큼만 받았어요`,
   cappedLoss: '내가 가진 만큼만 냈어요',
   stopMoney: '스톱하면 받는 돈',
-  stopCapped: `${RIVAL_SUBJECT} 가진 만큼`,
   bestMoney: '최고 보유',
   biggestWin: '한 판 최대',
   allInStamp: '올인 승!',
-  allInLine: `${RIVAL_PURSE}를 모두 땄어요.`,
   brokeStamp: '빈털터리',
-  allInTitle: `올인 승! ${RIVAL_PURSE}를 모두 땄어요`,
-  allInNote: `${RIVAL_TOPIC} 다음 판에 ${manWon(RIVAL_MONEY)}을 다시 채워요.`,
   brokeTitle: '빈털터리가 됐어요',
   brokeNote: `다음 판에 ${manWon(RELIEF_MONEY)}을 다시 채워 드려요.`,
   gained: '원을 받았어요.',
   lost: '원을 잃었어요.',
   balance: '내 머니',
-  rivalBalance: RIVAL_PURSE,
 } as const;
+
+export const RIVAL_COPY = {
+  turn: '차례',
+  purse: '머니',
+  captured: '먹은 패',
+  finalPoints: '최종 점수',
+  passes: '폭탄패',
+  cappedGain: '가진 만큼만 받았어요',
+  stopCapped: '가진 만큼',
+  allInLine: '모두 땄어요',
+  refill: `다음 판에 ${manWon(RIVAL_MONEY)}을 다시 채워요.`,
+  possessive: '의',
+  normalHint: '평소 실력이에요.',
+  clear: '털었어요!',
+  rematch: '다시 붙어요.',
+  versus: '붙어요',
+  moodJoin: ', ',
+} as const;
+
+export const STORY_COPY = {
+  title: '도장깨기',
+  stageJoin: '/',
+  markOf: '명 중',
+  markNth: '번째 상대',
+  firstPrefix: '첫 상대는',
+  nextPrefix: '다음 상대는',
+  stakePrefix: '점당',
+  clearBadge: '통과!',
+  allCleared: `${STAGES.length}명을 모두 꺾었어요. 이제 자유 대전이에요.`,
+  reliefPrefix: '다음 판에',
+  reliefTail: '채워 드려요.',
+  nextRival: '다음 상대',
+  freePlay: '자유 대전',
+  level: '실력',
+  money: '남은 머니',
+  finishTitle: '모두 꺾었어요!',
+  finishNote: '상대·실력·점당 판돈을 직접 골라요.',
+} as const;
+
+export const RIVAL_PICK_COPY = {
+  title: '상대',
+} as const;
+
+export const RUNG_LABEL: Record<RungState, string> = {
+  passed: '통과',
+  current: '지금 상대',
+  locked: '아직 안 만남',
+};
 
 export const MONEY_HEADLINE: Record<Outcome, string> = {
   win: '받은 돈',

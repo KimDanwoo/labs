@@ -2,10 +2,10 @@ import { cappedNote, settlementLine } from '@views/gostop/lib/moneyView';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 
 export function SettlementFormula() {
-  const { settlement } = useGostopContext();
+  const { settlement, rivalCopy } = useGostopContext();
   if (!settlement) return null;
   const line = settlementLine(settlement);
-  const note = cappedNote(line, settlement.amount);
+  const note = cappedNote(line, settlement.amount, rivalCopy);
 
   return (
     <>
