@@ -43,7 +43,7 @@ export const GWANG_SEAL_SVG = {
 } as const;
 
 export const RIBBON_TAG =
-  'absolute -translate-x-1/2 -translate-y-1/2 rounded-[max(2px,3cqw)] px-[max(1px,1.5cqw)] py-[max(3px,4cqw)] text-[max(10px,14cqw)] leading-none font-bold tracking-[-0.04em] text-white shadow-[0_1px_2px_rgb(0_0_0/0.35)] ring-1 ring-white/85 [writing-mode:vertical-rl]';
+  'absolute -translate-x-1/2 -translate-y-1/2 rounded-[max(2px,3cqw)] px-[max(1px,1.5cqw)] py-[max(3px,4cqw)] text-[max(11px,14cqw)] leading-none font-bold tracking-[-0.04em] text-white shadow-[0_1px_2px_rgb(0_0_0/0.35)] ring-1 ring-white/85 [writing-mode:vertical-rl]';
 
 export const RIBBON_TAG_LOOK: Partial<Record<Ribbon, { text: string; tone: string }>> = {
   hong: { text: '홍단', tone: 'bg-hwatu-red' },

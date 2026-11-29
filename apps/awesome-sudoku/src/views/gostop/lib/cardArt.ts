@@ -42,8 +42,8 @@ function isMirroredArt(id: number): boolean {
 export const cardArtOf = (id: number): CardArt => ({ src: artSourceOf(id), isMirrored: isMirroredArt(id) });
 
 export const HWATU_ART_SOURCES: readonly string[] = [
-  ...new Set(CARDS.map((card) => artSourceOf(card.id))),
   HWATU_IMAGE.back,
+  ...new Set(CARDS.map((card) => artSourceOf(card.id))),
 ];
 
 export const monthTagCornerOf = (id: number): MarkCorner => MONTH_TAG_CORNER[id] ?? MONTH_TAG_CORNER_DEFAULT;
