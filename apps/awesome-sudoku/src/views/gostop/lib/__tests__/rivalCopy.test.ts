@@ -1,6 +1,11 @@
 import { LEVEL } from '@views/gostop/config/ai';
+import { GAME_ACTION, PHASE, SIDE } from '@views/gostop/config/game';
 import { RIVAL_ID } from '@views/gostop/config/story';
+import { announce } from '@views/gostop/lib/announce';
+import { purseLabelOf, purseNameOf } from '@views/gostop/lib/moneyView';
 import { levelHintOf, pointsLabelOf, rivalCopy, rivalCopyOf, statusTextOf } from '@views/gostop/lib/rivalCopy';
+import { INITIAL_STATE } from '@views/gostop/model/reducer/gameReducer';
+import type { GameState } from '@views/gostop/model/types/gostop';
 import { describe, expect, it } from 'vitest';
 
 describe('상대 이름 문구', () => {
@@ -45,5 +50,27 @@ describe('상대 이름 문구', () => {
     expect(pointsLabelOf('win', chick)).toBe('내 최종 점수');
     expect(levelHintOf(LEVEL.NORMAL, chick)).toBe('병아리 인턴의 평소 실력이에요.');
     expect(levelHintOf(LEVEL.EASY, chick)).toBe('가끔 엉뚱한 패를 내고, 고를 잘 안 불러요.');
+  });
+});
+
+describe('상대 이름이 들어가는 화면 문구', () => {
+  it('머니 이름표는 나와 지금 상대를 구분한다', () => {
+    const fox = rivalCopy(RIVAL_ID.FOX);
+    expect(purseNameOf(SIDE.ME, fox)).toBe('나');
+    expect(purseNameOf(SIDE.COMPUTER, fox)).toBe('여우 QA');
+    expect(purseLabelOf(SIDE.ME, fox)).toBe('내 머니');
+    expect(purseLabelOf(SIDE.COMPUTER, fox)).toBe('여우 QA 머니');
+  });
+
+  it('스크린리더 안내는 지금 상대 이름과 조사로 읽는다', () => {
+    const deciding: GameState = { ...INITIAL_STATE, phase: PHASE.DECIDE, turn: SIDE.COMPUTER };
+    const went: GameState = { ...deciding, phase: PHASE.PLAY, goCount: { [SIDE.ME]: 0, [SIDE.COMPUTER]: 1 } };
+    const action = { type: GAME_ACTION.GO, side: SIDE.COMPUTER } as const;
+    expect(announce(deciding, went, action, rivalCopy(RIVAL_ID.RACCOON))).toBe(
+      '너구리 기획자가 1고 고를 불렀어요. 너구리 기획자 차례예요.',
+    );
+    expect(announce(deciding, went, action, rivalCopy(RIVAL_ID.BEAR))).toBe(
+      '곰 CTO가 1고 고를 불렀어요. 곰 CTO 차례예요.',
+    );
   });
 });
