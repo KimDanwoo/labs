@@ -15,6 +15,7 @@ export const GAME_ACTION = {
   DEAL: 'deal',
   PLAY: 'play',
   CHOOSE: 'choose',
+  PASS: 'pass',
   GO: 'go',
   STOP: 'stop',
   RESET: 'reset',
@@ -31,6 +32,8 @@ export const TURN_EVENT = {
   TTADAK: 'ttadak',
   COLLECT: 'collect',
   SWEEP: 'sweep',
+  SHAKE: 'shake',
+  BOMB: 'bomb',
 } as const;
 
 export const STEALING_EVENTS: ReadonlySet<string> = new Set([
@@ -38,7 +41,13 @@ export const STEALING_EVENTS: ReadonlySet<string> = new Set([
   TURN_EVENT.TTADAK,
   TURN_EVENT.COLLECT,
   TURN_EVENT.SWEEP,
+  TURN_EVENT.BOMB,
 ]);
+
+export const DOUBLING_EVENTS: ReadonlySet<string> = new Set([TURN_EVENT.SHAKE, TURN_EVENT.BOMB]);
+
+export const SHAKE_HAND_COUNT = 3;
+export const BOMB_PASSES = 2;
 
 export const HAND_SIZE = 10;
 export const FLOOR_SIZE = 8;

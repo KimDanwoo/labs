@@ -1,6 +1,7 @@
 import { DECK_SIZE } from '@views/gostop/config/cards';
 import { PHASE, SIDE } from '@views/gostop/config/game';
 import { isSameMonth } from '@views/gostop/lib/cards';
+import { passViewOf } from '@views/gostop/lib/passes';
 import { bakRisks } from '@views/gostop/lib/risk';
 import { scoreOf } from '@views/gostop/lib/score';
 import { choiceStage, type TableStage } from '@views/gostop/lib/stage';
@@ -35,6 +36,9 @@ export interface BoardView {
   captured: Record<Side, readonly number[]>;
   scores: Record<Side, ScoreBreakdown>;
   goCount: Record<Side, number>;
+  shakes: Record<Side, readonly number[]>;
+  passes: Record<Side, number>;
+  spendingPass: Side | null;
   risks: readonly BakRisk[];
   matchable: ReadonlySet<number>;
   result: GameResult | null;
@@ -44,7 +48,10 @@ export interface BoardView {
 const ACTIVE_PHASES: ReadonlySet<Phase> = new Set([PHASE.PLAY, PHASE.CHOOSE, PHASE.DECIDE]);
 
 type TurnView = Pick<BoardView, 'phase' | 'turn' | 'activeSide' | 'isPlaying' | 'isMyTurn' | 'isDeciding' | 'result'>;
-type TableView = Omit<BoardView, keyof TurnView | 'held' | 'revealed' | 'choice' | 'gathering' | 'goCount' | 'preview'>;
+type TableView = Pick<
+  BoardView,
+  'myHand' | 'rivalHandCount' | 'floor' | 'deckCount' | 'captured' | 'scores' | 'risks' | 'matchable'
+>;
 
 function turnView(game: GameState, step: PlaybackStep | null): TurnView {
   const isPlaying = step !== null;
@@ -96,6 +103,8 @@ export function boardView(game: GameState, step: PlaybackStep | null): BoardView
     choice: step ? null : myChoiceOf(game),
     gathering: new Set(step?.gathering ?? []),
     goCount: game.goCount,
+    shakes: game.shakes,
+    ...passViewOf(game, step),
     preview: stopPreviewOf(game, table),
   };
 }

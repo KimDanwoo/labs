@@ -1,7 +1,7 @@
 import { CARD_KIND } from '@views/gostop/config/cards';
-import { CHOICE_SOURCE, STEALING_EVENTS, TURN_EVENT } from '@views/gostop/config/game';
-import { bestCard, cardOf, isSameMonth, rivalOf, without } from '@views/gostop/lib/cards';
-import type { FloorChoice, Side, Table, TurnEvent, TurnReport } from '@views/gostop/model/types/gostop';
+import { CHOICE_SOURCE, SHAKE_HAND_COUNT, STEALING_EVENTS, TURN_EVENT } from '@views/gostop/config/game';
+import { bestCard, cardOf, isSameMonth, monthOf, rivalOf, without } from '@views/gostop/lib/cards';
+import type { FloorChoice, Lead, Side, Table, TurnEvent, TurnReport } from '@views/gostop/model/types/gostop';
 
 interface MatchStep {
   floor: readonly number[];
@@ -40,17 +40,44 @@ function matchWithSameMonthFlip(floor: readonly number[], card: number, flipped:
   return { floor: without(floor, same), taken: [card, flipped, ...same], events: [event] };
 }
 
+export const PASS_LEAD: Lead = { cards: [], shown: [], event: null };
+
+export const plainLead = (card: number): Lead => ({ cards: [card], shown: [], event: null });
+
+export function leadOf(table: Table, side: Side, card: number, shaken: readonly number[]): Lead {
+  const held = table.hands[side].filter((id) => isSameMonth(id, card));
+  const onFloor = sameMonthOn(table.floor, card).length;
+  const hasSet = held.length >= SHAKE_HAND_COUNT;
+  const isBomb = hasSet && onFloor === 1;
+  if (isBomb) return { cards: [card, ...without(held, [card])], shown: held, event: TURN_EVENT.BOMB };
+  const isShake = hasSet && onFloor === 0 && !shaken.includes(monthOf(card));
+  if (isShake) return { cards: [card], shown: held, event: TURN_EVENT.SHAKE };
+  return plainLead(card);
+}
+
+function matchLead(floor: readonly number[], cards: readonly number[], picks: readonly number[]): MatchStep {
+  const [card, ...rest] = cards;
+  if (card === undefined) return { floor, taken: [], events: [] };
+  if (rest.length === 0) return matchOnFloor(floor, card, picks);
+  const same = sameMonthOn(floor, card);
+  return { floor: without(floor, same), taken: [...cards, ...same], events: [] };
+}
+
+const singleCardOf = (cards: readonly number[]): number | null => (cards.length === 1 ? (cards[0] ?? null) : null);
+
 interface TurnInput {
   floor: readonly number[];
-  card: number;
+  cards: readonly number[];
   flipped: number | null;
   picks: readonly number[];
 }
 
-function matchTurn({ floor, card, flipped, picks }: TurnInput): MatchStep {
-  if (flipped === null) return matchOnFloor(floor, card, picks);
-  if (isSameMonth(card, flipped)) return matchWithSameMonthFlip(floor, card, flipped);
-  const first = matchOnFloor(floor, card, picks);
+function matchTurn({ floor, cards, flipped, picks }: TurnInput): MatchStep {
+  const first = matchLead(floor, cards, picks);
+  if (flipped === null) return first;
+  const single = singleCardOf(cards);
+  const isSameMonthFlip = single !== null && isSameMonth(single, flipped);
+  if (isSameMonthFlip) return matchWithSameMonthFlip(floor, single, flipped);
   const second = matchOnFloor(first.floor, flipped, picks);
   return {
     floor: second.floor,
@@ -72,33 +99,39 @@ function openChoice(floor: readonly number[], card: number, picks: readonly numb
   return isOpen ? same : null;
 }
 
-export function nextChoice(table: Table, card: number, picks: readonly number[]): FloorChoice | null {
+export function nextChoice(table: Table, cards: readonly number[], picks: readonly number[]): FloorChoice | null {
   const flipped = table.deck[0] ?? null;
-  const isSameMonthFlip = flipped !== null && isSameMonth(card, flipped);
+  const single = singleCardOf(cards);
+  const isSameMonthFlip = single !== null && flipped !== null && isSameMonth(single, flipped);
   if (isSameMonthFlip) return null;
-  const playedOptions = openChoice(table.floor, card, picks);
-  if (playedOptions) return { source: CHOICE_SOURCE.PLAYED, card, options: playedOptions };
+  const playedOptions = single === null ? null : openChoice(table.floor, single, picks);
+  const hasPlayedChoice = single !== null && playedOptions !== null;
+  if (hasPlayedChoice) return { source: CHOICE_SOURCE.PLAYED, card: single, options: playedOptions };
   if (flipped === null) return null;
-  const flippedOptions = openChoice(matchOnFloor(table.floor, card, picks).floor, flipped, picks);
+  const flippedOptions = openChoice(matchLead(table.floor, cards, picks).floor, flipped, picks);
   return flippedOptions ? { source: CHOICE_SOURCE.FLIPPED, card: flipped, options: flippedOptions } : null;
 }
 
-export function bestPicks(table: Table, card: number, picks: readonly number[] = []): readonly number[] {
-  const choice = nextChoice(table, card, picks);
-  return choice ? bestPicks(table, card, [...picks, bestCard(choice.options)]) : picks;
+export function bestPicks(table: Table, cards: readonly number[], picks: readonly number[] = []): readonly number[] {
+  const choice = nextChoice(table, cards, picks);
+  return choice ? bestPicks(table, cards, [...picks, bestCard(choice.options)]) : picks;
 }
 
-export function resolveTurn(table: Table, side: Side, card: number, picks: readonly number[] = []): TurnOutcome {
+function turnEvents(lead: Lead, step: MatchStep, deckLeft: number): TurnEvent[] {
+  const isSweep = step.floor.length === 0 && step.taken.length > 0 && deckLeft > 0;
+  return [...(lead.event ? [lead.event] : []), ...step.events, ...(isSweep ? [TURN_EVENT.SWEEP] : [])];
+}
+
+export function resolveTurn(table: Table, side: Side, lead: Lead, picks: readonly number[] = []): TurnOutcome {
   const [flipped = null, ...deck] = table.deck;
-  const step = matchTurn({ floor: table.floor, card, flipped, picks });
-  const isSweep = step.floor.length === 0 && step.taken.length > 0 && deck.length > 0;
-  const events = isSweep ? [...step.events, TURN_EVENT.SWEEP] : step.events;
+  const step = matchTurn({ floor: table.floor, cards: lead.cards, flipped, picks });
+  const events = turnEvents(lead, step, deck.length);
   const rival = rivalOf(side);
   const stolen = stealPi(table.captured[rival], events.filter((event) => STEALING_EVENTS.has(event)).length);
 
   return {
     table: {
-      hands: { ...table.hands, [side]: without(table.hands[side], [card]) },
+      hands: { ...table.hands, [side]: without(table.hands[side], lead.cards) },
       floor: step.floor,
       deck,
       captured: {
@@ -107,6 +140,6 @@ export function resolveTurn(table: Table, side: Side, card: number, picks: reado
         [rival]: without(table.captured[rival], stolen),
       },
     },
-    report: { side, played: card, flipped, taken: step.taken, stolen, events },
+    report: { side, played: lead.cards, shown: lead.shown, flipped, taken: step.taken, stolen, events },
   };
 }

@@ -1,5 +1,5 @@
 import { ANNOUNCE_COPY, EVENT_LABEL, GOSTOP_COPY, OUTCOME_TITLE } from '@views/gostop/config/copy';
-import { GAME_ACTION, PHASE, SIDE } from '@views/gostop/config/game';
+import { BOMB_PASSES, GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { cardLabel, outcomeOf } from '@views/gostop/lib/view';
 import type { GameAction, GameResult, GameState, Side, TurnReport } from '@views/gostop/model/types/gostop';
 
@@ -25,18 +25,36 @@ function stolenLine(report: TurnReport): string {
   return `${label} ${count}${GOSTOP_COPY.cardUnit}.`;
 }
 
+function playedLine(report: TurnReport): string {
+  const who = whoOf(report.side);
+  if (report.played.length === 0) return `${who} ${ANNOUNCE_COPY.passed}`;
+  return `${who} ${report.played.map(cardLabel).join(', ')} ${ANNOUNCE_COPY.played}`;
+}
+
+function shownLine(report: TurnReport): string {
+  const isShake = report.events.includes(TURN_EVENT.SHAKE);
+  return isShake ? `${report.shown.map(cardLabel).join(', ')} ${ANNOUNCE_COPY.shown}` : '';
+}
+
+function bombLine(report: TurnReport): string {
+  const isBomb = report.events.includes(TURN_EVENT.BOMB);
+  return isBomb ? `${ANNOUNCE_COPY.passName} ${BOMB_PASSES}${GOSTOP_COPY.cardUnit} ${ANNOUNCE_COPY.passGained}` : '';
+}
+
 function turnLine(report: TurnReport): string {
   const parts = [
-    `${whoOf(report.side)} ${cardLabel(report.played)} ${ANNOUNCE_COPY.played}`,
+    playedLine(report),
+    shownLine(report),
     report.flipped === null ? '' : `${cardLabel(report.flipped)} ${ANNOUNCE_COPY.flipped}`,
     report.taken.length > 0 ? `${report.taken.length}${ANNOUNCE_COPY.taken}` : ANNOUNCE_COPY.placed,
     report.events.map((event) => `${EVENT_LABEL[event]}!`).join(' '),
     stolenLine(report),
+    bombLine(report),
   ];
   return parts.filter(Boolean).join(' ');
 }
 
-const TURN_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.PLAY, GAME_ACTION.CHOOSE]);
+const TURN_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.PLAY, GAME_ACTION.CHOOSE, GAME_ACTION.PASS]);
 
 const joinLines = (...lines: string[]): string => lines.filter(Boolean).join(' ');
 

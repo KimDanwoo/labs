@@ -3,6 +3,7 @@ import { GOSTOP_COPY } from '@views/gostop/config/copy';
 import { FLIGHT_ORIGIN } from '@views/gostop/config/playback';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import { CardBack } from '@views/gostop/ui/CardBack';
+import { RivalPasses } from '@views/gostop/ui/RivalPasses';
 
 export function RivalBacks() {
   const { rivalHandCount } = useGostopContext();
@@ -22,6 +23,7 @@ export function RivalBacks() {
           <span className="sr-only">{GOSTOP_COPY.rivalHand}</span>
         </span>
       )}
+      <RivalPasses />
     </span>
   );
 }

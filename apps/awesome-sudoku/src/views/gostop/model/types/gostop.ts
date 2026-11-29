@@ -36,7 +36,8 @@ export interface Table {
 
 export interface TurnReport {
   side: Side;
-  played: number;
+  played: readonly number[];
+  shown: readonly number[];
   flipped: number | null;
   taken: readonly number[];
   stolen: readonly number[];
@@ -49,8 +50,14 @@ export interface FloorChoice {
   options: readonly number[];
 }
 
+export interface Lead {
+  cards: readonly number[];
+  shown: readonly number[];
+  event: TurnEvent | null;
+}
+
 export interface PendingPlay {
-  card: number;
+  lead: Lead;
   picks: readonly number[];
   choice: FloorChoice;
 }
@@ -70,6 +77,7 @@ export interface GameResult {
   base: number;
   goCount: number;
   baks: readonly Bak[];
+  shakes: number;
   points: number;
 }
 
@@ -79,15 +87,20 @@ export interface GameState {
   turn: Side;
   goCount: Record<Side, number>;
   goScore: Record<Side, number>;
+  shakes: Record<Side, readonly number[]>;
+  passes: Record<Side, number>;
   lastTurn: TurnReport | null;
   pending: PendingPlay | null;
   result: GameResult | null;
 }
 
+export type TurnAction = Extract<GameAction, { type: typeof GAME_ACTION.PLAY | typeof GAME_ACTION.PASS }>;
+
 export type GameAction =
   | { type: typeof GAME_ACTION.DEAL; deck: readonly number[] }
   | { type: typeof GAME_ACTION.PLAY; side: Side; card: number; picks?: readonly number[] }
   | { type: typeof GAME_ACTION.CHOOSE; side: Side; pick: number }
+  | { type: typeof GAME_ACTION.PASS; side: Side; picks?: readonly number[] }
   | { type: typeof GAME_ACTION.GO; side: Side }
   | { type: typeof GAME_ACTION.STOP; side: Side }
   | { type: typeof GAME_ACTION.RESET };

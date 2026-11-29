@@ -1,10 +1,11 @@
 import type { RandomInt } from '@shared/lib/random';
 import { CARD_KIND, CARDS, RIBBON } from '@views/gostop/config/cards';
 import { CHOICE_SOURCE, GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
-import { chooseCard, shouldGo } from '@views/gostop/lib/ai';
+import { shouldGo, turnAction } from '@views/gostop/lib/ai';
 import { dealTable, hasFullMonth, shuffleDealableDeck } from '@views/gostop/lib/deck';
+import { movesLeft } from '@views/gostop/lib/moves';
 import { countPi, goPoints, scoreOf } from '@views/gostop/lib/score';
-import { bestPicks, nextChoice, resolveTurn } from '@views/gostop/lib/turn';
+import { bestPicks, nextChoice, plainLead, resolveTurn } from '@views/gostop/lib/turn';
 import { gameReducer, INITIAL_STATE } from '@views/gostop/model/reducer/gameReducer';
 import type { GameState, Table } from '@views/gostop/model/types/gostop';
 import { describe, expect, it } from 'vitest';
@@ -103,7 +104,11 @@ describe('점수', () => {
 
 describe('한 차례 처리', () => {
   it('빈 바닥에 낸 패를 같은 달 뒤집은 패로 바로 먹으면 쪽이고 상대 피를 1장(홑피 먼저) 가져온다', () => {
-    const { table, report } = resolveTurn(tableOf({ me: [2], deck: [3], rivalCaptured: [41, 6] }), SIDE.ME, 2);
+    const { table, report } = resolveTurn(
+      tableOf({ me: [2], deck: [3], rivalCaptured: [41, 6] }),
+      SIDE.ME,
+      plainLead(2),
+    );
     expect(report.events).toEqual([TURN_EVENT.JJOK]);
     expect(report.taken).toEqual([2, 3]);
     expect(report.stolen).toEqual([6]);
@@ -111,14 +116,18 @@ describe('한 차례 처리', () => {
   });
 
   it('바닥 1장과 짝을 맞췄는데 뒤집은 패도 같은 달이면 뻑이라 세 장이 바닥에 남는다', () => {
-    const { table, report } = resolveTurn(tableOf({ me: [2], floor: [0], deck: [3] }), SIDE.ME, 2);
+    const { table, report } = resolveTurn(tableOf({ me: [2], floor: [0], deck: [3] }), SIDE.ME, plainLead(2));
     expect(report.events).toEqual([TURN_EVENT.PPUK]);
     expect(table.floor).toEqual([0, 2, 3]);
     expect(table.captured.me).toEqual([]);
   });
 
   it('바닥 2장에 내고 뒤집은 패도 같은 달이면 따닥으로 4장을 먹는다', () => {
-    const { report } = resolveTurn(tableOf({ me: [2], floor: [0, 1], deck: [3], rivalCaptured: [6] }), SIDE.ME, 2);
+    const { report } = resolveTurn(
+      tableOf({ me: [2], floor: [0, 1], deck: [3], rivalCaptured: [6] }),
+      SIDE.ME,
+      plainLead(2),
+    );
     expect(report.events).toEqual([TURN_EVENT.TTADAK]);
     expect([...report.taken].sort((a, b) => a - b)).toEqual([0, 1, 2, 3]);
     expect(report.stolen).toEqual([6]);
@@ -128,7 +137,7 @@ describe('한 차례 처리', () => {
     const { table, report } = resolveTurn(
       tableOf({ me: [3], floor: [0, 1, 2, 4], deck: [20, 21], rivalCaptured: [6] }),
       SIDE.ME,
-      3,
+      plainLead(3),
     );
     expect(report.events).toEqual([TURN_EVENT.COLLECT]);
     expect(table.floor).toEqual([4, 20]);
@@ -136,16 +145,24 @@ describe('한 차례 처리', () => {
   });
 
   it('같은 달이 바닥에 2장이면 값이 큰 패를 골라 먹는다', () => {
-    const { table, report } = resolveTurn(tableOf({ me: [3], floor: [1, 2], deck: [20, 21] }), SIDE.ME, 3);
+    const { table, report } = resolveTurn(tableOf({ me: [3], floor: [1, 2], deck: [20, 21] }), SIDE.ME, plainLead(3));
     expect(report.taken).toEqual([3, 1]);
     expect(table.floor).toEqual([2, 20]);
   });
 
   it('바닥을 다 쓸어 가면 싹쓸이로 피를 1장 받고, 마지막 차례에서는 싹쓸이를 세지 않는다', () => {
-    const swept = resolveTurn(tableOf({ me: [2], floor: [0, 20], deck: [21, 30], rivalCaptured: [6] }), SIDE.ME, 2);
+    const swept = resolveTurn(
+      tableOf({ me: [2], floor: [0, 20], deck: [21, 30], rivalCaptured: [6] }),
+      SIDE.ME,
+      plainLead(2),
+    );
     expect(swept.report.events).toEqual([TURN_EVENT.SWEEP]);
     expect(swept.table.floor).toEqual([]);
-    const lastTurn = resolveTurn(tableOf({ me: [2], floor: [0, 20], deck: [21], rivalCaptured: [6] }), SIDE.ME, 2);
+    const lastTurn = resolveTurn(
+      tableOf({ me: [2], floor: [0, 20], deck: [21], rivalCaptured: [6] }),
+      SIDE.ME,
+      plainLead(2),
+    );
     expect(lastTurn.report.events).toEqual([]);
   });
 });
@@ -182,17 +199,17 @@ describe('바닥 2장 중 고르기', () => {
 
   it('낸 패와 뒤집은 패 둘 다 2장이면 차례로 두 번 고른다', () => {
     const table = tableOf({ me: [3], computer: [31], floor: [1, 2, 5, 6], deck: [7, 21] });
-    const first = nextChoice(table, 3, []);
+    const first = nextChoice(table, [3], []);
     expect(first?.source).toBe(CHOICE_SOURCE.PLAYED);
-    const second = nextChoice(table, 3, [2]);
+    const second = nextChoice(table, [3], [2]);
     expect(second).toEqual({ source: CHOICE_SOURCE.FLIPPED, card: 7, options: [5, 6] });
-    expect(nextChoice(table, 3, [2, 6])).toBeNull();
-    expect(resolveTurn(table, SIDE.ME, 3, [2, 6]).report.taken).toEqual([3, 2, 7, 6]);
+    expect(nextChoice(table, [3], [2, 6])).toBeNull();
+    expect(resolveTurn(table, SIDE.ME, plainLead(3), [2, 6]).report.taken).toEqual([3, 2, 7, 6]);
   });
 
   it('뒤집은 패가 낸 패와 같은 달이면 따닥이라 고르지 않는다', () => {
     const table = tableOf({ me: [3], floor: [1, 2], deck: [0, 21] });
-    expect(nextChoice(table, 3, [])).toBeNull();
+    expect(nextChoice(table, [3], [])).toBeNull();
   });
 
   it('고르는 중에는 다른 패를 내거나 바닥에 없는 패를 고를 수 없다', () => {
@@ -204,7 +221,7 @@ describe('바닥 2장 중 고르기', () => {
 
   it('컴퓨터는 값이 큰 패를 미리 골라 한 번에 낸다', () => {
     const table = tableOf({ me: [30], computer: [3], floor: [1, 2], deck: [20, 21] });
-    expect(bestPicks(table, 3)).toEqual([1]);
+    expect(bestPicks(table, [3])).toEqual([1]);
   });
 });
 
@@ -223,7 +240,7 @@ describe('고·스톱 흐름', () => {
     expect(deciding.phase).toBe(PHASE.DECIDE);
     const over = gameReducer(deciding, { type: GAME_ACTION.STOP, side: SIDE.ME });
     expect(over.phase).toBe(PHASE.OVER);
-    expect(over.result).toMatchObject({ winner: SIDE.ME, base: 9, baks: ['gwangBak'], points: 18 });
+    expect(over.result).toMatchObject({ winner: SIDE.ME, base: 9, baks: ['gwangBak'], shakes: 0, points: 18 });
   });
 
   it('고를 하면 상대 차례로 넘어가고, 점수가 더 올라야 다시 고를 고를 수 있다', () => {
@@ -253,7 +270,7 @@ describe('고·스톱 흐름', () => {
     };
     const deciding = gameReducer(state, { type: GAME_ACTION.PLAY, side: SIDE.ME, card: 30 });
     const over = gameReducer(deciding, { type: GAME_ACTION.STOP, side: SIDE.ME });
-    expect(over.result).toMatchObject({ baks: ['goBak'], points: 18 });
+    expect(over.result).toMatchObject({ baks: ['goBak'], shakes: 0, points: 18 });
   });
 
   it('남은 패가 없으면 고를 고르지 않고 바로 스톱한다', () => {
@@ -288,8 +305,8 @@ describe('컴퓨터끼리 끝까지 두기', () => {
         state = gameReducer(state, { type: shouldGo(state, side) ? GAME_ACTION.GO : GAME_ACTION.STOP, side });
         continue;
       }
-      const card = chooseCard(state.table, side, random);
-      state = gameReducer(state, { type: GAME_ACTION.PLAY, side, card, picks: bestPicks(state.table, card) });
+      state = gameReducer(state, turnAction(state, side, random));
+      expect(state.table.deck).toHaveLength(movesLeft(state, SIDE.ME) + movesLeft(state, SIDE.COMPUTER));
       expect(new Set(allCards(state.table)).size).toBe(48);
       expect(allCards(state.table)).toHaveLength(48);
     }

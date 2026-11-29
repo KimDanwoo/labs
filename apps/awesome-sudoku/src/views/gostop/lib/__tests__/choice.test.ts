@@ -3,14 +3,14 @@ import { DECK_SIZE } from '@views/gostop/config/cards';
 import { ANNOUNCE_COPY } from '@views/gostop/config/copy';
 import { CHOICE_SOURCE, GAME_ACTION, PHASE, SIDE } from '@views/gostop/config/game';
 import { MOTION, PLAYBACK_ACTION, STEP_KIND } from '@views/gostop/config/playback';
-import { chooseCard, shouldGo } from '@views/gostop/lib/ai';
+import { shouldGo, turnAction } from '@views/gostop/lib/ai';
 import { boardView } from '@views/gostop/lib/board';
 import { choiceKindLabel, choicePickLabel, choicePoseStyle, choiceRoleOf } from '@views/gostop/lib/choice';
 import { shuffleDealableDeck } from '@views/gostop/lib/deck';
 import { moveChoiceFocus } from '@views/gostop/lib/focus';
 import { collapseSteps, turnSteps } from '@views/gostop/lib/playback';
 import { choiceStage, type TableStage } from '@views/gostop/lib/stage';
-import { bestPicks, resolveTurn } from '@views/gostop/lib/turn';
+import { plainLead, resolveTurn } from '@views/gostop/lib/turn';
 import { INITIAL_PLAYBACK, isPlaybackRunning, playbackReducer } from '@views/gostop/model/reducer/playbackReducer';
 import type { GameAction, GameState } from '@views/gostop/model/types/gostop';
 import type { Motion, PlaybackState, PlaybackStep, StepKind } from '@views/gostop/model/types/playback';
@@ -168,7 +168,7 @@ describe('선택 재생 단계', () => {
     const shown = [...first.steps, ...second.steps, ...resolved.steps].filter(
       (item) => item.kind !== STEP_KIND.LIFT && item.kind !== STEP_KIND.ASK,
     );
-    const { report, table } = resolveTurn(ready.game.table, SIDE.ME, 8, [9, 14]);
+    const { report, table } = resolveTurn(ready.game.table, SIDE.ME, plainLead(8), [9, 14]);
     expect(kindsOf(shown)).toEqual(kindsOf(turnSteps(ready.game.table, report, table)));
     expect(kindsOf(shown).filter((kind) => kind === STEP_KIND.PLAY)).toHaveLength(1);
     expect(kindsOf(shown).filter((kind) => kind === STEP_KIND.REVEAL)).toHaveLength(1);
@@ -233,9 +233,8 @@ function nextMove(game: GameState, random: RandomInt): GameAction {
   const pick = game.pending?.choice.options.at(-1);
   if (pick !== undefined) return { type: GAME_ACTION.CHOOSE, side, pick };
   if (game.phase === PHASE.DECIDE) return { type: shouldGo(game, side) ? GAME_ACTION.GO : GAME_ACTION.STOP, side };
-  const card = chooseCard(game.table, side, random);
-  const picks = side === SIDE.COMPUTER ? bestPicks(game.table, card) : [];
-  return { type: GAME_ACTION.PLAY, side, card, picks };
+  const action = turnAction(game, side, random);
+  return side === SIDE.COMPUTER ? action : { ...action, picks: [] };
 }
 
 const SEEDS = Array.from({ length: 40 }, (_, index) => index * 7919 + 5);

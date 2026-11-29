@@ -9,6 +9,7 @@ import { RivalAvatar } from '@views/gostop/ui/RivalAvatar';
 import { RivalBacks } from '@views/gostop/ui/RivalBacks';
 import { RivalBubble } from '@views/gostop/ui/RivalBubble';
 import { RivalProfile } from '@views/gostop/ui/RivalProfile';
+import { RivalShown } from '@views/gostop/ui/RivalShown';
 import { SideScore } from '@views/gostop/ui/SideScore';
 
 export function GostopRival() {
@@ -31,6 +32,7 @@ export function GostopRival() {
           <RivalBacks />
         </div>
         <RivalBubble />
+        <RivalShown />
       </div>
       <div className="flex justify-end [grid-area:score] lg:self-start">
         <SideScore side={SIDE.COMPUTER} />

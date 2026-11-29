@@ -23,7 +23,7 @@ describe('점수 낸 내역', () => {
 });
 
 describe('박 이유', () => {
-  const result: GameResult = { winner: SIDE.ME, base: 9, goCount: 0, baks: ['piBak', 'goBak'], points: 36 };
+  const result: GameResult = { winner: SIDE.ME, base: 9, goCount: 0, baks: ['piBak', 'goBak'], shakes: 0, points: 36 };
   const captured = { [SIDE.ME]: PI_ELEVEN, [SIDE.COMPUTER]: [23, 26, 27, 47] };
 
   it('박마다 진 쪽의 패 수로 이유를 붙인다', () => {

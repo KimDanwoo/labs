@@ -7,6 +7,17 @@ export function focusNeighborCard(button: HTMLButtonElement): void {
   neighbor?.querySelector<HTMLButtonElement>('button')?.focus();
 }
 
+const DIALOG_SELECTOR = '[role="dialog"], dialog';
+
+export function focusHandStart(list: HTMLUListElement | null): void {
+  const active = document.activeElement;
+  const hasFocusInside = list?.contains(active) ?? false;
+  if (hasFocusInside) return;
+  const isInDialog = Boolean(active?.closest(DIALOG_SELECTOR));
+  if (isInDialog) return;
+  list?.querySelector('button')?.focus();
+}
+
 export const isKeyboardClick = (event: Pick<MouseEvent, 'detail'>): boolean => event.detail === KEYBOARD_CLICK_DETAIL;
 
 export function shouldFocusHand(isPending: boolean, isSettled: boolean, handSize: number): boolean {
@@ -27,4 +38,20 @@ export function moveChoiceFocus(
   if (!other) return;
   event.preventDefault();
   other.focus();
+}
+
+const HAND_MOVE_OFFSET: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
+
+export function moveHandFocus(
+  event: Pick<KeyboardEvent, 'key' | 'preventDefault'> & { currentTarget: HTMLElement },
+): void {
+  const offset = HAND_MOVE_OFFSET[event.key];
+  if (offset === undefined) return;
+  const buttons = Array.from(event.currentTarget.closest('ul')?.querySelectorAll<HTMLButtonElement>('button') ?? []);
+  const current = buttons.findIndex((button) => button === event.currentTarget);
+  const target = buttons[current + offset];
+  const canMove = current >= 0 && target !== undefined;
+  if (!canMove) return;
+  event.preventDefault();
+  target.focus();
 }

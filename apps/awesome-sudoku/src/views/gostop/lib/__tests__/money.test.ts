@@ -19,6 +19,7 @@ const win = (winner: GameResult['winner'], points: number): GameResult => ({
   base: points,
   goCount: 0,
   baks: [],
+  shakes: 0,
   points,
 });
 
@@ -156,7 +157,7 @@ describe('금액 상한', () => {
     money: { [SIDE.ME]: MONEY_LIMIT - 50, [SIDE.COMPUTER]: RIVAL_MONEY },
     bestMoney: MONEY_LIMIT - 50,
   };
-  const win = { winner: SIDE.ME, base: 10, goCount: 0, baks: [], points: 10 } as const;
+  const win = { winner: SIDE.ME, base: 10, goCount: 0, baks: [], shakes: 0, points: 10 } as const;
 
   it('상한 근처에서 이겨도 상한에서 멈추고 저장값이 그대로 읽힌다', () => {
     const settled = settleGame(capWallet, 'g-cap', win);

@@ -14,6 +14,8 @@ export type SoundName =
   | 'capture'
   | 'steal'
   | 'cutIn'
+  | 'shake'
+  | 'bomb'
   | 'go'
   | 'stop'
   | 'win'
@@ -30,6 +32,11 @@ export interface CutIn {
   power: number;
 }
 
+export interface ShownLead {
+  side: Side;
+  cards: readonly number[];
+}
+
 export interface PlaybackStep {
   kind: StepKind;
   side: Side | null;
@@ -39,6 +46,7 @@ export interface PlaybackStep {
   gathering: readonly number[];
   sound: SoundName | null;
   cutIn: CutIn | null;
+  shown?: ShownLead;
   durationMs: number;
 }
 

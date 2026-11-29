@@ -45,6 +45,11 @@ export const CAPTURED_SLOT: Record<Side, string> = {
   [SIDE.COMPUTER]: 'basis-[22px] lg:basis-7',
 };
 
+export const GO_STOP_DETAIL: Record<Side, string> = {
+  [SIDE.ME]: 'inline-flex items-center gap-1',
+  [SIDE.COMPUTER]: 'inline-flex items-center gap-1 max-lg:sr-only',
+};
+
 export const RISK_CHIP =
   'inline-flex h-6 items-center rounded-full bg-hwatu-red/15 px-1.5 text-[12px] whitespace-nowrap lg:px-2 font-bold text-[rgb(255,160,170)] ring-1 ring-hwatu-red/60';
 
