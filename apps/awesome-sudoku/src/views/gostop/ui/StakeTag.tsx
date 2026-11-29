@@ -1,10 +1,12 @@
 import { cn } from '@shared/lib/cn';
 import { MONEY_COPY } from '@views/gostop/config/copy';
-import { STAKE } from '@views/gostop/config/money';
 import { formatMoney } from '@views/gostop/lib/moneyView';
+import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import styles from '@views/gostop/styles/money.module.css';
 
 export function StakeTag() {
+  const { wallet } = useGostopContext();
+
   return (
     <span
       className={cn(
@@ -13,7 +15,7 @@ export function StakeTag() {
       )}
     >
       <span>{MONEY_COPY.stakePrefix}</span>
-      <span className="text-lemon">{formatMoney(STAKE)}</span>
+      <span className="text-lemon">{formatMoney(wallet.stake)}</span>
     </span>
   );
 }

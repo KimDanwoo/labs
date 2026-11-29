@@ -50,6 +50,8 @@ export interface GostopGame
   settlement: Settlement | null;
   bonus: DailyBonus | null;
   dismissBonus: () => void;
+  canSetStake: boolean;
+  setStake: (stake: number) => void;
   isReducedMotion: boolean;
   deal: () => void;
   play: (card: number) => void;
@@ -94,7 +96,7 @@ export const useGostopGame = (): GostopGame => {
   const spentPass = useFlash(board.spendingPass, PASS_LEAVE_MS);
   const rivalView = useRival(playback.game, step);
   const record = useGameRecord(playback.game, playback.gameId, isSettled);
-  const { wallet, settlement, settledGameId, bonus, dismissBonus, prepareWallet } = useWallet(
+  const { wallet, settlement, settledGameId, bonus, dismissBonus, prepareWallet, canSetStake, setStake } = useWallet(
     playback.game,
     playback.gameId,
     isSettled,
@@ -138,6 +140,8 @@ export const useGostopGame = (): GostopGame => {
       settlement,
       bonus,
       dismissBonus,
+      canSetStake,
+      setStake,
       isReducedMotion,
     }),
     [
@@ -161,6 +165,8 @@ export const useGostopGame = (): GostopGame => {
       settlement,
       bonus,
       dismissBonus,
+      canSetStake,
+      setStake,
     ],
   );
 };

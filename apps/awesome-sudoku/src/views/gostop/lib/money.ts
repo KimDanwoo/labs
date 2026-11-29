@@ -1,11 +1,12 @@
 import { SIDE } from '@views/gostop/config/game';
-import { DAILY_BONUS, MONEY_LIMIT, RELIEF_MONEY, RIVAL_MONEY, STAKE } from '@views/gostop/config/money';
+import { DAILY_BONUS, DEFAULT_STAKE, MONEY_LIMIT, RELIEF_MONEY, RIVAL_MONEY, STAKES } from '@views/gostop/config/money';
 import { rivalOf } from '@views/gostop/lib/cards';
 import { isPlainObject } from '@views/gostop/lib/storage';
 import type { GameResult, Side } from '@views/gostop/model/types/gostop';
 import type { Settlement, Wallet } from '@views/gostop/model/types/money';
 
 export const INITIAL_WALLET: Wallet = {
+  stake: DEFAULT_STAKE,
   money: { [SIDE.ME]: 0, [SIDE.COMPUTER]: RIVAL_MONEY },
   bestMoney: 0,
   biggestWin: 0,
@@ -22,6 +23,7 @@ const DATE_PART_WIDTH = 2;
 const isAmount = (value: unknown): value is number =>
   Number.isSafeInteger(value) && Number(value) >= 0 && Number(value) <= MONEY_LIMIT;
 const capped = (amount: number): number => Math.min(amount, MONEY_LIMIT);
+const isStake = (value: unknown): value is number => STAKES.some((stake) => stake === value);
 const isSide = (value: unknown): value is Side => SIDES.some((side) => side === value);
 const isGameId = (value: unknown): value is string | null => value === null || typeof value === 'string';
 const isDateKey = (value: unknown): value is string => typeof value === 'string' && DATE_KEY.test(value);
@@ -52,6 +54,7 @@ export function parseWallet(raw: unknown): Wallet {
   const isValid = money !== null && hasCounts && hasMarks;
   if (!isValid) return INITIAL_WALLET;
   return {
+    stake: isStake(raw.stake) ? raw.stake : DEFAULT_STAKE,
     money,
     bestMoney,
     biggestWin,
@@ -64,7 +67,7 @@ export function parseWallet(raw: unknown): Wallet {
 
 export function settlementOf(wallet: Wallet, result: GameResult): Settlement {
   const { winner, points } = result;
-  const stake = STAKE;
+  const { stake } = wallet;
   if (winner === null) return { winner, points: 0, stake, amount: 0, isAllIn: false };
   const loserMoney = wallet.money[rivalOf(winner)];
   const amount = Math.min(points * stake, loserMoney);
@@ -90,6 +93,11 @@ export function settleGame(wallet: Wallet, gameId: string, result: GameResult): 
     lastGameId: gameId,
     lastSettlement: settlement,
   };
+}
+
+export function withStake(wallet: Wallet, stake: number): Wallet {
+  if (!isStake(stake)) return wallet;
+  return stake === wallet.stake ? wallet : { ...wallet, stake };
 }
 
 export function readyWallet(wallet: Wallet): Wallet {

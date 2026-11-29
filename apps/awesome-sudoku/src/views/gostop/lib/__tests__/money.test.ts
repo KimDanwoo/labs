@@ -1,5 +1,5 @@
 import { SIDE } from '@views/gostop/config/game';
-import { DAILY_BONUS, MONEY_LIMIT, RELIEF_MONEY, RIVAL_MONEY, STAKE } from '@views/gostop/config/money';
+import { DAILY_BONUS, DEFAULT_STAKE, MONEY_LIMIT, RELIEF_MONEY, RIVAL_MONEY } from '@views/gostop/config/money';
 import {
   canClaimDaily,
   claimDaily,
@@ -9,6 +9,7 @@ import {
   readyWallet,
   settleGame,
   settlementOf,
+  withStake,
 } from '@views/gostop/lib/money';
 import type { GameResult } from '@views/gostop/model/types/gostop';
 import type { Wallet } from '@views/gostop/model/types/money';
@@ -35,7 +36,7 @@ describe('판돈 정산', () => {
     expect(settled.lastSettlement).toEqual({
       winner: SIDE.ME,
       points: 32,
-      stake: STAKE,
+      stake: DEFAULT_STAKE,
       amount: 3_200,
       isAllIn: false,
     });
@@ -176,5 +177,23 @@ describe('금액 상한', () => {
   it('상한을 넘는 저장값은 깨진 값으로 본다', () => {
     const forged = { ...INITIAL_WALLET, money: { [SIDE.ME]: MONEY_LIMIT + 1, [SIDE.COMPUTER]: RIVAL_MONEY } };
     expect(parseWallet(forged)).toBe(INITIAL_WALLET);
+  });
+});
+
+describe('점당 판돈 고르기', () => {
+  it('고를 수 있는 값만 받고 정산은 그 판돈으로 한다', () => {
+    const wallet = withStake(walletOf(1_000_000, 1_000_000), 1000);
+    expect(wallet.stake).toBe(1000);
+    expect(withStake(wallet, 777)).toBe(wallet);
+    expect(withStake(wallet, 1000)).toBe(wallet);
+    const win = { winner: SIDE.ME, base: 10, goCount: 0, baks: [], shakes: 0, points: 10 } as const;
+    expect(settlementOf(wallet, win)).toMatchObject({ stake: 1000, amount: 10_000 });
+  });
+
+  it('저장된 판돈이 없거나 이상하면 100원으로 읽는다', () => {
+    const stored = JSON.parse(JSON.stringify(walletOf(5, 5)));
+    expect(parseWallet({ ...stored, stake: 5000 }).stake).toBe(5000);
+    expect(parseWallet({ ...stored, stake: 123 }).stake).toBe(DEFAULT_STAKE);
+    expect(parseWallet({ ...stored, stake: undefined }).stake).toBe(DEFAULT_STAKE);
   });
 });

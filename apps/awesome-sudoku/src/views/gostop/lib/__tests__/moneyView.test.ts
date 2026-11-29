@@ -1,5 +1,5 @@
 import { PHASE, SIDE } from '@views/gostop/config/game';
-import { DAILY_BONUS, MONEY_LIMIT, RIVAL_MONEY, STAKE } from '@views/gostop/config/money';
+import { DAILY_BONUS, DEFAULT_STAKE, MONEY_LIMIT, RIVAL_MONEY } from '@views/gostop/config/money';
 import { RIVAL_NAME } from '@views/gostop/config/rival';
 import { INITIAL_WALLET, settleGame } from '@views/gostop/lib/money';
 import {
@@ -40,7 +40,7 @@ const walletOf = (me: number, computer: number): Wallet => ({
 const settlementOf = (overrides: Partial<Settlement>): Settlement => ({
   winner: SIDE.ME,
   points: 32,
-  stake: STAKE,
+  stake: DEFAULT_STAKE,
   amount: 3_200,
   isAllIn: false,
   ...overrides,
