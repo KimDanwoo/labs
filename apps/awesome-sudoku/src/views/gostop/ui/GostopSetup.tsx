@@ -9,7 +9,7 @@ export function GostopSetup() {
   if (setup.stage !== null) return null;
 
   return (
-    <Card className="grid gap-1.5 px-5 py-2">
+    <Card className="grid gap-2.5 px-5 py-3 lg:gap-1.5 lg:py-2">
       <GostopRivalPick />
       <GostopLevel />
       <GostopStake />

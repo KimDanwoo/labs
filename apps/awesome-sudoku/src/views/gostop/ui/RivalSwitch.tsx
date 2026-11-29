@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { LuCheck } from 'react-icons/lu';
 
 import { PillTab, PillTabList } from '@shared/ui/pill-tab';
 import { RIVAL_PICK_COPY, STAKE_COPY } from '@views/gostop/config/copy';
@@ -34,8 +35,9 @@ export function RivalSwitch() {
             aria-disabled={isLocked}
             aria-label={RIVAL_NAMES[rival]}
             onClick={() => handleSelect(rival)}
-            className="h-8 justify-center px-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:active:scale-100"
+            className="relative h-11 justify-center px-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:active:scale-100 lg:h-8 [&_svg]:absolute [&_svg]:z-10 [&_svg]:top-0.5 [&_svg]:right-0.5 [&_svg]:hidden [&_svg]:size-2.5 aria-selected:[&_svg]:block aria-selected:[&_svg]:animate-pop-in"
           >
+            <LuCheck aria-hidden="true" strokeWidth={4} />
             <RivalFace rival={rival} className="size-[26px]" />
           </PillTab>
         ))}
