@@ -47,8 +47,8 @@ const nextEntrance =
   });
 
 export const useTable = ({ game, gameId, isSettled, freeLevel }: TableInput): TableControl => {
-  const { story, fixedStake, canPickRival, holdStake, pickRival } = useStory(game.phase, isSettled);
-  const { prepareTable, ...walletControl } = useWallet({ game, gameId, isSettled, fixedStake });
+  const { story, stageStake, heldStake, canPickRival, holdStake, pickRival } = useStory(game.phase, isSettled);
+  const { prepareTable, ...walletControl } = useWallet({ game, gameId, isSettled, stageStake, heldStake });
   const { wallet } = walletControl;
   const [entrance, setEntrance] = useState<RivalEntrance | null>(null);
   const introduced = useRef(new Set<RivalId>());

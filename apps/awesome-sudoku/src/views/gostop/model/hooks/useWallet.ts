@@ -30,15 +30,17 @@ interface WalletTable {
   game: GameState;
   gameId: string | null;
   isSettled: boolean;
-  fixedStake: number | null;
+  stageStake: number | null;
+  heldStake: number | null;
 }
 
-const STAKE_OPEN_PHASES: ReadonlySet<string> = new Set([PHASE.READY, PHASE.OVER]);
-
-export const useWallet = ({ game, gameId, isSettled, fixedStake }: WalletTable): WalletControl => {
+export const useWallet = ({ game, gameId, isSettled, stageStake, heldStake }: WalletTable): WalletControl => {
   const [stored, save] = useStoredValue(STORAGE_KEY.WALLET, parseWallet);
   const { bonus, claimBonus, dismissBonus } = useDailyBonus(save);
-  const stake = fixedStake ?? stored.stake;
+  const isBooked = game.phase === PHASE.OVER && stored.lastGameId === gameId;
+  const isHolding = game.phase !== PHASE.READY && !isBooked;
+  const openStake = stageStake ?? stored.stake;
+  const stake = isHolding ? (heldStake ?? openStake) : openStake;
   const finished = useMemo(
     () => finishedGameOf(game.phase, game.result, gameId, isSettled),
     [game.phase, game.result, gameId, isSettled],
@@ -61,7 +63,7 @@ export const useWallet = ({ game, gameId, isSettled, fixedStake }: WalletTable):
     return prepared;
   }, [claimBonus, save]);
 
-  const isStakeOpen = fixedStake === null && isSettled && STAKE_OPEN_PHASES.has(game.phase);
+  const isStakeOpen = stageStake === null && isSettled && !isHolding;
   const setStake = useCallback(
     (next: number) => {
       if (!isStakeOpen) return;

@@ -11,7 +11,8 @@ import { useCallback, useMemo, useState } from 'react';
 
 export interface StoryControl {
   story: StoryState;
-  fixedStake: number | null;
+  stageStake: number | null;
+  heldStake: number | null;
   canPickRival: boolean;
   holdStake: (stake: number) => void;
   pickRival: (rival: RivalId) => void;
@@ -23,7 +24,6 @@ export const useStory = (phase: Phase, isSettled: boolean): StoryControl => {
   const [story, save] = useStoredValue(STORAGE_KEY.STORY, parseStory);
   const [heldStake, setHeldStake] = useState<number | null>(null);
   const stageStake = stageOf(story)?.stake ?? null;
-  const isDealt = phase !== PHASE.READY;
   const canPickRival = story.isFinished && isSettled && OPEN_PHASES.has(phase);
 
   const pickRival = useCallback(
@@ -39,11 +39,12 @@ export const useStory = (phase: Phase, isSettled: boolean): StoryControl => {
   return useMemo(
     () => ({
       story,
-      fixedStake: isDealt ? heldStake : stageStake,
+      stageStake,
+      heldStake,
       canPickRival,
       holdStake: setHeldStake,
       pickRival,
     }),
-    [story, isDealt, heldStake, stageStake, canPickRival, pickRival],
+    [story, heldStake, stageStake, canPickRival, pickRival],
   );
 };
