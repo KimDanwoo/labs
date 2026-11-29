@@ -14,11 +14,17 @@ export const GAME_LAYOUT = {
   actions: 'grid grid-cols-[1fr_1.6fr] gap-2',
 } as const;
 
-export type GameLayoutSize = 'default' | 'wide';
+export type GameLayoutSize = 'default' | 'wide' | 'wideFit';
+
+const WIDE_COLUMNS = 'lg:grid-cols-[minmax(0,720px)_minmax(0,300px)] lg:gap-x-9';
+
+const VIEWPORT_FIT =
+  'lg:h-[calc(100dvh-var(--app-header-height))] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:pb-2 fit-viewport:overflow-clip fit-viewport:h-[calc(100dvh-var(--app-header-height))] fit-viewport:min-w-0 fit-viewport:grid-rows-[auto_minmax(0,1fr)_0] fit-viewport:gap-y-0 fit-viewport:px-2 fit-viewport:pt-1 fit-viewport:pb-[max(4px,env(safe-area-inset-bottom))]';
 
 export const GAME_LAYOUT_COLUMNS: Record<GameLayoutSize, string> = {
   default: 'lg:grid-cols-[minmax(0,600px)_minmax(0,380px)] lg:gap-x-12',
-  wide: 'lg:grid-cols-[minmax(0,720px)_minmax(0,300px)] lg:gap-x-9',
+  wide: WIDE_COLUMNS,
+  wideFit: `${WIDE_COLUMNS} ${VIEWPORT_FIT}`,
 };
 
 export const GAME_BOARD_SIZE = 'w-full max-w-[600px] short-landscape:max-w-[calc(100svh-6rem)]';

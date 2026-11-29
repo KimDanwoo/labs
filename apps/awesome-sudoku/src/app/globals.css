@@ -8,6 +8,22 @@
   }
 }
 
+@custom-variant fit-viewport {
+  @media (max-width: 1023.98px) and (orientation: portrait), (max-width: 1023.98px) and (min-height: 600.02px) {
+    @slot;
+  }
+}
+
+@custom-variant narrow-phone {
+  @media (max-width: 374.98px) {
+    @slot;
+  }
+}
+
+:root {
+  --app-header-height: 4rem;
+}
+
 @theme {
   --breakpoint-xs: 395px;
   --font-sans: var(--font-pretendard);
