@@ -14,6 +14,7 @@ export function CardBack({ className }: CardBackProps) {
         src={HWATU_IMAGE.back}
         alt=""
         fill
+        unoptimized
         sizes={HWATU_IMAGE.sizes}
         loading="eager"
         draggable={false}

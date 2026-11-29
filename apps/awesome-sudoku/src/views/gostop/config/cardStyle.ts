@@ -1,56 +1,60 @@
 import { CARD_KIND } from '@views/gostop/config/cards';
-import type { CardKind } from '@views/gostop/model/types/gostop';
-import type { CardMark, HandCardState } from '@views/gostop/model/types/view';
+import type { CardKind, Ribbon } from '@views/gostop/model/types/gostop';
+import type { HandCardState, MarkCorner } from '@views/gostop/model/types/view';
 
 export const HWATU_IMAGE = {
   width: 240,
   height: 360,
   sizes: '(min-width: 1024px) 96px, 72px',
   back: '/hwatu/back.webp',
-  monthPrefix: '/hwatu/month-',
-  extension: '.webp',
 } as const;
-
-export const MONTH_DIGITS = 2;
 
 export const CARD_FACE =
   '@container relative block aspect-[2/3] w-full overflow-hidden rounded-[5px] bg-white shadow-[0_1px_3px_rgb(0_0_0/0.28)] ring-1 ring-black/10';
+
+export const CARD_ART = 'object-cover select-none';
+
+export const CARD_ART_MIRRORED = '-scale-x-100';
 
 export const CARD_BACK =
   'relative block aspect-[2/3] w-full overflow-hidden rounded-[4px] shadow-[0_1px_2px_rgb(0_0_0/0.3)] ring-1 ring-white/55';
 
 export const MONTH_TAG =
-  'absolute top-[5cqw] left-[5cqw] min-w-[max(15px,26cqw)] rounded-[max(3px,5cqw)] bg-ink/80 px-[4cqw] py-[3cqw] text-center text-[max(12px,19cqw)] leading-none font-bold text-white tabular-nums';
+  'absolute min-w-[max(15px,22cqw)] rounded-[max(3px,5cqw)] bg-ink/55 px-[3cqw] py-[2.5cqw] text-center text-[max(12px,16cqw)] leading-none font-bold text-white tabular-nums';
 
-export const MARK_BADGE: Partial<Record<CardMark, string>> = {
-  gwang:
-    'absolute top-[4cqw] right-[4cqw] grid size-[max(18px,42cqw)] place-items-center rounded-full bg-hwatu-red text-[max(12px,23cqw)] leading-none font-black text-white shadow-[0_1px_2px_rgb(0_0_0/0.4)] ring-[3cqw] ring-white/90',
-  rainGwang:
-    'absolute top-[4cqw] right-[4cqw] grid size-[max(18px,42cqw)] place-items-center rounded-full bg-hwatu-red text-[max(12px,23cqw)] leading-none font-black text-white shadow-[0_1px_2px_rgb(0_0_0/0.4)] ring-[3cqw] ring-white/90',
-  yeol: 'absolute top-[4cqw] right-[4cqw] grid size-[max(17px,38cqw)] place-items-center rounded-full bg-lemon text-[max(12px,21cqw)] leading-none font-black text-ink shadow-[0_1px_2px_rgb(0_0_0/0.4)] ring-[3cqw] ring-white/90',
-  godori:
-    'absolute top-[4cqw] right-[4cqw] grid size-[38cqw] place-items-center rounded-full bg-hwatu-blue text-white shadow-[0_1px_2px_rgb(0_0_0/0.4)] ring-[3cqw] ring-white/90 [&_svg]:size-[24cqw]',
-  ssangPi:
-    'absolute right-[4cqw] bottom-[4cqw] rounded-[6cqw] bg-ink px-[6cqw] py-[4cqw] text-[max(12px,21cqw)] leading-none font-black text-white shadow-[0_1px_2px_rgb(0_0_0/0.4)]',
+export const MONTH_TAG_CORNER_CLASS: Record<MarkCorner, string> = {
+  topLeft: 'top-[5cqw] left-[5cqw]',
+  bottomLeft: 'bottom-[5cqw] left-[5cqw]',
 };
 
-export const MARK_RIBBON: Partial<Record<CardMark, string>> = {
-  hong: 'absolute top-[34cqw] left-1/2 grid h-[76cqw] w-[max(14px,28cqw)] -translate-x-1/2 place-items-center rounded-[4cqw] bg-hwatu-red text-[max(12px,17cqw)] leading-none font-black tracking-[-0.06em] text-white shadow-[0_1px_3px_rgb(0_0_0/0.35)] [writing-mode:vertical-rl]',
-  cheong:
-    'absolute top-[34cqw] left-1/2 grid h-[76cqw] w-[max(14px,28cqw)] -translate-x-1/2 place-items-center rounded-[4cqw] bg-hwatu-blue text-[max(12px,17cqw)] leading-none font-black tracking-[-0.06em] text-white shadow-[0_1px_3px_rgb(0_0_0/0.35)] [writing-mode:vertical-rl]',
-  cho: 'absolute top-[34cqw] left-1/2 h-[76cqw] w-[28cqw] -translate-x-1/2 rounded-[4cqw] bg-hwatu-red shadow-[0_1px_3px_rgb(0_0_0/0.35)]',
-  plain:
-    'absolute top-[34cqw] left-1/2 h-[76cqw] w-[28cqw] -translate-x-1/2 rounded-[4cqw] bg-hwatu-gray shadow-[0_1px_3px_rgb(0_0_0/0.35)]',
+export const GWANG_SEAL = {
+  full: 'absolute top-[3cqw] right-[3cqw] size-[max(20px,44cqw)] drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.5)]',
+  mini: 'absolute top-[3cqw] right-[3cqw] size-[50cqw]',
+} as const;
+
+export const GWANG_SEAL_SVG = {
+  viewBox: '0 0 100 100',
+  center: 50,
+  radius: 46,
+  ringWidth: 7,
+  glyphWidth: 10,
+  glyph:
+    'M50 15V45M31 22L37 37M69 22L63 37M19 50H81M40 51C40 69 33 79 19 86M60 51V78C60 84 62 86 68 86H80C83 86 84 84 84 79',
+} as const;
+
+export const RIBBON_TAG =
+  'absolute -translate-x-1/2 -translate-y-1/2 rounded-[max(2px,3cqw)] px-[max(1px,1.5cqw)] py-[max(3px,4cqw)] text-[max(11px,14cqw)] leading-none font-bold tracking-[-0.04em] text-white shadow-[0_1px_2px_rgb(0_0_0/0.35)] ring-1 ring-white/85 [writing-mode:vertical-rl]';
+
+export const RIBBON_TAG_LOOK: Partial<Record<Ribbon, { text: string; tone: string }>> = {
+  hong: { text: '홍단', tone: 'bg-hwatu-red' },
+  cheong: { text: '청단', tone: 'bg-hwatu-blue' },
+  cho: { text: '초단', tone: 'bg-hwatu-red' },
 };
 
-export const MARK_TEXT: Partial<Record<CardMark, string>> = {
-  gwang: '광',
-  rainGwang: '광',
-  yeol: '열',
-  ssangPi: '×2',
-  hong: '홍단',
-  cheong: '청단',
-};
+export const SSANG_PI_TAG =
+  'absolute right-[4cqw] bottom-[4cqw] rounded-[6cqw] bg-ink px-[6cqw] py-[4cqw] text-[max(12px,21cqw)] leading-none font-bold text-white shadow-[0_1px_2px_rgb(0_0_0/0.4)]';
+
+export const SSANG_PI_TEXT = '×2';
 
 export const PASS_FACE =
   'flex aspect-[2/3] w-full flex-col items-center justify-center gap-[10%] overflow-hidden rounded-[5px] select-none';
