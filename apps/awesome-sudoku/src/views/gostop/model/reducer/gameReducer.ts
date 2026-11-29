@@ -1,8 +1,8 @@
-import { BOMB_PASSES, GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
+import { GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { WIN_SCORE } from '@views/gostop/config/score';
 import { monthOf, rivalOf } from '@views/gostop/lib/cards';
 import { dealTable } from '@views/gostop/lib/deck';
-import { movesLeft } from '@views/gostop/lib/moves';
+import { bombPassesFor, movesLeft } from '@views/gostop/lib/moves';
 import { DRAW_RESULT, scoreOf, winResult } from '@views/gostop/lib/score';
 import { leadOf, nextChoice, PASS_LEAD, resolveTurn } from '@views/gostop/lib/turn';
 import type { GameAction, GameState, Lead, Side } from '@views/gostop/model/types/gostop';
@@ -58,7 +58,7 @@ interface Play {
 
 function passesAfter(passes: number, lead: Lead): number {
   if (lead.cards.length === 0) return passes - 1;
-  return lead.event === TURN_EVENT.BOMB ? passes + BOMB_PASSES : passes;
+  return lead.event === TURN_EVENT.BOMB ? passes + bombPassesFor(lead.cards.length) : passes;
 }
 
 function shakesAfter(shaken: readonly number[], lead: Lead): readonly number[] {

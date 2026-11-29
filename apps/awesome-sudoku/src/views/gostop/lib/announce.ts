@@ -1,5 +1,6 @@
 import { ANNOUNCE_COPY, EVENT_LABEL, GOSTOP_COPY, OUTCOME_TITLE } from '@views/gostop/config/copy';
-import { BOMB_PASSES, GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
+import { GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
+import { bombPassesFor } from '@views/gostop/lib/moves';
 import { cardLabel, outcomeOf } from '@views/gostop/lib/view';
 import type { RivalCopy } from '@views/gostop/model/types/copy';
 import type { GameAction, GameResult, GameState, Side, TurnReport } from '@views/gostop/model/types/gostop';
@@ -39,7 +40,9 @@ function shownLine(report: TurnReport): string {
 
 function bombLine(report: TurnReport): string {
   const isBomb = report.events.includes(TURN_EVENT.BOMB);
-  return isBomb ? `${ANNOUNCE_COPY.passName} ${BOMB_PASSES}${GOSTOP_COPY.cardUnit} ${ANNOUNCE_COPY.passGained}` : '';
+  return isBomb
+    ? `${ANNOUNCE_COPY.passName} ${bombPassesFor(report.played.length)}${GOSTOP_COPY.cardUnit} ${ANNOUNCE_COPY.passGained}`
+    : '';
 }
 
 function turnLine(report: TurnReport, rival: RivalCopy): string {

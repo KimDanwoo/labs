@@ -124,6 +124,43 @@ describe('폭탄', () => {
     expect(new Set(allCards(bombed.table)).size).toBe(allCards(bombReady({ rivalCaptured: [6] }).table).length);
   });
 
+  it('손에 같은 달 4장이 다 있으면 네 장을 한꺼번에 내 모두 먹고 피를 뺏고 폭탄패 3장을 받는다', () => {
+    const before = stateOf({
+      me: [0, 1, 2, 3, 30],
+      computer: [31, 32, 33, 34, 35],
+      floor: [20],
+      deck: [40, 41, 42, 43, 44, 45, 46, 47, 36, 37],
+      rivalCaptured: [6],
+    });
+    const bombed = playMine(before, 2);
+    expect(bombed.lastTurn).toMatchObject({
+      played: [2, 0, 1, 3],
+      shown: [0, 1, 2, 3],
+      taken: [2, 0, 1, 3],
+      stolen: [6],
+      events: [TURN_EVENT.BOMB],
+    });
+    expect(bombed.table.hands[SIDE.ME]).toEqual([30]);
+    expect(bombed.table.floor).toEqual([20, 40]);
+    expect(bombed.passes[SIDE.ME]).toBe(3);
+    expect(movesLeft(bombed, SIDE.ME)).toBe(movesLeft(before, SIDE.ME) - 1);
+    const action: GameAction = { type: GAME_ACTION.PLAY, side: SIDE.ME, card: 2 };
+    expect(announce(before, bombed, action, rivalCopy(RIVAL_ID.TIGER))).toContain(`${ANNOUNCE_COPY.passName} 3`);
+  });
+
+  it('컴퓨터도 손에 4장이 다 있으면 한꺼번에 낸다', () => {
+    const state = stateOf({
+      turn: SIDE.COMPUTER,
+      me: [30, 31, 32, 33, 34],
+      computer: [0, 1, 2, 3, 20],
+      floor: [24],
+      deck: [40, 41, 42, 43, 44, 45, 46, 47, 36, 37],
+    });
+    const played = gameReducer(state, turnAction(state, SIDE.COMPUTER, seeded));
+    expect(played.lastTurn?.events).toEqual([TURN_EVENT.BOMB]);
+    expect(played.lastTurn?.taken).toHaveLength(4);
+  });
+
   it('폭탄 뒤에도 더미 장수는 두 쪽의 남은 차례 수와 같다', () => {
     const before = bombReady();
     const bombed = playMine(before, 1);

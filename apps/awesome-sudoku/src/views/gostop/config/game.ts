@@ -47,7 +47,6 @@ export const STEALING_EVENTS: ReadonlySet<string> = new Set([
 export const DOUBLING_EVENTS: ReadonlySet<string> = new Set([TURN_EVENT.SHAKE, TURN_EVENT.BOMB]);
 
 export const SHAKE_HAND_COUNT = 3;
-export const BOMB_PASSES = 2;
 
 export const HAND_SIZE = 10;
 export const FLOOR_SIZE = 8;
