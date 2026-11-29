@@ -1,7 +1,9 @@
+import { LEVEL } from '@views/gostop/config/ai';
 import { CARD_KIND } from '@views/gostop/config/cards';
 import { CHOICE_SOURCE, TURN_EVENT } from '@views/gostop/config/game';
 import { DAILY_BONUS, RELIEF_MONEY, RIVAL_MONEY, STAKE } from '@views/gostop/config/money';
 import { RIVAL_NAME } from '@views/gostop/config/rival';
+import type { Level } from '@views/gostop/model/types/ai';
 import type { Bak, CardKind, ChoiceSource, TurnEvent } from '@views/gostop/model/types/gostop';
 import type { BakRisk, CardMark, GameStatus, JokboKey, Outcome, ScorePart } from '@views/gostop/model/types/view';
 
@@ -190,6 +192,31 @@ export const SETTINGS_COPY = {
   speedNormal: '보통',
   speedFast: '빠름',
 } as const;
+
+export const LEVEL_COPY = {
+  title: '상대 실력',
+} as const;
+
+export const LEVEL_LABEL: Record<Level, string> = {
+  [LEVEL.EASY]: '쉬움',
+  [LEVEL.NORMAL]: '보통',
+  [LEVEL.HARD]: '어려움',
+  [LEVEL.EXPERT]: '최고',
+};
+
+export const LEVEL_HINT: Record<Level, string> = {
+  [LEVEL.EASY]: '가끔 엉뚱한 패를 내고, 고를 잘 안 불러요.',
+  [LEVEL.NORMAL]: `${RIVAL_NAME}의 평소 실력이에요.`,
+  [LEVEL.HARD]: '내 족보를 끊고, 위험한 패는 안 버려요.',
+  [LEVEL.EXPERT]: '남은 판을 미리 돌려 보고 고·스톱을 정해요.',
+};
+
+export const LEVEL_NOTICE: Record<Level, string> = {
+  [LEVEL.EASY]: '상대 실력을 쉬움으로 바꿨어요.',
+  [LEVEL.NORMAL]: '상대 실력을 보통으로 바꿨어요.',
+  [LEVEL.HARD]: '상대 실력을 어려움으로 바꿨어요.',
+  [LEVEL.EXPERT]: '상대 실력을 최고로 바꿨어요.',
+};
 
 export const RECORD_COPY = {
   title: '내 전적',

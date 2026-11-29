@@ -1,3 +1,4 @@
+import type { Level } from '@views/gostop/model/types/ai';
 import type { Speed } from '@views/gostop/model/types/playback';
 
 export interface GameRecord {
@@ -13,4 +14,5 @@ export interface GameRecord {
 export interface GostopSettings {
   speed: Speed;
   isMuted: boolean;
+  level: Level;
 }

@@ -1,3 +1,4 @@
+import { LEVEL } from '@views/gostop/config/ai';
 import { MONTH_COUNT } from '@views/gostop/config/cards';
 import { SETTINGS_COPY } from '@views/gostop/config/copy';
 import { SIDE } from '@views/gostop/config/game';
@@ -78,6 +79,8 @@ export const SPEED_OPTIONS = [
   { value: SPEED.NORMAL, label: SETTINGS_COPY.speedNormal },
   { value: SPEED.FAST, label: SETTINGS_COPY.speedFast },
 ] as const;
+
+export const LEVEL_OPTIONS = [LEVEL.EASY, LEVEL.NORMAL, LEVEL.HARD, LEVEL.EXPERT] as const;
 
 export const JOKBO_CHIP = {
   base: 'inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[13px] font-bold',

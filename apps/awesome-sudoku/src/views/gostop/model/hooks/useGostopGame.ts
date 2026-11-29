@@ -83,7 +83,10 @@ export const useGostopGame = (): GostopGame => {
   );
 
   usePlaybackClock(playback, dispatch, speedFactor);
-  useComputerTurn({ state: playback.game, isSettled, random, delayMs: COMPUTER_DELAY_MS * speedFactor }, act);
+  useComputerTurn(
+    { state: playback.game, isSettled, random, delayMs: COMPUTER_DELAY_MS * speedFactor, level: settings.level },
+    act,
+  );
   const audioRef = useAudioContext();
   useGameSound(step, settings.isMuted, audioRef);
   const cutIn = useCutIn(step);
