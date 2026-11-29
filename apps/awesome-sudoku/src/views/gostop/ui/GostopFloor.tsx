@@ -15,10 +15,15 @@ export function GostopFloor() {
   return (
     <section
       aria-label={GOSTOP_COPY.floorLabel}
-      className={cn('rounded-[20px] [grid-area:floor] py-2.5 lg:px-3 lg:py-2', styles.felt)}
+      className={cn('rounded-[20px] [grid-area:floor] lg:px-3', styles.felt)}
     >
       <ChoicePrompt />
-      <ul className="relative grid grid-cols-7 grid-rows-[auto_auto] justify-items-center gap-x-[2px] gap-y-2 lg:gap-x-3 lg:gap-y-3">
+      <ul
+        className={cn(
+          'relative grid grid-cols-7 grid-rows-[auto_auto] justify-items-center gap-x-[2px] lg:gap-x-3',
+          styles.months,
+        )}
+      >
         {MONTHS.map((month) => (
           <FloorSlot key={month} month={month} ids={slots[month] ?? []} />
         ))}

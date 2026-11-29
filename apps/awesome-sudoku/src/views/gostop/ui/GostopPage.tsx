@@ -7,7 +7,7 @@ import { Gostop } from '@views/gostop/ui/gostop';
 export function GostopPage() {
   return (
     <Gostop.Root>
-      <GameLayout.Root size="wide">
+      <GameLayout.Root size="wideFit">
         <GameHeading game="gostop" />
         <GameLayout.Status>
           <Gostop.Status />

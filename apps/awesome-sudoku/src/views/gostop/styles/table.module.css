@@ -1,6 +1,27 @@
+.stage {
+  container-name: gostop-stage;
+}
+
 .table {
   --table-radius: 22px;
+  --table-pad: 4px;
+  --table-gap: 8px;
+  --side-pad-y: 8px;
+  --side-gap: 6px;
+  --pile-gap: 2px;
+  --rival-avatar: 42px;
+  --rival-card: 22px;
+  --mine-card: 28px;
+  --mine-head: 28px;
+  --hand-card: 52px;
+  --hand-pad-top: 8px;
+  --hand-row-gap: 6px;
+  --floor-pad-y: 10px;
+  --floor-gap-y: 8px;
+  --stack-ratio: 0.14;
   container-type: inline-size;
+  padding: var(--table-pad);
+  gap: var(--table-gap);
   grid-template-areas:
     'rival'
     'floor'
@@ -23,19 +44,29 @@
 @media (min-width: 640px) {
   .table {
     --table-radius: 26px;
+    --table-pad: 10px;
+    --table-gap: 10px;
   }
 }
 
 @media (min-width: 1024px) {
   .table {
     --table-radius: 30px;
+    --table-pad: 16px;
+    --rival-card: 28px;
+    --mine-card: 34px;
+    --hand-row-gap: 0px;
+    --floor-pad-y: 8px;
+    --floor-gap-y: 12px;
+    --stack-ratio: 0.1;
   }
 }
 
 .felt {
   --floor-card: clamp(34px, calc((100cqw - 12px) / 7), 56px);
-  --stack-step: calc(var(--floor-card) * 0.14);
+  --stack-step: calc(var(--floor-card) * var(--stack-ratio));
   position: relative;
+  padding-block: var(--floor-pad-y);
   background:
     radial-gradient(ellipse 62% 58% at 50% 50%, rgba(var(--rgb-lemon), 0.05), transparent 70%),
     radial-gradient(closest-side, rgba(0, 0, 0, 0.3), transparent);
@@ -52,8 +83,45 @@
 
 @media (min-width: 1024px) {
   .felt {
-    --floor-card: clamp(60px, calc((100cqw - 96px) / 7), 84px);
-    --stack-step: calc(var(--floor-card) * 0.1);
+    --floor-card: clamp(60px, min(calc((100cqw - 96px) / 7), calc((100dvh - 476px) / 3.6)), 84px);
+  }
+}
+
+.months {
+  row-gap: var(--floor-gap-y);
+}
+
+.pile {
+  height: calc(var(--pile-card) * 1.5);
+  margin-top: var(--pile-gap);
+}
+
+.pileSlot {
+  flex-basis: var(--pile-card);
+}
+
+.pileCard {
+  width: var(--pile-card);
+}
+
+.mineHead {
+  min-height: var(--mine-head);
+}
+
+.handList {
+  max-width: calc(var(--hand-card) * 5 + 41px);
+  min-height: calc(var(--hand-pad-top) + var(--hand-card) * 3 + var(--hand-row-gap));
+  padding-top: var(--hand-pad-top);
+}
+
+.handList > li:nth-child(n + 6) {
+  margin-top: var(--hand-row-gap);
+}
+
+@media (min-width: 1024px) {
+  .handList {
+    max-width: none;
+    min-height: 106px;
   }
 }
 
@@ -91,6 +159,8 @@
 }
 
 .side {
+  padding-block: var(--side-pad-y);
+  row-gap: var(--side-gap);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.035);
 }
@@ -100,6 +170,7 @@
 }
 
 .rivalGrid {
+  --pile-card: var(--rival-card);
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas:
     'head score'
@@ -107,6 +178,7 @@
 }
 
 .mineGrid {
+  --pile-card: var(--mine-card);
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     'aside'
@@ -211,4 +283,115 @@
 :global(html):has(.table),
 :global(body):has(.table) {
   overflow-x: clip;
+}
+
+@container gostop-stage (min-height: 0px) {
+  .table {
+    --stage-h: 100cqh;
+    --rival-head: 31px;
+    --pile-label: 16px;
+    --hand-pad-bottom: 2px;
+    --rival-h: calc(
+      var(--side-pad-y) * 2 + var(--rival-head) + var(--side-gap) + var(--pile-label) + var(--pile-gap) +
+        var(--rival-card) * 1.5
+    );
+    --mine-h: calc(
+      var(--side-pad-y) * 2 + var(--mine-head) + var(--side-gap) + var(--pile-label) + var(--pile-gap) +
+        var(--mine-card) * 1.5
+    );
+    --hand-h: calc(var(--hand-pad-top) + var(--hand-card) * 3 + var(--hand-row-gap) + var(--hand-pad-bottom));
+    --floor-room: calc(
+      var(--stage-h) - var(--table-pad) * 2 - var(--table-gap) * 3 - var(--rival-h) - var(--mine-h) - var(--hand-h) -
+        var(--floor-pad-y) * 2 - var(--floor-gap-y)
+    );
+  }
+
+  .felt {
+    --floor-card: clamp(
+      30px,
+      min(calc((100cqw - 12px) / 7), calc(var(--floor-room) / (3 + 6 * var(--stack-ratio)))),
+      56px
+    );
+  }
+
+  .rivalGrid {
+    grid-template-rows: var(--rival-head) minmax(0, 1fr);
+    height: var(--rival-h);
+  }
+
+  .mineGrid {
+    grid-template-rows: var(--mine-head) minmax(0, 1fr);
+    height: var(--mine-h);
+  }
+
+  .hand {
+    height: var(--hand-h);
+  }
+}
+
+@container gostop-stage (max-height: 619.98px) {
+  .table {
+    --table-gap: 4px;
+    --side-pad-y: 4px;
+    --side-gap: 2px;
+    --rival-head: 30px;
+    --rival-avatar: 32px;
+    --mine-head: 24px;
+    --pile-gap: 0px;
+    --rival-card-full: 22px;
+    --rival-card-min: 14px;
+    --mine-card-full: 28px;
+    --mine-card-min: 18px;
+    --hand-card-full: 52px;
+    --hand-card-min: 44px;
+    --hand-hit-min: 48px;
+    --floor-card-comfort: 42px;
+    --floor-card-cap: min(56px, calc((100cqw - 12px) / 7));
+    --floor-k: calc(3 + 6 * var(--stack-ratio));
+    --rival-save: calc((var(--rival-card-full) - var(--rival-card-min)) * 1.5);
+    --mine-save: calc((var(--mine-card-full) - var(--mine-card-min)) * 1.5);
+    --overlap-max: calc(var(--hand-card-full) * 1.5 - var(--hand-hit-min));
+    --fit-need: calc(
+      var(--table-pad) * 2 + var(--table-gap) * 3 + var(--side-pad-y) * 4 + var(--rival-head) + var(--mine-head) +
+        var(--side-gap) * 2 + var(--pile-label) * 2 + var(--pile-gap) * 2 + var(--rival-card-full) * 1.5 +
+        var(--mine-card-full) * 1.5 + var(--hand-pad-top) + var(--hand-card-full) * 3 + var(--hand-row-space) +
+        var(--hand-pad-bottom) + var(--floor-pad-y) * 2 + var(--floor-gap-y) + var(--floor-card-cap) * var(--floor-k)
+    );
+    --fit-deficit: max(0px, var(--fit-need) - var(--stage-h));
+    --rival-card: calc(var(--rival-card-full) - clamp(0px, var(--fit-deficit), var(--rival-save)) / 1.5);
+    --mine-card: calc(
+      var(--mine-card-full) - clamp(0px, var(--fit-deficit) - var(--rival-save), var(--mine-save)) / 1.5
+    );
+    --hand-card: calc(
+      var(--hand-card-full) -
+        clamp(
+          0px,
+          (
+              var(--fit-deficit) - var(--rival-save) - var(--mine-save) - var(--overlap-max) -
+                (var(--floor-card-cap) - var(--floor-card-comfort)) * var(--floor-k)
+            ) / 1.5,
+          var(--hand-card-full) - var(--hand-card-min)
+        )
+    );
+    --hand-overlap: min(
+      clamp(0px, var(--fit-deficit) - var(--rival-save) - var(--mine-save), var(--overlap-max)),
+      var(--hand-card) * 1.5 - var(--hand-hit-min)
+    );
+    --hand-row-space: 4px;
+    --hand-row-gap: calc(var(--hand-row-space) - var(--hand-overlap));
+    --hand-pad-bottom: 4px;
+    --floor-pad-y: 6px;
+    --floor-gap-y: 4px;
+    --stack-ratio: 0.08;
+  }
+
+  .dealExtra {
+    display: none;
+  }
+}
+
+@media (max-width: 1023.98px) and (max-height: 760px) {
+  :global(html):has(.stage) {
+    --app-header-height: 44px;
+  }
 }

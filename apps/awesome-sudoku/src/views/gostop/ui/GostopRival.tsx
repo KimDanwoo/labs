@@ -20,14 +20,14 @@ export function GostopRival() {
       aria-label={rivalCopy.name}
       data-active={activeSide === SIDE.COMPUTER}
       className={cn(
-        'relative grid items-center gap-x-2 [grid-area:rival] gap-y-1.5 px-2.5 py-2 lg:gap-x-4 lg:px-3',
+        'relative grid items-center gap-x-2 [grid-area:rival] px-2.5 lg:gap-x-4 lg:px-3',
         styles.side,
         styles.rivalGrid,
       )}
     >
       <div className="relative flex items-center gap-2 [grid-area:head] lg:gap-2.5">
         <RivalEntrance>
-          <RivalAvatar className="-mt-1 -mb-2 size-[42px] lg:my-0 lg:size-[60px]" />
+          <RivalAvatar className="-mt-1 -mb-2 size-(--rival-avatar) lg:my-0 lg:size-[60px]" />
         </RivalEntrance>
         <div className="flex items-center gap-2 lg:flex-col lg:items-start lg:gap-1.5">
           <RivalProfile />

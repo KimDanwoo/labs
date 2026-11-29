@@ -1,7 +1,9 @@
+import { cn } from '@shared/lib/cn';
 import { BottomSheet } from '@shared/ui/bottom-sheet';
 import { Button } from '@shared/ui/button';
 import { GOSTOP_COPY } from '@views/gostop/config/copy';
 import { SIDE } from '@views/gostop/config/game';
+import { SHEET_ACTIONS } from '@views/gostop/config/table';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import { DecidePayout } from '@views/gostop/ui/DecidePayout';
 import { DecideStat } from '@views/gostop/ui/DecideStat';
@@ -27,7 +29,7 @@ export function DecideSheet() {
         </DecideStat>
       </dl>
       <DecidePayout />
-      <div className="mt-5 grid grid-cols-[1fr_1.6fr] gap-2">
+      <div className={cn('mt-2 grid grid-cols-[1fr_1.6fr] gap-2', SHEET_ACTIONS)}>
         <Button variant="weak" size="xl" onClick={stop}>
           {GOSTOP_COPY.stop}
         </Button>

@@ -17,15 +17,19 @@ export function GostopTable({ children }: GostopTableProps) {
   useTableShake(tableRef, cutIn, isReducedMotion);
 
   return (
-    <section
-      ref={tableRef}
-      aria-label={GOSTOP_COPY.tableLabel}
+    <div
       className={cn(
-        'dark relative grid w-full max-w-[600px] gap-2.5 p-2.5 max-sm:-mx-3 max-sm:w-[calc(100%+24px)] max-sm:gap-2 max-sm:p-1 lg:max-w-[720px] lg:gap-2.5 lg:p-4',
-        styles.table,
+        'w-full [container-type:inline-size] fit-viewport:min-h-0 fit-viewport:flex-1 fit-viewport:pt-2 fit-viewport:pb-1.5 fit-viewport:[container-type:size]',
+        styles.stage,
       )}
     >
-      {children}
-    </section>
+      <section
+        ref={tableRef}
+        aria-label={GOSTOP_COPY.tableLabel}
+        className={cn('dark relative mx-auto grid w-full max-w-[600px] lg:max-w-[720px]', styles.table)}
+      >
+        {children}
+      </section>
+    </div>
   );
 }

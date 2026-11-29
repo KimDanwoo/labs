@@ -1,8 +1,10 @@
+import { cn } from '@shared/lib/cn';
 import { HAND_LIST } from '@views/gostop/config/cardStyle';
 import { GOSTOP_COPY } from '@views/gostop/config/copy';
 import { sortByMonth } from '@views/gostop/lib/view';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import { useHandFocus } from '@views/gostop/model/hooks/useHandFocus';
+import styles from '@views/gostop/styles/table.module.css';
 import { HandCard } from '@views/gostop/ui/HandCard';
 import { HandPasses } from '@views/gostop/ui/HandPasses';
 import { HandTurnCue } from '@views/gostop/ui/HandTurnCue';
@@ -12,9 +14,9 @@ export function GostopHand() {
   const listRef = useHandFocus();
 
   return (
-    <section aria-label={GOSTOP_COPY.handLabel} className="relative [grid-area:hand]">
+    <section aria-label={GOSTOP_COPY.handLabel} className={cn('relative [grid-area:hand]', styles.hand)}>
       <HandTurnCue />
-      <ul ref={listRef} className={HAND_LIST}>
+      <ul ref={listRef} className={cn(HAND_LIST, styles.handList)}>
         {sortByMonth(myHand).map((id) => (
           <HandCard key={id} id={id} />
         ))}

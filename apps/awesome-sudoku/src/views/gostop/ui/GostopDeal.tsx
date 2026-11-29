@@ -37,7 +37,7 @@ export function GostopDeal() {
         {GOSTOP_COPY.deal}
       </Button>
       <p className="text-[13px] text-white/70">{GOSTOP_COPY.dealHint}</p>
-      <div className="grid w-full justify-items-center lg:hidden">
+      <div className={cn('grid w-full justify-items-center lg:hidden', styles.dealExtra)}>
         <RecordStats />
       </div>
     </div>

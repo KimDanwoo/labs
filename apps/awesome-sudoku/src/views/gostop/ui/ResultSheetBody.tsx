@@ -1,4 +1,5 @@
 import { Button } from '@shared/ui/button';
+import { SHEET_ACTIONS } from '@views/gostop/config/table';
 import { replayLabelOf } from '@views/gostop/lib/storyView';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import { ResultBanner } from '@views/gostop/ui/ResultBanner';
@@ -17,9 +18,11 @@ export function ResultSheetBody() {
       <ResultStageClear />
       <ResultLedger />
       <ResultRecordLine />
-      <Button size="l" isFull onClick={deal} className="mt-3">
-        {replayLabelOf(stageClear)}
-      </Button>
+      <div className={SHEET_ACTIONS}>
+        <Button size="l" isFull onClick={deal}>
+          {replayLabelOf(stageClear)}
+        </Button>
+      </div>
     </>
   );
 }
