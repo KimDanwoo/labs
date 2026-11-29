@@ -1,6 +1,7 @@
 import { SIDE } from '@views/gostop/config/game';
 import { FREE_RIVAL, RIVAL_ID, STAGES, STORY_RELIEF_POINTS } from '@views/gostop/config/story';
 import { readyWallet } from '@views/gostop/lib/money';
+import { parseSeen } from '@views/gostop/lib/sceneSeen';
 import { isPlainObject } from '@views/gostop/lib/storage';
 import type { Level } from '@views/gostop/model/types/ai';
 import type { Wallet } from '@views/gostop/model/types/money';
@@ -13,7 +14,13 @@ import type {
   TableSetup,
 } from '@views/gostop/model/types/story';
 
-export const INITIAL_STORY: StoryState = { stage: 0, seeded: null, isFinished: false, freeRival: FREE_RIVAL };
+export const INITIAL_STORY: StoryState = {
+  stage: 0,
+  seeded: null,
+  isFinished: false,
+  freeRival: FREE_RIVAL,
+  seen: [],
+};
 
 const RIVAL_IDS: ReadonlySet<unknown> = new Set(Object.values(RIVAL_ID));
 
@@ -24,9 +31,10 @@ const isSeed = (value: unknown): value is number | null => value === null || isS
 
 export function parseStory(raw: unknown): StoryState {
   if (!isPlainObject(raw)) return INITIAL_STORY;
-  const { stage, seeded, isFinished, freeRival } = raw;
+  const { stage, seeded, isFinished, freeRival, seen } = raw;
   const isValid = isStageIndex(stage) && isSeed(seeded) && typeof isFinished === 'boolean' && isRivalId(freeRival);
-  return isValid ? { stage, seeded, isFinished, freeRival } : INITIAL_STORY;
+  if (!isValid) return INITIAL_STORY;
+  return { stage, seeded, isFinished, freeRival, seen: parseSeen(seen, stage, isFinished) };
 }
 
 export const stageOf = (story: StoryState): Stage | null => (story.isFinished ? null : (STAGES[story.stage] ?? null));

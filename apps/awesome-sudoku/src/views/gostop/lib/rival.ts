@@ -1,10 +1,12 @@
 import { DOUBLING_EVENTS, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { STEP_KIND } from '@views/gostop/config/playback';
-import { REACTION, REACTION_LINES, REACTION_MOOD } from '@views/gostop/config/rival';
+import { REACTION, REACTION_MOOD } from '@views/gostop/config/rival';
+import { RIVAL_LINES } from '@views/gostop/config/rivalLines';
 import { scoreOf } from '@views/gostop/lib/score';
 import type { GameResult, GameState, Side, TurnReport } from '@views/gostop/model/types/gostop';
 import type { PlaybackStep } from '@views/gostop/model/types/playback';
 import type { Reaction, RivalReaction } from '@views/gostop/model/types/rival';
+import type { RivalId } from '@views/gostop/model/types/story';
 
 const RESULT_REACTION: Record<string, Reaction> = {
   [SIDE.COMPUTER]: REACTION.RIVAL_WON,
@@ -61,12 +63,13 @@ function settledReaction(game: GameState): Reaction {
 
 const turnCount = (game: GameState): number => game.table.captured.me.length + game.table.captured.computer.length;
 
-function lineOf(reaction: Reaction, seed: number): string | null {
-  const lines = REACTION_LINES[reaction];
+export function rivalLineOf(rival: RivalId, reaction: Reaction, seed: number): string | null {
+  if (reaction === REACTION.QUIET) return null;
+  const lines = RIVAL_LINES[rival][reaction];
   return lines[seed % lines.length] ?? null;
 }
 
-export function rivalReaction(game: GameState, step: PlaybackStep | null): RivalReaction {
+export function rivalReaction(game: GameState, step: PlaybackStep | null, rival: RivalId): RivalReaction {
   const reaction = step ? stepReaction(step, game) : settledReaction(game);
-  return { reaction, mood: REACTION_MOOD[reaction], line: lineOf(reaction, turnCount(game)) };
+  return { reaction, mood: REACTION_MOOD[reaction], line: rivalLineOf(rival, reaction, turnCount(game)) };
 }

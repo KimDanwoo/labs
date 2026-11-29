@@ -7,6 +7,7 @@ import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import styles from '@views/gostop/styles/story.module.css';
 import { LadderRung } from '@views/gostop/ui/LadderRung';
 import { LadderStats } from '@views/gostop/ui/LadderStats';
+import { StoryReplay } from '@views/gostop/ui/StoryReplay';
 
 export function GostopLadder() {
   const { setup, story } = useGostopContext();
@@ -21,6 +22,7 @@ export function GostopLadder() {
         <span className="ml-auto text-[13px] font-extrabold text-text-secondary tabular-nums">
           {stageMarkText(mark)}
         </span>
+        <StoryReplay className="-mr-2" />
       </p>
       <div className="relative">
         <span aria-hidden="true" className={styles.track}>

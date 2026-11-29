@@ -184,13 +184,13 @@ describe('흔들기·폭탄 안내와 반응', () => {
   it('호 사장은 내 흔들기·폭탄에 싫은 기색을, 자기 흔들기·폭탄에 신난 기색을 보인다', () => {
     const shake = shakeTurn();
     const [play] = stepsOf(shake);
-    expect(rivalReaction(shake.after, play ?? null).reaction).toBe(REACTION.MY_DOUBLE);
-    expect(rivalReaction(shake.after, null).reaction).toBe(REACTION.MY_DOUBLE);
+    expect(rivalReaction(shake.after, play ?? null, RIVAL_ID.TIGER).reaction).toBe(REACTION.MY_DOUBLE);
+    expect(rivalReaction(shake.after, null, RIVAL_ID.TIGER).reaction).toBe(REACTION.MY_DOUBLE);
     const rivalShake = {
       ...shake.after,
       lastTurn: shake.after.lastTurn && { ...shake.after.lastTurn, side: SIDE.COMPUTER },
     };
-    expect(rivalReaction(rivalShake, null).reaction).toBe(REACTION.RIVAL_DOUBLE);
+    expect(rivalReaction(rivalShake, null, RIVAL_ID.TIGER).reaction).toBe(REACTION.RIVAL_DOUBLE);
   });
 });
 

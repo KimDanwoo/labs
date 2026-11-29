@@ -39,6 +39,7 @@ export function GostopPage() {
       <Gostop.DecideSheet />
       <Gostop.CapturedSheet />
       <Gostop.ResultSheet />
+      <Gostop.Scene />
     </Gostop.Root>
   );
 }

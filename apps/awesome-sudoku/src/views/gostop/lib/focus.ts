@@ -55,3 +55,6 @@ export function moveHandFocus(
   event.preventDefault();
   target.focus();
 }
+
+export const isControlTarget = (target: EventTarget | null): boolean =>
+  target instanceof Element && target.closest('button') !== null;

@@ -6,6 +6,7 @@ import { bubbleCueOf, isEcho, isNewCue } from '@views/gostop/lib/rivalView';
 import type { GameState } from '@views/gostop/model/types/gostop';
 import type { PlaybackStep } from '@views/gostop/model/types/playback';
 import type { BubbleCue, Mood, RivalReaction, ShownBubble } from '@views/gostop/model/types/rival';
+import type { RivalId } from '@views/gostop/model/types/story';
 import { useEffect, useMemo, useState } from 'react';
 
 export interface RivalView {
@@ -14,8 +15,8 @@ export interface RivalView {
   rivalBubble: ShownBubble | null;
 }
 
-export const useRival = (game: GameState, step: PlaybackStep | null): RivalView => {
-  const rival = useMemo(() => rivalReaction(game, step), [game, step]);
+export const useRival = (game: GameState, step: PlaybackStep | null, rivalId: RivalId): RivalView => {
+  const rival = useMemo(() => rivalReaction(game, step, rivalId), [game, step, rivalId]);
   const [lastCue, setLastCue] = useState<BubbleCue | null>(null);
   const [bubble, setBubble] = useState<ShownBubble | null>(null);
   const cue = bubbleCueOf(game, rival);

@@ -168,7 +168,13 @@ describe('정산 판돈 고정', () => {
 
 describe('스토리 저장값', () => {
   it('저장했다 읽어도 같다', () => {
-    const story: StoryState = { stage: 3, seeded: 3, isFinished: false, freeRival: RIVAL_ID.FOX };
+    const story: StoryState = {
+      stage: 3,
+      seeded: 3,
+      isFinished: false,
+      freeRival: RIVAL_ID.FOX,
+      seen: ['prologue', 'enter-chick'],
+    };
     expect(parseStory(JSON.parse(JSON.stringify(story)))).toEqual(story);
   });
 

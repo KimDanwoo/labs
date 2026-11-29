@@ -374,6 +374,19 @@ export const STORY_COPY = {
   finishNote: '상대·실력·점당 판돈을 직접 골라요.',
 } as const;
 
+export const SCENE_COPY = {
+  me: '나',
+  spokenJoin: ': ',
+  skip: '건너뛰기',
+  next: '다음',
+  toTable: '판으로',
+  toFree: '자유 대전으로',
+  close: '닫기',
+  replay: '이야기 다시 보기',
+  replayShort: '다시 보기',
+  choiceLabel: '어떻게 할까?',
+} as const;
+
 export const RIVAL_PICK_COPY = {
   title: '상대',
 } as const;

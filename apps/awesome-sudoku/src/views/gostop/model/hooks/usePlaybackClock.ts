@@ -6,9 +6,10 @@ export const usePlaybackClock = (
   state: PlaybackState,
   dispatch: Dispatch<PlaybackAction>,
   speedFactor: number,
+  isPaused: boolean,
 ): void => {
   const { steps, cursor } = state;
-  const step = steps[cursor];
+  const step = isPaused ? undefined : steps[cursor];
 
   useEffect(() => {
     if (!step) return undefined;

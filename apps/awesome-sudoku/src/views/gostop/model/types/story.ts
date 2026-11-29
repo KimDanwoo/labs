@@ -1,6 +1,7 @@
 import type { RIVAL_ID } from '@views/gostop/config/story';
 import type { Level } from '@views/gostop/model/types/ai';
 import type { Wallet } from '@views/gostop/model/types/money';
+import type { SceneId } from '@views/gostop/model/types/scene';
 
 export type RivalId = (typeof RIVAL_ID)[keyof typeof RIVAL_ID];
 
@@ -16,6 +17,7 @@ export interface StoryState {
   seeded: number | null;
   isFinished: boolean;
   freeRival: RivalId;
+  seen: readonly SceneId[];
 }
 
 export interface TableSetup {
