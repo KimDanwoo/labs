@@ -104,7 +104,7 @@ export const useGostopGame = (): GostopGame => {
   const cutIn = useCutIn(step);
   const shownLead = useFlash(shownLeadOf(step), SHOWN_MS);
   const spentPass = useFlash(board.spendingPass, PASS_LEAVE_MS);
-  const rivalView = useRival(playback.game, step);
+  const rivalView = useRival(playback.game, step, setup.rival);
   const record = useGameRecord(playback.game, playback.gameId, isSettled);
   const hasCoinFlow = Boolean(settlement?.amount);
   useCoinSound(hasCoinFlow ? settledGameId : null, settings.isMuted, audioRef);

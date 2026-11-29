@@ -94,7 +94,7 @@ describe('흔들기', () => {
       ...shaken,
       lastTurn: shaken.lastTurn && { ...shaken.lastTurn, events: [TURN_EVENT.SHAKE, TURN_EVENT.PPUK] },
     };
-    expect(rivalReaction(blunder, null).reaction).toBe(REACTION.MY_BLUNDER);
+    expect(rivalReaction(blunder, null, RIVAL_ID.TIGER).reaction).toBe(REACTION.MY_BLUNDER);
   });
 });
 

@@ -1,7 +1,9 @@
 import { PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { STEP_KIND } from '@views/gostop/config/playback';
-import { MOOD, REACTION, REACTION_LINES } from '@views/gostop/config/rival';
-import { rivalReaction } from '@views/gostop/lib/rival';
+import { MOOD, REACTION } from '@views/gostop/config/rival';
+import { RIVAL_LINES } from '@views/gostop/config/rivalLines';
+import { RIVAL_ID } from '@views/gostop/config/story';
+import { rivalReaction as rivalReactionOf } from '@views/gostop/lib/rival';
 import { INITIAL_STATE } from '@views/gostop/model/reducer/gameReducer';
 import type { GameState, Side, TurnReport } from '@views/gostop/model/types/gostop';
 import type { CutInTone, PlaybackStep } from '@views/gostop/model/types/playback';
@@ -31,6 +33,8 @@ const stepOf = (kind: PlaybackStep['kind'], tone: CutInTone | null): PlaybackSte
   cutIn: tone ? { label: 'x', tone, power: 1 } : null,
   durationMs: 100,
 });
+
+const rivalReaction = (game: GameState, step: PlaybackStep | null) => rivalReactionOf(game, step, RIVAL_ID.TIGER);
 
 const over = (winner: Side | null): GameState =>
   playing({ phase: PHASE.OVER, result: { winner, base: 7, goCount: 0, baks: [], shakes: 0, points: 7 } });
@@ -126,12 +130,12 @@ describe('대사', () => {
   it('반응마다 정해진 대사 중 하나를 고르고, 같은 판 상태에서는 늘 같은 대사다', () => {
     const game = over(SIDE.COMPUTER);
     const first = rivalReaction(game, null);
-    expect(REACTION_LINES[REACTION.RIVAL_WON]).toContain(first.line);
+    expect(RIVAL_LINES[RIVAL_ID.TIGER][REACTION.RIVAL_WON]).toContain(first.line);
     expect(rivalReaction(game, null).line).toBe(first.line);
   });
 
   it('대사는 모두 말풍선에 들어갈 14자 이하다', () => {
-    const lines = Object.values(REACTION_LINES).flat();
+    const lines = Object.values(RIVAL_LINES).flatMap((byReaction) => Object.values(byReaction).flat());
     expect(lines.every((line) => line.length <= 14)).toBe(true);
   });
 });
