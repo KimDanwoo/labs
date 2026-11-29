@@ -218,6 +218,16 @@ export const LEVEL_NOTICE: Record<Level, string> = {
   [LEVEL.EXPERT]: '상대 실력을 최고로 바꿨어요.',
 };
 
+export const STAKE_COPY = {
+  title: '점당 판돈',
+  man: '만',
+  cheon: '천',
+  locked: '판이 끝나면 바꿀 수 있어요',
+  allIn: '내 머니가 적어서 가진 만큼만 걸려요',
+  example: (points: number, amount: string): string => `${points}점이면 ${amount}이 오가요`,
+  notice: (amount: string): string => `점당 판돈을 ${amount}으로 바꿨어요.`,
+} as const;
+
 export const RECORD_COPY = {
   title: '내 전적',
   played: '판',

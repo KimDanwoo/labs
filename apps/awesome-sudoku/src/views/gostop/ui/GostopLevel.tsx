@@ -1,21 +1,16 @@
-import { LuSwords } from 'react-icons/lu';
-
-import { Card } from '@shared/ui/card';
 import { LEVEL_COPY, LEVEL_HINT } from '@views/gostop/config/copy';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import { LevelSwitch } from '@views/gostop/ui/LevelSwitch';
+import { Setting } from '@views/gostop/ui/setting';
 
 export function GostopLevel() {
   const { level } = useGostopContext();
 
   return (
-    <Card className="grid gap-2 px-5 py-3">
-      <p className="flex items-center gap-2 text-[15px] leading-5 font-bold text-text-primary [&_svg]:size-4 [&_svg]:text-text-tertiary">
-        <LuSwords aria-hidden="true" />
-        {LEVEL_COPY.title}
-      </p>
+    <Setting.Row>
+      <Setting.Label>{LEVEL_COPY.title}</Setting.Label>
       <LevelSwitch />
-      <p className="text-[13px] leading-snug text-text-secondary">{LEVEL_HINT[level]}</p>
-    </Card>
+      <Setting.Note>{LEVEL_HINT[level]}</Setting.Note>
+    </Setting.Row>
   );
 }
