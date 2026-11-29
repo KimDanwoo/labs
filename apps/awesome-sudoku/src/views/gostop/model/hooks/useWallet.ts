@@ -46,7 +46,7 @@ export const useWallet = (game: GameState, gameId: string | null, isSettled: boo
     if (next !== fresh) save(next);
   }, [claimBonus, save]);
 
-  const canSetStake = STAKE_OPEN_PHASES.has(game.phase);
+  const canSetStake = isSettled && STAKE_OPEN_PHASES.has(game.phase);
   const setStake = useCallback(
     (stake: number) => {
       if (!canSetStake) return;
