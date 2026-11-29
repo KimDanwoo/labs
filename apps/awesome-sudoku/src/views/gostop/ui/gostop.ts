@@ -7,7 +7,6 @@ import { GostopCutIn } from '@views/gostop/ui/GostopCutIn';
 import { GostopDeal } from '@views/gostop/ui/GostopDeal';
 import { GostopFloor } from '@views/gostop/ui/GostopFloor';
 import { GostopHand } from '@views/gostop/ui/GostopHand';
-import { GostopLevel } from '@views/gostop/ui/GostopLevel';
 import { GostopMenu } from '@views/gostop/ui/GostopMenu';
 import { GostopMine } from '@views/gostop/ui/GostopMine';
 import { GostopRecord } from '@views/gostop/ui/GostopRecord';
@@ -15,6 +14,7 @@ import { GostopRival } from '@views/gostop/ui/GostopRival';
 import { GostopRoot } from '@views/gostop/ui/GostopRoot';
 import { GostopRule } from '@views/gostop/ui/GostopRule';
 import { GostopSettings } from '@views/gostop/ui/GostopSettings';
+import { GostopSetup } from '@views/gostop/ui/GostopSetup';
 import { GostopSide } from '@views/gostop/ui/GostopSide';
 import { GostopStatus } from '@views/gostop/ui/GostopStatus';
 import { GostopTable } from '@views/gostop/ui/GostopTable';
@@ -34,7 +34,7 @@ export const Gostop = {
   CutIn: GostopCutIn,
   Side: GostopSide,
   Actions: GostopActions,
-  Level: GostopLevel,
+  Setup: GostopSetup,
   Rule: GostopRule,
   Record: GostopRecord,
   Announcer: GostopAnnouncer,

@@ -27,7 +27,7 @@ export function GostopPage() {
         <GameLayout.Panel>
           <Gostop.Side>
             <Gostop.Actions />
-            <Gostop.Level />
+            <Gostop.Setup />
             <Gostop.Record />
             <Gostop.Rule />
           </Gostop.Side>

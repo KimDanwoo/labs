@@ -1,7 +1,7 @@
 import { LEVEL } from '@views/gostop/config/ai';
 import { CARD_KIND } from '@views/gostop/config/cards';
 import { CHOICE_SOURCE, TURN_EVENT } from '@views/gostop/config/game';
-import { DAILY_BONUS, RELIEF_MONEY, RIVAL_MONEY, STAKE } from '@views/gostop/config/money';
+import { DAILY_BONUS, RELIEF_MONEY, RIVAL_MONEY, STAKES } from '@views/gostop/config/money';
 import { RIVAL_NAME } from '@views/gostop/config/rival';
 import type { Level } from '@views/gostop/model/types/ai';
 import type { Bak, CardKind, ChoiceSource, TurnEvent } from '@views/gostop/model/types/gostop';
@@ -116,7 +116,7 @@ export const GOSTOP_RULES = [
   '폭탄: 손에 같은 달 3장, 바닥에 나머지 1장이 있으면 그 달 패를 낼 때 세 장을 한꺼번에 내요. 4장을 모두 먹고 상대 피 1장을 뺏어요. 흔들기처럼 이기면 2배가 붙고, 폭탄패 2장을 받아요.',
   '폭탄패: 손패 대신 내는 차례예요. 내면 손패는 그대로 두고 더미만 1장 뒤집어요. 내 차례에 아무 때나 낼 수 있고, 손패가 없으면 폭탄패만 내요. 총통은 없어요.',
   '머니는 이 게임 안에서만 쓰는 게임머니예요. 진짜 돈이 아니고, 이 기기에만 저장되며 현금이나 상품으로 바꿀 수 없어요.',
-  `판돈은 점당 ${STAKE}원이에요. 이긴 쪽이 점수 × ${STAKE}원을 받는데, 진 쪽이 가진 만큼까지만 받아요.`,
+  `점당 판돈은 ${STAKES.map((stake) => stake.toLocaleString('ko-KR')).join('·')}원 중에서 골라요. 판이 진행 중일 때는 바꿀 수 없어요. 이긴 쪽이 점수 × 점당 판돈을 받는데, 진 쪽이 가진 만큼까지만 받아요.`,
   `하루에 한 번, 그날 처음 들어오면 출석 보너스로 ${manWon(DAILY_BONUS)}을 받아요.`,
   `머니가 0이 되면 올인이에요. 다음 판을 시작할 때 내 머니는 ${manWon(RELIEF_MONEY)}, ${RIVAL_PURSE}는 ${manWon(RIVAL_MONEY)}으로 다시 채워요.`,
 ] as const;
@@ -217,6 +217,16 @@ export const LEVEL_NOTICE: Record<Level, string> = {
   [LEVEL.HARD]: '상대 실력을 어려움으로 바꿨어요.',
   [LEVEL.EXPERT]: '상대 실력을 최고로 바꿨어요.',
 };
+
+export const STAKE_COPY = {
+  title: '점당 판돈',
+  man: '만',
+  cheon: '천',
+  locked: '판이 끝나면 바꿀 수 있어요',
+  allIn: '내 머니가 적어서 가진 만큼만 걸려요',
+  example: (points: number, amount: string): string => `${points}점이면 ${amount}이 오가요`,
+  notice: (amount: string): string => `점당 판돈을 ${amount}으로 바꿨어요.`,
+} as const;
 
 export const RECORD_COPY = {
   title: '내 전적',

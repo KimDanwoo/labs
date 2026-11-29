@@ -6,9 +6,9 @@ import { CircleButton } from '@shared/ui/circle-button';
 import { GOSTOP_COPY, MENU_COPY } from '@views/gostop/config/copy';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import { useToggle } from '@views/gostop/model/hooks/useToggle';
-import { GostopLevel } from '@views/gostop/ui/GostopLevel';
 import { GostopRecord } from '@views/gostop/ui/GostopRecord';
 import { GostopRule } from '@views/gostop/ui/GostopRule';
+import { GostopSetup } from '@views/gostop/ui/GostopSetup';
 
 export function GostopMenu() {
   const { deal } = useGostopContext();
@@ -30,7 +30,7 @@ export function GostopMenu() {
             <LuRotateCcw aria-hidden="true" />
             {GOSTOP_COPY.newGame}
           </Button>
-          <GostopLevel />
+          <GostopSetup />
           <GostopRecord />
           <GostopRule />
         </div>

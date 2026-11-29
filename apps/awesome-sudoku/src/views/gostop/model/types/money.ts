@@ -9,6 +9,7 @@ export interface Settlement {
 }
 
 export interface Wallet {
+  stake: number;
   money: Record<Side, number>;
   bestMoney: number;
   biggestWin: number;

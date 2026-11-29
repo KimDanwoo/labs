@@ -1,6 +1,5 @@
 import { BONUS_COPY, GOSTOP_COPY, MONEY_COPY } from '@views/gostop/config/copy';
 import { PHASE, SIDE } from '@views/gostop/config/game';
-import { STAKE } from '@views/gostop/config/money';
 import { claimDaily, dateKeyOf, settleGame, settlementOf } from '@views/gostop/lib/money';
 import type { Bak, GameResult, Phase, Side } from '@views/gostop/model/types/gostop';
 import type { Settlement, Wallet } from '@views/gostop/model/types/money';
@@ -84,7 +83,7 @@ export const cappedNote = (line: SettlementLine, amount: number): string =>
 
 export function stopPayout(wallet: Wallet, result: GameResult): StopPayout {
   const { points, amount } = settlementOf(wallet, result);
-  return { points, amount, isCapped: amount < points * STAKE, baks: result.baks };
+  return { points, amount, isCapped: amount < points * wallet.stake, baks: result.baks };
 }
 
 export function allInMoodOf(settlement: Settlement | null): AllInMood {
