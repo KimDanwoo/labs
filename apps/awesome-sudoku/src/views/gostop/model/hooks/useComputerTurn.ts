@@ -13,13 +13,15 @@ interface ComputerTurn {
   random: RandomInt;
   delayMs: number;
   level: Level;
+  isPaused: boolean;
 }
 
 export const useComputerTurn = (
-  { state, isSettled, random, delayMs, level }: ComputerTurn,
+  { state, isSettled, random, delayMs, level, isPaused }: ComputerTurn,
   act: (action: GameAction) => void,
 ): void => {
-  const isComputerTurn = isSettled && state.turn === SIDE.COMPUTER && ACTIVE_PHASES.has(state.phase);
+  const isActive = isSettled && !isPaused;
+  const isComputerTurn = isActive && state.turn === SIDE.COMPUTER && ACTIVE_PHASES.has(state.phase);
 
   useEffect(() => {
     if (!isComputerTurn) return undefined;

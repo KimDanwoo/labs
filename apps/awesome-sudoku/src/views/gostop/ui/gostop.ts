@@ -14,6 +14,7 @@ import { GostopRecord } from '@views/gostop/ui/GostopRecord';
 import { GostopRival } from '@views/gostop/ui/GostopRival';
 import { GostopRoot } from '@views/gostop/ui/GostopRoot';
 import { GostopRule } from '@views/gostop/ui/GostopRule';
+import { GostopScene } from '@views/gostop/ui/GostopScene';
 import { GostopSettings } from '@views/gostop/ui/GostopSettings';
 import { GostopSetup } from '@views/gostop/ui/GostopSetup';
 import { GostopSide } from '@views/gostop/ui/GostopSide';
@@ -44,4 +45,5 @@ export const Gostop = {
   DecideSheet,
   CapturedSheet,
   ResultSheet,
+  Scene: GostopScene,
 };

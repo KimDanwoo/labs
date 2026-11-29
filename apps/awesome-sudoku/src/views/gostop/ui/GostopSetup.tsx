@@ -3,6 +3,7 @@ import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import { GostopLevel } from '@views/gostop/ui/GostopLevel';
 import { GostopRivalPick } from '@views/gostop/ui/GostopRivalPick';
 import { GostopStake } from '@views/gostop/ui/GostopStake';
+import { StoryReplay } from '@views/gostop/ui/StoryReplay';
 
 export function GostopSetup() {
   const { setup } = useGostopContext();
@@ -13,6 +14,7 @@ export function GostopSetup() {
       <GostopRivalPick />
       <GostopLevel />
       <GostopStake />
+      <StoryReplay className="-mb-1 justify-self-end" />
     </Card>
   );
 }

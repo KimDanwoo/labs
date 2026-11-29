@@ -30,6 +30,7 @@ export interface TableControl extends Omit<WalletControl, 'prepareTable'> {
   canPickRival: boolean;
   pickRival: (rival: RivalId) => void;
   openTable: () => TableOpening;
+  advanceStory: () => void;
 }
 
 interface TableInput {
@@ -68,6 +69,10 @@ export const useTable = ({ game, gameId, isSettled, freeLevel }: TableInput): Ta
     return { rival: opened.rival, intro: introLine(opened) };
   }, [prepareTable, holdStake, freeLevel]);
 
+  const advanceStory = useCallback(() => {
+    prepareTable();
+  }, [prepareTable]);
+
   const setup = useMemo(() => tableSetupOf(story, wallet, freeLevel), [story, wallet, freeLevel]);
   const rivalCopy = useMemo(() => rivalCopyOf(setup.rival), [setup.rival]);
 
@@ -82,7 +87,20 @@ export const useTable = ({ game, gameId, isSettled, freeLevel }: TableInput): Ta
       canPickRival,
       pickRival,
       openTable,
+      advanceStory,
     }),
-    [walletControl, story, setup, rivalCopy, wallet, isSettled, entrance, canPickRival, pickRival, openTable],
+    [
+      walletControl,
+      story,
+      setup,
+      rivalCopy,
+      wallet,
+      isSettled,
+      entrance,
+      canPickRival,
+      pickRival,
+      openTable,
+      advanceStory,
+    ],
   );
 };

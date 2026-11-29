@@ -58,6 +58,7 @@ export const RIVAL_IMAGE = {
   extension: '.webp',
   sizes: '(min-width: 1024px) 99px, 69px',
   faceSizes: '66px',
+  portraitSizes: '240px',
 } as const;
 
 export const BUBBLE_MS = 2500;
