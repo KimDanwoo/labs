@@ -1,20 +1,35 @@
 'use client';
 
+import { rivalCopy as rivalCopyOf } from '@views/gostop/lib/rivalCopy';
 import { stageClearOf, tableSetupOf } from '@views/gostop/lib/story';
+import { introLine, isFreshStage } from '@views/gostop/lib/storyView';
 import { useStory } from '@views/gostop/model/hooks/useStory';
 import { useWallet, type WalletControl } from '@views/gostop/model/hooks/useWallet';
 import type { Level } from '@views/gostop/model/types/ai';
+import type { RivalCopy } from '@views/gostop/model/types/copy';
 import type { GameState } from '@views/gostop/model/types/gostop';
 import type { RivalId, StageClear, StoryState, TableSetup } from '@views/gostop/model/types/story';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+export interface RivalEntrance {
+  rival: RivalId;
+  count: number;
+}
+
+export interface TableOpening {
+  rival: RivalId;
+  intro: string;
+}
 
 export interface TableControl extends Omit<WalletControl, 'prepareTable'> {
   story: StoryState;
   setup: TableSetup;
+  rivalCopy: RivalCopy;
   stageClear: StageClear | null;
+  entrance: RivalEntrance | null;
   canPickRival: boolean;
   pickRival: (rival: RivalId) => void;
-  openTable: () => void;
+  openTable: () => TableOpening;
 }
 
 interface TableInput {
@@ -24,30 +39,50 @@ interface TableInput {
   freeLevel: Level;
 }
 
+const nextEntrance =
+  (rival: RivalId) =>
+  (prev: RivalEntrance | null): RivalEntrance => ({
+    rival,
+    count: (prev?.count ?? 0) + 1,
+  });
+
 export const useTable = ({ game, gameId, isSettled, freeLevel }: TableInput): TableControl => {
   const { story, fixedStake, canPickRival, holdStake, pickRival } = useStory(game.phase, isSettled);
   const { prepareTable, ...walletControl } = useWallet({ game, gameId, isSettled, fixedStake });
   const { wallet } = walletControl;
+  const [entrance, setEntrance] = useState<RivalEntrance | null>(null);
+  const introduced = useRef(new Set<RivalId>());
 
   useEffect(() => {
     prepareTable();
   }, [prepareTable]);
 
-  const openTable = useCallback(() => {
+  const openTable = useCallback((): TableOpening => {
     const prepared = prepareTable();
-    holdStake(tableSetupOf(prepared.story, prepared.wallet, freeLevel).stake);
+    const opened = tableSetupOf(prepared.story, prepared.wallet, freeLevel);
+    holdStake(opened.stake);
+    const isEntrance = isFreshStage(prepared) && !introduced.current.has(opened.rival);
+    if (!isEntrance) return { rival: opened.rival, intro: '' };
+    introduced.current.add(opened.rival);
+    setEntrance(nextEntrance(opened.rival));
+    return { rival: opened.rival, intro: introLine(opened) };
   }, [prepareTable, holdStake, freeLevel]);
+
+  const setup = useMemo(() => tableSetupOf(story, wallet, freeLevel), [story, wallet, freeLevel]);
+  const rivalCopy = useMemo(() => rivalCopyOf(setup.rival), [setup.rival]);
 
   return useMemo(
     () => ({
       ...walletControl,
       story,
-      setup: tableSetupOf(story, wallet, freeLevel),
+      setup,
+      rivalCopy,
       stageClear: isSettled ? stageClearOf(story, wallet) : null,
+      entrance,
       canPickRival,
       pickRival,
       openTable,
     }),
-    [walletControl, story, wallet, freeLevel, isSettled, canPickRival, pickRival, openTable],
+    [walletControl, story, setup, rivalCopy, wallet, isSettled, entrance, canPickRival, pickRival, openTable],
   );
 };

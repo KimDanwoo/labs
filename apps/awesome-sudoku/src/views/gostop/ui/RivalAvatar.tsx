@@ -13,7 +13,7 @@ interface RivalAvatarProps {
 }
 
 export function RivalAvatar({ className }: RivalAvatarProps) {
-  const { rivalMood, isReducedMotion } = useGostopContext();
+  const { rivalMood, isReducedMotion, setup, rivalCopy } = useGostopContext();
   const frameRef = useRef<HTMLSpanElement>(null);
   useMoodHop(frameRef, rivalMood, isReducedMotion);
 
@@ -23,8 +23,8 @@ export function RivalAvatar({ className }: RivalAvatarProps) {
         {MOODS.map((mood) => (
           <Image
             key={mood}
-            src={rivalImageSrc(mood)}
-            alt={mood === rivalMood ? rivalAlt(mood) : ''}
+            src={rivalImageSrc(setup.rival, mood)}
+            alt={mood === rivalMood ? rivalAlt(rivalCopy.name, mood) : ''}
             fill
             sizes={RIVAL_IMAGE.sizes}
             loading="eager"

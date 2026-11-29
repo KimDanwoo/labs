@@ -1,7 +1,6 @@
 import { cn } from '@shared/lib/cn';
-import { PURSE_NAME } from '@views/gostop/config/purse';
 import { purseLandingStyle } from '@views/gostop/lib/coinMotion';
-import { flowOf, formatMoney, sideDelta } from '@views/gostop/lib/moneyView';
+import { flowOf, formatMoney, purseNameOf, sideDelta } from '@views/gostop/lib/moneyView';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import type { Side } from '@views/gostop/model/types/gostop';
 import styles from '@views/gostop/styles/money.module.css';
@@ -12,7 +11,7 @@ interface TransferPurseProps {
 }
 
 export function TransferPurse({ side }: TransferPurseProps) {
-  const { wallet, settlement } = useGostopContext();
+  const { wallet, settlement, rivalCopy } = useGostopContext();
   const money = wallet.money[side];
   const flow = settlement ? flowOf(settlement, side) : 'even';
   const isLanding = flow === 'gain';
@@ -23,7 +22,7 @@ export function TransferPurse({ side }: TransferPurseProps) {
       style={isLanding ? purseLandingStyle : undefined}
     >
       <span className="flex items-baseline justify-between gap-1.5 text-[12px] leading-4">
-        <span className="font-semibold text-text-tertiary">{PURSE_NAME[side]}</span>
+        <span className="font-semibold text-text-tertiary">{purseNameOf(side, rivalCopy)}</span>
         <span
           data-flow={flow}
           className="font-bold whitespace-nowrap text-text-tertiary tabular-nums data-[flow=gain]:text-text-primary data-[flow=loss]:text-hwatu-red"

@@ -1,5 +1,6 @@
 import { PHASE } from '@views/gostop/config/game';
-import { MOOD, MOODS, REACTION, RIVAL_NAME } from '@views/gostop/config/rival';
+import { MOOD, MOODS, REACTION } from '@views/gostop/config/rival';
+import { RIVAL_ID } from '@views/gostop/config/story';
 import { bubbleCueOf, isEcho, isNewCue, rivalAlt, rivalImageSrc } from '@views/gostop/lib/rivalView';
 import { INITIAL_STATE } from '@views/gostop/model/reducer/gameReducer';
 import type { GameState } from '@views/gostop/model/types/gostop';
@@ -10,16 +11,21 @@ const playing = (): GameState => ({ ...INITIAL_STATE, phase: PHASE.PLAY });
 const happy: RivalReaction = { reaction: REACTION.RIVAL_EVENT, mood: MOOD.HAPPY, line: '이 맛에 치지!' };
 const quiet: RivalReaction = { reaction: REACTION.QUIET, mood: MOOD.IDLE, line: null };
 
-describe('호 사장 그림', () => {
+describe('상대 그림', () => {
   it('표정마다 다른 그림 주소를 쓴다', () => {
-    const sources = MOODS.map(rivalImageSrc);
+    const sources = MOODS.map((mood) => rivalImageSrc(RIVAL_ID.TIGER, mood));
     expect(new Set(sources).size).toBe(MOODS.length);
-    expect(rivalImageSrc(MOOD.ANGRY)).toBe('/rival/tiger/angry.webp');
+    expect(rivalImageSrc(RIVAL_ID.TIGER, MOOD.ANGRY)).toBe('/rival/tiger/angry.webp');
+  });
+
+  it('상대마다 자기 폴더의 그림을 쓴다', () => {
+    expect(rivalImageSrc(RIVAL_ID.CHICK, MOOD.IDLE)).toBe('/rival/chick/idle.webp');
+    expect(rivalImageSrc(RIVAL_ID.ROBOT, MOOD.GLOAT)).toBe('/rival/robot/gloat.webp');
   });
 
   it('대체 텍스트는 이름과 표정을 말한다', () => {
-    expect(rivalAlt(MOOD.HAPPY)).toBe(`${RIVAL_NAME}, 웃는 표정`);
-    expect(new Set(MOODS.map(rivalAlt)).size).toBe(MOODS.length);
+    expect(rivalAlt('호 사장', MOOD.HAPPY)).toBe('호 사장, 웃는 표정');
+    expect(new Set(MOODS.map((mood) => rivalAlt('여우 QA', mood))).size).toBe(MOODS.length);
   });
 });
 

@@ -34,6 +34,7 @@ import { INITIAL_PLAYBACK, playbackReducer } from '@views/gostop/model/reducer/p
 import type { GameAction, Side } from '@views/gostop/model/types/gostop';
 import type { PlaybackStep, ShownLead } from '@views/gostop/model/types/playback';
 import type { GameRecord } from '@views/gostop/model/types/record';
+import type { RivalId } from '@views/gostop/model/types/story';
 import { useCallback, useMemo, useReducer, useState } from 'react';
 
 export interface GostopGame
@@ -61,6 +62,12 @@ export interface GostopGame
   stop: () => void;
 }
 
+interface ActOpening {
+  gameId: string;
+  rival: RivalId;
+  intro: string;
+}
+
 const createGameId = (random: RandomInt): string =>
   Array.from({ length: GAME_ID_PARTS }, () => random(GAME_ID_BOUND).toString(GAME_ID_RADIX)).join('-');
 
@@ -79,14 +86,15 @@ export const useGostopGame = (): GostopGame => {
   const decideSheet = useDecideSheet(board.isDeciding);
   const handFocus = useHandFocusRequest();
 
+  const table = useTable({ game: playback.game, gameId: playback.gameId, isSettled, freeLevel: settings.level });
+  const { wallet, settlement, settledGameId, bonus, openTable, setup, rivalCopy, stageClear } = table;
   const act = useCallback(
-    (action: GameAction, gameId?: string) => dispatch({ type: PLAYBACK_ACTION.APPLY, action, motion, gameId }),
-    [motion],
+    (action: GameAction, opening?: ActOpening) =>
+      dispatch({ type: PLAYBACK_ACTION.APPLY, action, motion, rival: setup.rival, ...opening }),
+    [motion, setup.rival],
   );
 
   usePlaybackClock(playback, dispatch, speedFactor);
-  const table = useTable({ game: playback.game, gameId: playback.gameId, isSettled, freeLevel: settings.level });
-  const { wallet, settlement, settledGameId, bonus, openTable } = table;
   useComputerTurn(
     { state: playback.game, isSettled, random, delayMs: COMPUTER_DELAY_MS * speedFactor, level: table.setup.level },
     act,
@@ -105,8 +113,11 @@ export const useGostopGame = (): GostopGame => {
   const actions = useMemo(
     () => ({
       deal: () => {
-        openTable();
-        act({ type: GAME_ACTION.DEAL, deck: shuffleDealableDeck(random) }, createGameId(random));
+        const opening = openTable();
+        act(
+          { type: GAME_ACTION.DEAL, deck: shuffleDealableDeck(random) },
+          { ...opening, gameId: createGameId(random) },
+        );
       },
       play: (card: number) => act({ type: GAME_ACTION.PLAY, side: SIDE.ME, card }),
       choose: (pick: number) => act({ type: GAME_ACTION.CHOOSE, side: SIDE.ME, pick }),
@@ -127,7 +138,9 @@ export const useGostopGame = (): GostopGame => {
       ...actions,
       ...rivalView,
       ...table,
-      announcement: isSettled ? withMoneyLine(playback.announcement, settlement, wallet.money) : '',
+      announcement: isSettled
+        ? withMoneyLine(playback.announcement, settlement, wallet.money, { rival: rivalCopy, setup, stageClear })
+        : '',
       cutIn,
       shownLead,
       spentPass,
@@ -156,6 +169,9 @@ export const useGostopGame = (): GostopGame => {
       table,
       wallet.money,
       settlement,
+      rivalCopy,
+      setup,
+      stageClear,
     ],
   );
 };

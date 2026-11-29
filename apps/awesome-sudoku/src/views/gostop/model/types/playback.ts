@@ -1,5 +1,6 @@
 import type { FLIGHT_ORIGIN, MOTION, PLAYBACK_ACTION, SPEED, STEP_KIND } from '@views/gostop/config/playback';
 import type { GameAction, GameState, Side, Table } from '@views/gostop/model/types/gostop';
+import type { RivalId } from '@views/gostop/model/types/story';
 
 export type StepKind = (typeof STEP_KIND)[keyof typeof STEP_KIND];
 export type Speed = (typeof SPEED)[keyof typeof SPEED];
@@ -59,5 +60,12 @@ export interface PlaybackState {
 }
 
 export type PlaybackAction =
-  | { type: typeof PLAYBACK_ACTION.APPLY; action: GameAction; motion: Motion; gameId?: string }
+  | {
+      type: typeof PLAYBACK_ACTION.APPLY;
+      action: GameAction;
+      motion: Motion;
+      rival: RivalId;
+      gameId?: string;
+      intro?: string;
+    }
   | { type: typeof PLAYBACK_ACTION.ADVANCE; steps: readonly PlaybackStep[] };

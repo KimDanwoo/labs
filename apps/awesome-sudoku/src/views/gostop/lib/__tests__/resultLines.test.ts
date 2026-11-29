@@ -1,6 +1,7 @@
 import { SIDE } from '@views/gostop/config/game';
-import { RIVAL_NAME } from '@views/gostop/config/rival';
+import { RIVAL_ID } from '@views/gostop/config/story';
 import { bakLines, recordLine, scoreLines } from '@views/gostop/lib/resultLines';
+import { rivalCopy } from '@views/gostop/lib/rivalCopy';
 import { scoreOf } from '@views/gostop/lib/score';
 import type { GameResult } from '@views/gostop/model/types/gostop';
 import { describe, expect, it } from 'vitest';
@@ -22,26 +23,41 @@ describe('점수 낸 내역', () => {
   });
 });
 
+const TIGER = rivalCopy(RIVAL_ID.TIGER);
+
 describe('박 이유', () => {
   const result: GameResult = { winner: SIDE.ME, base: 9, goCount: 0, baks: ['piBak', 'goBak'], shakes: 0, points: 36 };
   const captured = { [SIDE.ME]: PI_ELEVEN, [SIDE.COMPUTER]: [23, 26, 27, 47] };
 
   it('박마다 진 쪽의 패 수로 이유를 붙인다', () => {
-    const lines = bakLines(result, captured, { [SIDE.ME]: 0, [SIDE.COMPUTER]: 1 });
+    const lines = bakLines(result, captured, { [SIDE.ME]: 0, [SIDE.COMPUTER]: 1 }, TIGER);
     expect(lines).toEqual([
-      { bak: 'piBak', reason: `${RIVAL_NAME} 피 5장` },
-      { bak: 'goBak', reason: `${RIVAL_NAME}이 1고 하고 짐` },
+      { bak: 'piBak', reason: '호 사장 피 5장' },
+      { bak: 'goBak', reason: '호 사장이 1고 하고 짐' },
+    ]);
+  });
+
+  it('지금 상대 이름에 맞는 조사를 붙인다', () => {
+    const lines = bakLines(result, captured, { [SIDE.ME]: 0, [SIDE.COMPUTER]: 1 }, rivalCopy(RIVAL_ID.RACCOON));
+    expect(lines).toEqual([
+      { bak: 'piBak', reason: '너구리 기획자 피 5장' },
+      { bak: 'goBak', reason: '너구리 기획자가 1고 하고 짐' },
     ]);
   });
 
   it('내가 지면 내 패로 이유를 적는다', () => {
     const lost: GameResult = { ...result, winner: SIDE.COMPUTER, baks: ['gwangBak'] };
-    const lines = bakLines(lost, { [SIDE.ME]: [2], [SIDE.COMPUTER]: [0, 8, 28] }, { [SIDE.ME]: 0, [SIDE.COMPUTER]: 0 });
+    const lines = bakLines(
+      lost,
+      { [SIDE.ME]: [2], [SIDE.COMPUTER]: [0, 8, 28] },
+      { [SIDE.ME]: 0, [SIDE.COMPUTER]: 0 },
+      TIGER,
+    );
     expect(lines).toEqual([{ bak: 'gwangBak', reason: '내 광 0장' }]);
   });
 
   it('나가리에는 박이 없다', () => {
-    expect(bakLines({ ...result, winner: null }, captured, { [SIDE.ME]: 0, [SIDE.COMPUTER]: 0 })).toEqual([]);
+    expect(bakLines({ ...result, winner: null }, captured, { [SIDE.ME]: 0, [SIDE.COMPUTER]: 0 }, TIGER)).toEqual([]);
   });
 });
 

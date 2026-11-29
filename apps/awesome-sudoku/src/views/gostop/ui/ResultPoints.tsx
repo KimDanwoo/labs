@@ -1,4 +1,5 @@
-import { GOSTOP_COPY, RESULT_POINTS_LABEL } from '@views/gostop/config/copy';
+import { GOSTOP_COPY } from '@views/gostop/config/copy';
+import { pointsLabelOf } from '@views/gostop/lib/rivalCopy';
 import { outcomeOf } from '@views/gostop/lib/view';
 import { useCountUp } from '@views/gostop/model/hooks/useCountUp';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
@@ -8,13 +9,13 @@ interface ResultPointsProps {
 }
 
 export function ResultPoints({ points }: ResultPointsProps) {
-  const { result, isReducedMotion } = useGostopContext();
+  const { result, isReducedMotion, rivalCopy } = useGostopContext();
   const shown = useCountUp(points, isReducedMotion);
 
   return (
     <p className="grid justify-items-center gap-1 pl-1">
       <span className="text-[12px] font-bold whitespace-nowrap opacity-75">
-        {RESULT_POINTS_LABEL[outcomeOf(result)]}
+        {pointsLabelOf(outcomeOf(result), rivalCopy)}
       </span>
       <span className="text-[44px] leading-[0.9] font-black tracking-[-0.04em] whitespace-nowrap tabular-nums">
         <span aria-hidden="true">{shown}</span>

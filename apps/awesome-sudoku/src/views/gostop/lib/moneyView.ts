@@ -1,8 +1,13 @@
-import { BONUS_COPY, GOSTOP_COPY, MONEY_COPY } from '@views/gostop/config/copy';
+import { BONUS_COPY, GOSTOP_COPY, MONEY_COPY, STORY_COPY } from '@views/gostop/config/copy';
 import { PHASE, SIDE } from '@views/gostop/config/game';
+import { JOSA } from '@views/gostop/config/josa';
+import { RIVAL_NAMES, STORY_RELIEF_POINTS } from '@views/gostop/config/story';
+import { withJosa } from '@views/gostop/lib/josa';
 import { claimDaily, dateKeyOf, settleGame, settlementOf } from '@views/gostop/lib/money';
+import type { RivalCopy, TableVoice } from '@views/gostop/model/types/copy';
 import type { Bak, GameResult, Phase, Side } from '@views/gostop/model/types/gostop';
 import type { Settlement, Wallet } from '@views/gostop/model/types/money';
+import type { StageClear } from '@views/gostop/model/types/story';
 
 export type MoneyFlow = 'gain' | 'loss' | 'even';
 export type AllInMood = 'jackpot' | 'broke' | 'none';
@@ -30,6 +35,13 @@ export interface DailyBonus {
   amount: number;
 }
 
+export interface AllInNote {
+  mood: Exclude<AllInMood, 'none'>;
+  badge: string;
+  headline: string;
+  note: string;
+}
+
 export interface BonusClaim {
   wallet: Wallet;
   bonus: DailyBonus | null;
@@ -39,16 +51,6 @@ const MONEY_FORMAT = new Intl.NumberFormat('ko-KR');
 
 const FLOW_SIGN: Record<MoneyFlow, string> = { gain: MONEY_COPY.plus, loss: MONEY_COPY.minus, even: '' };
 const FLOW_VERB: Record<MoneyFlow, string> = { gain: MONEY_COPY.gained, loss: MONEY_COPY.lost, even: '' };
-const CAPPED_NOTE: Record<MoneyFlow, string> = {
-  gain: MONEY_COPY.cappedGain,
-  loss: MONEY_COPY.cappedLoss,
-  even: '',
-};
-const MOOD_LINE: Record<AllInMood, string> = {
-  jackpot: `${MONEY_COPY.allInTitle}. ${MONEY_COPY.allInNote}`,
-  broke: `${MONEY_COPY.brokeTitle}. ${MONEY_COPY.brokeNote}`,
-  none: '',
-};
 
 export const formatAmount = (amount: number): string => MONEY_FORMAT.format(amount);
 
@@ -59,6 +61,11 @@ export function flowOf(settlement: Settlement, side: Side = SIDE.ME): MoneyFlow 
   if (isEven) return 'even';
   return settlement.winner === side ? 'gain' : 'loss';
 }
+
+export const purseNameOf = (side: Side, rival: RivalCopy): string => (side === SIDE.ME ? MONEY_COPY.me : rival.name);
+
+export const purseLabelOf = (side: Side, rival: RivalCopy): string =>
+  side === SIDE.ME ? MONEY_COPY.myPurse : rival.purse;
 
 export const signedMoney = (amount: number, flow: MoneyFlow): string => `${FLOW_SIGN[flow]}${formatMoney(amount)}`;
 
@@ -78,8 +85,13 @@ export function settlementLine(settlement: Settlement): SettlementLine {
   };
 }
 
-export const cappedNote = (line: SettlementLine, amount: number): string =>
-  line.isCapped ? `${CAPPED_NOTE[line.flow]} (${formatMoney(amount)})` : '';
+function cappedText(flow: MoneyFlow, rival: RivalCopy): string {
+  const notes: Record<MoneyFlow, string> = { gain: rival.cappedGain, loss: MONEY_COPY.cappedLoss, even: '' };
+  return notes[flow];
+}
+
+export const cappedNote = (line: SettlementLine, amount: number, rival: RivalCopy): string =>
+  line.isCapped ? `${cappedText(line.flow, rival)} (${formatMoney(amount)})` : '';
 
 export function stopPayout(wallet: Wallet, result: GameResult): StopPayout {
   const { points, amount } = settlementOf(wallet, result);
@@ -91,19 +103,69 @@ export function allInMoodOf(settlement: Settlement | null): AllInMood {
   return settlement.winner === SIDE.ME ? 'jackpot' : 'broke';
 }
 
-export function moneyAnnouncement(settlement: Settlement | null, money: Record<Side, number>): string {
+export const reliefNote = (amount: number): string =>
+  `${STORY_COPY.reliefPrefix} ${withJosa(formatMoney(amount), JOSA.OBJECT)} ${STORY_COPY.reliefTail}`;
+
+function clearNote(rival: RivalCopy, clear: StageClear): string {
+  const next =
+    clear.next === null
+      ? STORY_COPY.allCleared
+      : `${STORY_COPY.nextPrefix} ${withJosa(RIVAL_NAMES[clear.next], JOSA.COPULA)}.`;
+  return `${rival.clearTitle} ${next}`;
+}
+
+function jackpotNote({ rival, stageClear }: TableVoice): AllInNote {
+  if (stageClear) {
+    return {
+      mood: 'jackpot',
+      badge: STORY_COPY.clearBadge,
+      headline: STORY_COPY.clearBadge,
+      note: clearNote(rival, stageClear),
+    };
+  }
+  const badge = MONEY_COPY.allInStamp;
+  return { mood: 'jackpot', badge, headline: badge, note: `${rival.allInLine} ${rival.refillNote}` };
+}
+
+function brokeNote({ rival, setup }: TableVoice): AllInNote {
+  const isStory = setup.stage !== null;
+  const note = isStory ? `${rival.rematch} ${reliefNote(setup.stake * STORY_RELIEF_POINTS)}` : MONEY_COPY.brokeNote;
+  return { mood: 'broke', badge: MONEY_COPY.brokeStamp, headline: `${MONEY_COPY.brokeTitle}.`, note };
+}
+
+const ALL_IN_NOTE: Record<AllInNote['mood'], (voice: TableVoice) => AllInNote> = {
+  jackpot: jackpotNote,
+  broke: brokeNote,
+};
+
+export function allInNoteOf(settlement: Settlement | null, voice: TableVoice): AllInNote | null {
+  const mood = allInMoodOf(settlement);
+  return mood === 'none' ? null : ALL_IN_NOTE[mood](voice);
+}
+
+export function moneyAnnouncement(
+  settlement: Settlement | null,
+  money: Record<Side, number>,
+  voice: TableVoice,
+): string {
   if (!settlement) return '';
   const flow = flowOf(settlement);
   const change = flow === 'even' ? `${MONEY_COPY.noChange}.` : `${formatAmount(settlement.amount)}${FLOW_VERB[flow]}`;
-  const balance = `${MONEY_COPY.balance} ${formatMoney(money[SIDE.ME])}, ${MONEY_COPY.rivalBalance} ${formatMoney(money[SIDE.COMPUTER])}.`;
-  return [change, balance, MOOD_LINE[allInMoodOf(settlement)]].filter(Boolean).join(' ');
+  const balance = `${MONEY_COPY.balance} ${formatMoney(money[SIDE.ME])}, ${voice.rival.purse} ${formatMoney(money[SIDE.COMPUTER])}.`;
+  const allIn = allInNoteOf(settlement, voice);
+  const allInLine = allIn ? `${allIn.headline} ${allIn.note}` : '';
+  return [change, balance, allInLine].filter(Boolean).join(' ');
 }
 
 export const bonusAnnouncement = (bonus: DailyBonus | null): string =>
   bonus ? `${BONUS_COPY.announce} ${formatMoney(bonus.amount)}${BONUS_COPY.received}` : '';
 
-export const withMoneyLine = (announcement: string, settlement: Settlement | null, money: Record<Side, number>) =>
-  [announcement, moneyAnnouncement(settlement, money)].filter(Boolean).join(' ');
+export const withMoneyLine = (
+  announcement: string,
+  settlement: Settlement | null,
+  money: Record<Side, number>,
+  voice: TableVoice,
+): string => [announcement, moneyAnnouncement(settlement, money, voice)].filter(Boolean).join(' ');
 
 export function finishedGameOf(
   phase: Phase,

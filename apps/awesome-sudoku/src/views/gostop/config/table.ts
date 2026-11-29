@@ -3,8 +3,10 @@ import { MONTH_COUNT } from '@views/gostop/config/cards';
 import { SETTINGS_COPY } from '@views/gostop/config/copy';
 import { SIDE } from '@views/gostop/config/game';
 import { SPEED } from '@views/gostop/config/playback';
+import { STAGES } from '@views/gostop/config/story';
 import type { Side } from '@views/gostop/model/types/gostop';
 import type { CutInTone } from '@views/gostop/model/types/playback';
+import type { RungState } from '@views/gostop/model/types/storyView';
 
 export const MONTHS = Array.from({ length: MONTH_COUNT }, (_, index) => index + 1);
 
@@ -71,6 +73,12 @@ export const CUT_IN_TAG: Record<CutInTone, string> = {
     'absolute top-1 right-[16%] rounded-full bg-white px-2 text-[12px] leading-5 font-bold text-[rgb(200,32,50)] lg:top-1.5',
 };
 
+export const RUNG_NAME_CLASS: Record<RungState, string> = {
+  passed: 'text-text-tertiary',
+  current: 'font-extrabold text-text-primary',
+  locked: 'text-text-tertiary opacity-70',
+};
+
 export const SIDE_NAME_CLASS = 'text-[13px] font-bold text-white/85';
 
 export const RECORD_FIELDS = ['played', 'wins', 'losses', 'draws', 'streak', 'bestPoints'] as const;
@@ -81,6 +89,10 @@ export const SPEED_OPTIONS = [
 ] as const;
 
 export const LEVEL_OPTIONS = [LEVEL.EASY, LEVEL.NORMAL, LEVEL.HARD, LEVEL.EXPERT] as const;
+
+export const RIVAL_OPTIONS = STAGES.map((stage) => stage.rival);
+
+export const FINISH_STAGGER_MS = 90;
 
 export const JOKBO_CHIP = {
   base: 'inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[13px] font-bold',

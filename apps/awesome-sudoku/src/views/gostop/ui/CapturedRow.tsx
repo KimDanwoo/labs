@@ -11,9 +11,9 @@ interface CapturedRowProps {
 }
 
 export function CapturedRow({ side }: CapturedRowProps) {
-  const { captured, scores } = useGostopContext();
+  const { captured, scores, rivalCopy } = useGostopContext();
   const groups = capturedByKind(captured[side]);
-  const label = side === SIDE.ME ? GOSTOP_COPY.capturedLabel : GOSTOP_COPY.rivalCapturedLabel;
+  const label = side === SIDE.ME ? GOSTOP_COPY.capturedLabel : rivalCopy.capturedLabel;
 
   return (
     <ul aria-label={label} className="grid grid-cols-[1fr_1fr_1fr_1.5fr] gap-1.5 lg:gap-2">

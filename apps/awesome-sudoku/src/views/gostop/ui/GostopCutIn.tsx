@@ -5,8 +5,9 @@ import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import motion from '@views/gostop/styles/hwatuMotion.module.css';
 
 export function GostopCutIn() {
-  const { cutIn } = useGostopContext();
+  const { cutIn, rivalCopy } = useGostopContext();
   if (!cutIn) return null;
+  const who = cutIn.tone === 'mine' ? CUT_IN_COPY.mine : rivalCopy.name;
 
   return (
     <div
@@ -21,7 +22,7 @@ export function GostopCutIn() {
     >
       <span className={motion.cutInBurst} />
       <div className={cn('w-[124%] py-2.5 text-center lg:py-3.5', CUT_IN_TONE[cutIn.tone], motion.cutInBand)}>
-        <span className={cn(CUT_IN_TAG[cutIn.tone], motion.cutInTag)}>{CUT_IN_COPY.who[cutIn.tone]}</span>
+        <span className={cn(CUT_IN_TAG[cutIn.tone], motion.cutInTag)}>{who}</span>
         <p
           className={cn(
             'text-[42px] leading-tight font-black tracking-[-0.05em] lg:text-[60px]',

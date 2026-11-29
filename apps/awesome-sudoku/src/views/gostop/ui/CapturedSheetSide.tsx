@@ -10,8 +10,8 @@ interface CapturedSheetSideProps {
 }
 
 export function CapturedSheetSide({ side }: CapturedSheetSideProps) {
-  const { scores } = useGostopContext();
-  const name = side === SIDE.ME ? SHEET_COPY.mine : SHEET_COPY.rival;
+  const { scores, rivalCopy } = useGostopContext();
+  const name = side === SIDE.ME ? SHEET_COPY.mine : rivalCopy.name;
 
   return (
     <section aria-label={name} className="grid gap-2.5 rounded-2xl bg-weak p-3.5">
