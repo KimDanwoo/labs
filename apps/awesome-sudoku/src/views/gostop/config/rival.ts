@@ -73,7 +73,7 @@ export const MOOD_LABEL: Record<MoodName, string> = {
 export const MOODS: readonly MoodName[] = Object.values(MOOD);
 
 export const RIVAL_IMAGE = {
-  folder: '/rival/',
+  folder: '/rival/tiger/',
   extension: '.webp',
   sizes: '(min-width: 1024px) 99px, 69px',
 } as const;

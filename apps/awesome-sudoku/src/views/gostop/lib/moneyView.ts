@@ -118,8 +118,10 @@ export function finishedGameOf(
   return { gameId, result };
 }
 
-export const walletView = (stored: Wallet, finished: FinishedGame | null): Wallet =>
-  finished ? settleGame(stored, finished.gameId, finished.result) : stored;
+export function walletView(stored: Wallet, finished: FinishedGame | null, stake: number = stored.stake): Wallet {
+  const settled = finished ? settleGame(stored, finished.gameId, finished.result, stake) : stored;
+  return settled.stake === stake ? settled : { ...settled, stake };
+}
 
 export const settlementOfView = (wallet: Wallet, finished: FinishedGame | null): Settlement | null =>
   finished ? wallet.lastSettlement : null;

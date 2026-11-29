@@ -14,7 +14,7 @@ describe('호 사장 그림', () => {
   it('표정마다 다른 그림 주소를 쓴다', () => {
     const sources = MOODS.map(rivalImageSrc);
     expect(new Set(sources).size).toBe(MOODS.length);
-    expect(rivalImageSrc(MOOD.ANGRY)).toBe('/rival/angry.webp');
+    expect(rivalImageSrc(MOOD.ANGRY)).toBe('/rival/tiger/angry.webp');
   });
 
   it('대체 텍스트는 이름과 표정을 말한다', () => {

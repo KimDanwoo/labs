@@ -1,0 +1,36 @@
+import type { RIVAL_ID } from '@views/gostop/config/story';
+import type { Level } from '@views/gostop/model/types/ai';
+import type { Wallet } from '@views/gostop/model/types/money';
+
+export type RivalId = (typeof RIVAL_ID)[keyof typeof RIVAL_ID];
+
+export interface Stage {
+  rival: RivalId;
+  level: Level;
+  stake: number;
+  money: number;
+}
+
+export interface StoryState {
+  stage: number;
+  seeded: number | null;
+  isFinished: boolean;
+  freeRival: RivalId;
+}
+
+export interface TableSetup {
+  rival: RivalId;
+  level: Level;
+  stake: number;
+  stage: number | null;
+}
+
+export interface PreparedTable {
+  story: StoryState;
+  wallet: Wallet;
+}
+
+export interface StageClear {
+  cleared: RivalId;
+  next: RivalId | null;
+}

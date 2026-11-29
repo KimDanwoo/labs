@@ -2,13 +2,17 @@
 
 import { PHASE } from '@views/gostop/config/game';
 import { STORAGE_KEY } from '@views/gostop/config/storage';
-import { parseWallet, readyWallet, settleGame, withStake } from '@views/gostop/lib/money';
+import { parseWallet, settleGame, withStake } from '@views/gostop/lib/money';
 import { finishedGameOf, settlementOfView, walletView, type DailyBonus } from '@views/gostop/lib/moneyView';
+import { writeStored } from '@views/gostop/lib/storage';
+import { preparedTable } from '@views/gostop/lib/story';
+import { readStory } from '@views/gostop/lib/storyStore';
 import { readWallet } from '@views/gostop/lib/walletStore';
 import { useDailyBonus } from '@views/gostop/model/hooks/useDailyBonus';
 import { useStoredValue } from '@views/gostop/model/hooks/useStoredValue';
 import type { GameState } from '@views/gostop/model/types/gostop';
 import type { Settlement, Wallet } from '@views/gostop/model/types/money';
+import type { PreparedTable } from '@views/gostop/model/types/story';
 import { useCallback, useEffect, useMemo } from 'react';
 
 export interface WalletControl {
@@ -17,16 +21,24 @@ export interface WalletControl {
   settledGameId: string | null;
   bonus: DailyBonus | null;
   dismissBonus: () => void;
-  prepareWallet: () => void;
+  prepareTable: () => PreparedTable;
   canSetStake: boolean;
   setStake: (stake: number) => void;
 }
 
+interface WalletTable {
+  game: GameState;
+  gameId: string | null;
+  isSettled: boolean;
+  fixedStake: number | null;
+}
+
 const STAKE_OPEN_PHASES: ReadonlySet<string> = new Set([PHASE.READY, PHASE.OVER]);
 
-export const useWallet = (game: GameState, gameId: string | null, isSettled: boolean): WalletControl => {
+export const useWallet = ({ game, gameId, isSettled, fixedStake }: WalletTable): WalletControl => {
   const [stored, save] = useStoredValue(STORAGE_KEY.WALLET, parseWallet);
   const { bonus, claimBonus, dismissBonus } = useDailyBonus(save);
+  const stake = fixedStake ?? stored.stake;
   const finished = useMemo(
     () => finishedGameOf(game.phase, game.result, gameId, isSettled),
     [game.phase, game.result, gameId, isSettled],
@@ -35,39 +47,42 @@ export const useWallet = (game: GameState, gameId: string | null, isSettled: boo
   useEffect(() => {
     if (!finished) return;
     const fresh = readWallet();
-    const next = settleGame(fresh, finished.gameId, finished.result);
+    const next = settleGame(fresh, finished.gameId, finished.result, stake);
     if (next !== fresh) save(next);
-  }, [finished, save]);
+  }, [finished, save, stake]);
 
-  const prepareWallet = useCallback(() => {
+  const prepareTable = useCallback(() => {
     claimBonus();
     const fresh = readWallet();
-    const next = readyWallet(fresh);
-    if (next !== fresh) save(next);
+    const story = readStory();
+    const prepared = preparedTable(story, fresh);
+    if (prepared.wallet !== fresh) save(prepared.wallet);
+    if (prepared.story !== story) writeStored(STORAGE_KEY.STORY, prepared.story);
+    return prepared;
   }, [claimBonus, save]);
 
-  const canSetStake = isSettled && STAKE_OPEN_PHASES.has(game.phase);
+  const isStakeOpen = fixedStake === null && isSettled && STAKE_OPEN_PHASES.has(game.phase);
   const setStake = useCallback(
-    (stake: number) => {
-      if (!canSetStake) return;
+    (next: number) => {
+      if (!isStakeOpen) return;
       const fresh = readWallet();
-      const next = withStake(fresh, stake);
-      if (next !== fresh) save(next);
+      const changed = withStake(fresh, next);
+      if (changed !== fresh) save(changed);
     },
-    [canSetStake, save],
+    [isStakeOpen, save],
   );
 
   return useMemo(() => {
-    const wallet = walletView(stored, finished);
+    const wallet = walletView(stored, finished, stake);
     return {
       wallet,
       settlement: settlementOfView(wallet, finished),
       settledGameId: finished?.gameId ?? null,
       bonus,
       dismissBonus,
-      prepareWallet,
-      canSetStake,
+      prepareTable,
+      canSetStake: isStakeOpen,
       setStake,
     };
-  }, [stored, finished, bonus, dismissBonus, prepareWallet, canSetStake, setStake]);
+  }, [stored, finished, stake, bonus, dismissBonus, prepareTable, isStakeOpen, setStake]);
 };
