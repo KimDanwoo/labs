@@ -207,3 +207,8 @@
     animation: none;
   }
 }
+
+:global(html):has(.table),
+:global(body):has(.table) {
+  overflow-x: clip;
+}

@@ -7,9 +7,14 @@ export function focusNeighborCard(button: HTMLButtonElement): void {
   neighbor?.querySelector<HTMLButtonElement>('button')?.focus();
 }
 
+const DIALOG_SELECTOR = '[role="dialog"], dialog';
+
 export function focusHandStart(list: HTMLUListElement | null): void {
-  const hasFocusInside = list?.contains(document.activeElement) ?? false;
+  const active = document.activeElement;
+  const hasFocusInside = list?.contains(active) ?? false;
   if (hasFocusInside) return;
+  const isInDialog = Boolean(active?.closest(DIALOG_SELECTOR));
+  if (isInDialog) return;
   list?.querySelector('button')?.focus();
 }
 

@@ -48,6 +48,18 @@ describe('키보드로 낸 뒤 손패 포커스 되돌리기', () => {
     expect(document.activeElement).toBe(buttons[2]);
   });
 
+  it('열어 둔 창 안에 포커스가 있으면 손패로 끌어오지 않는다', () => {
+    const { list } = mountHand();
+    const sheet = document.createElement('div');
+    sheet.setAttribute('role', 'dialog');
+    const close = document.createElement('button');
+    sheet.append(close);
+    document.body.append(sheet);
+    close.focus();
+    focusHandStart(list);
+    expect(document.activeElement).toBe(close);
+  });
+
   it('손패 목록이 없으면 아무것도 하지 않는다', () => {
     expect(() => focusHandStart(null)).not.toThrow();
   });
