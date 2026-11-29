@@ -64,6 +64,8 @@ export const RUNG_NAME_CLASS: Record<RungState, string> = {
   locked: 'text-text-tertiary opacity-70',
 };
 
+export const SHEET_ACTIONS = 'sticky bottom-0 z-10 bg-surface-elevated pt-3';
+
 export const STATUS_PILL = 'narrow-phone:px-2.5';
 
 export const SIDE_NAME_CLASS = 'text-[13px] font-bold text-white/85';
