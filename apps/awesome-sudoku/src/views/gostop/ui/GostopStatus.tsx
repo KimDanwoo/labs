@@ -1,5 +1,6 @@
 import { StatusPill } from '@shared/ui/status-pill';
 import { GOSTOP_COPY, OUTCOME_TITLE, STATUS_TEXT } from '@views/gostop/config/copy';
+import { STATUS_PILL } from '@views/gostop/config/table';
 import { gameStatus, outcomeOf } from '@views/gostop/lib/view';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 
@@ -17,13 +18,15 @@ export function GostopStatus() {
         onClick={openDecide}
         className="grid min-h-11 place-items-center rounded-full motion-safe:animate-pulse"
       >
-        <StatusPill.Root tone="lemon">{statusText}</StatusPill.Root>
+        <StatusPill.Root tone="lemon" className={STATUS_PILL}>
+          {statusText}
+        </StatusPill.Root>
       </button>
     );
   }
 
   return (
-    <StatusPill.Root tone={isOver ? 'weak' : 'lemon'}>
+    <StatusPill.Root tone={isOver ? 'weak' : 'lemon'} className={STATUS_PILL}>
       {isOver ? OUTCOME_TITLE[outcomeOf(result)] : statusText}
     </StatusPill.Root>
   );

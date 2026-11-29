@@ -13,7 +13,7 @@ export function SpeedSwitch() {
           key={option.value}
           isSelected={option.value === speed}
           onClick={() => setSpeed(option.value)}
-          className="h-9"
+          className="h-9 narrow-phone:px-2.5"
         >
           {option.label}
         </PillTab>

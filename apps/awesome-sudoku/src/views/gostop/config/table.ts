@@ -79,6 +79,8 @@ export const RUNG_NAME_CLASS: Record<RungState, string> = {
   locked: 'text-text-tertiary opacity-70',
 };
 
+export const STATUS_PILL = 'narrow-phone:px-2.5';
+
 export const SIDE_NAME_CLASS = 'text-[13px] font-bold text-white/85';
 
 export const RECORD_FIELDS = ['played', 'wins', 'losses', 'draws', 'streak', 'bestPoints'] as const;
