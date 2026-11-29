@@ -1,4 +1,4 @@
-import { CARD_KIND } from '@views/gostop/config/cards';
+import { CARD_KIND, CARDS_PER_MONTH } from '@views/gostop/config/cards';
 import { CHOICE_SOURCE, SHAKE_HAND_COUNT, STEALING_EVENTS, TURN_EVENT } from '@views/gostop/config/game';
 import { bestCard, cardOf, isSameMonth, monthOf, rivalOf, without } from '@views/gostop/lib/cards';
 import type { FloorChoice, Lead, Side, Table, TurnEvent, TurnReport } from '@views/gostop/model/types/gostop';
@@ -48,7 +48,7 @@ export function leadOf(table: Table, side: Side, card: number, shaken: readonly 
   const held = table.hands[side].filter((id) => isSameMonth(id, card));
   const onFloor = sameMonthOn(table.floor, card).length;
   const hasSet = held.length >= SHAKE_HAND_COUNT;
-  const isBomb = hasSet && onFloor === 1;
+  const isBomb = hasSet && held.length + onFloor === CARDS_PER_MONTH;
   if (isBomb) return { cards: [card, ...without(held, [card])], shown: held, event: TURN_EVENT.BOMB };
   const isShake = hasSet && onFloor === 0 && !shaken.includes(monthOf(card));
   if (isShake) return { cards: [card], shown: held, event: TURN_EVENT.SHAKE };

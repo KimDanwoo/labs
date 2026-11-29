@@ -1,5 +1,6 @@
-import { BOMB_PASSES, SIDE, TURN_EVENT } from '@views/gostop/config/game';
+import { SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { STEP_KIND } from '@views/gostop/config/playback';
+import { bombPassesFor } from '@views/gostop/lib/moves';
 import type { GameState, Side } from '@views/gostop/model/types/gostop';
 import type { PlaybackStep } from '@views/gostop/model/types/playback';
 
@@ -19,12 +20,12 @@ function settledPassSide(game: GameState): Side | null {
   return isSettledPass ? report.side : null;
 }
 
-function bombGainOnHold(game: GameState, step: PlaybackStep | null): Side | null {
+function bombGainOnHold(game: GameState, step: PlaybackStep | null, side: Side): number {
   const report = game.lastTurn;
   const isMidTurn = step !== null && step.table !== game.table && game.pending === null;
-  const isBomb = report !== null && report.events.includes(TURN_EVENT.BOMB);
-  const isHolding = isMidTurn && isBomb;
-  return isHolding ? report.side : null;
+  const isBombBy = report !== null && report.side === side && report.events.includes(TURN_EVENT.BOMB);
+  const isHolding = isMidTurn && isBombBy;
+  return isHolding ? bombPassesFor(report.played.length) : 0;
 }
 
 function spendingSide(game: GameState, step: PlaybackStep | null): Side | null {
@@ -36,7 +37,7 @@ function spendingSide(game: GameState, step: PlaybackStep | null): Side | null {
 
 const shownPasses = (game: GameState, step: PlaybackStep | null, side: Side): number => {
   const spentOnHold = pendingPassSide(game) === side ? 1 : 0;
-  const gainedOnHold = bombGainOnHold(game, step) === side ? BOMB_PASSES : 0;
+  const gainedOnHold = bombGainOnHold(game, step, side);
   return Math.max(game.passes[side] - spentOnHold - gainedOnHold, 0);
 };
 

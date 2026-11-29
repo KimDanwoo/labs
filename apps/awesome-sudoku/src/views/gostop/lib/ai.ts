@@ -1,5 +1,6 @@
 import type { RandomInt } from '@shared/lib/random';
 import { AI_PROFILE, DEFAULT_LEVEL, GIVE_AWAY_PENALTY, PERCENT, STEAL_VALUE } from '@views/gostop/config/ai';
+import { CARDS_PER_MONTH } from '@views/gostop/config/cards';
 import { GAME_ACTION, SHAKE_HAND_COUNT } from '@views/gostop/config/game';
 import { captureBonus, discardRisk, isCloseToSet } from '@views/gostop/lib/aiRead';
 import { bestCard, cardValue, isSameMonth, rivalOf } from '@views/gostop/lib/cards';
@@ -16,9 +17,10 @@ const sumValues = (ids: readonly number[]): number => ids.reduce((sum, id) => su
 
 function takenBy(floor: readonly number[], hand: readonly number[], card: number): number[] {
   const same = floor.filter((id) => isSameMonth(id, card));
-  if (same.length === 0) return [];
   const held = hand.filter((id) => isSameMonth(id, card));
-  if (held.length >= SHAKE_HAND_COUNT) return [...held, ...same];
+  const isBomb = held.length >= SHAKE_HAND_COUNT && held.length + same.length === CARDS_PER_MONTH;
+  if (isBomb) return [...held, ...same];
+  if (same.length === 0) return [];
   if (same.length === PAIR_CHOICE_COUNT) return [card, bestCard(same)];
   return [card, ...same];
 }
