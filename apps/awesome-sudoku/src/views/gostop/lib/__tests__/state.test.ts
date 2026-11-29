@@ -90,10 +90,12 @@ describe('전적', () => {
 
 describe('설정', () => {
   it('속도와 음소거를 검증하고 모르는 값은 기본값으로 둔다', () => {
-    expect(parseSettings({ speed: 'fast', isMuted: true })).toEqual({ speed: 'fast', isMuted: true });
+    expect(parseSettings({ speed: 'fast', isMuted: true })).toEqual({ speed: 'fast', isMuted: true, level: 'normal' });
+    expect(parseSettings({ speed: 'fast', isMuted: true, level: 'expert' }).level).toBe('expert');
+    expect(parseSettings({ speed: 'fast', isMuted: true, level: 'god' }).level).toBe('normal');
     expect(parseSettings({ speed: 'turbo', isMuted: 'yes' })).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings('fast')).toEqual(DEFAULT_SETTINGS);
-    expect(DEFAULT_SETTINGS).toEqual({ speed: 'normal', isMuted: false });
+    expect(DEFAULT_SETTINGS).toEqual({ speed: 'normal', isMuted: false, level: 'normal' });
   });
 
   it('JSON이 깨졌으면 null로 읽는다', () => {
