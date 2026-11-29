@@ -1,6 +1,6 @@
 import { CARD_KIND } from '@views/gostop/config/cards';
 import { PHASE, SIDE } from '@views/gostop/config/game';
-import { capturedByKind, cardImageSrc, cardLabel, gameStatus, kindCount, outcomeOf } from '@views/gostop/lib/view';
+import { capturedByKind, cardLabel, gameStatus, kindCount, outcomeOf } from '@views/gostop/lib/view';
 import { describe, expect, it } from 'vitest';
 
 describe('카드 표시', () => {
@@ -10,11 +10,6 @@ describe('카드 표시', () => {
     expect(cardLabel(1)).toBe('1월 홍단 띠');
     expect(cardLabel(44)).toBe('12월 비광');
     expect(cardLabel(47)).toBe('12월 쌍피');
-  });
-
-  it('달 번호로 그림 경로를 만든다', () => {
-    expect(cardImageSrc(0)).toBe('/hwatu/month-01.webp');
-    expect(cardImageSrc(47)).toBe('/hwatu/month-12.webp');
   });
 });
 

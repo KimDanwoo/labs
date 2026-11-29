@@ -1,4 +1,3 @@
-import { HWATU_IMAGE, MONTH_DIGITS } from '@views/gostop/config/cardStyle';
 import { CARD_KIND, RIBBON } from '@views/gostop/config/cards';
 import { MARK_LABEL } from '@views/gostop/config/copy';
 import { PHASE, SIDE } from '@views/gostop/config/game';
@@ -26,9 +25,6 @@ function markOfCard(card: HwatuCard): CardMark {
 export const cardMarkOf = (id: number): CardMark => markOfCard(cardOf(id));
 
 export const cardLabel = (id: number): string => `${monthOf(id)}월 ${MARK_LABEL[cardMarkOf(id)]}`;
-
-export const cardImageSrc = (id: number): string =>
-  `${HWATU_IMAGE.monthPrefix}${String(monthOf(id)).padStart(MONTH_DIGITS, '0')}${HWATU_IMAGE.extension}`;
 
 export const sortByMonth = (ids: readonly number[]): number[] => [...ids].sort((a, b) => a - b);
 

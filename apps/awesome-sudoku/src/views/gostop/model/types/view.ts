@@ -5,6 +5,8 @@ export type Outcome = 'win' | 'lose' | 'draw';
 export type CardMark =
   'gwang' | 'rainGwang' | 'godori' | 'yeol' | 'hong' | 'cheong' | 'cho' | 'plain' | 'ssangPi' | 'pi';
 
+export type MarkCorner = 'topLeft' | 'bottomLeft';
+
 export type HandCardState = 'match' | 'open' | 'waiting';
 
 export type BakRisk = 'piBak' | 'gwangBak';
