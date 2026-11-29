@@ -1,13 +1,12 @@
 import { StatusPill } from '@shared/ui/status-pill';
-import { GOSTOP_COPY, OUTCOME_TITLE } from '@views/gostop/config/copy';
-import { statusTextOf } from '@views/gostop/lib/rivalCopy';
+import { GOSTOP_COPY, OUTCOME_TITLE, STATUS_TEXT } from '@views/gostop/config/copy';
 import { gameStatus, outcomeOf } from '@views/gostop/lib/view';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 
 export function GostopStatus() {
-  const { phase, turn, result, isDecideClosed, openDecide, rivalCopy } = useGostopContext();
+  const { phase, turn, result, isDecideClosed, openDecide } = useGostopContext();
   const status = gameStatus(phase, turn);
-  const statusText = statusTextOf(status, rivalCopy);
+  const statusText = STATUS_TEXT[status];
   const isOver = status === 'over';
 
   if (isDecideClosed) {

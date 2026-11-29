@@ -38,8 +38,9 @@ export const GOSTOP_COPY = {
   ruleCaption: '같은 달끼리 짝을 맞춰 먼저 7점',
 } as const;
 
-export const STATUS_TEXT: Record<Exclude<GameStatus, 'rivalTurn'>, string> = {
+export const STATUS_TEXT: Record<GameStatus, string> = {
   ready: '패를 돌려요',
+  rivalTurn: '상대 차례',
   myTurn: '내 차례예요',
   choosing: '패를 골라요',
   deciding: '고? 스톱?',
@@ -96,7 +97,7 @@ export const BAK_LABEL: Record<Bak, string> = {
 
 export const GOSTOP_RULES = [
   '같은 달끼리 짝을 맞춰 가져와요. 패를 낸 뒤 더미에서 한 장을 뒤집어 한 번 더 맞춰요.',
-  '바닥에 같은 달이 2장 있으면 둘 중 먹을 패를 직접 골라요. 낸 패와 뒤집은 패에서 한 번씩, 한 차례에 두 번까지 고를 수 있어요.',
+  '바닥에 같은 달이 2장 있으면 둘 중 먹을 패를 직접 골라요. 둘이 똑같은 피면 묻지 않고 한 장을 가져와요. 낸 패와 뒤집은 패에서 한 번씩, 한 차례에 두 번까지 고를 수 있어요.',
   '광은 3장 3점(비광이 끼면 2점), 4장 4점, 5장 15점이에요.',
   '열끗·띠는 5장부터, 피는 10장부터 1점이고 한 장 늘 때마다 1점씩 더해요. 쌍피는 피 2장으로 세요.',
   '고도리는 5점, 홍단·청단·초단은 각각 3점이에요.',

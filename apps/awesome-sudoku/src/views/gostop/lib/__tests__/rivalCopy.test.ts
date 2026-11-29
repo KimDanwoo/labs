@@ -3,7 +3,7 @@ import { GAME_ACTION, PHASE, SIDE } from '@views/gostop/config/game';
 import { RIVAL_ID } from '@views/gostop/config/story';
 import { announce } from '@views/gostop/lib/announce';
 import { purseLabelOf, purseNameOf } from '@views/gostop/lib/moneyView';
-import { levelHintOf, pointsLabelOf, rivalCopy, rivalCopyOf, statusTextOf } from '@views/gostop/lib/rivalCopy';
+import { levelHintOf, pointsLabelOf, rivalCopy, rivalCopyOf } from '@views/gostop/lib/rivalCopy';
 import { INITIAL_STATE } from '@views/gostop/model/reducer/gameReducer';
 import type { GameState } from '@views/gostop/model/types/gostop';
 import { describe, expect, it } from 'vitest';
@@ -42,10 +42,8 @@ describe('상대 이름 문구', () => {
     expect(rivalCopyOf('AI 개발자').turnLine).toBe('AI 개발자 차례예요.');
   });
 
-  it('상대 차례·최종 점수·보통 실력 설명만 이름을 쓴다', () => {
+  it('최종 점수·보통 실력 설명만 이름을 쓴다', () => {
     const chick = rivalCopy(RIVAL_ID.CHICK);
-    expect(statusTextOf('rivalTurn', chick)).toBe('병아리 인턴 차례');
-    expect(statusTextOf('myTurn', chick)).toBe('내 차례예요');
     expect(pointsLabelOf('lose', chick)).toBe('병아리 인턴 최종 점수');
     expect(pointsLabelOf('win', chick)).toBe('내 최종 점수');
     expect(levelHintOf(LEVEL.NORMAL, chick)).toBe('병아리 인턴의 평소 실력이에요.');

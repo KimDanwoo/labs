@@ -225,6 +225,30 @@ describe('바닥 2장 중 고르기', () => {
   });
 });
 
+describe('값이 같은 패 2장', () => {
+  it('바닥의 같은 달 2장이 둘 다 일반 피면 묻지 않고 한 장을 가져온다', () => {
+    const state = playingState({ me: [1, 30], computer: [31], floor: [2, 3], deck: [20, 21] });
+    const done = gameReducer(state, { type: GAME_ACTION.PLAY, side: SIDE.ME, card: 1 });
+    expect(done.phase).toBe(PHASE.PLAY);
+    expect(done.pending).toBeNull();
+    expect(done.lastTurn?.taken).toHaveLength(2);
+    expect(done.table.floor.filter((id) => id === 2 || id === 3)).toHaveLength(1);
+  });
+
+  it('뒤집은 패와 같은 달 2장이 둘 다 일반 피여도 묻지 않는다', () => {
+    const state = playingState({ me: [30, 16], computer: [31], floor: [2, 3], deck: [1, 21] });
+    const done = gameReducer(state, { type: GAME_ACTION.PLAY, side: SIDE.ME, card: 30 });
+    expect(done.pending).toBeNull();
+    expect(nextChoice(state.table, [30], [])).toBeNull();
+  });
+
+  it('쌍피와 일반 피처럼 값이 다르면 여전히 고른다', () => {
+    const state = playingState({ me: [44, 30], computer: [31], floor: [46, 47], deck: [20, 21] });
+    const choosing = gameReducer(state, { type: GAME_ACTION.PLAY, side: SIDE.ME, card: 44 });
+    expect(choosing.phase).toBe(PHASE.CHOOSE);
+  });
+});
+
 describe('고·스톱 흐름', () => {
   const nearWin = (): GameState =>
     playingState({

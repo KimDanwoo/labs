@@ -19,6 +19,9 @@ export const useRival = (game: GameState, step: PlaybackStep | null): RivalView 
   const [lastCue, setLastCue] = useState<BubbleCue | null>(null);
   const [bubble, setBubble] = useState<ShownBubble | null>(null);
   const cue = bubbleCueOf(game, rival);
+  const isStaleBubble = bubble !== null && game.lastTurn === null && game.result === null;
+
+  if (isStaleBubble) setBubble(null);
 
   if (isNewCue(cue, lastCue)) {
     setLastCue(cue);

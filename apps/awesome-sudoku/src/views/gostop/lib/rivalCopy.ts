@@ -1,12 +1,12 @@
 import { LEVEL } from '@views/gostop/config/ai';
-import { LEVEL_HINT, RESULT_POINTS_LABEL, RIVAL_COPY, STATUS_TEXT } from '@views/gostop/config/copy';
+import { LEVEL_HINT, RESULT_POINTS_LABEL, RIVAL_COPY } from '@views/gostop/config/copy';
 import { JOSA } from '@views/gostop/config/josa';
 import { RIVAL_NAMES } from '@views/gostop/config/story';
 import { withJosa } from '@views/gostop/lib/josa';
 import type { Level } from '@views/gostop/model/types/ai';
 import type { RivalCopy } from '@views/gostop/model/types/copy';
 import type { RivalId } from '@views/gostop/model/types/story';
-import type { GameStatus, Outcome } from '@views/gostop/model/types/view';
+import type { Outcome } from '@views/gostop/model/types/view';
 
 export function rivalCopyOf(name: string): RivalCopy {
   const subject = withJosa(name, JOSA.SUBJECT);
@@ -34,9 +34,6 @@ export function rivalCopyOf(name: string): RivalCopy {
 }
 
 export const rivalCopy = (rival: RivalId): RivalCopy => rivalCopyOf(RIVAL_NAMES[rival]);
-
-export const statusTextOf = (status: GameStatus, copy: RivalCopy): string =>
-  status === 'rivalTurn' ? copy.turn : STATUS_TEXT[status];
 
 export const pointsLabelOf = (outcome: Outcome, copy: RivalCopy): string =>
   outcome === 'lose' ? copy.finalPoints : RESULT_POINTS_LABEL[outcome];
