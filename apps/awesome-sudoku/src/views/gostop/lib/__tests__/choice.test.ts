@@ -1,5 +1,5 @@
 import type { RandomInt } from '@shared/lib/random';
-import { DECK_SIZE } from '@views/gostop/config/cards';
+import { DECK_SIZE, FULL_DECK_SIZE } from '@views/gostop/config/cards';
 import { ANNOUNCE_COPY } from '@views/gostop/config/copy';
 import { CHOICE_SOURCE, GAME_ACTION, PHASE, SIDE } from '@views/gostop/config/game';
 import { MOTION, PLAYBACK_ACTION, STEP_KIND } from '@views/gostop/config/playback';
@@ -51,11 +51,14 @@ const stageIds = ({ table, held, revealed }: TableStage): number[] => [
   ...(revealed === null ? [] : [revealed]),
 ];
 
-const expectFullDeck = (stage: TableStage) => {
+const expectDeckOf = (size: number) => (stage: TableStage) => {
   const ids = stageIds(stage);
-  expect(ids).toHaveLength(DECK_SIZE);
-  expect(new Set(ids).size).toBe(DECK_SIZE);
+  expect(ids).toHaveLength(size);
+  expect(new Set(ids).size).toBe(size);
 };
+
+const expectFullDeck = expectDeckOf(DECK_SIZE);
+const expectBonusDeck = expectDeckOf(FULL_DECK_SIZE);
 
 const apply = (state: PlaybackState, action: GameAction, motion: Motion = MOTION.FULL) =>
   playbackReducer(state, { type: PLAYBACK_ACTION.APPLY, action, motion, rival: RIVAL_ID.TIGER });
@@ -250,7 +253,7 @@ const SEEDS = Array.from({ length: 40 }, (_, index) => index * 7919 + 5);
 const MAX_ACTIONS = 200;
 
 describe('직접 고르며 한 판 끝까지', () => {
-  it('선택이 섞인 판도 모든 단계에서 48장이고, 차례가 끝나면 마지막 단계가 리듀서 판과 같다', () => {
+  it('선택이 섞인 판도 모든 단계에서 51장이고, 차례가 끝나면 마지막 단계가 리듀서 판과 같다', () => {
     let choiceCount = 0;
     SEEDS.forEach((seed) => {
       const random = seeded(seed);
@@ -261,7 +264,7 @@ describe('직접 고르며 한 판 끝까지', () => {
       while (isRunning()) {
         expect(actions).toBeLessThan(MAX_ACTIONS);
         const next = apply(state, nextMove(state.game, random));
-        next.steps.forEach(expectFullDeck);
+        next.steps.forEach(expectBonusDeck);
         const isChoosing = next.game.phase === PHASE.CHOOSE;
         if (isChoosing) choiceCount += 1;
         if (!isChoosing) expect(next.steps.at(-1)?.table).toBe(next.game.table);

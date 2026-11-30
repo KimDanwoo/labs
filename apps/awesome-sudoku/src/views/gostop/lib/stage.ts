@@ -1,5 +1,6 @@
 import { CHOICE_SOURCE } from '@views/gostop/config/game';
 import { without } from '@views/gostop/lib/cards';
+import { flipOf } from '@views/gostop/lib/turn';
 import type { PendingPlay, Side, Table } from '@views/gostop/model/types/gostop';
 
 export interface TableStage {
@@ -19,11 +20,14 @@ export const playedTable = (prev: Table, side: Side, cards: readonly number[]): 
   floor: [...prev.floor, ...cards],
 });
 
-export const revealedTable = (table: Table): Table => ({ ...table, deck: table.deck.slice(1) });
+export function revealedTable(table: Table, side: Side): Table {
+  const { bonus, deck } = flipOf(table.deck);
+  return { ...table, deck, captured: { ...table.captured, [side]: [...table.captured[side], ...bonus] } };
+}
 
 export function choiceStage(table: Table, side: Side, pending: PendingPlay): TableStage {
   const { lead, choice } = pending;
   if (choice.source === CHOICE_SOURCE.PLAYED)
     return { table: liftedTable(table, side, choice.card), held: choice.card, revealed: null };
-  return { table: revealedTable(playedTable(table, side, lead.cards)), held: null, revealed: choice.card };
+  return { table: revealedTable(playedTable(table, side, lead.cards), side), held: null, revealed: choice.card };
 }

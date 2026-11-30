@@ -14,7 +14,7 @@ export interface PeekChip {
   tone: string;
 }
 
-export type HandCardState = 'match' | 'open' | 'waiting';
+export type HandCardState = 'bonus' | 'match' | 'open' | 'waiting';
 
 export type BakRisk = 'piBak' | 'gwangBak';
 

@@ -1,5 +1,5 @@
 import type { RandomInt } from '@shared/lib/random';
-import { DECK_SIZE } from '@views/gostop/config/cards';
+import { FULL_DECK_SIZE } from '@views/gostop/config/cards';
 import { GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { MOTION, PLAYBACK_ACTION, SPEED_FACTOR, STEP_KIND } from '@views/gostop/config/playback';
 import { RIVAL_ID } from '@views/gostop/config/story';
@@ -80,27 +80,29 @@ function playWholeGame(
 const SEEDS = Array.from({ length: 40 }, (_, index) => index * 7919 + 1);
 
 describe('재생 단계 불변식', () => {
-  it('한 판을 끝까지 재생해도 모든 단계에서 48장이 중복·누락 없이 있고, 마지막 단계는 리듀서 판과 같다', () => {
+  it('한 판을 끝까지 재생해도 모든 단계에서 51장이 중복·누락 없이 있고, 마지막 단계는 리듀서 판과 같다', () => {
     SEEDS.forEach((seed) => {
       playWholeGame(seed, MOTION.FULL, (steps, game) => {
         steps.forEach((step) => {
           const ids = allIds(step.table, step.revealed);
-          expect(cardCount(step)).toBe(DECK_SIZE);
-          expect(new Set(ids).size).toBe(DECK_SIZE);
+          expect(cardCount(step)).toBe(FULL_DECK_SIZE);
+          expect(new Set(ids).size).toBe(FULL_DECK_SIZE);
         });
         expect(steps.at(-1)?.table).toBe(game.table);
       });
     });
   });
 
-  it('한 차례는 보통 1.2~2.0초, 빠름은 그 절반 이하로 재생된다', () => {
+  it('한 차례는 보통 1.2~2.0초(보너스패 연출 시간은 따로 더함), 빠름은 그 절반 이하로 재생된다', () => {
+    const bonusKinds: ReadonlySet<string> = new Set([STEP_KIND.BONUS_FLIP, STEP_KIND.BONUS]);
     SEEDS.forEach((seed) => {
       playWholeGame(seed, MOTION.FULL, (steps) => {
         const turn = steps.filter((step) => step.kind !== STEP_KIND.RESULT && step.kind !== STEP_KIND.CALL);
         if (turn.length === 0) return;
         const total = totalDuration(turn);
+        const bonusMs = totalDuration(turn.filter((step) => bonusKinds.has(step.kind)));
         expect(total).toBeGreaterThanOrEqual(1200);
-        expect(total).toBeLessThanOrEqual(2000);
+        expect(total - bonusMs).toBeLessThanOrEqual(2000);
         expect(total * SPEED_FACTOR.fast).toBeLessThanOrEqual(total / 2);
       });
     });

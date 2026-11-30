@@ -1,13 +1,13 @@
 import { CARDS_PER_MONTH } from '@views/gostop/config/cards';
 import { GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { CARRY_STEPS, NO_CARRY, WIN_SCORE } from '@views/gostop/config/score';
-import { monthOf, rivalOf } from '@views/gostop/lib/cards';
+import { isBonus, monthOf, rivalOf } from '@views/gostop/lib/cards';
 import { dealTable, hasFullMonth } from '@views/gostop/lib/deck';
 import { betterGukjin, hasGukjin, withGukjin } from '@views/gostop/lib/gukjin';
 import { bombPassesFor, movesLeft } from '@views/gostop/lib/moves';
 import { NO_PPUK, ppukAfter, ppukEventsOf } from '@views/gostop/lib/ppuk';
 import { chongtongResult, drawResult, scoreOf, threePpukResult, winResult } from '@views/gostop/lib/score';
-import { leadOf, nextChoice, PASS_LEAD, resolveTurn } from '@views/gostop/lib/turn';
+import { leadOf, nextChoice, PASS_LEAD, resolveBonus, resolveTurn } from '@views/gostop/lib/turn';
 import type { GameAction, GameState, Lead, Side } from '@views/gostop/model/types/gostop';
 
 const NO_GO = { [SIDE.ME]: 0, [SIDE.COMPUTER]: 0 };
@@ -127,11 +127,18 @@ function resolvePlay(state: GameState, { side, lead, picks }: Play): GameState {
 
 const isOnTurn = (state: GameState, side: Side): boolean => state.phase === PHASE.PLAY && state.turn === side;
 
+function playBonus(state: GameState, side: Side, card: number): GameState {
+  const { table, report } = resolveBonus(state.table, side, card);
+  const played: GameState = { ...state, table, lastTurn: report };
+  return movesLeft(played, side) === 0 ? afterTurn(played, side) : played;
+}
+
 type PlayAction = Extract<GameAction, { type: typeof GAME_ACTION.PLAY }>;
 
 function play(state: GameState, { side, card, picks = [], shake }: PlayAction): GameState {
   const isAllowed = isOnTurn(state, side) && state.table.hands[side].includes(card);
   if (!isAllowed) return state;
+  if (isBonus(card)) return playBonus(state, side, card);
   return resolvePlay(state, { side, lead: leadOf(state.table, side, card, state.shakes[side], shake), picks });
 }
 

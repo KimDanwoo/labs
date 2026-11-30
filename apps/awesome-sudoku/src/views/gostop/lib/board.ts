@@ -1,4 +1,4 @@
-import { DECK_SIZE } from '@views/gostop/config/cards';
+import { FULL_DECK_SIZE } from '@views/gostop/config/cards';
 import { PHASE, SIDE } from '@views/gostop/config/game';
 import { isSameMonth } from '@views/gostop/lib/cards';
 import {
@@ -98,7 +98,8 @@ function tableView({ hands, floor, deck, captured }: Table): TableView {
   };
 }
 
-const shownDeckCount = (phase: Phase, deckLength: number): number => (phase === PHASE.READY ? DECK_SIZE : deckLength);
+const shownDeckCount = (phase: Phase, deckLength: number): number =>
+  phase === PHASE.READY ? FULL_DECK_SIZE : deckLength;
 
 function settledStage(game: GameState): TableStage {
   if (!game.pending) return { table: game.table, held: null, revealed: null };

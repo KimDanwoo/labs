@@ -42,6 +42,7 @@ export interface TurnReport {
   flipped: number | null;
   taken: readonly number[];
   stolen: readonly number[];
+  bonus: readonly number[];
   events: readonly TurnEvent[];
 }
 

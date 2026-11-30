@@ -16,6 +16,7 @@ const turn = (side: Side, extra: Partial<TurnReport> = {}): TurnReport => ({
   flipped: null,
   taken: [],
   stolen: [],
+  bonus: [],
   events: [],
   ...extra,
 });

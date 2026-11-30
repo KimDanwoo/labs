@@ -9,7 +9,7 @@ export const HWATU_ART = {
 } as const;
 
 export const OWN_ART_IDS: ReadonlySet<number> = new Set([
-  0, 1, 4, 5, 8, 9, 12, 13, 16, 17, 20, 21, 24, 25, 28, 29, 30, 32, 33, 36, 37, 40, 41, 44, 45, 46, 47,
+  0, 1, 4, 5, 8, 9, 12, 13, 16, 17, 20, 21, 24, 25, 28, 29, 30, 32, 33, 36, 37, 40, 41, 44, 45, 46, 47, 49, 50, 51,
 ]);
 
 export const SHARED_ART: Readonly<Partial<Record<number, number>>> = {

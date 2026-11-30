@@ -1,7 +1,8 @@
 import type { RandomInt } from '@shared/lib/random';
-import { CARD_KIND, CARDS, RIBBON } from '@views/gostop/config/cards';
+import { CARD_KIND, CARDS, FULL_DECK_SIZE, RIBBON } from '@views/gostop/config/cards';
 import { CHOICE_SOURCE, GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { shouldGo, turnAction } from '@views/gostop/lib/ai';
+import { isBonus } from '@views/gostop/lib/cards';
 import { dealTable, hasFullMonth, shuffleDealableDeck } from '@views/gostop/lib/deck';
 import { movesLeft } from '@views/gostop/lib/moves';
 import { countPi, goPoints, scoreOf } from '@views/gostop/lib/score';
@@ -59,15 +60,16 @@ describe('화투 48장 구성', () => {
     expect(new Set(CARDS.map((card) => card.month)).size).toBe(12);
   });
 
-  it('섞은 패는 손 10장씩·바닥 8장·더미 20장으로 나뉘고 바닥에 같은 달 4장이 깔리지 않는다', () => {
+  it('섞은 패는 보너스패까지 51장이고, 손 10장씩·바닥 8장으로 나뉘며 바닥에는 보너스패도 같은 달 4장도 깔리지 않는다', () => {
     const random = seeded(7);
     Array.from({ length: 50 }).forEach(() => {
       const table = dealTable(shuffleDealableDeck(random));
-      expect([table.hands.me.length, table.hands.computer.length, table.floor.length, table.deck.length]).toEqual([
-        10, 10, 8, 20,
-      ]);
+      expect([table.hands.me.length, table.hands.computer.length, table.floor.length]).toEqual([10, 10, 8]);
+      expect(table.deck.length + table.captured.me.length).toBe(23);
+      expect(table.floor.some(isBonus)).toBe(false);
+      expect(table.captured.me.every(isBonus)).toBe(true);
       expect(hasFullMonth(table.floor)).toBe(false);
-      expect(new Set(allCards(table)).size).toBe(48);
+      expect(new Set(allCards(table)).size).toBe(FULL_DECK_SIZE);
     });
   });
 });
@@ -334,14 +336,18 @@ describe('컴퓨터끼리 끝까지 두기', () => {
         continue;
       }
       state = gameReducer(state, turnAction(state, side, random));
-      expect(state.table.deck).toHaveLength(movesLeft(state, SIDE.ME) + movesLeft(state, SIDE.COMPUTER));
-      expect(new Set(allCards(state.table)).size).toBe(48);
-      expect(allCards(state.table)).toHaveLength(48);
+      const unplayedBonus = [...state.table.hands.me, ...state.table.hands.computer, ...state.table.deck].filter(
+        isBonus,
+      );
+      const movesToCome = movesLeft(state, SIDE.ME) + movesLeft(state, SIDE.COMPUTER);
+      expect(state.table.deck).toHaveLength(movesToCome + unplayedBonus.length);
+      expect(new Set(allCards(state.table)).size).toBe(FULL_DECK_SIZE);
+      expect(allCards(state.table)).toHaveLength(FULL_DECK_SIZE);
     }
     return state;
   };
 
-  it('200판 모두 카드 48장을 잃지 않고 승패나 나가리로 끝난다', () => {
+  it('200판 모두 카드 51장을 잃지 않고 승패나 나가리로 끝난다', () => {
     const results = Array.from({ length: 200 }, (_, seed) => playOut(seed + 1).result);
     expect(results.every((result) => result !== null)).toBe(true);
     const winners = new Set(results.map((result) => result?.winner));

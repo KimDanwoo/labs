@@ -6,6 +6,9 @@ export const STEP_KIND = {
   LIFT: 'lift',
   PLAY: 'play',
   REVEAL: 'reveal',
+  BONUS_FLIP: 'bonusFlip',
+  BONUS: 'bonus',
+  DRAW: 'draw',
   LAND: 'land',
   GATHER: 'gather',
   CAPTURE: 'capture',
@@ -20,6 +23,9 @@ export const STEP_MS = {
   [STEP_KIND.LIFT]: 320,
   [STEP_KIND.PLAY]: 340,
   [STEP_KIND.REVEAL]: 260,
+  [STEP_KIND.BONUS_FLIP]: 240,
+  [STEP_KIND.BONUS]: 360,
+  [STEP_KIND.DRAW]: 300,
   [STEP_KIND.LAND]: 320,
   [STEP_KIND.GATHER]: 300,
   [STEP_KIND.CAPTURE]: 360,
@@ -62,6 +68,7 @@ export const SIZE_EPSILON_PX = 0.5;
 export const CUT_IN_MS = 850;
 export const CHONGTONG_STEP_MS = 1100;
 export const SHOWN_MS = 1600;
+export const BONUS_CUE_MS = 2800;
 export const PASS_LEAVE_MS = 380;
 
 export const FLIGHT_ORIGIN = {
@@ -84,6 +91,7 @@ export const EVENT_POWER: Partial<Record<TurnEvent, number>> = {
   [TURN_EVENT.CHAIN_PPUK]: CUT_IN_POWER.max,
   [TURN_EVENT.FIRST_PPUK]: CUT_IN_POWER.stop,
   [TURN_EVENT.JA_PPUK]: CUT_IN_POWER.stop,
+  [TURN_EVENT.BONUS]: CUT_IN_POWER.min,
 };
 
 export const EVENT_RANK: readonly TurnEvent[] = [
@@ -92,6 +100,8 @@ export const EVENT_RANK: readonly TurnEvent[] = [
   TURN_EVENT.FIRST_PPUK,
   TURN_EVENT.JA_PPUK,
 ];
+
+export const EVENT_RANK_LAST: readonly TurnEvent[] = [TURN_EVENT.BONUS];
 
 export const SUPERSEDED_BY: Partial<Record<TurnEvent, readonly TurnEvent[]>> = {
   [TURN_EVENT.PPUK]: [TURN_EVENT.THREE_PPUK, TURN_EVENT.CHAIN_PPUK, TURN_EVENT.FIRST_PPUK],

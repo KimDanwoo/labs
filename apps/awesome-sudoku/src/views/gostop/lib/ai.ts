@@ -3,7 +3,7 @@ import { AI_PROFILE, DEFAULT_LEVEL, GIVE_AWAY_PENALTY, PERCENT, STEAL_VALUE } fr
 import { CARDS_PER_MONTH } from '@views/gostop/config/cards';
 import { GAME_ACTION, SHAKE_HAND_COUNT } from '@views/gostop/config/game';
 import { captureBonus, discardRisk, isCloseToSet } from '@views/gostop/lib/aiRead';
-import { bestCard, cardValue, isSameMonth, rivalOf } from '@views/gostop/lib/cards';
+import { bestCard, cardValue, isBonus, isSameMonth, rivalOf } from '@views/gostop/lib/cards';
 import { movesLeft } from '@views/gostop/lib/moves';
 import { scoreOf } from '@views/gostop/lib/score';
 import { bestPicks, leadOf, PASS_LEAD } from '@views/gostop/lib/turn';
@@ -77,6 +77,8 @@ export function shouldGo(state: GameState, side: Side, level: Level = DEFAULT_LE
 }
 
 export function turnAction(state: GameState, side: Side, random: RandomInt, level: Level = DEFAULT_LEVEL): TurnAction {
+  const bonus = state.table.hands[side].find(isBonus);
+  if (bonus !== undefined) return { type: GAME_ACTION.PLAY, side, card: bonus, picks: [] };
   if (shouldPass(state, side, level)) {
     return { type: GAME_ACTION.PASS, side, picks: bestPicks(state.table, PASS_LEAD.cards) };
   }
