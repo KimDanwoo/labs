@@ -6,6 +6,7 @@ import styles from '@views/gostop/styles/table.module.css';
 import { CapturedOpener } from '@views/gostop/ui/CapturedOpener';
 import { CapturedPeek } from '@views/gostop/ui/CapturedPeek';
 import { CapturedRow } from '@views/gostop/ui/CapturedRow';
+import { GostopCompanions } from '@views/gostop/ui/GostopCompanions';
 import { GukjinSwitch } from '@views/gostop/ui/GukjinSwitch';
 import { RiskChips } from '@views/gostop/ui/RiskChips';
 import { SidePurse } from '@views/gostop/ui/SidePurse';
@@ -31,6 +32,7 @@ export function GostopMine() {
         <GukjinSwitch tone="table" />
         <SideScore side={SIDE.ME} />
         <CapturedPeek side={SIDE.ME} />
+        <GostopCompanions />
       </div>
       <div className="min-w-0 [grid-area:cap]">
         <CapturedRow side={SIDE.ME} />
