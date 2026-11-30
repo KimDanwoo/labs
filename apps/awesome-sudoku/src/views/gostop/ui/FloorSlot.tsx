@@ -5,6 +5,7 @@ import styles from '@views/gostop/styles/table.module.css';
 import { FloorCard } from '@views/gostop/ui/FloorCard';
 import { StackMarks } from '@views/gostop/ui/StackMarks';
 import { StackOwner } from '@views/gostop/ui/StackOwner';
+import { StackPeek } from '@views/gostop/ui/stackPeek';
 
 interface FloorSlotProps {
   month: number;
@@ -24,6 +25,7 @@ export function FloorSlot({ month, ids }: FloorSlotProps) {
         <FloorCard key={id} id={id} stackIndex={index} isBuried={isBuriedAt(index, ids.length)} />
       ))}
       <StackMarks ids={ids} />
+      <StackPeek.Toggle month={month} ids={ids} />
       <StackOwner month={month} count={ids.length} />
     </li>
   );
