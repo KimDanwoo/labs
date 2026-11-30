@@ -122,7 +122,8 @@ describe('국진 스위치 표시', () => {
     expect(announce(state, gameReducer(state, action), action, TIGER)).toBe(
       `내가 ${ANNOUNCE_COPY.gukjin} ${ANNOUNCE_COPY.gukjinTo.pi}`,
     );
-    const auto = playing({ me: [20, 21], computer: [36, 37], deck: [24, 40, 41, 44], myCaptured });
+    const nearlySeven = [0, 8, 28, 1, 5, 9, ...PLAIN_PI.slice(0, 9), GUKJIN_ID];
+    const auto = playing({ me: [20, 21], computer: [36, 37], deck: [24, 40, 41, 44], myCaptured: nearlySeven });
     const play: GameAction = { type: GAME_ACTION.PLAY, side: SIDE.ME, card: 20 };
     expect(announce(auto, gameReducer(auto, play), play, TIGER)).toContain(ANNOUNCE_COPY.gukjinTo.pi);
   });
