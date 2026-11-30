@@ -1,6 +1,6 @@
 import { CARD_KIND } from '@views/gostop/config/cards';
 import type { CardKind, Ribbon } from '@views/gostop/model/types/gostop';
-import type { HandCardState, MarkCorner } from '@views/gostop/model/types/view';
+import type { CardMark, HandCardState, MarkCorner, PeekChip } from '@views/gostop/model/types/view';
 
 export const HWATU_IMAGE = {
   width: 240,
@@ -24,7 +24,7 @@ export const MONTH_TAG =
 
 export const MONTH_TAG_CORNER_CLASS: Record<MarkCorner, string> = {
   topLeft: 'top-[5cqw] left-[5cqw]',
-  bottomLeft: 'bottom-[5cqw] left-[5cqw]',
+  bottomLeft: 'bottom-[calc(5cqw+var(--mark-lift,0px))] left-[5cqw]',
 };
 
 export const GWANG_SEAL = {
@@ -52,9 +52,27 @@ export const RIBBON_TAG_LOOK: Partial<Record<Ribbon, { text: string; tone: strin
 };
 
 export const SSANG_PI_TAG =
-  'absolute right-[4cqw] bottom-[4cqw] rounded-[6cqw] bg-ink px-[6cqw] py-[4cqw] text-[max(12px,21cqw)] leading-none font-bold text-white shadow-[0_1px_2px_rgb(0_0_0/0.4)]';
+  'absolute right-[4cqw] bottom-[calc(4cqw+var(--mark-lift,0px))] rounded-[6cqw] bg-ink px-[6cqw] py-[4cqw] text-[max(12px,21cqw)] leading-none font-bold text-white shadow-[0_1px_2px_rgb(0_0_0/0.4)]';
 
 export const SSANG_PI_TEXT = '×2';
+
+export const PEEK_MARK =
+  'inline-flex h-(--peek-chip) min-w-(--peek-chip) shrink-0 items-center justify-center rounded-[3px] px-[1.5px] text-(length:--peek-font) leading-none font-bold tracking-[-0.06em] shadow-[0_1px_2px_rgb(0_0_0/0.45)] ring-1 ring-white/85';
+
+export const PEEK_SEAL = 'size-(--peek-chip) shrink-0 drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.5)]';
+
+export const PEEK_CHIP: Record<CardMark, PeekChip | null> = {
+  gwang: null,
+  rainGwang: null,
+  godori: { text: '열', tone: 'bg-lemon text-ink' },
+  yeol: { text: '열', tone: 'bg-lemon text-ink' },
+  hong: { text: '홍', tone: 'bg-hwatu-red text-white' },
+  cheong: { text: '청', tone: 'bg-hwatu-blue text-white' },
+  cho: { text: '초', tone: 'bg-hwatu-red text-white' },
+  plain: { text: '띠', tone: 'bg-hwatu-red text-white' },
+  ssangPi: { text: SSANG_PI_TEXT, tone: 'bg-ink text-white' },
+  pi: { text: '피', tone: 'bg-white text-ink ring-ink/30' },
+};
 
 export const PASS_FACE =
   'flex aspect-[2/3] w-full flex-col items-center justify-center gap-[10%] overflow-hidden rounded-[5px] select-none';

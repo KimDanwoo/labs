@@ -7,6 +7,11 @@ export type CardMark =
 
 export type MarkCorner = 'topLeft' | 'bottomLeft';
 
+export interface PeekChip {
+  text: string;
+  tone: string;
+}
+
 export type HandCardState = 'match' | 'open' | 'waiting';
 
 export type BakRisk = 'piBak' | 'gwangBak';

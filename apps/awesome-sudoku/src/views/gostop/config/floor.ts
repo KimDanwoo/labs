@@ -9,15 +9,17 @@ export const FLOOR_TILT = {
 
 export const FLOOR_FAN = [
   { rotate: 0, x: 0 },
-  { rotate: 8, x: 2 },
-  { rotate: -7, x: -2 },
-  { rotate: 12, x: 3 },
+  { rotate: 3, x: 1 },
+  { rotate: -2.5, x: -1 },
+  { rotate: 4, x: 1 },
 ] as const;
 
+export const FLOOR_STACK_MAX = 3;
+
 export const CHOICE_SPREAD = {
-  start: [0, 1.1],
-  center: [-0.55, 0.55],
-  end: [-1.1, 0],
+  start: [0, 1],
+  center: [-0.5, 0.5],
+  end: [-1, 0],
 } as const;
 
 export const CHOICE_DIRECTION: Record<number, keyof typeof CHOICE_SPREAD> = {
