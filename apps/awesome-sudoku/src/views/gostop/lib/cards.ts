@@ -1,4 +1,4 @@
-import { CARD_KIND, CARDS, GUKJIN_PI_CARD, RIBBON } from '@views/gostop/config/cards';
+import { BONUS_CARDS, BONUS_MONTH, CARD_KIND, CARDS, GUKJIN_PI_CARD, RIBBON } from '@views/gostop/config/cards';
 import { SIDE } from '@views/gostop/config/game';
 import type { CardKind, HwatuCard, Side } from '@views/gostop/model/types/gostop';
 
@@ -12,7 +12,7 @@ const RAIN_GWANG_VALUE = 3;
 const GODORI_BONUS = 1.5;
 const DAN_BONUS = 0.5;
 
-const CARD_BY_ID: readonly HwatuCard[] = [...CARDS, GUKJIN_PI_CARD];
+const CARD_BY_ID: readonly HwatuCard[] = [...CARDS, GUKJIN_PI_CARD, ...BONUS_CARDS];
 
 export const cardOf = (id: number): HwatuCard => {
   const card = CARD_BY_ID[id];
@@ -22,7 +22,9 @@ export const cardOf = (id: number): HwatuCard => {
 
 export const monthOf = (id: number): number => cardOf(id).month;
 
-export const isSameMonth = (a: number, b: number): boolean => monthOf(a) === monthOf(b);
+export const isBonus = (id: number): boolean => monthOf(id) === BONUS_MONTH;
+
+export const isSameMonth = (a: number, b: number): boolean => !isBonus(a) && monthOf(a) === monthOf(b);
 
 export const rivalOf = (side: Side): Side => (side === SIDE.ME ? SIDE.COMPUTER : SIDE.ME);
 

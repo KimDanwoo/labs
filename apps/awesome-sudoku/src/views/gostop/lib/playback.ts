@@ -88,7 +88,7 @@ const playSteps = (prev: Table, side: Side, lead: Lead): PlaybackStep[] =>
   lead.cards.length > 0 ? [step(STEP_KIND.PLAY, playedTable(prev, side, lead.cards), leadExtra(side, lead))] : [];
 
 const revealStep = (table: Table, side: Side, flipped: number): PlaybackStep =>
-  step(STEP_KIND.REVEAL, revealedTable(table), { side, revealed: flipped, sound: 'flip' });
+  step(STEP_KIND.REVEAL, revealedTable(table, side), { side, revealed: flipped, sound: 'flip' });
 
 function flipSteps(table: Table, report: TurnReport): PlaybackStep[] {
   const { flipped, side } = report;

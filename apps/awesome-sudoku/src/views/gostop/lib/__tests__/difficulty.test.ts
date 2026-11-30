@@ -54,7 +54,16 @@ function netPoints(mine: Level, rivals: Level, games: number): number {
   }).reduce((sum, points) => sum + points, 0);
 }
 
+function netWins(mine: Level, rivals: Level, games: number): number {
+  return Array.from({ length: games }, (_, index) => {
+    const mySide = index % 2 === 0 ? SIDE.ME : SIDE.COMPUTER;
+    const levels = mySide === SIDE.ME ? { me: mine, computer: rivals } : { me: rivals, computer: mine };
+    return Math.sign(signedPoints(playGame((index + 1) * 7919, levels).result, mySide));
+  }).reduce((sum, won) => sum + won, 0);
+}
+
 const HEURISTIC_GAMES = 2000;
+const HARD_WIN_MARGIN = 0.03;
 const SEARCH_GAMES = 300;
 const EASY_LOSS_PER_GAME = 8;
 
@@ -67,8 +76,8 @@ describe('난이도별 실력', () => {
     expect(netPoints(LEVEL.EASY, LEVEL.NORMAL, HEURISTIC_GAMES)).toBeLessThan(-HEURISTIC_GAMES * EASY_LOSS_PER_GAME);
   });
 
-  it('어려움은 보통에게서 점수를 딴다', () => {
-    expect(netPoints(LEVEL.HARD, LEVEL.NORMAL, HEURISTIC_GAMES)).toBeGreaterThan(HEURISTIC_GAMES / 2);
+  it('어려움은 보통보다 더 많은 판을 이긴다', () => {
+    expect(netWins(LEVEL.HARD, LEVEL.NORMAL, HEURISTIC_GAMES)).toBeGreaterThan(HEURISTIC_GAMES * HARD_WIN_MARGIN);
   });
 
   it('최고는 어려움과 보통 모두에게서 점수를 딴다', () => {

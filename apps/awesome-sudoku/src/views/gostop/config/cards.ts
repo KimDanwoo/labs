@@ -71,3 +71,21 @@ export const GUKJIN_PI_CARD: HwatuCard = {
   isGodori: false,
   isRainGwang: false,
 };
+
+export const BONUS_MONTH = 0;
+
+const BONUS_PI_VALUES = [SSANG_PI.piValue ?? 0, SSANG_PI.piValue ?? 0, (SSANG_PI.piValue ?? 0) + 1] as const;
+const FIRST_BONUS_ID = GUKJIN_PI_ID + 1;
+
+export const BONUS_CARDS: readonly HwatuCard[] = BONUS_PI_VALUES.map((piValue, index) => ({
+  id: FIRST_BONUS_ID + index,
+  month: BONUS_MONTH,
+  kind: CARD_KIND.PI,
+  ribbon: null,
+  piValue,
+  isGodori: false,
+  isRainGwang: false,
+}));
+
+export const FULL_DECK_IDS: readonly number[] = [...CARDS, ...BONUS_CARDS].map((card) => card.id);
+export const FULL_DECK_SIZE = FULL_DECK_IDS.length;

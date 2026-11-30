@@ -1,5 +1,5 @@
 import type { RandomInt } from '@shared/lib/random';
-import { DECK_SIZE } from '@views/gostop/config/cards';
+import { DECK_SIZE, FULL_DECK_SIZE } from '@views/gostop/config/cards';
 import { ANNOUNCE_COPY } from '@views/gostop/config/copy';
 import { CHOICE_SOURCE, GAME_ACTION, PHASE, SIDE } from '@views/gostop/config/game';
 import { MOTION, PLAYBACK_ACTION, STEP_KIND } from '@views/gostop/config/playback';
@@ -51,11 +51,14 @@ const stageIds = ({ table, held, revealed }: TableStage): number[] => [
   ...(revealed === null ? [] : [revealed]),
 ];
 
-const expectFullDeck = (stage: TableStage) => {
+const expectDeckOf = (size: number) => (stage: TableStage) => {
   const ids = stageIds(stage);
-  expect(ids).toHaveLength(DECK_SIZE);
-  expect(new Set(ids).size).toBe(DECK_SIZE);
+  expect(ids).toHaveLength(size);
+  expect(new Set(ids).size).toBe(size);
 };
+
+const expectFullDeck = expectDeckOf(DECK_SIZE);
+const expectBonusDeck = expectDeckOf(FULL_DECK_SIZE);
 
 const apply = (state: PlaybackState, action: GameAction, motion: Motion = MOTION.FULL) =>
   playbackReducer(state, { type: PLAYBACK_ACTION.APPLY, action, motion, rival: RIVAL_ID.TIGER });
@@ -261,7 +264,7 @@ describe('직접 고르며 한 판 끝까지', () => {
       while (isRunning()) {
         expect(actions).toBeLessThan(MAX_ACTIONS);
         const next = apply(state, nextMove(state.game, random));
-        next.steps.forEach(expectFullDeck);
+        next.steps.forEach(expectBonusDeck);
         const isChoosing = next.game.phase === PHASE.CHOOSE;
         if (isChoosing) choiceCount += 1;
         if (!isChoosing) expect(next.steps.at(-1)?.table).toBe(next.game.table);

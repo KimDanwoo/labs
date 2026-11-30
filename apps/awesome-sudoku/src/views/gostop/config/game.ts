@@ -41,6 +41,7 @@ export const TURN_EVENT = {
   FIRST_PPUK: 'firstPpuk',
   CHAIN_PPUK: 'chainPpuk',
   THREE_PPUK: 'threePpuk',
+  BONUS: 'bonus',
 } as const;
 
 export const WIN_KIND = {

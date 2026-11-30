@@ -6,7 +6,7 @@ import {
   RIBBON_TAG_PLACE,
   SHARED_ART,
 } from '@views/gostop/config/cardArt';
-import { CARDS, CARDS_PER_MONTH, GUKJIN_ID, GUKJIN_PI_ID } from '@views/gostop/config/cards';
+import { CARDS_PER_MONTH, FULL_DECK_IDS, GUKJIN_ID, GUKJIN_PI_ID } from '@views/gostop/config/cards';
 import { HWATU_IMAGE, RIBBON_TAG_LOOK } from '@views/gostop/config/cardStyle';
 import { cardOf, monthOf } from '@views/gostop/lib/cards';
 import type { MarkCorner } from '@views/gostop/model/types/view';
@@ -45,10 +45,7 @@ function isMirroredArt(shownId: number): boolean {
 
 export const cardArtOf = (id: number): CardArt => ({ src: artSourceOf(id), isMirrored: isMirroredArt(id) });
 
-export const HWATU_ART_SOURCES: readonly string[] = [
-  HWATU_IMAGE.back,
-  ...new Set(CARDS.map((card) => artSourceOf(card.id))),
-];
+export const HWATU_ART_SOURCES: readonly string[] = [HWATU_IMAGE.back, ...new Set(FULL_DECK_IDS.map(artSourceOf))];
 
 export const monthTagCornerOf = (id: number): MarkCorner => MONTH_TAG_CORNER[artIdOf(id)] ?? MONTH_TAG_CORNER_DEFAULT;
 

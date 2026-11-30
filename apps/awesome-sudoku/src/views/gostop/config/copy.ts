@@ -82,6 +82,12 @@ export const KIND_LABEL: Record<CardKind, string> = {
   [CARD_KIND.PI]: '피',
 };
 
+export const BONUS_LABEL = {
+  prefix: '보너스',
+  ssangPi: '쌍피',
+  threePi: '쓰리피',
+} as const;
+
 export const MARK_LABEL: Record<CardMark, string> = {
   gwang: '광',
   rainGwang: '비광',
@@ -107,6 +113,7 @@ export const EVENT_LABEL: Record<TurnEvent, string> = {
   [TURN_EVENT.FIRST_PPUK]: '첫뻑',
   [TURN_EVENT.CHAIN_PPUK]: '연뻑',
   [TURN_EVENT.THREE_PPUK]: '쓰리뻑',
+  [TURN_EVENT.BONUS]: '보너스패',
 };
 
 export const BAK_LABEL: Record<Bak, string> = {
@@ -133,6 +140,7 @@ export const GOSTOP_RULES = [
   '폭탄: 손에 같은 달 3장, 바닥에 나머지 1장이 있으면 그 달 패를 낼 때 세 장을 한꺼번에 내요. 4장을 모두 먹고 상대 피 1장을 뺏어요. 흔들기처럼 이기면 2배가 붙고, 폭탄패 2장을 받아요.',
   '폭탄패: 손패 대신 내는 차례예요. 내면 손패는 그대로 두고 더미만 1장 뒤집어요. 내 차례에 아무 때나 낼 수 있고, 손패가 없으면 폭탄패만 내요.',
   `총통: 패를 받았을 때 손에 같은 달 4장이 다 있으면 총통이에요. 바로 끝내면 ${CHONGTONG_SCORE}점으로 이기고(고·박·흔들기 배수 없음), 그냥 치기를 고르면 판을 이어 가요. 그 네 장은 한꺼번에 내서 모두 먹을 수 있고, 그렇게 내고 이기면 흔들기와 폭탄을 함께 쳐서 4배예요(폭탄패 3장). 둘 다 총통이면 먼저 내는 쪽에게 먼저 물어요.`,
+  '보너스패: 쌍피 2장과 쓰리피 1장이 섞여 있어요. 달이 없어서 짝을 맞추지 않고 피로만 세요. 더미에서 뒤집혀 나오면 바로 얻고 한 장을 더 뒤집어요. 손에 있으면 내 차례에 내서 바로 얻고, 더미에서 한 장을 손으로 가져온 뒤 차례를 이어 가요. 처음 바닥에 깔리면 먼저 내는 쪽이 가져가요. 보너스패를 얻을 때마다 상대 피 1장을 뺏어요.',
   '국진(9월 열끗)은 열끗으로 둘지 쌍피로 쓸지 고를 수 있어요. 내 차례와 고·스톱을 고를 때 바꿀 수 있고, 차례가 끝날 때 점수가 더 높은 쪽으로 알아서 바뀌어요. 쌍피로 써도 상대가 뺏어 가지 못해요.',
   '머니는 이 게임 안에서만 쓰는 게임머니예요. 진짜 돈이 아니고, 이 기기에만 저장되며 현금이나 상품으로 바꿀 수 없어요.',
   '판이 끝나면 이긴 점수에 양쪽 뻑 보상을 더하고 뺀 순점수 × 점당 판돈이 오가요. 뻑 보상이 더 크면 판을 이기고도 낼 수 있고, 내는 쪽이 가진 만큼까지만 받아요.',
@@ -158,6 +166,7 @@ export const CUT_IN_COPY = {
     [TURN_EVENT.FIRST_PPUK]: '첫뻑!',
     [TURN_EVENT.CHAIN_PPUK]: '연뻑!',
     [TURN_EVENT.THREE_PPUK]: '쓰리뻑!',
+    [TURN_EVENT.BONUS]: '보너스!',
   } satisfies Record<TurnEvent, string>,
   go: '고!',
   stop: '스톱!',

@@ -1,6 +1,6 @@
 import { CARD_KIND, CARDS_PER_MONTH, GUKJIN_PI_ID } from '@views/gostop/config/cards';
 import { CHOICE_SOURCE, SHAKE_HAND_COUNT, STEALING_EVENTS, TURN_EVENT } from '@views/gostop/config/game';
-import { bestCard, cardOf, isSameMonth, monthOf, rivalOf, without } from '@views/gostop/lib/cards';
+import { bestCard, cardOf, isBonus, isSameMonth, monthOf, rivalOf, without } from '@views/gostop/lib/cards';
 import { ownCollectCount } from '@views/gostop/lib/ppuk';
 import type {
   FloorChoice,
@@ -49,11 +49,24 @@ function matchWithSameMonthFlip(floor: readonly number[], card: number, flipped:
   return { floor: without(floor, same), taken: [card, flipped, ...same], events: [event] };
 }
 
+interface Flip {
+  bonus: readonly number[];
+  flipped: number | null;
+  deck: readonly number[];
+}
+
+export function flipOf(deck: readonly number[]): Flip {
+  const index = deck.findIndex((id) => !isBonus(id));
+  if (index < 0) return { bonus: deck, flipped: null, deck: [] };
+  return { bonus: deck.slice(0, index), flipped: deck[index] ?? null, deck: deck.slice(index + 1) };
+}
+
 export const PASS_LEAD: Lead = { cards: [], shown: [], event: null };
 
 export const plainLead = (card: number): Lead => ({ cards: [card], shown: [], event: null });
 
 function setLeadOf(table: Table, side: Side, card: number, shaken: readonly number[]): Lead {
+  if (isBonus(card)) return plainLead(card);
   const held = table.hands[side].filter((id) => isSameMonth(id, card));
   const onFloor = sameMonthOn(table.floor, card).length;
   const hasSet = held.length >= SHAKE_HAND_COUNT;
@@ -131,7 +144,7 @@ function openChoice(floor: readonly number[], card: number, picks: readonly numb
 }
 
 export function nextChoice(table: Table, cards: readonly number[], picks: readonly number[]): FloorChoice | null {
-  const flipped = table.deck[0] ?? null;
+  const { flipped } = flipOf(table.deck);
   const single = singleCardOf(cards);
   const isSameMonthFlip = single !== null && flipped !== null && isSameMonth(single, flipped);
   if (isSameMonthFlip) return null;
@@ -162,12 +175,14 @@ export function resolveTurn(
   picks: readonly number[] = [],
   stacks: PpukState['stacks'] = NO_STACKS,
 ): TurnOutcome {
-  const [flipped = null, ...deck] = table.deck;
+  const { bonus, flipped, deck } = flipOf(table.deck);
   const step = matchTurn({ floor: table.floor, cards: lead.cards, flipped, picks });
   const ownCollects = Array.from({ length: ownCollectCount(stacks, side, step.taken) }, () => TURN_EVENT.JA_PPUK);
-  const events = [...turnEvents(lead, step, deck.length), ...ownCollects];
+  const bonusEvents = bonus.length > 0 ? [TURN_EVENT.BONUS] : [];
+  const events = [...turnEvents(lead, step, deck.length), ...ownCollects, ...bonusEvents];
   const rival = rivalOf(side);
-  const stolen = stealPi(table.captured[rival], events.filter((event) => STEALING_EVENTS.has(event)).length);
+  const stealCount = events.filter((event) => STEALING_EVENTS.has(event)).length + bonus.length;
+  const stolen = stealPi(table.captured[rival], stealCount);
 
   return {
     table: {
@@ -176,10 +191,39 @@ export function resolveTurn(
       deck,
       captured: {
         ...table.captured,
-        [side]: [...table.captured[side], ...step.taken, ...stolen],
+        [side]: [...table.captured[side], ...step.taken, ...bonus, ...stolen],
         [rival]: without(table.captured[rival], stolen),
       },
     },
-    report: { side, played: lead.cards, shown: lead.shown, flipped, taken: step.taken, stolen, events },
+    report: { side, played: lead.cards, shown: lead.shown, flipped, taken: step.taken, stolen, bonus, events },
+  };
+}
+
+export function resolveBonus(table: Table, side: Side, card: number): TurnOutcome {
+  const rival = rivalOf(side);
+  const [drawn, ...deck] = table.deck;
+  const stolen = stealPi(table.captured[rival], 1);
+  const hand = without(table.hands[side], [card]);
+  return {
+    table: {
+      hands: { ...table.hands, [side]: drawn === undefined ? hand : [...hand, drawn] },
+      floor: table.floor,
+      deck,
+      captured: {
+        ...table.captured,
+        [side]: [...table.captured[side], card, ...stolen],
+        [rival]: without(table.captured[rival], stolen),
+      },
+    },
+    report: {
+      side,
+      played: [card],
+      shown: [],
+      flipped: null,
+      taken: [],
+      stolen,
+      bonus: [card],
+      events: [TURN_EVENT.BONUS],
+    },
   };
 }

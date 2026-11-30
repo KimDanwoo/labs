@@ -1,7 +1,7 @@
 import { CARD_KIND, RIBBON } from '@views/gostop/config/cards';
-import { MARK_LABEL } from '@views/gostop/config/copy';
+import { BONUS_LABEL, MARK_LABEL } from '@views/gostop/config/copy';
 import { PHASE, SIDE } from '@views/gostop/config/game';
-import { cardOf, monthOf } from '@views/gostop/lib/cards';
+import { cardOf, isBonus, monthOf } from '@views/gostop/lib/cards';
 import { countPi } from '@views/gostop/lib/score';
 import type { CardKind, GameResult, HwatuCard, Phase, ScoreBreakdown, Side } from '@views/gostop/model/types/gostop';
 import type { CardMark, GameStatus, HandCardState, Outcome } from '@views/gostop/model/types/view';
@@ -24,7 +24,13 @@ function markOfCard(card: HwatuCard): CardMark {
 
 export const cardMarkOf = (id: number): CardMark => markOfCard(cardOf(id));
 
-export const cardLabel = (id: number): string => `${monthOf(id)}월 ${MARK_LABEL[cardMarkOf(id)]}`;
+const SSANG_PI_VALUE = 2;
+
+const bonusLabel = (id: number): string =>
+  `${BONUS_LABEL.prefix} ${cardOf(id).piValue > SSANG_PI_VALUE ? BONUS_LABEL.threePi : BONUS_LABEL.ssangPi}`;
+
+export const cardLabel = (id: number): string =>
+  isBonus(id) ? bonusLabel(id) : `${monthOf(id)}월 ${MARK_LABEL[cardMarkOf(id)]}`;
 
 export const sortByMonth = (ids: readonly number[]): number[] => [...ids].sort((a, b) => a - b);
 

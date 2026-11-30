@@ -1,5 +1,5 @@
 import type { RandomInt } from '@shared/lib/random';
-import { DECK_SIZE } from '@views/gostop/config/cards';
+import { FULL_DECK_SIZE } from '@views/gostop/config/cards';
 import { GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
 import { MOTION, PLAYBACK_ACTION, SPEED_FACTOR, STEP_KIND } from '@views/gostop/config/playback';
 import { RIVAL_ID } from '@views/gostop/config/story';
@@ -85,8 +85,8 @@ describe('재생 단계 불변식', () => {
       playWholeGame(seed, MOTION.FULL, (steps, game) => {
         steps.forEach((step) => {
           const ids = allIds(step.table, step.revealed);
-          expect(cardCount(step)).toBe(DECK_SIZE);
-          expect(new Set(ids).size).toBe(DECK_SIZE);
+          expect(cardCount(step)).toBe(FULL_DECK_SIZE);
+          expect(new Set(ids).size).toBe(FULL_DECK_SIZE);
         });
         expect(steps.at(-1)?.table).toBe(game.table);
       });
