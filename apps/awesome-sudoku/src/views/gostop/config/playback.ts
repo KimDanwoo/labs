@@ -60,6 +60,7 @@ export const FLIGHT_Z_INDEX = '30';
 export const SIZE_EPSILON_PX = 0.5;
 
 export const CUT_IN_MS = 850;
+export const CHONGTONG_STEP_MS = 1100;
 export const SHOWN_MS = 1600;
 export const PASS_LEAVE_MS = 380;
 

@@ -5,6 +5,7 @@ import { GOSTOP_COPY } from '@views/gostop/config/copy';
 import { SIDE } from '@views/gostop/config/game';
 import { SHEET_ACTIONS } from '@views/gostop/config/table';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
+import { DecideGukjin } from '@views/gostop/ui/DecideGukjin';
 import { DecidePayout } from '@views/gostop/ui/DecidePayout';
 import { DecideStat } from '@views/gostop/ui/DecideStat';
 
@@ -28,6 +29,7 @@ export function DecideSheet() {
           {GOSTOP_COPY.points}
         </DecideStat>
       </dl>
+      <DecideGukjin />
       <DecidePayout />
       <div className={cn('mt-2 grid grid-cols-[1fr_1.6fr] gap-2', SHEET_ACTIONS)}>
         <Button variant="weak" size="xl" onClick={stop}>

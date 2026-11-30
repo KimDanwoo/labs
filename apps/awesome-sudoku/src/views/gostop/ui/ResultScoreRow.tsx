@@ -1,7 +1,7 @@
-import { GOSTOP_COPY, PPUK_COPY, RESULT_COPY } from '@views/gostop/config/copy';
+import { RESULT_COPY } from '@views/gostop/config/copy';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
-import { LedgerChip } from '@views/gostop/ui/LedgerChip';
 import { ResultRow } from '@views/gostop/ui/ResultRow';
+import { ResultSpecial } from '@views/gostop/ui/ResultSpecial';
 import { ScoreLineChips } from '@views/gostop/ui/ScoreLineChips';
 
 export function ResultScoreRow() {
@@ -11,12 +11,7 @@ export function ResultScoreRow() {
   return (
     <ResultRow label={RESULT_COPY.ledgerScore}>
       {result.special ? (
-        <ul className="flex flex-wrap items-center justify-end gap-1">
-          <LedgerChip>
-            <span className="font-semibold text-text-secondary">{PPUK_COPY.threePpuk}</span>
-            <span className="font-black text-text-primary">{`${result.base}${GOSTOP_COPY.points}`}</span>
-          </LedgerChip>
-        </ul>
+        <ResultSpecial kind={result.special} base={result.base} />
       ) : (
         <ScoreLineChips side={result.winner} />
       )}

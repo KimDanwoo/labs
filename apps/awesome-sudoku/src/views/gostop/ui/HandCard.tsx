@@ -2,9 +2,9 @@ import type { KeyboardEvent, MouseEvent } from 'react';
 
 import { cn } from '@shared/lib/cn';
 import { HAND_CARD_BASE, HAND_CARD_STATE, HAND_SLOT } from '@views/gostop/config/cardStyle';
-import { GOSTOP_COPY } from '@views/gostop/config/copy';
+import { GOSTOP_COPY, SHAKE_ASK_COPY } from '@views/gostop/config/copy';
 import { focusNeighborCard, isKeyboardClick, moveHandFocus } from '@views/gostop/lib/focus';
-import { isShownMine } from '@views/gostop/lib/shakeView';
+import { isShakeAsked, isShownMine } from '@views/gostop/lib/shakeView';
 import { handCardState } from '@views/gostop/lib/view';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import styles from '@views/gostop/styles/pass.module.css';
@@ -15,16 +15,18 @@ interface HandCardProps {
 }
 
 export function HandCard({ id }: HandCardProps) {
-  const { isMyTurn, matchable, shownLead, play, requestHandFocus } = useGostopContext();
+  const { isMyTurn, matchable, shakable, shakeAsk, shownLead, play, requestHandFocus } = useGostopContext();
   const state = handCardState(isMyTurn, matchable.has(id));
   const isMatch = state === 'match';
-  const isShown = isShownMine(shownLead?.value ?? null, id);
+  const isShakable = isMyTurn && shakable.has(id);
+  const isShown = isShownMine(shownLead?.value ?? null, id) || isShakeAsked(shakeAsk, id);
 
   const handlePlay = (event: MouseEvent<HTMLButtonElement>) => {
     if (!isMyTurn) return;
+    play(id);
+    if (isShakable) return;
     focusNeighborCard(event.currentTarget);
     if (isKeyboardClick(event)) requestHandFocus();
-    play(id);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => moveHandFocus(event);
@@ -34,12 +36,14 @@ export function HandCard({ id }: HandCardProps) {
       <button
         type="button"
         aria-disabled={!isMyTurn}
+        aria-haspopup={isShakable ? 'dialog' : undefined}
         onClick={handlePlay}
         onKeyDown={handleKeyDown}
         className={cn(HAND_CARD_BASE, HAND_CARD_STATE[state], isShown && styles.tremble)}
       >
         <HwatuCard id={id} className="shadow-[0_4px_10px_rgb(0_0_0/0.45)]" />
         {isMatch && <span className="sr-only">{GOSTOP_COPY.matchHint}</span>}
+        {isShakable && <span className="sr-only">{SHAKE_ASK_COPY.hint}</span>}
       </button>
     </li>
   );

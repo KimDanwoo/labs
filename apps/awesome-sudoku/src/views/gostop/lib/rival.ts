@@ -1,4 +1,4 @@
-import { DOUBLING_EVENTS, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
+import { DOUBLING_EVENTS, PHASE, SIDE, TURN_EVENT, WIN_KIND } from '@views/gostop/config/game';
 import { STEP_KIND } from '@views/gostop/config/playback';
 import { REACTION, REACTION_MOOD } from '@views/gostop/config/rival';
 import { RIVAL_LINES } from '@views/gostop/config/rivalLines';
@@ -14,7 +14,17 @@ const RESULT_REACTION: Record<string, Reaction> = {
   [SIDE.ME]: REACTION.RIVAL_LOST,
 };
 
-const resultReaction = (result: GameResult | null): Reaction => RESULT_REACTION[result?.winner ?? ''] ?? REACTION.DRAW;
+const CHONGTONG_REACTION: Record<Side, Reaction> = {
+  [SIDE.COMPUTER]: REACTION.RIVAL_CHONGTONG,
+  [SIDE.ME]: REACTION.MY_CHONGTONG,
+};
+
+function resultReaction(result: GameResult | null): Reaction {
+  const winner = result?.winner ?? null;
+  const isChongtong = result?.special === WIN_KIND.CHONGTONG;
+  if (winner === null) return REACTION.DRAW;
+  return isChongtong ? CHONGTONG_REACTION[winner] : (RESULT_REACTION[winner] ?? REACTION.DRAW);
+}
 
 function isBlunder(turn: TurnReport | null): boolean {
   if (turn === null) return false;
@@ -37,6 +47,8 @@ function eventReaction(isRival: boolean, turn: TurnReport | null): Reaction {
 
 function stepReaction(step: PlaybackStep, game: GameState): Reaction {
   if (!step.cutIn) return REACTION.QUIET;
+  const isChongtongEnd = step.kind === STEP_KIND.RESULT && game.result?.special === WIN_KIND.CHONGTONG;
+  if (isChongtongEnd) return resultReaction(game.result);
   const isRival = step.cutIn.tone === 'rival';
   if (step.kind === STEP_KIND.PLAY) return doubleReaction(isRival);
   if (step.kind !== STEP_KIND.CALL) return eventReaction(isRival, game.lastTurn);

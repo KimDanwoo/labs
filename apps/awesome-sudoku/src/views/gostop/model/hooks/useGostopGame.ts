@@ -1,5 +1,5 @@
 import { createCryptoRandom } from '@shared/lib/random';
-import { COMPUTER_DELAY_MS, GAME_ACTION, SIDE } from '@views/gostop/config/game';
+import { COMPUTER_DELAY_MS } from '@views/gostop/config/game';
 import { MOTION, PASS_LEAVE_MS, PLAYBACK_ACTION, SHOWN_MS, SPEED_FACTOR } from '@views/gostop/config/playback';
 import { boardView, type BoardView } from '@views/gostop/lib/board';
 import { flightPlanOf, type FlightPlan } from '@views/gostop/lib/flight';
@@ -7,11 +7,13 @@ import { withMoneyLine } from '@views/gostop/lib/moneyView';
 import { shownLeadOf } from '@views/gostop/lib/shakeView';
 import { useAudioContext } from '@views/gostop/model/hooks/useAudioContext';
 import { useCapturedSheet, type CapturedSheetControl } from '@views/gostop/model/hooks/useCapturedSheet';
+import { useChongtongSheet, type ChongtongSheetControl } from '@views/gostop/model/hooks/useChongtongSheet';
 import { useCoinSound } from '@views/gostop/model/hooks/useCoinSound';
 import { useComputerTurn } from '@views/gostop/model/hooks/useComputerTurn';
 import { useCutIn, type ShownCutIn } from '@views/gostop/model/hooks/useCutIn';
 import { useDecideSheet, type DecideSheetControl } from '@views/gostop/model/hooks/useDecideSheet';
 import { useFlash, type Flash } from '@views/gostop/model/hooks/useFlash';
+import { useGameActions, type GameActions } from '@views/gostop/model/hooks/useGameActions';
 import { useGameRecord } from '@views/gostop/model/hooks/useGameRecord';
 import { useGameSound } from '@views/gostop/model/hooks/useGameSound';
 import { useGostopSettings, type GostopSettingsControl } from '@views/gostop/model/hooks/useGostopSettings';
@@ -20,6 +22,7 @@ import { usePlaybackClock } from '@views/gostop/model/hooks/usePlaybackClock';
 import { useReducedMotion } from '@views/gostop/model/hooks/useReducedMotion';
 import { useRival, type RivalView } from '@views/gostop/model/hooks/useRival';
 import type { SceneControl } from '@views/gostop/model/hooks/useScenes';
+import { useShakeAsk, type ShakeAskControl } from '@views/gostop/model/hooks/useShakeAsk';
 import { useStoryDeal, type ActOpening } from '@views/gostop/model/hooks/useStoryDeal';
 import { useTable, type TableControl } from '@views/gostop/model/hooks/useTable';
 import { INITIAL_PLAYBACK, playbackReducer } from '@views/gostop/model/reducer/playbackReducer';
@@ -33,7 +36,10 @@ export interface GostopGame
     BoardView,
     GostopSettingsControl,
     CapturedSheetControl,
+    ChongtongSheetControl,
     DecideSheetControl,
+    GameActions,
+    ShakeAskControl,
     HandFocusControl,
     RivalView,
     TableControl {
@@ -46,12 +52,6 @@ export interface GostopGame
   record: GameRecord;
   scene: SceneControl;
   isReducedMotion: boolean;
-  deal: () => void;
-  play: (card: number) => void;
-  choose: (pick: number) => void;
-  pass: () => void;
-  go: () => void;
-  stop: () => void;
 }
 
 export const useGostopGame = (): GostopGame => {
@@ -64,10 +64,13 @@ export const useGostopGame = (): GostopGame => {
   const step = playback.steps[playback.cursor] ?? null;
   const isSettled = step === null;
   const board = useMemo(() => boardView(playback.game, step), [playback.game, step]);
-  const isSheetBlocked = board.isDeciding || board.choice !== null || board.result !== null;
+  const isSheetBlocked = [board.isDeciding, board.isChongtongAsked, board.choice !== null, board.result !== null].some(
+    Boolean,
+  );
   const capturedSheet = useCapturedSheet(isSheetBlocked);
   const decideSheet = useDecideSheet(board.isDeciding);
   const handFocus = useHandFocusRequest();
+  const shakeAsk = useShakeAsk(board.isMyTurn, board.myHand);
 
   const table = useTable({ game: playback.game, gameId: playback.gameId, isSettled, freeLevel: settings.level });
   const { wallet, settlement, settledGameId, bonus, openTable, advanceStory, setup, rivalCopy, stageClear } = table;
@@ -78,6 +81,7 @@ export const useGostopGame = (): GostopGame => {
   );
 
   const { scene, deal } = useStoryDeal({ story: table.story, random, act, openTable, advanceStory });
+  const chongtongSheet = useChongtongSheet(board.isChongtongAsked && !scene.isPlaying && bonus === null);
 
   usePlaybackClock(playback, dispatch, speedFactor, scene.isPlaying);
   useComputerTurn(
@@ -102,17 +106,7 @@ export const useGostopGame = (): GostopGame => {
   useCoinSound(hasCoinFlow ? settledGameId : null, settings.isMuted, audioRef);
   useCoinSound(bonus?.date ?? null, settings.isMuted, audioRef);
 
-  const actions = useMemo(
-    () => ({
-      deal,
-      play: (card: number) => act({ type: GAME_ACTION.PLAY, side: SIDE.ME, card }),
-      choose: (pick: number) => act({ type: GAME_ACTION.CHOOSE, side: SIDE.ME, pick }),
-      pass: () => act({ type: GAME_ACTION.PASS, side: SIDE.ME }),
-      go: () => act({ type: GAME_ACTION.GO, side: SIDE.ME }),
-      stop: () => act({ type: GAME_ACTION.STOP, side: SIDE.ME }),
-    }),
-    [act, deal],
-  );
+  const actions = useGameActions({ act, deal, shakable: board.shakable, shakeAsk });
 
   return useMemo(
     () => ({
@@ -120,6 +114,8 @@ export const useGostopGame = (): GostopGame => {
       ...settings,
       ...capturedSheet,
       ...decideSheet,
+      ...chongtongSheet,
+      ...shakeAsk,
       ...handFocus,
       ...actions,
       ...rivalView,
@@ -143,6 +139,8 @@ export const useGostopGame = (): GostopGame => {
       settings,
       capturedSheet,
       decideSheet,
+      chongtongSheet,
+      shakeAsk,
       handFocus,
       actions,
       rivalView,

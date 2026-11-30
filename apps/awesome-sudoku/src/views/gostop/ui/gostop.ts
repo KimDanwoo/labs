@@ -1,4 +1,5 @@
 import { CapturedSheet } from '@views/gostop/ui/CapturedSheet';
+import { ChongtongSheet } from '@views/gostop/ui/ChongtongSheet';
 import { DecideSheet } from '@views/gostop/ui/DecideSheet';
 import { GostopActions } from '@views/gostop/ui/GostopActions';
 import { GostopAnnouncer } from '@views/gostop/ui/GostopAnnouncer';
@@ -43,6 +44,7 @@ export const Gostop = {
   Announcer: GostopAnnouncer,
   Bonus: GostopBonus,
   DecideSheet,
+  ChongtongSheet,
   CapturedSheet,
   ResultSheet,
   Scene: GostopScene,

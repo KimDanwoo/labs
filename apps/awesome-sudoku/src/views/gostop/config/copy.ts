@@ -1,6 +1,6 @@
 import { LEVEL } from '@views/gostop/config/ai';
 import { CARD_KIND } from '@views/gostop/config/cards';
-import { CHOICE_SOURCE, TURN_EVENT } from '@views/gostop/config/game';
+import { CHOICE_SOURCE, TURN_EVENT, WIN_KIND } from '@views/gostop/config/game';
 import { DAILY_BONUS, RELIEF_MONEY, RIVAL_MONEY, STAKES } from '@views/gostop/config/money';
 import {
   CHAIN_PPUK_POINTS,
@@ -10,15 +10,18 @@ import {
   MAX_CARRY,
   THREE_PPUK_COUNT,
   THREE_PPUK_SCORE,
+  WIN_SCORE,
 } from '@views/gostop/config/score';
 import { STAGES, STORY_RELIEF_POINTS } from '@views/gostop/config/story';
 import type { Level } from '@views/gostop/model/types/ai';
-import type { Bak, CardKind, ChoiceSource, TurnEvent } from '@views/gostop/model/types/gostop';
+import type { Bak, CardKind, ChoiceSource, TurnEvent, WinKind } from '@views/gostop/model/types/gostop';
 import type { RungState } from '@views/gostop/model/types/storyView';
 import type {
   BakRisk,
   CardMark,
   GameStatus,
+  GukjinBlock,
+  GukjinShift,
   JokboKey,
   MoneyFlow,
   Outcome,
@@ -45,6 +48,7 @@ export const GOSTOP_COPY = {
   stop: '스톱',
   decideTitle: '고? 스톱?',
   decideReopen: '고·스톱 고르기 다시 열기',
+  chongtongReopen: '총통 고르기 다시 열기',
   decideNow: '지금 점수',
   decideStop: '스톱하면',
   decideGo: '하면',
@@ -61,6 +65,7 @@ export const STATUS_TEXT: Record<GameStatus, string> = {
   myTurn: '내 차례예요',
   choosing: '패를 골라요',
   deciding: '고? 스톱?',
+  chongtong: '총통!',
   over: '',
 };
 
@@ -161,6 +166,7 @@ export const CUT_IN_COPY = {
   } satisfies Record<TurnEvent, string>,
   go: '고!',
   stop: '스톱!',
+  chongtong: '총통!',
   mine: '나',
 } as const;
 
@@ -181,6 +187,13 @@ export const ANNOUNCE_COPY = {
   myTurn: '내 차례예요.',
   deciding: '고 또는 스톱을 고르세요.',
   choosing: '바닥에 같은 달이 두 장 있어요. 먹을 패를 고르세요.',
+  chongtongAsk: '같은 달 네 장이 들어와 총통이에요. 총통으로 끝낼지, 그냥 칠지 고르세요.',
+  chongtongPlay: '그냥 치기로 했어요.',
+  gukjin: '국진을',
+  gukjinTo: {
+    pi: '쌍피로 썼어요.',
+    yeol: '열끗으로 썼어요.',
+  } satisfies Record<GukjinShift, string>,
 } as const;
 
 export const CHOICE_COPY = {
@@ -447,7 +460,6 @@ export const PPUK_COPY = {
   carryTail: '배예요.',
   bonusRow: '뻑 보상',
   bonusUnit: '점어치',
-  threePpuk: '쓰리뻑',
   stackOwner: '싼 뻑',
   winPaid: '판은 이겼지만 뻑 보상으로',
   loseGained: '판은 졌지만 뻑 보상으로',
@@ -457,10 +469,58 @@ export const PPUK_COPY = {
   drawSettled: '나가리지만 뻑 보상은 정산했어요',
 } as const;
 
-export const SPECIAL_CAPTION: Record<Exclude<Outcome, 'draw'>, string> = {
-  win: '쓰리뻑으로 그 자리에서 이겼어요',
-  lose: '상대 쓰리뻑으로 그 자리에서 끝났어요',
+export const SPECIAL_LABEL: Record<WinKind, string> = {
+  [WIN_KIND.THREE_PPUK]: '쓰리뻑',
+  [WIN_KIND.CHONGTONG]: '총통',
 };
+
+export const SPECIAL_CAPTION: Record<WinKind, Record<Exclude<Outcome, 'draw'>, string>> = {
+  [WIN_KIND.THREE_PPUK]: {
+    win: '쓰리뻑으로 그 자리에서 이겼어요',
+    lose: '상대 쓰리뻑으로 그 자리에서 끝났어요',
+  },
+  [WIN_KIND.CHONGTONG]: {
+    win: '총통으로 패를 받자마자 이겼어요',
+    lose: '상대가 총통으로 패를 받자마자 끝냈어요',
+  },
+};
+
+export const SHAKE_ASK_COPY = {
+  title: '흔들까요?',
+  cards: '보여 줄 패',
+  note: '세 장을 상대에게 보여 주고, 이 판을 이기면 점수가 2배예요.',
+  shake: '흔들기',
+  plain: '그냥 내기',
+  plainNote: '이 달은 이번 판에 다시 흔들 수 없어요',
+  cancel: '다른 패 고르기',
+  hint: '흔들 수 있음',
+} as const;
+
+export const CHONGTONG_COPY = {
+  title: '총통이에요!',
+  cards: '같은 달 네 장',
+  monthTail: '월 네 장이 다 들어왔어요',
+  claim: '총통으로 끝내기',
+  play: '그냥 치기',
+  playNote: '네 장을 한꺼번에 내서 이기면 4배',
+  timesUnit: '배',
+} as const;
+
+export const GUKJIN_COPY = {
+  label: '국진',
+  decideLabel: '국진(9월 열끗)',
+  yeol: '열끗',
+  pi: '쌍피',
+  switchLabel: '국진을 쌍피로 쓰기',
+  now: '지금',
+  switched: '바꾸면',
+  waiting: '내 차례에 바꿀 수 있어요',
+  block: {
+    winScore: `바꾸면 ${WIN_SCORE}점이 안 돼서 못 바꿔요`,
+    goScore: '바꾸면 고 했을 때보다 점수가 낮아져서 못 바꿔요',
+  } satisfies Record<GukjinBlock, string>,
+  rivalPi: '국진 쌍피',
+} as const;
 
 export const EVENT_NOTE: Partial<Record<TurnEvent, string>> = {
   [TURN_EVENT.FIRST_PPUK]: `${FIRST_PPUK_POINTS}점어치는 판이 끝나면 정산해요.`,
