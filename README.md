@@ -13,9 +13,9 @@
 | [![Danwoo Island](apps/hub/public/projects/danwoo-island-card.webp)](https://world.danwoo.dev)                                                                                             | [![Unicorn Rush](apps/hub/public/projects/unicorn-rush-card.webp)](https://prairie.danwoo.dev)           |
 | **[Danwoo Island](https://world.danwoo.dev)**                                                                                                                                              | **[Unicorn Rush](https://prairie.danwoo.dev)**                                                           |
 | 차를 몰고 열대 섬을 돌아다니는 3D 포트폴리오예요.<br><sub>원작 [brunosimon/folio-2025](https://github.com/brunosimon/folio-2025) (MIT) 포크 · three.js · Rapier 물리 · GSAP · Howler</sub> | three.js로 만든 초원을 유니콘을 타고 달리고 날아요.<br><sub>React Three Fiber · drei · GLSL 셰이더</sub> |
-| [![코모레비](apps/hub/public/projects/komorebi-card.webp)](https://komorebi.danwoo.dev)                                                                                                    | [![soundlab](apps/hub/public/projects/soundlab.webp)](https://sound.danwoo.dev)                          |
-| **[코모레비](https://komorebi.danwoo.dev)**                                                                                                                                                | **[soundlab](https://sound.danwoo.dev)**                                                                 |
-| 여름 시골길을 픽셀 아트로 산책해요.<br><sub>three.js · Web Audio</sub>                                                                                                                     | 직접 만든 노래를 픽셀 파티클 비주얼라이저로 들어요.<br><sub>WebGL · Jotai</sub>                          |
+| [![여름 산책](apps/hub/public/projects/summer-walk-card.webp)](https://walk.danwoo.dev/)                                                                                                  | [![soundlab](apps/hub/public/projects/soundlab.webp)](https://sound.danwoo.dev)                          |
+| **[여름 산책](https://walk.danwoo.dev/)**                                                                                                                                                 | **[soundlab](https://sound.danwoo.dev)**                                                                 |
+| 그림으로 그린 여름 시골길을 천천히 걸어요.<br><sub>three.js · Web Audio</sub>                                                                                                                | 직접 만든 노래를 픽셀 파티클 비주얼라이저로 들어요.<br><sub>WebGL · Jotai</sub>                          |
 
 ## 그 밖의 앱
 
@@ -39,7 +39,7 @@ apps/
   hub/               허브 (lab.danwoo.dev)
   danwoo-island/     Danwoo Island
   prairie/           Unicorn Rush
-  komorebi/          코모레비
+  komorebi/          여름 산책
   soundlab/          soundlab
   fe-deep/           프딥
   awesome-sudoku/    스도쿠

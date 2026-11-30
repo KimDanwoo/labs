@@ -48,11 +48,11 @@ export const PROJECTS: Project[] = [
     imagePosition: 'center',
   },
   {
-    title: '코모레비',
-    description: '여름 시골길을 픽셀 아트로 산책해요',
-    href: 'https://komorebi.danwoo.dev/',
+    title: '여름 산책',
+    description: '그림으로 그린 여름 시골길을 천천히 걸어요',
+    href: 'https://walk.danwoo.dev/',
     scope: ['3D 그래픽', '셰이더', '오디오 합성'],
-    image: '/projects/komorebi-card.webp',
+    image: '/projects/summer-walk-card.webp',
     imagePosition: 'center',
   },
   {
