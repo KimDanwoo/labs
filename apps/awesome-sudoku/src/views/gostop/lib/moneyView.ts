@@ -8,8 +8,8 @@ import type { RivalCopy, TableVoice } from '@views/gostop/model/types/copy';
 import type { Bak, GameResult, Phase, Side } from '@views/gostop/model/types/gostop';
 import type { Settlement, Wallet } from '@views/gostop/model/types/money';
 import type { StageClear } from '@views/gostop/model/types/story';
+import type { MoneyFlow } from '@views/gostop/model/types/view';
 
-export type MoneyFlow = 'gain' | 'loss' | 'even';
 export type AllInMood = 'jackpot' | 'broke' | 'none';
 
 export interface FinishedGame {

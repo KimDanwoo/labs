@@ -1,16 +1,15 @@
 import { MONEY_COPY, MONEY_HEADLINE } from '@views/gostop/config/copy';
 import { flowOf, signedMoney } from '@views/gostop/lib/moneyView';
-import { outcomeOf } from '@views/gostop/lib/view';
 import { useCountUp } from '@views/gostop/model/hooks/useCountUp';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 
 export function ResultPayout() {
-  const { result, settlement, isReducedMotion } = useGostopContext();
+  const { settlement, isReducedMotion } = useGostopContext();
   const shown = useCountUp(settlement?.amount ?? 0, isReducedMotion);
   if (!settlement) return null;
   const flow = flowOf(settlement);
   const isEven = flow === 'even';
-  const label = MONEY_HEADLINE[outcomeOf(result)] || MONEY_COPY.settleTitle;
+  const label = MONEY_HEADLINE[flow] || MONEY_COPY.settleTitle;
 
   return (
     <p className="grid min-w-0 justify-items-center gap-1">

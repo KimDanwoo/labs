@@ -2,6 +2,7 @@ import { DOUBLING_EVENTS, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/g
 import { STEP_KIND } from '@views/gostop/config/playback';
 import { REACTION, REACTION_MOOD } from '@views/gostop/config/rival';
 import { RIVAL_LINES } from '@views/gostop/config/rivalLines';
+import { isRewardedPpuk } from '@views/gostop/lib/eventView';
 import { scoreOf } from '@views/gostop/lib/score';
 import type { GameResult, GameState, Side, TurnReport } from '@views/gostop/model/types/gostop';
 import type { PlaybackStep } from '@views/gostop/model/types/playback';
@@ -15,7 +16,11 @@ const RESULT_REACTION: Record<string, Reaction> = {
 
 const resultReaction = (result: GameResult | null): Reaction => RESULT_REACTION[result?.winner ?? ''] ?? REACTION.DRAW;
 
-const isBlunder = (turn: TurnReport | null): boolean => turn !== null && turn.events.includes(TURN_EVENT.PPUK);
+function isBlunder(turn: TurnReport | null): boolean {
+  if (turn === null) return false;
+  const isPpuk = turn.events.includes(TURN_EVENT.PPUK);
+  return isPpuk && !isRewardedPpuk(turn.events);
+}
 
 const hasDoubled = (turn: TurnReport | null): boolean =>
   turn !== null && turn.events.some((event) => DOUBLING_EVENTS.has(event));

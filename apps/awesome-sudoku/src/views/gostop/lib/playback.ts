@@ -3,6 +3,7 @@ import { CHOICE_SOURCE, DOUBLING_EVENTS, GAME_ACTION, PHASE, SIDE, TURN_EVENT } 
 import { CUT_IN_POWER, REDUCED_STEP_MS, STEP_KIND, STEP_MS, TURN_MIN_MS } from '@views/gostop/config/playback';
 import { without } from '@views/gostop/lib/cards';
 import { cutInPower } from '@views/gostop/lib/cutIn';
+import { eventPowerOf, shownEventsOf } from '@views/gostop/lib/eventView';
 import { choiceStage, playedTable, revealedTable } from '@views/gostop/lib/stage';
 import type {
   GameAction,
@@ -37,12 +38,12 @@ const toneOf = (side: Side): CutIn['tone'] => (side === SIDE.ME ? 'mine' : 'riva
 const isDoubling = (event: TurnEvent): boolean => DOUBLING_EVENTS.has(event);
 
 function eventCutIn(report: TurnReport): CutIn | null {
-  const events = report.events.filter((event) => !isDoubling(event));
+  const events = shownEventsOf(report.events.filter((event) => !isDoubling(event)));
   if (events.length === 0) return null;
   return {
     label: events.map((event) => CUT_IN_COPY.events[event]).join(' '),
     tone: toneOf(report.side),
-    power: cutInPower(events.length),
+    power: eventPowerOf(events),
   };
 }
 

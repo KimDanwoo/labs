@@ -7,6 +7,7 @@ import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import styles from '@views/gostop/styles/table.module.css';
 import { CardBack } from '@views/gostop/ui/CardBack';
 import { ChoiceTag } from '@views/gostop/ui/ChoiceTag';
+import { DeckCarry } from '@views/gostop/ui/DeckCarry';
 import { HeldCard } from '@views/gostop/ui/HeldCard';
 import { RevealedCard } from '@views/gostop/ui/RevealedCard';
 import { StakeTag } from '@views/gostop/ui/StakeTag';
@@ -19,6 +20,7 @@ export function DeckPile() {
       {DECK_BACK_LAYERS.map((layer) => (
         <CardBack key={layer} className={cn('absolute inset-0', layer)} />
       ))}
+      <DeckCarry />
       {revealed !== null && <RevealedCard id={revealed} />}
       {held !== null && <HeldCard id={held} />}
       <ChoiceTag />

@@ -69,7 +69,7 @@ export function parseWallet(raw: unknown): Wallet {
   };
 }
 
-function wonPointsOf({ winner, points }: GameResult): number {
+export function wonPointsOf({ winner, points }: GameResult): number {
   if (winner === null) return 0;
   return winner === SIDE.ME ? points : -points;
 }

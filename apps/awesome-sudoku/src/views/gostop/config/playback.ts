@@ -1,3 +1,6 @@
+import { TURN_EVENT } from '@views/gostop/config/game';
+import type { TurnEvent } from '@views/gostop/model/types/gostop';
+
 export const STEP_KIND = {
   DEAL: 'deal',
   LIFT: 'lift',
@@ -74,6 +77,25 @@ export const CUT_IN_POWER = {
   max: 3,
   stop: 2,
 } as const;
+
+export const EVENT_POWER: Partial<Record<TurnEvent, number>> = {
+  [TURN_EVENT.THREE_PPUK]: CUT_IN_POWER.max,
+  [TURN_EVENT.CHAIN_PPUK]: CUT_IN_POWER.max,
+  [TURN_EVENT.FIRST_PPUK]: CUT_IN_POWER.stop,
+  [TURN_EVENT.JA_PPUK]: CUT_IN_POWER.stop,
+};
+
+export const EVENT_RANK: readonly TurnEvent[] = [
+  TURN_EVENT.THREE_PPUK,
+  TURN_EVENT.CHAIN_PPUK,
+  TURN_EVENT.FIRST_PPUK,
+  TURN_EVENT.JA_PPUK,
+];
+
+export const SUPERSEDED_BY: Partial<Record<TurnEvent, readonly TurnEvent[]>> = {
+  [TURN_EVENT.PPUK]: [TURN_EVENT.THREE_PPUK, TURN_EVENT.CHAIN_PPUK, TURN_EVENT.FIRST_PPUK],
+  [TURN_EVENT.COLLECT]: [TURN_EVENT.JA_PPUK],
+};
 
 export const SHAKE = {
   basePx: 5,

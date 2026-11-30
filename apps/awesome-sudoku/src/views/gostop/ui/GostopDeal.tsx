@@ -8,6 +8,7 @@ import { PHASE, SIDE } from '@views/gostop/config/game';
 import { isKeyboardClick } from '@views/gostop/lib/focus';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import styles from '@views/gostop/styles/table.module.css';
+import { DealCarry } from '@views/gostop/ui/DealCarry';
 import { RecordStats } from '@views/gostop/ui/RecordStats';
 import { SidePurse } from '@views/gostop/ui/SidePurse';
 
@@ -28,10 +29,13 @@ export function GostopDeal() {
       )}
     >
       <p className="text-[22px] font-extrabold tracking-[-0.03em] text-white">{DEAL_COPY.title}</p>
-      <p className="flex h-7 items-center gap-2 rounded-full bg-white/10 px-3 text-[12px] font-semibold text-white/65">
-        <span aria-hidden="true">{MONEY_COPY.myPurse}</span>
-        <SidePurse side={SIDE.ME} />
-      </p>
+      <div className="flex flex-wrap items-center justify-center gap-1.5 lg:justify-start">
+        <p className="flex h-7 items-center gap-2 rounded-full bg-white/10 px-3 text-[12px] font-semibold text-white/65">
+          <span aria-hidden="true">{MONEY_COPY.myPurse}</span>
+          <SidePurse side={SIDE.ME} />
+        </p>
+        <DealCarry />
+      </div>
       <Button size="l" onClick={handleDeal} className="lg:col-start-2 lg:row-span-3 lg:row-start-1">
         <LuLayers aria-hidden="true" />
         {GOSTOP_COPY.deal}
