@@ -205,7 +205,7 @@ describe('씬 화면 값', () => {
     expect(view?.speakerName).toBe('병아리 인턴');
     expect(view?.spoken).toBe('병아리 인턴: 선배님?! 선배님도 잘리셨어요?');
     const me = sceneViewOf(play(openPlayer(['enter-chick'], SCENE_MODE.STORY), 2));
-    expect(me?.spoken).toBe('나: 그래, 살살 하자. 점당 500원.');
+    expect(me?.spoken).toBe('나: 그래, 살살 하자. 점당 2,000원.');
     expect(me?.speakerRival).toBeNull();
   });
 
