@@ -4,6 +4,7 @@ import { MOTION, PASS_LEAVE_MS, PLAYBACK_ACTION, SHOWN_MS, SPEED_FACTOR } from '
 import { ASK_TAP_GUARD_MS } from '@views/gostop/config/table';
 import { boardView, type BoardView } from '@views/gostop/lib/board';
 import { flightPlanOf, type FlightPlan } from '@views/gostop/lib/flight';
+import { companionsOf } from '@views/gostop/lib/kibitz';
 import { withMoneyLine } from '@views/gostop/lib/moneyView';
 import { shownLeadOf } from '@views/gostop/lib/shakeView';
 import { useAudioContext } from '@views/gostop/model/hooks/useAudioContext';
@@ -29,6 +30,7 @@ import { useTable, type TableControl } from '@views/gostop/model/hooks/useTable'
 import { useTapGuard } from '@views/gostop/model/hooks/useTapGuard';
 import { INITIAL_PLAYBACK, playbackReducer } from '@views/gostop/model/reducer/playbackReducer';
 import type { GameAction, Side } from '@views/gostop/model/types/gostop';
+import type { CompanionId } from '@views/gostop/model/types/kibitz';
 import type { PlaybackStep, ShownLead } from '@views/gostop/model/types/playback';
 import type { GameRecord } from '@views/gostop/model/types/record';
 import { useCallback, useMemo, useReducer, useState } from 'react';
@@ -53,6 +55,7 @@ export interface GostopGame
   flight: FlightPlan | null;
   record: GameRecord;
   scene: SceneControl;
+  companions: readonly CompanionId[];
   isReducedMotion: boolean;
 }
 
@@ -103,7 +106,8 @@ export const useGostopGame = (): GostopGame => {
   const cutIn = useCutIn(step);
   const shownLead = useFlash(shownLeadOf(step), SHOWN_MS);
   const spentPass = useFlash(board.spendingPass, PASS_LEAVE_MS);
-  const rivalView = useRival(playback.game, step, setup.rival);
+  const companions = useMemo(() => companionsOf(setup.stage), [setup.stage]);
+  const rivalView = useRival({ game: playback.game, step, rivalId: setup.rival, gameId: playback.gameId, companions });
   const record = useGameRecord(playback.game, playback.gameId, isSettled);
   const hasCoinFlow = Boolean(settlement?.amount);
   useCoinSound(hasCoinFlow ? settledGameId : null, settings.isMuted, audioRef);
@@ -133,6 +137,7 @@ export const useGostopGame = (): GostopGame => {
       flight: flightPlanOf(step, speedFactor, isReducedMotion),
       record,
       scene,
+      companions,
       isReducedMotion,
     }),
     [
@@ -155,6 +160,7 @@ export const useGostopGame = (): GostopGame => {
       isReducedMotion,
       record,
       scene,
+      companions,
       table,
       wallet.money,
       settlement,

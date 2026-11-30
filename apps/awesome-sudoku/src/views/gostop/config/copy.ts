@@ -434,6 +434,11 @@ export const STORY_COPY = {
   finishNote: '상대·실력·점당 판돈을 직접 골라요.',
 } as const;
 
+export const COMPANION_COPY = {
+  label: '내 편: ',
+  join: ', ',
+} as const;
+
 export const SCENE_COPY = {
   me: '나',
   spokenJoin: ': ',
