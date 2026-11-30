@@ -26,7 +26,7 @@ export function choicePoseStyle(id: number, stackIndex: number): ChoicePoseStyle
   const x = spread[Math.min(stackIndex, spread.length - 1)] ?? 0;
   return {
     rotate: '0deg',
-    translate: `calc(var(--floor-card) * ${x}) calc(var(--floor-card) * ${-CHOICE_LIFT} - var(--stack-step) * ${stackIndex})`,
+    translate: `calc(var(--choice-step) * ${x}) calc(var(--floor-card) * ${-CHOICE_LIFT} - var(--stack-step) * ${stackIndex})`,
   };
 }
 
