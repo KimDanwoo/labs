@@ -1,6 +1,13 @@
 import { CUT_IN_COPY } from '@views/gostop/config/copy';
 import { CHOICE_SOURCE, DOUBLING_EVENTS, GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
-import { CUT_IN_POWER, REDUCED_STEP_MS, STEP_KIND, STEP_MS, TURN_MIN_MS } from '@views/gostop/config/playback';
+import {
+  CHONGTONG_STEP_MS,
+  CUT_IN_POWER,
+  REDUCED_STEP_MS,
+  STEP_KIND,
+  STEP_MS,
+  TURN_MIN_MS,
+} from '@views/gostop/config/playback';
 import { without } from '@views/gostop/lib/cards';
 import { cutInPower } from '@views/gostop/lib/cutIn';
 import { eventPowerOf, shownEventsOf } from '@views/gostop/lib/eventView';
@@ -184,6 +191,12 @@ function turnTransition(prev: GameState, next: GameState): PlaybackStep[] {
   return next.phase === PHASE.OVER ? [...steps, resultStep(next)] : steps;
 }
 
+function chongtongSteps(prev: GameState, next: GameState): PlaybackStep[] {
+  if (next.phase !== PHASE.OVER) return [];
+  const cutIn: CutIn = { label: CUT_IN_COPY.chongtong, tone: toneOf(prev.turn), power: CUT_IN_POWER.max };
+  return [{ ...resultStep(next), side: prev.turn, cutIn, durationMs: CHONGTONG_STEP_MS }];
+}
+
 const TURN_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.PLAY, GAME_ACTION.CHOOSE, GAME_ACTION.PASS]);
 
 const QUIET_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.RESET, GAME_ACTION.GUKJIN]);
@@ -194,7 +207,7 @@ export function transitionSteps(prev: GameState, next: GameState, action: GameAc
   if (action.type === GAME_ACTION.DEAL) return dealSteps(next);
   if (TURN_ACTIONS.has(action.type)) return turnTransition(prev, next);
   if (QUIET_ACTIONS.has(action.type)) return [];
-  if (action.type === GAME_ACTION.CHONGTONG) return next.phase === PHASE.OVER ? [resultStep(next)] : [];
+  if (action.type === GAME_ACTION.CHONGTONG) return chongtongSteps(prev, next);
   return callStep(prev, next, action);
 }
 

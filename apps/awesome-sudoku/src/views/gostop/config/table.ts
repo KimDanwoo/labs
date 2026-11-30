@@ -88,3 +88,20 @@ export const JOKBO_CHIP = {
   open: 'bg-surface-elevated text-text-secondary ring-1 ring-border-light',
   done: 'bg-lemon text-ink',
 } as const;
+
+export type GukjinTone = 'table' | 'sheet';
+
+export const GUKJIN_SWITCH: Record<GukjinTone, { frame: string; track: string; label: string; preview: string }> = {
+  table: {
+    frame: 'bg-black/35 text-white ring-white/20',
+    track: 'bg-white/12',
+    label: 'text-white/70',
+    preview: 'text-lemon',
+  },
+  sheet: {
+    frame: 'bg-surface-elevated text-text-primary ring-border-light',
+    track: 'bg-weak',
+    label: 'text-text-secondary',
+    preview: 'text-text-primary',
+  },
+};

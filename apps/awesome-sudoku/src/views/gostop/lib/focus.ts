@@ -9,6 +9,10 @@ export function focusNeighborCard(button: HTMLButtonElement): void {
 
 const DIALOG_SELECTOR = '[role="dialog"], dialog';
 
+export function focusHandCard(inside: HTMLElement | null, id: number): void {
+  inside?.closest('section')?.querySelector<HTMLButtonElement>(`li[data-card="${id}"] button`)?.focus();
+}
+
 export function focusHandStart(list: HTMLUListElement | null): void {
   const active = document.activeElement;
   const hasFocusInside = list?.contains(active) ?? false;

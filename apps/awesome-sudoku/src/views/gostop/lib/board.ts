@@ -1,11 +1,19 @@
 import { FULL_DECK_SIZE } from '@views/gostop/config/cards';
 import { PHASE, SIDE } from '@views/gostop/config/game';
 import { isSameMonth } from '@views/gostop/lib/cards';
+import {
+  chongtongOfferOf,
+  chongtongShownOf,
+  isChongtongAskedOf,
+  type ChongtongShown,
+} from '@views/gostop/lib/chongtongView';
+import { gukjinViewOf, type GukjinView } from '@views/gostop/lib/gukjinView';
 import { passViewOf } from '@views/gostop/lib/passes';
 import { bakRisks } from '@views/gostop/lib/risk';
 import { scoreOf } from '@views/gostop/lib/score';
 import { choiceStage, type TableStage } from '@views/gostop/lib/stage';
 import { stopPreviewOf, type StopPreview } from '@views/gostop/lib/stopPreview';
+import { canShake } from '@views/gostop/lib/turn';
 import type {
   FloorChoice,
   GameResult,
@@ -46,9 +54,14 @@ export interface BoardView {
   preview: StopPreview;
   carry: number;
   ppukStacks: PpukState['stacks'];
+  shakable: ReadonlySet<number>;
+  gukjin: Record<Side, GukjinView | null>;
+  isChongtongAsked: boolean;
+  chongtong: ChongtongShown | null;
+  chongtongOffer: GameResult | null;
 }
 
-const ACTIVE_PHASES: ReadonlySet<Phase> = new Set([PHASE.PLAY, PHASE.CHOOSE, PHASE.DECIDE]);
+const ACTIVE_PHASES: ReadonlySet<Phase> = new Set([PHASE.PLAY, PHASE.CHOOSE, PHASE.DECIDE, PHASE.CHONGTONG]);
 
 type TurnView = Pick<BoardView, 'phase' | 'turn' | 'activeSide' | 'isPlaying' | 'isMyTurn' | 'isDeciding' | 'result'>;
 type TableView = Pick<
@@ -96,6 +109,30 @@ function settledStage(game: GameState): TableStage {
 const myChoiceOf = (game: GameState): FloorChoice | null =>
   game.turn === SIDE.ME ? (game.pending?.choice ?? null) : null;
 
+const shakableOf = ({ table, shakes }: GameState): ReadonlySet<number> =>
+  new Set(table.hands.me.filter((card) => canShake(table, SIDE.ME, card, shakes.me)));
+
+function lockedGukjin(view: GukjinView | null, isPlaying: boolean): GukjinView | null {
+  if (!view) return null;
+  return isPlaying ? { ...view, canSwitch: false, block: null } : view;
+}
+
+const gukjinOf = (game: GameState, table: Table, isPlaying: boolean): Record<Side, GukjinView | null> => ({
+  [SIDE.ME]: lockedGukjin(gukjinViewOf(game, table.captured.me, SIDE.ME), isPlaying),
+  [SIDE.COMPUTER]: lockedGukjin(gukjinViewOf(game, table.captured.computer, SIDE.COMPUTER), isPlaying),
+});
+
+type ChongtongView = Pick<BoardView, 'isChongtongAsked' | 'chongtong' | 'chongtongOffer'>;
+
+function chongtongViewOf(game: GameState, isPlaying: boolean): ChongtongView {
+  if (isPlaying) return { isChongtongAsked: false, chongtong: null, chongtongOffer: null };
+  return {
+    isChongtongAsked: isChongtongAskedOf(game),
+    chongtong: chongtongShownOf(game),
+    chongtongOffer: chongtongOfferOf(game),
+  };
+}
+
 export function boardView(game: GameState, step: PlaybackStep | null): BoardView {
   const { table, held, revealed } = step ?? settledStage(game);
   return {
@@ -112,5 +149,8 @@ export function boardView(game: GameState, step: PlaybackStep | null): BoardView
     preview: stopPreviewOf(game, table),
     carry: game.carry,
     ppukStacks: game.ppuk.stacks,
+    shakable: shakableOf(game),
+    gukjin: gukjinOf(game, table, step !== null),
+    ...chongtongViewOf(game, step !== null),
   };
 }

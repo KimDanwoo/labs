@@ -19,6 +19,8 @@ export const RIVAL_LINES: Record<RivalId, Record<SpokenReaction, readonly string
     [REACTION.MY_DECIDING]: ['스톱 하실 거죠…?', '두근두근해요'],
     [REACTION.RIVAL_WON]: ['이겼다! 엄마한테 말해야지', '저 소질 있나 봐요'],
     [REACTION.RIVAL_LOST]: ['월세 내야 하는데…', '한 판만 더요!'],
+    [REACTION.RIVAL_CHONGTONG]: ['총통이래요! 네 장!', '패가 저를 좋아하나 봐요'],
+    [REACTION.MY_CHONGTONG]: ['네 장이요? 반칙!', '시작도 안 했는데요…'],
     [REACTION.DRAW]: ['비긴 것도 잘한 거죠?', '휴, 살았다'],
   },
   [RIVAL_ID.RACCOON]: {
@@ -34,6 +36,8 @@ export const RIVAL_LINES: Record<RivalId, Record<SpokenReaction, readonly string
     [REACTION.MY_DECIDING]: ['스톱이 합리적이죠?', '결정은 빨리요'],
     [REACTION.RIVAL_WON]: ['역시 기획이 이겨요', '회고는 생략할게요'],
     [REACTION.RIVAL_LOST]: ['요구사항이 바뀌었어요', '재협의 한 번 하시죠'],
+    [REACTION.RIVAL_CHONGTONG]: ['킥오프에서 끝났네요', '요구사항이 다 왔네요'],
+    [REACTION.MY_CHONGTONG]: ['착수 전에 종료라니요', '그건 일정에 없었는데요'],
     [REACTION.DRAW]: ['이건 보류로 하죠', '다음 회의에서 정해요'],
   },
   [RIVAL_ID.FOX]: {
@@ -49,6 +53,8 @@ export const RIVAL_LINES: Record<RivalId, Record<SpokenReaction, readonly string
     [REACTION.MY_DECIDING]: ['스톱이 안전해요', '로그는 다 봤죠?'],
     [REACTION.RIVAL_WON]: ['결함은 당신 쪽이었네요', '이슈 종료할게요'],
     [REACTION.RIVAL_LOST]: ['재현 안 돼요, 이건', '환경 문제일 거예요'],
+    [REACTION.RIVAL_CHONGTONG]: ['첫 빌드에서 통과네요', '시작하자마자 그린이에요'],
+    [REACTION.MY_CHONGTONG]: ['재현 불가한 운이네요', '시작 전에 크래시라니'],
     [REACTION.DRAW]: ['판정 보류예요', '재테스트가 필요해요'],
   },
   [RIVAL_ID.BEAR]: {
@@ -64,6 +70,8 @@ export const RIVAL_LINES: Record<RivalId, Record<SpokenReaction, readonly string
     [REACTION.MY_DECIDING]: ['멈출 줄도 알아야지', '신중하게 하게'],
     [REACTION.RIVAL_WON]: ['연륜이라는 걸세', '겨울잠 전에 한 건 했네'],
     [REACTION.RIVAL_LOST]: ['이건 기술 부채야', '다음 분기에 갚겠네'],
+    [REACTION.RIVAL_CHONGTONG]: ['설계는 처음에 끝났지', '네 장이면 충분하지'],
+    [REACTION.MY_CHONGTONG]: ['허, 시작도 전에 끝내나', '그건 계산에 없었구먼'],
     [REACTION.DRAW]: ['무승부도 안정적이지', '장애 없이 끝났구먼'],
   },
   [RIVAL_ID.TIGER]: {
@@ -79,6 +87,8 @@ export const RIVAL_LINES: Record<RivalId, Record<SpokenReaction, readonly string
     [REACTION.MY_DECIDING]: ['스톱하지? 응?', '욕심내다 다쳐', '천천히 골라, 천천히'],
     [REACTION.RIVAL_WON]: ['봤지? 내가 이겼다', '다음에 또 오라고', '판돈은 잘 받아 가지'],
     [REACTION.RIVAL_LOST]: ['이번 판은 봐준 거야', '한 판 더! 한 판 더 해', '손이 미끄러졌을 뿐이야'],
+    [REACTION.RIVAL_CHONGTONG]: ['총통! 패가 다 내 편이야', '시작하자마자 끝이다'],
+    [REACTION.MY_CHONGTONG]: ['총통이라고? 말도 안 돼', '한 장도 못 냈는데!'],
     [REACTION.DRAW]: ['싱겁게 끝났구먼', '다음 판에 가리자고'],
   },
   [RIVAL_ID.ROBOT]: {
@@ -94,6 +104,8 @@ export const RIVAL_LINES: Record<RivalId, Record<SpokenReaction, readonly string
     [REACTION.MY_DECIDING]: ['스톱을 권장합니다', '생각이 길어지네요'],
     [REACTION.RIVAL_WON]: ['예상대로입니다', '수고하셨습니다'],
     [REACTION.RIVAL_LOST]: ['이 결과는 학습하겠습니다', '설명이 안 됩니다'],
+    [REACTION.RIVAL_CHONGTONG]: ['초기 상태에서 종료합니다', '확률 0.1%가 나왔습니다'],
+    [REACTION.MY_CHONGTONG]: ['시작 전 종료 기록', '학습에 없던 경우입니다'],
     [REACTION.DRAW]: ['수렴하지 않았습니다', '다시 계산하겠습니다'],
   },
 };

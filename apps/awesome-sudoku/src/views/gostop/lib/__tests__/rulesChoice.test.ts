@@ -96,6 +96,15 @@ describe('국진을 열끗 또는 쌍피로', () => {
     expect(scoreOf(next.table.captured[SIDE.ME]).total).toBe(8);
   });
 
+  it('고·스톱을 부를 수 없는 동안에는 내가 골라 둔 쪽을 차례가 끝나도 그대로 둔다', () => {
+    const myCaptured = [...SIX_YEOL.slice(0, 4), GUKJIN_PI_ID];
+    expect(scoreOf(withGukjin(myCaptured, false)).total).toBeGreaterThan(scoreOf(myCaptured).total);
+    const state = playing({ me: [21, 22], computer: [36, 37], deck: [25, 40, 41, 44], myCaptured });
+    const next = act(state, { type: GAME_ACTION.PLAY, side: SIDE.ME, card: 21 });
+    expect(next.phase).toBe(PHASE.PLAY);
+    expect(next.table.captured[SIDE.ME]).toContain(GUKJIN_PI_ID);
+  });
+
   it('고·스톱 창에서 바꿔서 조건이 깨지면 바꾸지 않는다', () => {
     const myCaptured = [...THREE_GWANG, ...HONG_DAN, ...PLAIN_PI.slice(0, 9), GUKJIN_PI_ID];
     const deciding = playing({ me: [21], computer: [36], deck: [40, 41], myCaptured }, { phase: PHASE.DECIDE });

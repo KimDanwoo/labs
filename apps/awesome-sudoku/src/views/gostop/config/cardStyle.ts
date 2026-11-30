@@ -56,6 +56,9 @@ export const SSANG_PI_TAG =
 
 export const SSANG_PI_TEXT = '×2';
 
+export const SSANG_PI_MINI_TAG =
+  'absolute inset-x-0 bottom-0 bg-ink/85 text-center text-[11px] leading-[13px] font-black text-lemon';
+
 export const PEEK_MARK =
   'inline-flex h-(--peek-chip) min-w-(--peek-chip) shrink-0 items-center justify-center rounded-[3px] px-[1.5px] text-(length:--peek-font) leading-none font-bold tracking-[-0.06em] shadow-[0_1px_2px_rgb(0_0_0/0.45)] ring-1 ring-white/85';
 
@@ -93,3 +96,10 @@ export const HAND_CARD_STATE: Record<HandCardState, string> = {
 export const CAPTURE_KINDS: readonly CardKind[] = [CARD_KIND.GWANG, CARD_KIND.YEOL, CARD_KIND.TTI, CARD_KIND.PI];
 
 export const RIVAL_BACKS_MAX = 10;
+
+export type ChongtongCardSize = 'sheet' | 'chip';
+
+export const CHONGTONG_CARD_SIZE: Record<ChongtongCardSize, string> = {
+  sheet: 'w-[clamp(40px,11dvh,60px)] shrink-0',
+  chip: 'w-6 shrink-0',
+};

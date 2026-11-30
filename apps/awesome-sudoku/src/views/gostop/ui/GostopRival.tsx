@@ -8,6 +8,7 @@ import { RivalAvatar } from '@views/gostop/ui/RivalAvatar';
 import { RivalBacks } from '@views/gostop/ui/RivalBacks';
 import { RivalBubble } from '@views/gostop/ui/RivalBubble';
 import { RivalEntrance } from '@views/gostop/ui/RivalEntrance';
+import { RivalGukjin } from '@views/gostop/ui/RivalGukjin';
 import { RivalProfile } from '@views/gostop/ui/RivalProfile';
 import { RivalShown } from '@views/gostop/ui/RivalShown';
 import { SideScore } from '@views/gostop/ui/SideScore';
@@ -36,7 +37,8 @@ export function GostopRival() {
         <RivalBubble />
         <RivalShown />
       </div>
-      <div className="flex justify-end [grid-area:score] lg:self-start">
+      <div className="flex items-center justify-end gap-1 [grid-area:score] lg:self-start">
+        <RivalGukjin />
         <SideScore side={SIDE.COMPUTER} />
       </div>
       <div className="min-w-0 [grid-area:cap]">

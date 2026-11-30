@@ -20,6 +20,8 @@ export const REACTION = {
   MY_DECIDING: 'myDeciding',
   RIVAL_WON: 'rivalWon',
   RIVAL_LOST: 'rivalLost',
+  RIVAL_CHONGTONG: 'rivalChongtong',
+  MY_CHONGTONG: 'myChongtong',
   DRAW: 'draw',
 } as const;
 
@@ -40,6 +42,8 @@ export const REACTION_MOOD: Record<ReactionName, MoodName> = {
   [REACTION.MY_DECIDING]: MOOD.SHOCKED,
   [REACTION.RIVAL_WON]: MOOD.GLOAT,
   [REACTION.RIVAL_LOST]: MOOD.ANGRY,
+  [REACTION.RIVAL_CHONGTONG]: MOOD.GLOAT,
+  [REACTION.MY_CHONGTONG]: MOOD.SHOCKED,
   [REACTION.DRAW]: MOOD.IDLE,
 };
 

@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useAskSheet } from '@views/gostop/model/hooks/useAskSheet';
+import { useMemo } from 'react';
 
 export interface DecideSheetControl {
   isDecideOpen: boolean;
@@ -8,24 +9,10 @@ export interface DecideSheetControl {
 }
 
 export const useDecideSheet = (isDeciding: boolean): DecideSheetControl => {
-  const [isDismissed, setIsDismissed] = useState(false);
-  const [wasDeciding, setWasDeciding] = useState(isDeciding);
-
-  if (wasDeciding !== isDeciding) {
-    setWasDeciding(isDeciding);
-    setIsDismissed(false);
-  }
-
-  const openDecide = useCallback(() => setIsDismissed(false), []);
-  const closeDecide = useCallback(() => setIsDismissed(true), []);
+  const { isOpen, isClosed, open, close } = useAskSheet(isDeciding);
 
   return useMemo(
-    () => ({
-      isDecideOpen: isDeciding && !isDismissed,
-      isDecideClosed: isDeciding && isDismissed,
-      openDecide,
-      closeDecide,
-    }),
-    [isDeciding, isDismissed, openDecide, closeDecide],
+    () => ({ isDecideOpen: isOpen, isDecideClosed: isClosed, openDecide: open, closeDecide: close }),
+    [isOpen, isClosed, open, close],
   );
 };

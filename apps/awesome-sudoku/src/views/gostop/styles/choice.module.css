@@ -1,0 +1,62 @@
+.ask {
+  animation: ask-rise 200ms var(--ease-snappy) both;
+}
+
+.askCard {
+  animation: ask-card 260ms var(--ease-snappy) both;
+}
+
+.askCard:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.askCard:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.askCard:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.thumb {
+  transition: translate 220ms var(--ease-snappy);
+}
+
+.flip {
+  animation: gukjin-flip 460ms var(--ease-snappy);
+}
+
+@keyframes ask-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.97;
+  }
+}
+
+@keyframes ask-card {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    rotate: -6deg;
+  }
+}
+
+@keyframes gukjin-flip {
+  35% {
+    scale: 1.12;
+    box-shadow: 0 0 0 3px rgba(var(--rgb-lemon), 0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask,
+  .askCard,
+  .flip {
+    animation: none;
+  }
+
+  .thumb {
+    transition: none;
+  }
+}

@@ -67,8 +67,13 @@ function withCaptured(state: GameState, side: Side, captured: readonly number[])
   return { ...state, table: { ...state.table, captured: { ...state.table.captured, [side]: captured } } };
 }
 
-const settledGukjin = (state: GameState, side: Side): GameState =>
-  withCaptured(state, side, betterGukjin(state.table.captured[side], side === SIDE.COMPUTER));
+function settledGukjin(state: GameState, side: Side): GameState {
+  const captured = state.table.captured[side];
+  if (side === SIDE.COMPUTER) return withCaptured(state, side, betterGukjin(captured, true));
+  if (canDecide(state, side)) return state;
+  const better = withCaptured(state, side, betterGukjin(captured, false));
+  return canDecide(better, side) ? better : state;
+}
 
 function afterTurn(played: GameState, side: Side): GameState {
   const state = settledGukjin(played, side);
