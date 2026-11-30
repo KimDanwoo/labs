@@ -65,9 +65,6 @@ export const companionsLabelOf = (companions: readonly CompanionId[]): string =>
 
 export const seatsStyleOf = (seats: number): CSSProperties => ({ '--seats': seats }) as CSSProperties;
 
-export const seatStyleOf = (seat: number, seats: number): CSSProperties =>
-  ({ ...seatsStyleOf(seats), '--seat': seat }) as CSSProperties;
-
 export const quietTalk = (gameId: string | null): TableTalk => ({
   bubble: null,
   kibitz: null,
@@ -83,7 +80,10 @@ interface TalkSeat {
 export function talkAfterCue(talk: TableTalk, cue: BubbleCue, { companions, deck, gameId }: TalkSeat): TableTalk {
   const tally = tallyFor(talk.tally, gameId);
   const said = kibitzOf({ companions, reaction: cue.reaction, deck, tally });
-  if (said) return { ...talk, kibitz: { ...said, id: (talk.kibitz?.id ?? 0) + 1 }, tally: tallyAfter(tally, deck) };
+  if (said) {
+    const kibitz = { ...said, id: (talk.kibitz?.id ?? 0) + 1 };
+    return { bubble: null, kibitz, tally: tallyAfter(tally, deck) };
+  }
   if (talk.bubble?.line === cue.line) return { ...talk, tally };
-  return { ...talk, bubble: { id: (talk.bubble?.id ?? 0) + 1, mood: cue.mood, line: cue.line }, tally };
+  return { bubble: { id: (talk.bubble?.id ?? 0) + 1, mood: cue.mood, line: cue.line }, kibitz: null, tally };
 }

@@ -106,6 +106,21 @@ describe('상대 말풍선과 훈수 나누기', () => {
     expect(talkAfterCue(talk, cueOf(REACTION.MY_EVENT, '앗!'), seat).bubble).toBe(talk.bubble);
   });
 
+  it('한쪽이 뜨면 앞서 떠 있던 다른 쪽은 내려서 둘이 동시에 떠 있지 않는다', () => {
+    const rivalSpoke = talkAfterCue(
+      { ...quietTalk('g1'), tally: tallyAfter(freshTally('g1'), DECK) },
+      cueOf(REACTION.RIVAL_EVENT, '봤지?'),
+      seat,
+    );
+    const kibitzed = talkAfterCue(rivalSpoke, cueOf(REACTION.MY_EVENT, '앗!'), { ...seat, deck: 0 });
+    expect(rivalSpoke.bubble?.line).toBe('봤지?');
+    expect(kibitzed.kibitz).not.toBeNull();
+    expect(kibitzed.bubble).toBeNull();
+    const rivalAgain = talkAfterCue(kibitzed, cueOf(REACTION.RIVAL_EVENT, '이번엔 내 차례'), seat);
+    expect(rivalAgain.bubble?.line).toBe('이번엔 내 차례');
+    expect(rivalAgain.kibitz).toBeNull();
+  });
+
   it('동료가 없으면(자유 대전) 지금처럼 상대 말풍선만', () => {
     const talk = talkAfterCue(quietTalk('g1'), cueOf(REACTION.MY_GO, '고?!'), { ...seat, companions: [] });
     expect(talk.kibitz).toBeNull();
