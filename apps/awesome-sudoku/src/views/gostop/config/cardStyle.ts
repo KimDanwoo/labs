@@ -51,13 +51,18 @@ export const RIBBON_TAG_LOOK: Partial<Record<Ribbon, { text: string; tone: strin
   cho: { text: '초단', tone: 'bg-hwatu-red' },
 };
 
-export const SSANG_PI_TAG =
+export const PI_TAG =
   'absolute right-[4cqw] bottom-[calc(4cqw+var(--mark-lift,0px))] rounded-[6cqw] bg-ink px-[6cqw] py-[4cqw] text-[max(12px,21cqw)] leading-none font-bold text-white shadow-[0_1px_2px_rgb(0_0_0/0.4)]';
 
-export const SSANG_PI_TEXT = '×2';
+export const PI_TAG_PREFIX = '×';
 
-export const SSANG_PI_MINI_TAG =
-  'absolute inset-x-0 bottom-0 bg-ink/85 text-center text-[11px] leading-[13px] font-black text-lemon';
+export const SSANG_PI_TEXT = `${PI_TAG_PREFIX}2`;
+
+export const PI_MINI_TAG =
+  'absolute inset-x-0 bottom-0 bg-ink/85 text-center text-[11px] leading-[13px] font-black tracking-[-0.08em] whitespace-nowrap text-lemon';
+
+export const BONUS_TAG =
+  'absolute inset-x-0 top-0 bg-ink/85 py-[2cqw] text-center text-[max(11px,15cqw)] leading-none font-black tracking-[-0.06em] whitespace-nowrap text-lemon';
 
 export const PEEK_MARK =
   'inline-flex h-(--peek-chip) min-w-(--peek-chip) shrink-0 items-center justify-center rounded-[3px] px-[1.5px] text-(length:--peek-font) leading-none font-bold tracking-[-0.06em] shadow-[0_1px_2px_rgb(0_0_0/0.45)] ring-1 ring-white/85';
@@ -88,6 +93,7 @@ export const HAND_CARD_BASE =
   'block w-full cursor-pointer rounded-[5px] transition-[translate,opacity,filter,box-shadow] duration-200 ease-snappy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:cursor-default';
 
 export const HAND_CARD_STATE: Record<HandCardState, string> = {
+  bonus: '-translate-y-2 hover:-translate-y-3',
   match: '-translate-y-2 shadow-[0_0_0_3px_rgb(var(--rgb-lemon)),0_8px_16px_rgb(0_0_0/0.28)] hover:-translate-y-3',
   open: 'hover:-translate-y-1',
   waiting: 'translate-y-1.5',

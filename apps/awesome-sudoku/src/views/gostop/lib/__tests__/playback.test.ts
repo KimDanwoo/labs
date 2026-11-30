@@ -93,14 +93,16 @@ describe('재생 단계 불변식', () => {
     });
   });
 
-  it('한 차례는 보통 1.2~2.0초, 빠름은 그 절반 이하로 재생된다', () => {
+  it('한 차례는 보통 1.2~2.0초(보너스패 연출 시간은 따로 더함), 빠름은 그 절반 이하로 재생된다', () => {
+    const bonusKinds: ReadonlySet<string> = new Set([STEP_KIND.BONUS_FLIP, STEP_KIND.BONUS]);
     SEEDS.forEach((seed) => {
       playWholeGame(seed, MOTION.FULL, (steps) => {
         const turn = steps.filter((step) => step.kind !== STEP_KIND.RESULT && step.kind !== STEP_KIND.CALL);
         if (turn.length === 0) return;
         const total = totalDuration(turn);
+        const bonusMs = totalDuration(turn.filter((step) => bonusKinds.has(step.kind)));
         expect(total).toBeGreaterThanOrEqual(1200);
-        expect(total).toBeLessThanOrEqual(2000);
+        expect(total - bonusMs).toBeLessThanOrEqual(2000);
         expect(total * SPEED_FACTOR.fast).toBeLessThanOrEqual(total / 2);
       });
     });

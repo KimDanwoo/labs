@@ -22,6 +22,7 @@ import type {
   GameStatus,
   GukjinBlock,
   GukjinShift,
+  HandCardState,
   JokboKey,
   MoneyFlow,
   Outcome,
@@ -39,6 +40,8 @@ export const GOSTOP_COPY = {
   rivalHand: '장',
   cardUnit: '장',
   matchHint: '바닥과 짝',
+  bonusHint: '내면 바로 얻고 한 장을 더 받아요',
+  bonusCue: '보너스패는 내면 한 장 더!',
   deckLabel: '더미',
   deal: '패 돌리기',
   dealHint: '패를 돌리면 내가 먼저 내요',
@@ -189,6 +192,10 @@ export const ANNOUNCE_COPY = {
   flipped: '뒤집음.',
   taken: '장 먹음.',
   placed: '바닥에 둠.',
+  bonusGained: '얻음.',
+  bonusDrawn: '더미에서 한 장 더 받음.',
+  bonusContinues: '내 차례가 이어져요.',
+  dealtBonus: '바닥에 깔린 보너스패는 선이라 내가 가져왔어요.',
   stolenByMe: '피를 뺏음',
   stolenByRival: '피를 뺏김',
   go: '고를 불렀어요.',
@@ -544,3 +551,8 @@ export const BONUS_COPY = {
   announce: '출석 보너스로',
   received: '을 받았어요.',
 } as const;
+
+export const HAND_STATE_HINT: Partial<Record<HandCardState, string>> = {
+  match: GOSTOP_COPY.matchHint,
+  bonus: GOSTOP_COPY.bonusHint,
+};

@@ -6,14 +6,19 @@ import {
   RIBBON_TAG_PLACE,
   SHARED_ART,
 } from '@views/gostop/config/cardArt';
-import { CARDS_PER_MONTH, FULL_DECK_IDS, GUKJIN_ID, GUKJIN_PI_ID } from '@views/gostop/config/cards';
-import { HWATU_IMAGE, RIBBON_TAG_LOOK } from '@views/gostop/config/cardStyle';
-import { cardOf, monthOf } from '@views/gostop/lib/cards';
+import { CARD_KIND, CARDS_PER_MONTH, FULL_DECK_IDS, GUKJIN_ID, GUKJIN_PI_ID } from '@views/gostop/config/cards';
+import { HWATU_IMAGE, PI_TAG_PREFIX, RIBBON_TAG_LOOK } from '@views/gostop/config/cardStyle';
+import { cardOf, isBonus, monthOf } from '@views/gostop/lib/cards';
 import type { MarkCorner } from '@views/gostop/model/types/view';
 
 export interface CardArt {
   src: string;
   isMirrored: boolean;
+}
+
+export interface PiTag {
+  text: string;
+  isShownMini: boolean;
 }
 
 export interface RibbonTag {
@@ -56,4 +61,14 @@ export function ribbonTagOf(id: number): RibbonTag | null {
   const isUntagged = look === undefined || place === undefined;
   if (isUntagged) return null;
   return { text: look.text, className: `${look.tone} ${place}` };
+}
+
+export const monthTagOf = (id: number): string | null => (isBonus(id) ? null : String(monthOf(id)));
+
+export function piTagOf(id: number): PiTag | null {
+  const { kind, piValue } = cardOf(id);
+  const isMultiPi = kind === CARD_KIND.PI && piValue > 1;
+  if (!isMultiPi) return null;
+  const isShownMini = id === GUKJIN_PI_ID || isBonus(id);
+  return { text: `${PI_TAG_PREFIX}${piValue}`, isShownMini };
 }

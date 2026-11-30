@@ -5,7 +5,7 @@ import { eventLineOf } from '@views/gostop/lib/eventView';
 import { gukjinShiftOf } from '@views/gostop/lib/gukjinView';
 import { bombPassesFor } from '@views/gostop/lib/moves';
 import { ppukBonusLine } from '@views/gostop/lib/settleView';
-import { cardLabel, outcomeOf } from '@views/gostop/lib/view';
+import { cardLabel, hasBonusIn, outcomeOf } from '@views/gostop/lib/view';
 import type { RivalCopy } from '@views/gostop/model/types/copy';
 import type { GameAction, GameResult, GameState, Side, TurnReport } from '@views/gostop/model/types/gostop';
 
@@ -22,6 +22,8 @@ function resultTitleLine(result: GameResult | null): string {
 
 const resultLine = (result: GameResult | null, rival: RivalCopy): string =>
   [resultTitleLine(result), result ? ppukBonusLine(result.bonus, rival) : ''].filter(Boolean).join(' ');
+
+const isHandBonus = (report: TurnReport): boolean => hasBonusIn(report.played);
 
 function followUp(next: GameState, rival: RivalCopy): string {
   if (next.phase === PHASE.OVER) return resultLine(next.result, rival);
@@ -67,29 +69,55 @@ function bombLine(report: TurnReport): string {
     : '';
 }
 
+const bonusLine = (report: TurnReport): string =>
+  report.bonus.length > 0 ? `${report.bonus.map(cardLabel).join(', ')} ${ANNOUNCE_COPY.bonusGained}` : '';
+
+const otherEventsOf = (report: TurnReport): TurnReport['events'] =>
+  report.events.filter((event) => event !== TURN_EVENT.BONUS);
+
+function handBonusLine(report: TurnReport, rival: RivalCopy): string {
+  return joinLines(playedLine(report, rival), bonusLine(report), stolenLine(report), ANNOUNCE_COPY.bonusDrawn);
+}
+
+function takenLine(report: TurnReport): string {
+  return report.taken.length > 0 ? `${report.taken.length}${ANNOUNCE_COPY.taken}` : ANNOUNCE_COPY.placed;
+}
+
 function turnLine(report: TurnReport, rival: RivalCopy): string {
+  if (isHandBonus(report)) return handBonusLine(report, rival);
   const parts = [
     playedLine(report, rival),
     shownLine(report),
+    bonusLine(report),
     report.flipped === null ? '' : `${cardLabel(report.flipped)} ${ANNOUNCE_COPY.flipped}`,
-    report.taken.length > 0 ? `${report.taken.length}${ANNOUNCE_COPY.taken}` : ANNOUNCE_COPY.placed,
-    eventLineOf(report.events),
+    takenLine(report),
+    eventLineOf(otherEventsOf(report)),
     stolenLine(report),
     bombLine(report),
   ];
   return parts.filter(Boolean).join(' ');
 }
 
+function nextTurnLine(next: GameState, rival: RivalCopy): string {
+  const report = next.lastTurn;
+  const isMyBonus = report !== null && report.side === SIDE.ME && isHandBonus(report);
+  const isContinuing = isMyBonus && next.turn === SIDE.ME && next.phase === PHASE.PLAY;
+  return isContinuing ? ANNOUNCE_COPY.bonusContinues : followUp(next, rival);
+}
+
+const dealtBonusLine = (next: GameState): string =>
+  hasBonusIn(next.table.captured[SIDE.ME]) ? ANNOUNCE_COPY.dealtBonus : '';
+
 const TURN_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.PLAY, GAME_ACTION.CHOOSE, GAME_ACTION.PASS]);
 
 export function announce(prev: GameState, next: GameState, action: GameAction, rival: RivalCopy): string {
   if (action.type === GAME_ACTION.RESET) return '';
   if (action.type === GAME_ACTION.DEAL)
-    return joinLines(ANNOUNCE_COPY.dealt, carryNowLine(next.carry), followUp(next, rival));
+    return joinLines(ANNOUNCE_COPY.dealt, dealtBonusLine(next), carryNowLine(next.carry), followUp(next, rival));
   if (next.phase === PHASE.CHOOSE) return ANNOUNCE_COPY.choosing;
   if (TURN_ACTIONS.has(action.type)) {
     const shifted = gukjinLine(prev, next, prev.turn, rival);
-    return next.lastTurn ? joinLines(turnLine(next.lastTurn, rival), shifted, followUp(next, rival)) : '';
+    return next.lastTurn ? joinLines(turnLine(next.lastTurn, rival), shifted, nextTurnLine(next, rival)) : '';
   }
   if (action.type === GAME_ACTION.GUKJIN) return gukjinLine(prev, next, action.side, rival);
   if (action.type === GAME_ACTION.CHONGTONG) return chongtongLine(prev, next, rival);

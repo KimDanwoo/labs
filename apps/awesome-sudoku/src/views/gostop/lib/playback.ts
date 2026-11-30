@@ -3,13 +3,15 @@ import { CHOICE_SOURCE, DOUBLING_EVENTS, GAME_ACTION, PHASE, SIDE, TURN_EVENT } 
 import {
   CHONGTONG_STEP_MS,
   CUT_IN_POWER,
+  EVENT_POWER,
   REDUCED_STEP_MS,
   STEP_KIND,
   STEP_MS,
   TURN_MIN_MS,
 } from '@views/gostop/config/playback';
-import { without } from '@views/gostop/lib/cards';
+import { isBonus, rivalOf, without } from '@views/gostop/lib/cards';
 import { cutInPower } from '@views/gostop/lib/cutIn';
+import { laidTable } from '@views/gostop/lib/deck';
 import { eventPowerOf, shownEventsOf } from '@views/gostop/lib/eventView';
 import { choiceStage, playedTable, revealedTable } from '@views/gostop/lib/stage';
 import type {
@@ -44,8 +46,10 @@ const toneOf = (side: Side): CutIn['tone'] => (side === SIDE.ME ? 'mine' : 'riva
 
 const isDoubling = (event: TurnEvent): boolean => DOUBLING_EVENTS.has(event);
 
+const hasOwnStep = (event: TurnEvent): boolean => isDoubling(event) || event === TURN_EVENT.BONUS;
+
 function eventCutIn(report: TurnReport): CutIn | null {
-  const events = shownEventsOf(report.events.filter((event) => !isDoubling(event)));
+  const events = shownEventsOf(report.events.filter((event) => !hasOwnStep(event)));
   if (events.length === 0) return null;
   return {
     label: events.map((event) => CUT_IN_COPY.events[event]).join(' '),
@@ -97,19 +101,49 @@ const playSteps = (prev: Table, side: Side, lead: Lead): PlaybackStep[] =>
 const revealStep = (table: Table, side: Side, flipped: number): PlaybackStep =>
   step(STEP_KIND.REVEAL, revealedTable(table, side), { side, revealed: flipped, sound: 'flip' });
 
+const lastTableOf = (steps: readonly PlaybackStep[], fallback: Table): Table => steps.at(-1)?.table ?? fallback;
+
+const withCaptured = (table: Table, side: Side, ids: readonly number[]): Table => ({
+  ...table,
+  captured: { ...table.captured, [side]: [...table.captured[side], ...ids] },
+});
+
+const bonusCutIn = (side: Side): CutIn => ({
+  label: CUT_IN_COPY.events[TURN_EVENT.BONUS],
+  tone: toneOf(side),
+  power: EVENT_POWER[TURN_EVENT.BONUS] ?? CUT_IN_POWER.min,
+});
+
+const bonusTakeStep = (table: Table, side: Side): PlaybackStep =>
+  step(STEP_KIND.BONUS, table, { side, cutIn: bonusCutIn(side), sound: 'bonus' });
+
+function bonusFlipSteps(table: Table, side: Side): PlaybackStep[] {
+  const [top, ...rest] = table.deck;
+  const isBonusOnTop = top !== undefined && isBonus(top);
+  if (!isBonusOnTop) return [];
+  const flip = step(STEP_KIND.BONUS_FLIP, { ...table, deck: rest }, { side, revealed: top, sound: 'flip' });
+  const take = bonusTakeStep(withCaptured(flip.table, side, [top]), side);
+  return [flip, take, ...bonusFlipSteps(take.table, side)];
+}
+
 function flipSteps(table: Table, report: TurnReport): PlaybackStep[] {
   const { flipped, side } = report;
-  if (flipped === null) return [];
-  const reveal = revealStep(table, side, flipped);
+  const bonus = bonusFlipSteps(table, side);
+  if (flipped === null) return bonus;
+  const reveal = revealStep(lastTableOf(bonus, table), side, flipped);
   return [
+    ...bonus,
     reveal,
     step(STEP_KIND.LAND, { ...reveal.table, floor: [...reveal.table.floor, flipped] }, { side, sound: 'place' }),
   ];
 }
 
+const stealStep = (table: Table, side: Side): PlaybackStep => step(STEP_KIND.STEAL, table, { side, sound: 'steal' });
+
 function captureSteps(table: Table, report: TurnReport, next: Table): PlaybackStep[] {
   const { side, taken, stolen } = report;
-  if (taken.length === 0) return [];
+  const hasStolen = stolen.length > 0;
+  if (taken.length === 0) return hasStolen ? [stealStep(next, side)] : [];
   const captured = {
     ...table,
     floor: without(table.floor, taken),
@@ -118,15 +152,14 @@ function captureSteps(table: Table, report: TurnReport, next: Table): PlaybackSt
   const cutIn = eventCutIn(report);
   const gather = step(STEP_KIND.GATHER, table, { side, gathering: taken, cutIn, sound: cutIn ? 'cutIn' : 'match' });
   const capture = step(STEP_KIND.CAPTURE, captured, { side, sound: 'capture' });
-  const steal = step(STEP_KIND.STEAL, next, { side, sound: 'steal' });
-  return stolen.length > 0 ? [gather, capture, steal] : [gather, capture];
+  return hasStolen ? [gather, capture, stealStep(next, side)] : [gather, capture];
 }
 
-const lastTableOf = (steps: readonly PlaybackStep[], fallback: Table): Table => steps.at(-1)?.table ?? fallback;
+const OWN_CUT_IN_KINDS: ReadonlySet<StepKind> = new Set([STEP_KIND.PLAY, STEP_KIND.BONUS]);
 
 function withPlainCutIn(steps: PlaybackStep[], report: TurnReport): PlaybackStep[] {
   const cutIn = eventCutIn(report);
-  const hasCutInStep = steps.some((item) => item.cutIn !== null && item.kind !== STEP_KIND.PLAY);
+  const hasCutInStep = steps.some((item) => item.cutIn !== null && !OWN_CUT_IN_KINDS.has(item.kind));
   const shouldAttach = cutIn !== null && !hasCutInStep;
   if (!shouldAttach) return steps;
   return steps.map((item, index) => (index === steps.length - 1 ? { ...item, cutIn, sound: 'cutIn' } : item));
@@ -141,11 +174,35 @@ function padToMinimum(steps: readonly PlaybackStep[], minimumMs: number): Playba
   );
 }
 
-export function turnSteps(prev: Table, report: TurnReport, next: Table, shownCount = 0): PlaybackStep[] {
+const isHandBonus = (report: TurnReport): boolean => report.played.some(isBonus);
+
+const stolenTable = (table: Table, side: Side, stolen: readonly number[]): Table => {
+  const rival = rivalOf(side);
+  return withCaptured(
+    { ...table, captured: { ...table.captured, [rival]: without(table.captured[rival], stolen) } },
+    side,
+    stolen,
+  );
+};
+
+function handBonusSteps(prev: Table, report: TurnReport, next: Table): PlaybackStep[] {
+  const { side, bonus, stolen } = report;
+  const played = { ...prev, hands: { ...prev.hands, [side]: without(prev.hands[side], bonus) } };
+  const take = bonusTakeStep(withCaptured(played, side, bonus), side);
+  const steals = stolen.length > 0 ? [stealStep(stolenTable(take.table, side, stolen), side)] : [];
+  const draws = prev.deck.length > 0 ? [step(STEP_KIND.DRAW, next, { side, sound: 'place' })] : [];
+  return [take, ...steals, ...draws];
+}
+
+function playedTurnSteps(prev: Table, report: TurnReport, next: Table): PlaybackStep[] {
   const plays = playSteps(prev, report.side, reportLead(report));
   const flips = flipSteps(lastTableOf(plays, prev), report);
   const captures = captureSteps(lastTableOf([...plays, ...flips], prev), report, next);
-  const steps = withPlainCutIn([...plays, ...flips, ...captures], report);
+  return withPlainCutIn([...plays, ...flips, ...captures], report);
+}
+
+export function turnSteps(prev: Table, report: TurnReport, next: Table, shownCount = 0): PlaybackStep[] {
+  const steps = isHandBonus(report) ? handBonusSteps(prev, report, next) : playedTurnSteps(prev, report, next);
   const settled = steps.map((item, index) => (index === steps.length - 1 ? { ...item, table: next } : item));
   const shownMs = settled.slice(0, shownCount).reduce((sum, item) => sum + item.durationMs, 0);
   return padToMinimum(settled.slice(shownCount), TURN_MIN_MS - shownMs);
@@ -158,14 +215,16 @@ function choiceLeadSteps(table: Table, side: Side, pending: PendingPlay): Playba
     return [step(STEP_KIND.LIFT, stage.table, { side, held: stage.held, sound: 'place' }), ask];
   }
   const plays = playSteps(table, side, pending.lead);
-  return [...plays, revealStep(lastTableOf(plays, table), side, pending.choice.card), ask];
+  const bonus = bonusFlipSteps(lastTableOf(plays, table), side);
+  const reveal = revealStep(lastTableOf([...plays, ...bonus], table), side, pending.choice.card);
+  return [...plays, ...bonus, reveal, ask];
 }
 
 function shownTurnSteps(prev: GameState): number {
   const { pending } = prev;
   const isFlipChoice = pending?.choice.source === CHOICE_SOURCE.FLIPPED;
   if (!isFlipChoice) return 0;
-  return playSteps(prev.table, prev.turn, pending.lead).length + 1;
+  return choiceLeadSteps(prev.table, prev.turn, pending).length - 1;
 }
 
 const resultStep = (next: GameState): PlaybackStep =>
@@ -201,10 +260,15 @@ const TURN_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.PLAY, GAME_ACTION
 
 const QUIET_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.RESET, GAME_ACTION.GUKJIN]);
 
-const dealSteps = (next: GameState): PlaybackStep[] => [step(STEP_KIND.DEAL, next.table, { sound: 'deal' })];
+function dealSteps(deck: readonly number[], next: GameState): PlaybackStep[] {
+  const laid = laidTable(deck);
+  const hasFloorBonus = laid.floor.some(isBonus);
+  if (!hasFloorBonus) return [step(STEP_KIND.DEAL, next.table, { sound: 'deal' })];
+  return [step(STEP_KIND.DEAL, laid, { sound: 'deal' }), bonusTakeStep(next.table, SIDE.ME)];
+}
 
 export function transitionSteps(prev: GameState, next: GameState, action: GameAction): PlaybackStep[] {
-  if (action.type === GAME_ACTION.DEAL) return dealSteps(next);
+  if (action.type === GAME_ACTION.DEAL) return dealSteps(action.deck, next);
   if (TURN_ACTIONS.has(action.type)) return turnTransition(prev, next);
   if (QUIET_ACTIONS.has(action.type)) return [];
   if (action.type === GAME_ACTION.CHONGTONG) return chongtongSteps(prev, next);

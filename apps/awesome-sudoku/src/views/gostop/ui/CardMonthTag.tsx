@@ -1,7 +1,6 @@
 import { cn } from '@shared/lib/cn';
 import { MONTH_TAG, MONTH_TAG_CORNER_CLASS } from '@views/gostop/config/cardStyle';
-import { monthTagCornerOf } from '@views/gostop/lib/cardArt';
-import { monthOf } from '@views/gostop/lib/cards';
+import { monthTagCornerOf, monthTagOf } from '@views/gostop/lib/cardArt';
 
 interface CardMonthTagProps {
   id: number;
@@ -9,7 +8,9 @@ interface CardMonthTagProps {
 }
 
 export function CardMonthTag({ id, isMini }: CardMonthTagProps) {
-  if (isMini) return null;
+  const month = monthTagOf(id);
+  const isHidden = isMini || month === null;
+  if (isHidden) return null;
 
-  return <span className={cn(MONTH_TAG, MONTH_TAG_CORNER_CLASS[monthTagCornerOf(id)])}>{monthOf(id)}</span>;
+  return <span className={cn(MONTH_TAG, MONTH_TAG_CORNER_CLASS[monthTagCornerOf(id)])}>{month}</span>;
 }

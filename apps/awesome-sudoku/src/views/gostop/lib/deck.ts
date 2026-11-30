@@ -27,13 +27,14 @@ function withFloorBonus(table: Table): Table {
   });
 }
 
-export const dealTable = (deck: readonly number[]): Table =>
-  withFloorBonus({
-    hands: { [SIDE.ME]: deck.slice(0, HAND_SIZE), [SIDE.COMPUTER]: deck.slice(HAND_SIZE, FLOOR_START) },
-    floor: deck.slice(FLOOR_START, DECK_START),
-    deck: deck.slice(DECK_START),
-    captured: { [SIDE.ME]: [], [SIDE.COMPUTER]: [] },
-  });
+export const laidTable = (deck: readonly number[]): Table => ({
+  hands: { [SIDE.ME]: deck.slice(0, HAND_SIZE), [SIDE.COMPUTER]: deck.slice(HAND_SIZE, FLOOR_START) },
+  floor: deck.slice(FLOOR_START, DECK_START),
+  deck: deck.slice(DECK_START),
+  captured: { [SIDE.ME]: [], [SIDE.COMPUTER]: [] },
+});
+
+export const dealTable = (deck: readonly number[]): Table => withFloorBonus(laidTable(deck));
 
 export function hasFullMonth(ids: readonly number[]): boolean {
   const counts = new Map<number, number>();

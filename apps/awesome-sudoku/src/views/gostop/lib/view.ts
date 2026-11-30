@@ -81,7 +81,16 @@ export function outcomeOf(result: GameResult | null): Outcome {
   return result.winner === SIDE.ME ? 'win' : 'lose';
 }
 
-export function handCardState(isMyTurn: boolean, isMatch: boolean): HandCardState {
+export function handCardState(isMyTurn: boolean, isMatch: boolean, isBonusCard = false): HandCardState {
   if (!isMyTurn) return 'waiting';
+  if (isBonusCard) return 'bonus';
   return isMatch ? 'match' : 'open';
+}
+
+export const hasBonusIn = (ids: readonly number[]): boolean => ids.some(isBonus);
+
+export function bonusCueKeyOf(isMyTurn: boolean, hand: readonly number[]): string | null {
+  const bonus = hand.filter(isBonus);
+  const isShown = isMyTurn && bonus.length > 0;
+  return isShown ? bonus.join() : null;
 }

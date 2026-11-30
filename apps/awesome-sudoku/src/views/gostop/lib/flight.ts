@@ -1,6 +1,6 @@
 import { SIDE } from '@views/gostop/config/game';
 import { DEAL_FLIGHT_MS, FLIGHT_ORIGIN, FLIGHT_RATIO, SIZE_EPSILON_PX, STEP_KIND } from '@views/gostop/config/playback';
-import type { FlightOrigin, PlaybackStep } from '@views/gostop/model/types/playback';
+import type { FlightOrigin, PlaybackStep, StepKind } from '@views/gostop/model/types/playback';
 
 export interface Box {
   x: number;
@@ -15,11 +15,13 @@ export interface FlightPlan {
   durationMs: number;
 }
 
+const HAND_STEP_KINDS: ReadonlySet<StepKind> = new Set([STEP_KIND.PLAY, STEP_KIND.BONUS]);
+
 export function flightPlanOf(step: PlaybackStep | null, speedFactor: number, isReduced: boolean): FlightPlan | null {
   if (!step) return null;
   if (isReduced) return null;
   const isDeal = step.kind === STEP_KIND.DEAL;
-  const isRivalPlay = step.kind === STEP_KIND.PLAY && step.side === SIDE.COMPUTER;
+  const isRivalPlay = HAND_STEP_KINDS.has(step.kind) && step.side === SIDE.COMPUTER;
   return {
     isDeal,
     origin: isRivalPlay ? FLIGHT_ORIGIN.COMPUTER : FLIGHT_ORIGIN.DECK,

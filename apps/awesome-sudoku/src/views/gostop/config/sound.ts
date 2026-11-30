@@ -90,6 +90,16 @@ export const SOUND_RECIPES: Record<SoundName, readonly SoundVoice[]> = {
     { wave: 'square', frequency: 260, endFrequency: 640, startAt: 0, duration: 0.12, gain: 0.06 },
     { wave: 'triangle', frequency: NOTE.g5, startAt: 0.1, duration: 0.1, gain: 0.12 },
   ],
+  bonus: [
+    ...THOCK,
+    ...[NOTE.c6, NOTE.e6, NOTE.g6].map((frequency, index) => ({
+      wave: 'triangle' as const,
+      frequency,
+      startAt: 0.04 + index * COIN_GAP_SECONDS,
+      duration: 0.16,
+      gain: 0.13,
+    })),
+  ],
   cutIn: [
     ...THOCK,
     {

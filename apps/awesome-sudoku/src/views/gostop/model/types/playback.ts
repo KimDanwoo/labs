@@ -14,6 +14,7 @@ export type SoundName =
   | 'match'
   | 'capture'
   | 'steal'
+  | 'bonus'
   | 'cutIn'
   | 'shake'
   | 'bomb'

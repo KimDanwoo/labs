@@ -45,12 +45,19 @@ function eventReaction(isRival: boolean, turn: TurnReport | null): Reaction {
   return isRival ? REACTION.RIVAL_EVENT : REACTION.MY_EVENT;
 }
 
+function bonusReaction(isRival: boolean, turn: TurnReport | null): Reaction {
+  if (isRival) return REACTION.RIVAL_BONUS;
+  const hasRobbed = turn !== null && turn.stolen.length > 0;
+  return hasRobbed ? REACTION.ROBBED : REACTION.MY_BONUS;
+}
+
 function stepReaction(step: PlaybackStep, game: GameState): Reaction {
   if (!step.cutIn) return REACTION.QUIET;
   const isChongtongEnd = step.kind === STEP_KIND.RESULT && game.result?.special === WIN_KIND.CHONGTONG;
   if (isChongtongEnd) return resultReaction(game.result);
   const isRival = step.cutIn.tone === 'rival';
   if (step.kind === STEP_KIND.PLAY) return doubleReaction(isRival);
+  if (step.kind === STEP_KIND.BONUS) return bonusReaction(isRival, game.lastTurn);
   if (step.kind !== STEP_KIND.CALL) return eventReaction(isRival, game.lastTurn);
   if (game.phase === PHASE.OVER) return REACTION.QUIET;
   return isRival ? REACTION.RIVAL_GO : REACTION.MY_GO;
