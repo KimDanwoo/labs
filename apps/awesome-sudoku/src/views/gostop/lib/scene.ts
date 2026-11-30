@@ -1,6 +1,7 @@
 import { SCENE_COPY } from '@views/gostop/config/copy';
 import { MOOD } from '@views/gostop/config/rival';
 import {
+  MAX_SCENE_QUEUE,
   SCENE_AFTER,
   SCENE_ART_IMAGE,
   SCENE_ID,
@@ -11,7 +12,8 @@ import {
 } from '@views/gostop/config/scene';
 import { SCENE_SCRIPTS } from '@views/gostop/config/sceneScript';
 import { RIVAL_NAMES } from '@views/gostop/config/story';
-import { reachedSceneCount, SCENE_ORDER } from '@views/gostop/lib/sceneSeen';
+import { beatScenesOf, isReliefScene } from '@views/gostop/lib/sceneBeat';
+import { MILESTONE_ORDER, reachedSceneCount } from '@views/gostop/lib/sceneSeen';
 import { preparedTable } from '@views/gostop/lib/story';
 import type { Wallet } from '@views/gostop/model/types/money';
 import type {
@@ -33,11 +35,14 @@ import type { RivalId, StoryState } from '@views/gostop/model/types/story';
 
 export function pendingScenesOf(story: StoryState, wallet: Wallet): SceneId[] {
   const prepared = preparedTable(story, wallet).story;
-  const reached = SCENE_ORDER.slice(0, reachedSceneCount(prepared.stage, prepared.isFinished));
-  return reached.filter((id) => !story.seen.includes(id));
+  const [beat] = beatScenesOf(story, prepared, wallet);
+  const beatQueue = beat ? [beat] : [];
+  const isRelief = beat !== undefined && isReliefScene(beat);
+  if (isRelief) return beatQueue;
+  const reached = MILESTONE_ORDER.slice(0, reachedSceneCount(prepared.stage, prepared.isFinished));
+  const milestones = reached.filter((id) => !story.seen.includes(id));
+  return milestones.length > 0 ? milestones.slice(0, MAX_SCENE_QUEUE) : beatQueue;
 }
-
-export const replayScenesOf = (story: StoryState): SceneId[] => SCENE_ORDER.filter((id) => story.seen.includes(id));
 
 function afterOf(queue: readonly SceneId[], mode: SceneMode): SceneAfter {
   if (mode === SCENE_MODE.REPLAY) return SCENE_AFTER.NONE;
@@ -101,11 +106,18 @@ export const spokenOf = (name: string, text: string): string =>
 const lastOf = <T>(values: readonly (T | undefined)[]): T | null =>
   values.filter((value): value is T => value !== undefined).at(-1) ?? null;
 
-export const sceneArtsOf = (script: SceneScript): SceneArt[] =>
-  script.lines.flatMap((line) => (line.art ? [line.art] : []));
+const allLinesOf = ({ lines, choice }: SceneScript): readonly SceneLine[] => [
+  ...lines,
+  ...(choice?.options.flatMap((option) => option.lines) ?? []),
+  ...(choice?.outro ?? []),
+];
+
+export const sceneArtsOf = (script: SceneScript): SceneArt[] => [
+  ...new Set(allLinesOf(script).flatMap((line) => (line.art ? [line.art] : []))),
+];
 
 function portraitOf(script: SceneScript, shown: readonly SceneLine[]): ScenePortrait | null {
-  const { rival } = script;
+  const rival = lastOf(shown.map((line) => (isRivalSpeaker(line.speaker) ? line.speaker : undefined))) ?? script.rival;
   if (!rival) return null;
   const moods = shown.filter((line) => line.speaker === rival).map((line) => line.mood);
   return { rival, mood: lastOf(moods) ?? MOOD.IDLE };

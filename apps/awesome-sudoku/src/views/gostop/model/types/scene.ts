@@ -2,6 +2,7 @@ import type {
   ENDING_CHOICE,
   SCENE_AFTER,
   SCENE_ART,
+  SCENE_BEAT,
   SCENE_ID,
   SCENE_KEY,
   SCENE_MODE,
@@ -13,7 +14,10 @@ import type { RivalId } from '@views/gostop/model/types/story';
 
 type ExitRival = Exclude<RivalId, typeof RIVAL_ID.ROBOT>;
 
-export type SceneId = (typeof SCENE_ID)[keyof typeof SCENE_ID] | `enter-${RivalId}` | `exit-${ExitRival}`;
+export type SceneBeat = (typeof SCENE_BEAT)[keyof typeof SCENE_BEAT];
+export type SceneId =
+  (typeof SCENE_ID)[keyof typeof SCENE_ID] | `enter-${RivalId}` | `${SceneBeat}-${RivalId}` | `exit-${ExitRival}`;
+export type ActSceneId<R extends RivalId> = Extract<SceneId, `${string}-${R}`>;
 export type SceneArt = (typeof SCENE_ART)[keyof typeof SCENE_ART];
 export type Speaker = (typeof SPEAKER)[keyof typeof SPEAKER] | RivalId;
 export type EndingChoice = (typeof ENDING_CHOICE)[keyof typeof ENDING_CHOICE];

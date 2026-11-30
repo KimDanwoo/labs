@@ -5,6 +5,15 @@ export const SCENE_ID = {
   ENDING: 'ending',
 } as const;
 
+export const SCENE_BEAT = {
+  FIRST: 'first',
+  HALF: 'half',
+  RELIEF: 'relief',
+} as const;
+
+export const HALF_MONEY_RATIO = 0.5;
+export const MAX_SCENE_QUEUE = 2;
+
 export const SCENE_ART = {
   NOTICE: 'notice',
   INTRO: 'intro',
@@ -12,6 +21,7 @@ export const SCENE_ART = {
   DEN: 'den',
   ROBOT: 'robot',
   ENDING: 'ending',
+  FINALE: 'finale',
 } as const;
 
 export const SPEAKER = {
@@ -53,6 +63,8 @@ export const SCENE_ART_ALT: Record<SceneArt, string> = {
     '어두운 방, 등불 아래 초록 판 너머로 눈이 빛나는 작은 로봇이 화투패를 쥐고 개발자와 마주 앉은 그림',
   [SCENE_ART.ENDING]:
     '해 뜨는 거리를 개발자가 돈 보따리를 메고 걸어가고, 가게 창문에서 옛 동료들과 로봇이 손을 흔드는 그림',
+  [SCENE_ART.FINALE]:
+    '등불 아래 초록 판 너머에 로봇이 패를 쥐고 앉아 있고, 개발자 등 뒤로 병아리·너구리·여우·곰이 둘러앉아 응원하며, 어둠 속에 호랑이 사장이 팔짱을 끼고 선 그림',
 };
 
 export const BACKDROP_ART: SceneArt = SCENE_ART.DEN;

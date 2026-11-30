@@ -10,13 +10,20 @@ import {
   choosePlayer,
   openPlayer,
   pendingScenesOf,
-  replayScenesOf,
+  sceneArtsOf,
   sceneKeyOf,
   sceneLinesOf,
   sceneViewOf,
   skipPlayer,
 } from '@views/gostop/lib/scene';
-import { parseSeen, SCENE_ORDER, seenBeforeEntrance, withSeenScene } from '@views/gostop/lib/sceneSeen';
+import {
+  MILESTONE_ORDER,
+  parseSeen,
+  replayScenesOf,
+  SCENE_ORDER,
+  seenBeforeEntrance,
+  withSeenScene,
+} from '@views/gostop/lib/sceneSeen';
 import { INITIAL_STORY, parseStory } from '@views/gostop/lib/story';
 import type { Wallet } from '@views/gostop/model/types/money';
 import type { ScenePlayer } from '@views/gostop/model/types/scene';
@@ -36,6 +43,7 @@ const walletOf = (me: number, computer: number): Wallet => ({
 });
 
 const seenUpTo = (id: string) => SCENE_ORDER.slice(0, SCENE_ORDER.indexOf(id as never) + 1);
+const milestonesUpTo = (id: string) => MILESTONE_ORDER.slice(0, MILESTONE_ORDER.indexOf(id as never) + 1);
 const storyAt = (stage: number, seen: readonly string[], extra: Partial<StoryState> = {}): StoryState => ({
   ...INITIAL_STORY,
   stage,
@@ -51,23 +59,26 @@ const play = (player: ScenePlayer | null, steps: number): ScenePlayer | null => 
 };
 
 describe('씬 순서', () => {
-  it('프롤로그 → 상대마다 등장·퇴장 → 마지막 상대 뒤에는 엔딩이다', () => {
+  it('프롤로그 → 상대마다 등장·앞서기·절반·구제·퇴장 → 마지막 상대 뒤에는 엔딩이다', () => {
     expect(SCENE_ORDER[0]).toBe(SCENE_ID.PROLOGUE);
     expect(SCENE_ORDER.at(-1)).toBe(SCENE_ID.ENDING);
-    expect(SCENE_ORDER).toHaveLength(1 + STAGES.length * 2);
-    expect(SCENE_ORDER.slice(1, 3)).toEqual(['enter-chick', 'exit-chick']);
+    expect(SCENE_ORDER).toHaveLength(1 + STAGES.length * 5);
+    expect(SCENE_ORDER.slice(1, 6)).toEqual(['enter-chick', 'first-chick', 'half-chick', 'relief-chick', 'exit-chick']);
     expect(SCENE_ORDER).not.toContain('exit-robot');
+    expect(MILESTONE_ORDER).toHaveLength(1 + STAGES.length * 2);
+    expect(MILESTONE_ORDER.slice(1, 3)).toEqual(['enter-chick', 'exit-chick']);
   });
 
   it('모든 씬에 대본이 있고 대사가 비어 있지 않다', () => {
     SCENE_ORDER.forEach((id) => expect(SCENE_SCRIPTS[id].lines.length).toBeGreaterThan(0));
   });
 
-  it('그림은 프롤로그(사무실→화투판), AI 등장(로봇), 엔딩에서 쓴다', () => {
+  it('그림은 프롤로그(사무실→화투판), AI 등장(로봇→뒤에 앉은 동료), 엔딩(동료→거리)에서 쓰고 선택지 뒤 그림도 미리 부른다', () => {
     const artsOf = (id: keyof typeof SCENE_SCRIPTS) => SCENE_SCRIPTS[id].lines.flatMap((line) => line.art ?? []);
     expect(artsOf(SCENE_ID.PROLOGUE)).toEqual([SCENE_ART.NOTICE, SCENE_ART.INTRO, SCENE_ART.ALLEY, SCENE_ART.DEN]);
-    expect(artsOf('enter-robot')).toEqual([SCENE_ART.ROBOT]);
-    expect(artsOf(SCENE_ID.ENDING)).toEqual([SCENE_ART.ENDING]);
+    expect(artsOf('enter-robot')).toEqual([SCENE_ART.ROBOT, SCENE_ART.FINALE]);
+    expect(artsOf(SCENE_ID.ENDING)).toEqual([SCENE_ART.FINALE]);
+    expect(sceneArtsOf(SCENE_SCRIPTS.ending)).toEqual([SCENE_ART.FINALE, SCENE_ART.ENDING]);
   });
 });
 
@@ -77,7 +88,9 @@ describe('어떤 씬을 보여 줄지 고르기', () => {
   });
 
   it('등장까지 봤으면 같은 상대와 다시 할 때는 씬이 없다', () => {
-    expect(pendingScenesOf(storyAt(0, seenUpTo('enter-chick')), walletOf(1_000_000, 5_000))).toEqual([]);
+    expect(pendingScenesOf(storyAt(0, seenUpTo('enter-chick')), walletOf(1_000_000, STAGES[0]?.money ?? 0))).toEqual(
+      [],
+    );
   });
 
   it('상대 머니를 다 땄으면 진 상대의 퇴장과 다음 상대 등장', () => {
@@ -115,6 +128,92 @@ describe('어떤 씬을 보여 줄지 고르기', () => {
     ]);
     expect(replayScenesOf(INITIAL_STORY)).toEqual([]);
   });
+
+  it('다시 보기에는 퇴장까지 본 막의 앞서기·절반이 막 순서대로 들어가고, 일어나지 않은 구제는 빠진다', () => {
+    const story = storyAt(1, [SCENE_ID.PROLOGUE, 'enter-chick', 'exit-chick', 'enter-raccoon', 'relief-raccoon']);
+    expect(replayScenesOf(story)).toEqual([
+      SCENE_ID.PROLOGUE,
+      'enter-chick',
+      'first-chick',
+      'half-chick',
+      'exit-chick',
+      'enter-raccoon',
+      'relief-raccoon',
+    ]);
+  });
+});
+
+describe('앞서기·절반·구제 씬 고르기', () => {
+  const CHICK_MONEY = STAGES[0]?.money ?? 0;
+  const FOX_MONEY = STAGES[2]?.money ?? 0;
+  const ROBOT_MONEY = STAGES[5]?.money ?? 0;
+  const afterChickEntrance = seenUpTo('enter-chick');
+
+  it('상대 머니가 단계 시작 머니보다 처음 적어지면 앞서기 씬 하나', () => {
+    expect(pendingScenesOf(storyAt(0, afterChickEntrance), walletOf(1_000_000, CHICK_MONEY - 1))).toEqual([
+      'first-chick',
+    ]);
+  });
+
+  it('앞서기·절반이 한꺼번에 채워지면 이번엔 앞서기만, 그다음 판에 절반', () => {
+    const wallet = walletOf(1_000_000, CHICK_MONEY * 0.4);
+    expect(pendingScenesOf(storyAt(0, afterChickEntrance), wallet)).toEqual(['first-chick']);
+    expect(pendingScenesOf(storyAt(0, [...afterChickEntrance, 'first-chick']), wallet)).toEqual(['half-chick']);
+    expect(pendingScenesOf(storyAt(0, [...afterChickEntrance, 'first-chick', 'half-chick']), wallet)).toEqual([]);
+  });
+
+  it('절반은 단계 시작 머니의 절반 이하부터', () => {
+    const story = storyAt(0, [...afterChickEntrance, 'first-chick']);
+    expect(pendingScenesOf(story, walletOf(1_000_000, CHICK_MONEY / 2 + 1))).toEqual([]);
+    expect(pendingScenesOf(story, walletOf(1_000_000, CHICK_MONEY / 2))).toEqual(['half-chick']);
+  });
+
+  it('내 머니가 0이면 그 상대의 구제 씬 하나만, 같은 상대에게 또 잃으면 다시 나오지 않는다', () => {
+    expect(pendingScenesOf(storyAt(0, afterChickEntrance), walletOf(0, CHICK_MONEY - 1))).toEqual(['relief-chick']);
+    expect(pendingScenesOf(storyAt(0, [...afterChickEntrance, 'relief-chick']), walletOf(0, CHICK_MONEY * 2))).toEqual(
+      [],
+    );
+  });
+
+  it('새로고침으로 밑천을 이미 받았어도 마지막 판에서 다 잃었으면 구제 씬이 나온다', () => {
+    const lost = { winner: SIDE.COMPUTER, points: 30, stake: 4000, amount: 120_000, isAllIn: true };
+    const refilled = { ...walletOf(200_000, CHICK_MONEY + 120_000), lastSettlement: lost };
+    expect(pendingScenesOf(storyAt(0, afterChickEntrance), refilled)).toEqual(['relief-chick']);
+    const won = { ...lost, winner: SIDE.ME, isAllIn: false };
+    expect(pendingScenesOf(storyAt(0, afterChickEntrance), { ...refilled, lastSettlement: won })).toEqual([]);
+  });
+
+  it('처음 시작할 때 내 머니가 0이어도 구제 씬은 나오지 않는다', () => {
+    expect(pendingScenesOf(INITIAL_STORY, walletOf(0, 0))).toEqual([SCENE_ID.PROLOGUE, 'enter-chick']);
+  });
+
+  it('상대를 한 번에 털어 앞서기·절반을 못 봤으면 퇴장·등장만 보이고 새 상대의 조건 씬은 붙지 않는다', () => {
+    expect(pendingScenesOf(storyAt(0, afterChickEntrance), walletOf(1_000_000, 0))).toEqual([
+      'exit-chick',
+      'enter-raccoon',
+    ]);
+  });
+
+  it('예전 저장값(조건 씬 기록 없음)으로 이미 앞선 사용자는 등장 → 앞서기 → 절반을 한 판씩 본다', () => {
+    const legacy = parseStory({ stage: 2, seeded: 2, isFinished: false, freeRival: RIVAL_ID.TIGER });
+    const wallet = walletOf(1_000_000, FOX_MONEY * 0.4);
+    expect(pendingScenesOf(legacy, wallet)).toEqual(['enter-fox']);
+    const entered = withSeenScene(legacy, 'enter-fox');
+    expect(pendingScenesOf(entered, wallet)).toEqual(['first-fox']);
+    expect(pendingScenesOf(withSeenScene(entered, 'first-fox'), wallet)).toEqual(['half-fox']);
+  });
+
+  it('AI에게도 앞서기·절반·구제가 있고, 자유 대전에서는 조건 씬이 없다', () => {
+    const robot = storyAt(5, seenUpTo('enter-robot'));
+    expect(pendingScenesOf(robot, walletOf(1_000_000, ROBOT_MONEY - 1))).toEqual(['first-robot']);
+    expect(pendingScenesOf(robot, walletOf(0, ROBOT_MONEY * 2))).toEqual(['relief-robot']);
+    const free = storyAt(
+      5,
+      SCENE_ORDER.filter((id) => !id.startsWith('relief-')),
+      { isFinished: true },
+    );
+    expect(pendingScenesOf(free, walletOf(0, 10))).toEqual([]);
+  });
 });
 
 describe('본 씬 기록과 저장값', () => {
@@ -127,7 +226,7 @@ describe('본 씬 기록과 저장값', () => {
   it('본 씬 기록이 없는 예전 저장값은 진행을 살리고, 지금 상대 등장 전까지를 본 것으로 친다', () => {
     const story = parseStory({ stage: 2, seeded: 2, isFinished: false, freeRival: RIVAL_ID.TIGER });
     expect(story.stage).toBe(2);
-    expect(story.seen).toEqual(seenUpTo('exit-raccoon'));
+    expect(story.seen).toEqual(milestonesUpTo('exit-raccoon'));
     expect(pendingScenesOf(story, walletOf(1_000_000, 100_000))).toEqual(['enter-fox']);
   });
 
@@ -137,13 +236,16 @@ describe('본 씬 기록과 저장값', () => {
   });
 
   it('스토리를 끝낸 예전 사용자는 모든 씬을 본 것으로 친다', () => {
-    expect(seenBeforeEntrance(5, true)).toEqual(SCENE_ORDER);
+    expect(seenBeforeEntrance(5, true)).toEqual(MILESTONE_ORDER);
+    expect(replayScenesOf(parseStory({ stage: 5, seeded: 5, isFinished: true, freeRival: RIVAL_ID.TIGER }))).toEqual(
+      SCENE_ORDER.filter((id) => !id.startsWith('relief-')),
+    );
   });
 
   it('깨진 씬 기록은 진행을 지우지 않고, 모르는 값은 버린다', () => {
     const broken = parseStory({ stage: 1, seeded: 1, isFinished: false, freeRival: RIVAL_ID.TIGER, seen: 'x' });
     expect(broken.stage).toBe(1);
-    expect(broken.seen).toEqual(seenUpTo('exit-chick'));
+    expect(broken.seen).toEqual(milestonesUpTo('exit-chick'));
     expect(parseSeen(['enter-chick', 'dragon', 3, 'prologue', 'prologue'], 0, false)).toEqual([
       SCENE_ID.PROLOGUE,
       'enter-chick',
@@ -164,8 +266,9 @@ describe('씬 넘기기', () => {
 
   it('한 줄씩 넘기고, 마지막 줄 다음에는 그 씬을 끝내고 다음 씬으로 간다', () => {
     const player = openPlayer(['exit-chick', 'enter-raccoon'], SCENE_MODE.STORY);
-    const last = play(player, 1);
-    expect(sceneViewOf(last)?.text).toBe(SCENE_SCRIPTS['exit-chick'].lines[1]?.text);
+    const lastLine = SCENE_SCRIPTS['exit-chick'].lines.length - 1;
+    const last = play(player, lastLine);
+    expect(sceneViewOf(last)?.text).toBe(SCENE_SCRIPTS['exit-chick'].lines[lastLine]?.text);
     const step = last ? advancePlayer(last) : null;
     expect(step?.finished).toBe('exit-chick');
     expect(step?.player?.queue).toEqual(['enter-raccoon']);
@@ -190,7 +293,7 @@ describe('씬 넘기기', () => {
     expect(back.slice(0, SCENE_SCRIPTS.ending.lines.length)).toEqual(stay.slice(0, SCENE_SCRIPTS.ending.lines.length));
     expect(back).not.toEqual(stay);
     expect(back.at(-1)).toBe(stay.at(-1));
-    expect(back.at(-2)).toBe('잘 부탁드립니다, 선배님.');
+    expect(back.at(-2)).toBe('잘 부탁드립니다, 선배님. 412개부터 고치시죠.');
     expect(stay.at(-2)).toBe('한 판 더 하시겠습니까. 이번엔 학습했습니다.');
 
     const chosen = choosing && choosePlayer(choosing, ENDING_CHOICE.STAY);
@@ -205,7 +308,7 @@ describe('씬 화면 값', () => {
     expect(view?.speakerName).toBe('병아리 인턴');
     expect(view?.spoken).toBe('병아리 인턴: 선배님?! 선배님도 잘리셨어요?');
     const me = sceneViewOf(play(openPlayer(['enter-chick'], SCENE_MODE.STORY), 2));
-    expect(me?.spoken).toBe('나: 그래, 살살 하자. 점당 4,000원.');
+    expect(me?.spoken).toBe('나: 석 달이면 수습도 안 끝났잖아.');
     expect(me?.speakerRival).toBeNull();
   });
 
@@ -215,14 +318,21 @@ describe('씬 화면 값', () => {
     expect(view?.spoken).toBe('월요일 아침 9시. 십 년째 같은 자리, 같은 모니터.');
   });
 
-  it('그림은 바뀐 줄부터 이어지고, 그림 없는 씬은 상대 얼굴을 크게 보이며 그 상대의 마지막 표정을 따른다', () => {
+  it('그림은 바뀐 줄부터 이어지고, 그림 없는 씬은 마지막으로 말한 상대 얼굴을 크게 보이며 그 표정을 따른다', () => {
     const prologue = openPlayer([SCENE_ID.PROLOGUE], SCENE_MODE.STORY);
     expect(sceneViewOf(play(prologue, 3))?.art).toBe(SCENE_ART.NOTICE);
     expect(sceneViewOf(play(prologue, 5))?.art).toBe(SCENE_ART.INTRO);
     expect(sceneViewOf(play(prologue, 11))?.art).toBe(SCENE_ART.DEN);
     const meLine = sceneViewOf(play(openPlayer(['enter-chick'], SCENE_MODE.STORY), 2));
     expect(meLine?.art).toBeNull();
-    expect(meLine?.portrait).toEqual({ rival: RIVAL_ID.CHICK, mood: MOOD.HAPPY });
+    expect(meLine?.portrait).toEqual({ rival: RIVAL_ID.CHICK, mood: MOOD.IDLE });
+    const chickInRaccoon = sceneViewOf(play(openPlayer(['enter-raccoon'], SCENE_MODE.STORY), 4));
+    expect(chickInRaccoon?.speakerName).toBe('병아리 인턴');
+    expect(chickInRaccoon?.portrait).toEqual({ rival: RIVAL_ID.CHICK, mood: MOOD.IDLE });
+    const narratedRelief = sceneViewOf(play(openPlayer(['relief-chick'], SCENE_MODE.STORY), 1));
+    expect(narratedRelief?.portrait).toEqual({ rival: RIVAL_ID.CHICK, mood: MOOD.SHOCKED });
+    const opening = sceneViewOf(openPlayer(['relief-bear'], SCENE_MODE.STORY));
+    expect(opening?.portrait).toEqual({ rival: RIVAL_ID.BEAR, mood: MOOD.IDLE });
   });
 
   it('마지막 줄 버튼 문구는 다음에 열릴 것을 알린다', () => {

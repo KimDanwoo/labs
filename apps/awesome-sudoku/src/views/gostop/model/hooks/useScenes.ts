@@ -6,10 +6,10 @@ import {
   choosePlayer,
   openPlayer,
   pendingScenesOf,
-  replayScenesOf,
   sceneViewOf,
   skipPlayer,
 } from '@views/gostop/lib/scene';
+import { replayScenesOf } from '@views/gostop/lib/sceneSeen';
 import { readStory, saveSeenScene } from '@views/gostop/lib/storyStore';
 import { readWallet } from '@views/gostop/lib/walletStore';
 import type { EndingChoice, PlayerStep, SceneAfter, ScenePlayer, SceneView } from '@views/gostop/model/types/scene';
