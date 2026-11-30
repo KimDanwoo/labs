@@ -34,7 +34,7 @@ export const SCENE_SCRIPTS: Record<SceneId, SceneScript> = {
     lines: [
       { speaker: CHICK, text: '선배님?! 선배님도 잘리셨어요?', mood: MOOD.SHOCKED },
       { speaker: CHICK, text: '저는 입사 석 달 만에… 삐약. 화투는 어제 배웠어요!', mood: MOOD.HAPPY },
-      { speaker: ME, text: '그래, 살살 하자. 점당 2,000원.' },
+      { speaker: ME, text: '그래, 살살 하자. 점당 4,000원.' },
     ],
   },
   'exit-chick': {
@@ -85,7 +85,7 @@ export const SCENE_SCRIPTS: Record<SceneId, SceneScript> = {
     lines: [
       { speaker: BEAR, text: '자네 왔나. 미안하게 됐네. 내가 말렸는데 말이야.', mood: MOOD.IDLE },
       { speaker: BEAR, text: 'AI 도입 보고서? 그건… 내가 쓰긴 했지.', mood: MOOD.SHOCKED },
-      { speaker: ME, text: '그럼 미안해하지 마세요. 점당 5,000원입니다.' },
+      { speaker: ME, text: '그럼 미안해하지 마세요. 점당 만 원입니다.' },
     ],
   },
   'exit-bear': {
