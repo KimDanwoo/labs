@@ -44,7 +44,7 @@ export const SCENE_ART_IMAGE = {
 
 export const SCENE_ART_ALT: Record<SceneArt, string> = {
   [SCENE_ART.NOTICE]:
-    '월요일 아침 사무실, 모니터에 뜬 알림을 보고 굳어 버린 개발자와 수레에 실려 들어오는 작은 로봇들 그림',
+    '월요일 아침 사무실, 모니터에 뜬 알림을 보고 굳어 버린 개발자와 수레를 밀고 들어오는 작은 로봇들 그림',
   [SCENE_ART.INTRO]: '로봇들이 줄지어 앉아 일하는 사무실을 짐 상자를 든 개발자가 혼자 걸어 나가는 그림',
   [SCENE_ART.ALLEY]: '밤의 회사 뒷골목, 상자를 든 개발자가 불빛이 새는 간판 없는 문 앞에 서 있는 그림',
   [SCENE_ART.DEN]:
