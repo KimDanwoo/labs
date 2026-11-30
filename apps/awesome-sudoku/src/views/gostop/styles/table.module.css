@@ -1,3 +1,9 @@
+@property --mark-lift {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 .stage {
   container-name: gostop-stage;
 }
@@ -18,7 +24,8 @@
   --hand-row-gap: 6px;
   --floor-pad-y: 10px;
   --floor-gap-y: 8px;
-  --stack-ratio: 0.14;
+  --stack-room-px: 12px;
+  --stack-room-ratio: 0.16;
   container-type: inline-size;
   padding: var(--table-pad);
   gap: var(--table-gap);
@@ -58,13 +65,17 @@
     --hand-row-gap: 0px;
     --floor-pad-y: 8px;
     --floor-gap-y: 12px;
-    --stack-ratio: 0.1;
+    --stack-room-px: 0px;
+    --stack-room-ratio: 0.3;
   }
 }
 
 .felt {
   --floor-card: clamp(34px, calc((100cqw - 12px) / 7), 56px);
-  --stack-step: calc(var(--floor-card) * var(--stack-ratio));
+  --stack-room: calc(var(--stack-room-px) + var(--floor-card) * var(--stack-room-ratio));
+  --peek-font: clamp(11px, calc(var(--floor-card) * 0.2), 15px);
+  --peek-chip: calc(var(--peek-font) + 3px);
+  --choice-step: max(calc(var(--floor-card) * 1.1), 48px);
   position: relative;
   padding-block: var(--floor-pad-y);
   background:
@@ -83,7 +94,14 @@
 
 @media (min-width: 1024px) {
   .felt {
-    --floor-card: clamp(60px, min(calc((100cqw - 96px) / 7), calc((100dvh - 476px) / 3.6)), 84px);
+    --floor-card: clamp(
+      60px,
+      min(
+        calc((100cqw - 96px) / 7),
+        calc((100dvh - 476px - var(--stack-room-px) * 2) / (3 + var(--stack-room-ratio) * 2))
+      ),
+      84px
+    );
   }
 }
 
@@ -118,6 +136,12 @@
   margin-top: var(--hand-row-gap);
 }
 
+@media (max-width: 1023.98px) {
+  .handList:has(> li:nth-child(6)) > li:nth-child(-n + 5) {
+    --mark-lift: var(--hand-overlap, 0px);
+  }
+}
+
 @media (min-width: 1024px) {
   .handList {
     max-width: none;
@@ -126,8 +150,52 @@
 }
 
 .slot {
+  --stack-step: var(--stack-room);
+  position: relative;
   width: var(--floor-card);
-  height: calc(var(--floor-card) * 1.5 + var(--stack-step) * 3);
+  height: calc(var(--floor-card) * 1.5 + var(--stack-room));
+}
+
+.slot[data-depth='3'] {
+  --stack-step: calc(var(--stack-room) / 2);
+}
+
+.slot[data-depth='4'] {
+  --stack-step: calc(var(--stack-room) / 3);
+}
+
+.stackMarks {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  height: var(--stack-room);
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 1px;
+  padding: 0 1px 1px;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-snappy);
+}
+
+.slot:has(> .stackMarks[data-landed='true']) > .floorCard[data-covered='true'] [role='img'] > span {
+  visibility: hidden;
+}
+
+.stackMarks[data-dimmed='true'] {
+  opacity: 0.4;
+}
+
+.peekMark {
+  animation: peek-in 220ms var(--ease-snappy) both;
+}
+
+@keyframes peek-in {
+  from {
+    opacity: 0;
+    translate: 0 3px;
+  }
 }
 
 .floorCard {
@@ -140,7 +208,7 @@
 }
 
 .gathered {
-  margin-top: calc(var(--floor-card) * -1.5 + var(--stack-step) * 0.35);
+  margin-top: calc(var(--floor-card) * -1.5 + var(--stack-room) * 0.12);
 }
 
 .pose {
@@ -275,8 +343,13 @@
   }
 
   .pick,
-  .prompt {
+  .prompt,
+  .peekMark {
     animation: none;
+  }
+
+  .stackMarks {
+    transition: none;
   }
 }
 
@@ -309,7 +382,10 @@
   .felt {
     --floor-card: clamp(
       30px,
-      min(calc((100cqw - 12px) / 7), calc(var(--floor-room) / (3 + 6 * var(--stack-ratio)))),
+      min(
+        calc((100cqw - 12px) / 7),
+        calc((var(--floor-room) - var(--stack-room-px) * 2) / (3 + var(--stack-room-ratio) * 2))
+      ),
       56px
     );
   }
@@ -347,7 +423,7 @@
     --hand-hit-min: 48px;
     --floor-card-comfort: 42px;
     --floor-card-cap: min(56px, calc((100cqw - 12px) / 7));
-    --floor-k: calc(3 + 6 * var(--stack-ratio));
+    --floor-k: calc(3 + 2 * var(--stack-room-ratio));
     --rival-save: calc((var(--rival-card-full) - var(--rival-card-min)) * 1.5);
     --mine-save: calc((var(--mine-card-full) - var(--mine-card-min)) * 1.5);
     --overlap-max: calc(var(--hand-card-full) * 1.5 - var(--hand-hit-min));
@@ -355,7 +431,8 @@
       var(--table-pad) * 2 + var(--table-gap) * 3 + var(--side-pad-y) * 4 + var(--rival-head) + var(--mine-head) +
         var(--side-gap) * 2 + var(--pile-label) * 2 + var(--pile-gap) * 2 + var(--rival-card-full) * 1.5 +
         var(--mine-card-full) * 1.5 + var(--hand-pad-top) + var(--hand-card-full) * 3 + var(--hand-row-space) +
-        var(--hand-pad-bottom) + var(--floor-pad-y) * 2 + var(--floor-gap-y) + var(--floor-card-cap) * var(--floor-k)
+        var(--hand-pad-bottom) + var(--floor-pad-y) * 2 + var(--floor-gap-y) + var(--floor-card-cap) * var(--floor-k) +
+        var(--stack-room-px) * 2
     );
     --fit-deficit: max(0px, var(--fit-need) - var(--stage-h));
     --rival-card: calc(var(--rival-card-full) - clamp(0px, var(--fit-deficit), var(--rival-save)) / 1.5);
@@ -382,7 +459,8 @@
     --hand-pad-bottom: 4px;
     --floor-pad-y: 6px;
     --floor-gap-y: 4px;
-    --stack-ratio: 0.08;
+    --stack-room-px: 12px;
+    --stack-room-ratio: 0.06;
   }
 
   .dealExtra {

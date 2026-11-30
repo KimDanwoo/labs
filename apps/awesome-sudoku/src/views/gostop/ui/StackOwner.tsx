@@ -20,7 +20,7 @@ export function StackOwner({ month, count }: StackOwnerProps) {
   return (
     <span
       className={cn(
-        'pointer-events-none absolute -top-1.5 -right-1.5 z-[25] grid size-[18px] place-items-center rounded-full lg:size-[22px]',
+        'pointer-events-none absolute -top-1.5 -left-1.5 z-[25] grid size-[18px] place-items-center rounded-full lg:size-[22px]',
         styles.stamp,
       )}
     >
