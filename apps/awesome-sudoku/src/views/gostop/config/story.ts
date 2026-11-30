@@ -29,4 +29,9 @@ export const STAGES: readonly Stage[] = [
 ];
 
 export const STORY_RELIEF_POINTS = 50;
+const PERCENT = 100;
+export const STORY_TIP_PERCENT = 20;
+export const REMATCH_MONEY_PERCENT = 50;
+export const STORY_TIP_RATIO = STORY_TIP_PERCENT / PERCENT;
+export const REMATCH_MONEY_RATIO = REMATCH_MONEY_PERCENT / PERCENT;
 export const FREE_RIVAL: RivalId = RIVAL_ID.TIGER;

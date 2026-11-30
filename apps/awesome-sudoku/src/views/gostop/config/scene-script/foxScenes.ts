@@ -4,7 +4,7 @@ import { RIVAL_ID } from '@views/gostop/config/story';
 import type { ActSceneId, SceneScript } from '@views/gostop/model/types/scene';
 
 const { NARRATOR, ME } = SPEAKER;
-const { CHICK, RACCOON, FOX } = RIVAL_ID;
+const { RACCOON, FOX } = RIVAL_ID;
 
 export const FOX_SCENES: Record<ActSceneId<typeof FOX>, SceneScript> = {
   'enter-fox': {
@@ -54,9 +54,9 @@ export const FOX_SCENES: Record<ActSceneId<typeof FOX>, SceneScript> = {
     title: '빈털터리',
     rival: FOX,
     lines: [
-      { speaker: RACCOON, text: '밑천 떨어졌네요. 자, 모읍시다.', mood: MOOD.IDLE },
-      { speaker: CHICK, text: '저 붕어빵 값 남았어요!', mood: MOOD.HAPPY },
-      { speaker: FOX, text: '한 번 더 재현해 보세요. 이번엔 다르게.', mood: MOOD.GLOAT },
+      { speaker: RACCOON, text: '밑천 떨어졌네요. 자, 이거 받아요.', mood: MOOD.IDLE },
+      { speaker: RACCOON, text: '대신 저랑 다시 한 판. 일정은 원래 뒤로 밀리는 거예요.', mood: MOOD.GLOAT },
+      { speaker: FOX, text: '다녀오세요. 여기까지 깎은 건 그대로 둘게요.', mood: MOOD.GLOAT },
     ],
   },
 };

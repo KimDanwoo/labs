@@ -55,8 +55,9 @@ export const RACCOON_SCENES: Record<ActSceneId<typeof RACCOON>, SceneScript> = {
     rival: RACCOON,
     lines: [
       { speaker: CHICK, text: '선배님, 제 남은 돈 써요. 월세는 다음 달에…', mood: MOOD.SHOCKED },
+      { speaker: CHICK, text: '대신 저랑 한 판 더 쳐요. 몸부터 풀고 가요!', mood: MOOD.HAPPY },
       { speaker: ME, text: '이자 쳐서 갚는다.' },
-      { speaker: RACCOON, text: '2차 스펙대로 가는군요.', mood: MOOD.GLOAT },
+      { speaker: RACCOON, text: '기다리죠. 제 머니는 그대로 둘게요.', mood: MOOD.GLOAT },
     ],
   },
 };
