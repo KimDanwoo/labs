@@ -1,3 +1,4 @@
+import { AFTER_RAIN_GLSL } from '@views/walk/lib/afterRain';
 import { BREEZE_GLSL } from '@views/walk/lib/breeze';
 import { CHALK_GLSL } from '@views/walk/lib/chalkboard';
 import { FAN_GLSL } from '@views/walk/lib/fan';
@@ -14,6 +15,7 @@ export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uni
   ${FAN_GLSL}
   ${CHALK_GLSL}
   ${INDOOR_WEATHER_GLSL}
+  ${AFTER_RAIN_GLSL}
   // Sun glitter on the sea (designed by Codex): painted glints, each fading in and out on its own beat.
   ${SEA_ATMOSPHERE_GLSL}
   // The painted sea itself sways and rolls shoreward, and the moored boat bobs with it (designed by Codex).
@@ -573,6 +575,7 @@ export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uni
     // 2. Soft cloud shadows: subtle cooling, no white overlay.
     c *= vec3(1.) -
       vec3(.13, .10, .055) * seaCloudShade * seaBodyMask;
+    c=wetRoad(c,vUv);
     vec3 warm=c*vec3(1.09,.79,.67)+vec3(.025,.005,.018);
     c=mix(c,warm,evening*.65);
     // Linear light: these factors read about twice as bright once converted for the screen.

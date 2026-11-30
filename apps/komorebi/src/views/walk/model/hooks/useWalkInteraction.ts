@@ -57,7 +57,7 @@ export function useWalkInteraction(options: WalkInteractionOptions) {
 
   function interactWithLandmark(landmark: Landmark) {
     if ('observe' in landmark) {
-      onDialog(DIALOG.observe);
+      onDialog('rainLabel' in landmark.observe ? DIALOG.shelter : DIALOG.observe);
       return;
     }
     playAction(landmark);

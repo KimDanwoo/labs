@@ -94,6 +94,19 @@
   background: transparent;
 }
 
+.scenic-caption {
+  margin: 0.65rem 0 0;
+}
+
+.scenic-caption:empty {
+  display: none;
+}
+
+.scenic-route {
+  width: 100%;
+  margin-top: 0.65rem;
+}
+
 @media (min-width: 701px) {
   .scenic-rest {
     margin-inline: auto 1.5rem;

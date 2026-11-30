@@ -1,6 +1,6 @@
 'use client';
 
-import { DIALOG, SCENE_MOTION, WEATHER, type SceneMotion } from '@views/walk/config/walk';
+import { DIALOG, isScenicRest, SCENE_MOTION, WEATHER, type SceneMotion } from '@views/walk/config/walk';
 import type { WalkEngine } from '@views/walk/lib/scene';
 import { useActivities } from '@views/walk/model/hooks/useActivities';
 import { useAmbience, useAmbienceScene } from '@views/walk/model/hooks/useAmbience';
@@ -20,7 +20,7 @@ import { useRef, useState, useSyncExternalStore } from 'react';
 export type WalkModel = ReturnType<typeof useWalk>;
 
 function sceneMotion(isPaused: boolean, dialog: (typeof DIALOG)[keyof typeof DIALOG]): SceneMotion {
-  if (dialog === DIALOG.observe) return SCENE_MOTION.observing;
+  if (isScenicRest(dialog)) return SCENE_MOTION.observing;
   return isPaused ? SCENE_MOTION.paused : SCENE_MOTION.walking;
 }
 
@@ -35,7 +35,8 @@ export function useWalk() {
   const isBusy = isSleeping || activities.isActive;
   const { dialog, setDialog, closeDialog, closeAtlas, openDialog } = useWalkDialog(isBusy, focusScene);
   const isPaused = dialog !== DIALOG.none || isBusy;
-  const today = useVillageDay(isPaused);
+  const motion = sceneMotion(isPaused, dialog);
+  const today = useVillageDay({ isPaused: motion === SCENE_MOTION.paused, isSheltered: dialog === DIALOG.shelter });
   const timeOfDay = today.time;
   const weather = today.weather;
   const isRaining = weather === WEATHER.rain;
@@ -49,7 +50,7 @@ export function useWalk() {
       timeOfDay,
       weather,
       isSprinting,
-      motion: sceneMotion(isPaused, dialog),
+      motion,
       onNotice: toast.notify,
       onStep: ambience.step,
       onSleep: () => setIsSleeping(true),

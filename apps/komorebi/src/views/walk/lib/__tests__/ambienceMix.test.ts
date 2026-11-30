@@ -24,3 +24,12 @@ test('a shower adds rain and hushes birds and insects', () => {
   assert.ok(wet.cicadas < ambienceMix('forest', 'day').cicadas);
   assert.equal(ambienceMix('forest', 'day').rain, 0);
 });
+
+test('after rain the insects return and the shallows run louder', () => {
+  const wet = ambienceMix('shallows', 'day', 'rain');
+  const cleared = ambienceMix('shallows', 'day', 'after-rain');
+  assert.equal(cleared.rain, 0);
+  assert.ok(cleared.cicadas > wet.cicadas);
+  assert.ok(cleared.water > ambienceMix('shallows', 'day').water);
+  assert.equal(ambienceMix('shallows', 'night', 'after-rain').cicadas, 0);
+});

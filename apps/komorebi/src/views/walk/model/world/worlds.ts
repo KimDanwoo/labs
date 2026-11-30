@@ -242,6 +242,7 @@ export const WORLDS: Record<Region, World> = {
       { id: 'left', x: 24, z: 60 },
       { id: 'schoolgate', x: 4, z: 59 },
       { id: 'right', x: 88, z: 63 },
+      ...SCENIC_EXITS.shops.nodes,
     ],
     routes: [
       { a: 'villagegate', b: 'entry', width: 4 },
@@ -250,10 +251,12 @@ export const WORLDS: Record<Region, World> = {
       { a: 'shops', b: 'left', width: 5 },
       { a: 'left', b: 'schoolgate', width: 4 },
       { a: 'shops', b: 'right', width: 5 },
+      ...SCENIC_EXITS.shops.routes,
     ],
     portals: [
       { node: 'villagegate', to: 'village', spawn: { x: 50, z: 84 }, label: '논길' },
       { node: 'schoolgate', to: 'school', spawn: { x: 50, z: 86 }, label: '학교' },
+      ...SCENIC_EXITS.shops.portals,
     ],
   },
 };

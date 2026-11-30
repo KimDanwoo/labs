@@ -233,6 +233,32 @@ test('sleeping advances the day and a night visit still lets the player stop to 
   await expect(page.locator('main.walk')).toHaveClass(/is-day/);
 });
 
+test('the rain clears while sitting at the bus stop and the walk continues to the shallows', async ({ page }) => {
+  test.setTimeout(90_000);
+  const shaderErrors: string[] = [];
+  page.on('console', (message) => {
+    if (message.text().includes('THREE.WebGLProgram: Shader Error')) shaderErrors.push(message.text());
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem('komorebi-village-day-v1', JSON.stringify({ day: 1, time: 'day', weather: 'rain' }));
+  });
+  await openWalk(page);
+  await guideTo(page, '마을 어귀 버스정류장');
+  await expect(landscape(page)).toHaveAttribute('data-region', 'shops', { timeout: 20_000 });
+  await interactPrompt(page, '마을 어귀 버스정류장').click(WALK_TO_PROMPT);
+  const shelter = page.getByRole('dialog', { name: '마을 어귀 버스정류장' });
+  await expect(landscape(page)).toHaveAttribute('data-rest', 'seated');
+  await expect(shelter).toContainText('처마 끝에 빗방울이 떨어져요');
+  await expect(shelter).toContainText('비가 그쳤어요', { timeout: 16_000 });
+  await shelter.getByRole('button', { name: '여울까지 걷기' }).click();
+  await interactPrompt(page, '징검다리 아래 여울').click({ timeout: 35_000 });
+  await expect(page.getByRole('dialog', { name: '징검다리 아래 여울' })).toContainText('여울 물소리가 한층 커졌어요');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.landscape canvas')).toBeFocused();
+  await expect(landscape(page)).toHaveAttribute('data-rest', '');
+  expect(shaderErrors).toEqual([]);
+});
+
 test('a river action works straight away and does not make a note', async ({ page }) => {
   const errors: Error[] = [];
   page.on('pageerror', (error) => errors.push(error));
