@@ -1,4 +1,4 @@
-import type { TimeOfDay, Weather } from '@views/walk/config/walk';
+import type { SceneMotion, TimeOfDay, Weather } from '@views/walk/config/walk';
 import { createScene, type SceneOptions, type SceneStatus, type WalkEngine } from '@views/walk/lib/scene';
 import type { Appearance } from '@views/walk/model/world/appearance';
 import { REGION, SPAWN } from '@views/walk/model/world/world';
@@ -8,7 +8,7 @@ type EngineSettings = {
   timeOfDay: TimeOfDay;
   weather: Weather;
   isSprinting: boolean;
-  isPaused: boolean;
+  motion: SceneMotion;
   onNotice: SceneOptions['onNotice'];
   onStep: SceneOptions['onStep'];
   onSleep: SceneOptions['onSleep'];
@@ -20,7 +20,6 @@ const INITIAL_STATUS: SceneStatus = {
   region: REGION.village,
   walking: false,
   nearby: null,
-  steps: 0,
   schoolmateId: null,
 };
 const LOAD_ERROR = '풍경을 불러오지 못했어요. 페이지를 새로고침하거나 브라우저의 하드웨어 가속 설정을 확인해 주세요.';
@@ -38,7 +37,7 @@ export function useWalkEngine(
     instance.setTimeOfDay(settings.timeOfDay);
     instance.setWeather(settings.weather);
     instance.setInput('shift', settings.isSprinting);
-    instance.setPaused(settings.isPaused);
+    instance.setMotion(settings.motion);
     void instance.setAppearance(settings.appearance);
   });
   const handleNotice = useEffectEvent<SceneOptions['onNotice']>((message) => settings.onNotice(message));
@@ -91,7 +90,7 @@ export function useWalkEngine(
     engine.current?.setInput('shift', settings.isSprinting);
   }, [settings.isSprinting, engine]);
   useEffect(() => {
-    engine.current?.setPaused(settings.isPaused);
-  }, [settings.isPaused, engine]);
+    engine.current?.setMotion(settings.motion);
+  }, [settings.motion, engine]);
   return { engine, isReady, error, status, hasWalked };
 }

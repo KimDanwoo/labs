@@ -59,15 +59,16 @@ export function createWorldMotion({ container, state, parts }: SceneContext) {
     targetMarker,
   } = parts;
   function placeMarkers() {
+    const shouldShowLandmarks = !state.isObserving && !state.sleeping;
     markers.forEach((marker, i) => {
       const point = DESTINATIONS[i]!;
-      marker.visible = point.region === state.region && !state.sleeping;
+      marker.visible = point.region === state.region && shouldShowLandmarks;
       marker.position.y =
         sceneY(point.z) + 2 + (state.reducedMotion ? 0 : Math.sin(state.sceneryTime * 1.5 + i) * 0.17);
     });
-    portalVisuals.update(state.region);
-    targetMarker.visible = state.route.length > 0;
-    if (state.route.length) {
+    portalVisuals.update(state.isObserving ? null : state.region);
+    targetMarker.visible = state.route.length > 0 && state.greetingId === null;
+    if (targetMarker.visible) {
       const target = state.route[state.route.length - 1]!;
       targetMarker.position.set(sceneX(target.x), sceneY(target.z) + 0.5, 1);
     }
@@ -91,18 +92,19 @@ export function createWorldMotion({ container, state, parts }: SceneContext) {
     background.uniforms.evening!.value = state.warmth;
     background.uniforms.fade!.value = state.transition;
   }
-  function animateLife(worldDt: number, isResting: boolean) {
+  function animateLife({ worldDt, actorDt, isResting }: { worldDt: number; actorDt: number; isResting: boolean }) {
     const isRaining = state.wetness > 0.5;
     fireflies.update(state.sceneryTime, isIndoors(state.region) ? 0 : state.darkness, state.reducedMotion);
     nightLights.update(state.region, state.darkness, state.sceneryTime, state.reducedMotion);
     placeEffects.update(worldDt);
-    rain.update(
-      worldDt,
-      isIndoors(state.region) ? 0 : state.wetness,
-      camera.position,
-      state.reducedMotion,
-      state.darkness,
-    );
+    rain.update({
+      dt: worldDt,
+      level: isIndoors(state.region) ? 0 : state.wetness,
+      camera: camera.position,
+      isStill: state.reducedMotion,
+      darkness: state.darkness,
+      region: state.region,
+    });
     life.update({
       region: state.region,
       dt: worldDt,
@@ -140,6 +142,7 @@ export function createWorldMotion({ container, state, parts }: SceneContext) {
     schoolmates.update({
       region: state.region,
       dt: state.paused ? 0 : worldDt,
+      actorDt,
       darkness: state.darkness,
       isStill: state.reducedMotion,
       isRaining,

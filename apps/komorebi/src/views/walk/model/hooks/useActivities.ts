@@ -33,7 +33,14 @@ export function useActivities(engineRef: RefObject<WalkEngine | null>, onFocusSc
     setFriendActivity({ kind: FRIEND_ACTIVITY.ball, id: friend.id });
   }
 
+  function restWithFriend() {
+    if (!activeFriend) return;
+    if (!engineRef.current?.restWithSchoolmate()) return;
+    setFriendActivity({ kind: FRIEND_ACTIVITY.rest, id: activeFriend.id });
+  }
+
   return {
+    restWithFriend,
     companionPanel,
     isFishing,
     friendActivity,

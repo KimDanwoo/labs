@@ -10,6 +10,15 @@ export const MAX_LAMPS = 8;
 
 export const LAMPS: Record<Region, Lamp[]> = {
   home: [{ x: 54, z: 42, reach: 0.3 }],
+  'bus-stop': [{ x: 82, z: 24, reach: 0.035 }],
+  platform: [{ x: 24, z: 35, reach: 0.035 }],
+  shallows: [{ x: 83, z: 25, reach: 0.04 }],
+  hill: [
+    { x: 19, z: 35, reach: 0.028 },
+    { x: 14, z: 40, reach: 0.018 },
+    { x: 24, z: 28, reach: 0.022 },
+  ],
+  lighthouse: [{ x: 74.8, z: 20, reach: 0.045 }],
   classroom: [{ x: 97, z: 38, reach: 0.035 }],
   hallway: [{ x: 15, z: 30, reach: 0.08 }],
   village: [

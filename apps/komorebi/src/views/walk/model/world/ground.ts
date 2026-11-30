@@ -24,17 +24,9 @@ function prepareGeometry(polygons: readonly PixelPoint[][]) {
     }),
   }));
 }
-const GROUND_GEOMETRY = {
-  home: prepareGeometry(GROUND.home),
-  village: prepareGeometry(GROUND.village),
-  river: prepareGeometry(GROUND.river),
-  coast: prepareGeometry(GROUND.coast),
-  forest: prepareGeometry(GROUND.forest),
-  school: prepareGeometry(GROUND.school),
-  shops: prepareGeometry(GROUND.shops),
-  hallway: prepareGeometry(GROUND.hallway),
-  classroom: prepareGeometry(GROUND.classroom),
-};
+const GROUND_GEOMETRY = Object.fromEntries(
+  Object.entries(GROUND).map(([region, outline]) => [region, prepareGeometry(outline)]),
+);
 const OBJECT_GEOMETRY = WORLD_OBJECTS.map((object) => ({
   region: object.region,
   ...prepareGeometry([object.footprint])[0]!,
@@ -86,7 +78,7 @@ export function isOnGround(x: number, z: number, region: Region) {
       )
     )
       return false;
-    return GROUND_GEOMETRY[region].some(
+    return (GROUND_GEOMETRY[region] ?? []).some(
       (shape) =>
         px >= shape.minX && px <= shape.maxX && py >= shape.minY && py <= shape.maxY && contains(shape.outline, px, py),
     );

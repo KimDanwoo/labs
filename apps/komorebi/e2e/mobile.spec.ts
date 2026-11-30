@@ -95,7 +95,6 @@ async function guideToFields(page: Page) {
 }
 
 test('opening the map right after a place action lets rendering settle back to 30 fps', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('komorebi-day-pages-v1', '["fields"]'));
   await openWalk(page);
   const prompt = await guideToFields(page);
   await expect.poll(() => rendersPerSecond(page, 1), { timeout: 15_000 }).toBeLessThan(36);
@@ -110,7 +109,6 @@ test.describe('reduced motion', () => {
 
   test('a place action cannot be stacked by pressing again while it still sounds', async ({ page }) => {
     await page.addInitScript(() => {
-      localStorage.setItem('komorebi-day-pages-v1', '["fields"]');
       const counted = window as unknown as { sources: number };
       counted.sources = 0;
       const create = AudioContext.prototype.createBufferSource;

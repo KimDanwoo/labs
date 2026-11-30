@@ -20,10 +20,7 @@ test('every region keeps animating at rest without shader errors', async ({ page
   ];
   for (const [region, name] of destinations) {
     await page.getByRole('button', { name: '산책 지도 열기' }).click();
-    const guide =
-      region === 'shops'
-        ? page.locator('.discovery-guide').last()
-        : page.locator('.discovery-guide, .home-guide').filter({ hasText: name! });
+    const guide = page.locator('.map-destination, .home-guide').filter({ hasText: name! });
     await guide.click();
     await expect(page.locator('.landscape')).toHaveAttribute('data-region', region!, { timeout: 35_000 });
     if (region === 'home') {

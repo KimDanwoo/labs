@@ -1,7 +1,8 @@
 import { WEATHER } from '@views/walk/config/walk';
 import { type SceneContext, type WalkEngine } from '@views/walk/lib/sceneContext';
 import { BALL_PHASE, type BallGame } from '@views/walk/model/ballGame';
-import { schoolmateGreetingPosition, schoolmatePlayPosition } from '@views/walk/model/schoolmates';
+import { SCHOOLMATE_ID } from '@views/walk/model/schoolmateRoster';
+import { schoolmateGreetingPosition, schoolmatePlayPosition, schoolmateRestRoute } from '@views/walk/model/schoolmates';
 import { isNearSpot } from '@views/walk/model/world/interactions';
 import { findRoute } from '@views/walk/model/world/routing';
 import { REGION } from '@views/walk/model/world/world';
@@ -13,10 +14,17 @@ export function createActivityControls({
   parts,
 }: SceneContext): Pick<
   WalkEngine,
-  'reactToCompanion' | 'greetSchoolmate' | 'endSchoolmateGreeting' | 'setBallGame' | 'setFishing' | 'finishSleep'
+  | 'reactToCompanion'
+  | 'greetSchoolmate'
+  | 'restWithSchoolmate'
+  | 'endSchoolmateGreeting'
+  | 'setBallGame'
+  | 'setFishing'
+  | 'finishSleep'
 > {
   const { character, companions, bedRest, schoolmates, jump, keys } = parts;
-  const isBallBlocked = () => !state.greetingId || state.region !== REGION.school || state.weather === WEATHER.rain;
+  const canStayInYard = () => state.region === REGION.school && state.weather !== WEATHER.rain;
+  const isBallBlocked = () => state.greetingId !== SCHOOLMATE_ID.boy || !canStayInYard();
   const greetedFriend = () => schoolmates.standing.find((friend) => friend.id === state.greetingId);
   const approachPlaySpot = () => {
     const friend = greetedFriend();
@@ -36,11 +44,6 @@ export function createActivityControls({
     schoolmates.setBallGame(frame);
     if (hasPhaseChanged) wake();
   };
-  const faceGreeting = () => {
-    if (!state.greetingId) return;
-    const friend = greetedFriend();
-    if (friend) state.heading = Math.atan2(friend.x - state.position.x, friend.z - state.position.z);
-  };
   return {
     reactToCompanion(reaction) {
       state.companionAge = 0;
@@ -55,18 +58,34 @@ export function createActivityControls({
         schoolmates.endGreeting();
         return false;
       }
-      state.position = standing;
       state.greetingId = id;
-      state.route = [];
+      state.greetingAge = 0;
+      state.route = standing === state.position ? [] : findRoute(state.position, standing, state.region);
       state.destination = null;
       keys.clear();
+      jump.height = 0;
+      jump.velocity = 0;
+      jump.landing = 0;
       state.moveSpeed = 0;
-      state.heading = Math.atan2(friend.x - state.position.x, friend.z - state.position.z);
+      wake();
+      return true;
+    },
+    restWithSchoolmate() {
+      if (!canStayInYard()) return false;
+      const friend = greetedFriend();
+      if (!friend) return false;
+      const route = schoolmateRestRoute({ player: state.position, friend });
+      if (!route) return false;
+      state.route = route;
+      state.isRestingWithFriend = true;
+      schoolmates.startRest();
       wake();
       return true;
     },
     endSchoolmateGreeting() {
       schoolmates.endGreeting();
+      state.isRestingWithFriend = false;
+      state.greetingAge = Infinity;
       state.greetingId = null;
       state.ballFrame = null;
       state.route = [];
@@ -80,7 +99,6 @@ export function createActivityControls({
       if (isAwayFromPlaySpot) return false;
       if (frame === state.ballFrame) return state.route.length === 0;
       applyBallFrame(frame);
-      if (state.route.length === 0) faceGreeting();
       return state.route.length === 0;
     },
     setFishing(frame) {

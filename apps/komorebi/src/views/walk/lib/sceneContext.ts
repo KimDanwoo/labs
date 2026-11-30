@@ -1,4 +1,4 @@
-import type { TimeOfDay, Weather } from '@views/walk/config/walk';
+import type { SceneMotion, TimeOfDay, Weather } from '@views/walk/config/walk';
 import type { CompanionReaction } from '@views/walk/lib/companions';
 import type { FishingFrame } from '@views/walk/lib/fishing';
 import type { createSceneParts } from '@views/walk/lib/sceneSetup';
@@ -20,10 +20,11 @@ export type SceneOptions = {
 };
 export type WalkEngine = {
   dispose: () => void;
-  setPaused: (value: boolean) => void;
+  setMotion: (mode: SceneMotion) => void;
   finishSleep: () => void;
   setFishing: (frame: FishingFrame | null) => void;
   greetSchoolmate: (id: SchoolmateId) => boolean;
+  restWithSchoolmate: () => boolean;
   endSchoolmateGreeting: () => void;
   setBallGame: (frame: BallGame | null) => boolean;
   reactToCompanion: (reaction: CompanionReaction) => void;

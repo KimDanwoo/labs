@@ -1,10 +1,9 @@
 'use client';
 
-import { DIALOG, WEATHER } from '@views/walk/config/walk';
+import { DIALOG, SCENE_MOTION, WEATHER, type SceneMotion } from '@views/walk/config/walk';
 import type { WalkEngine } from '@views/walk/lib/scene';
 import { useActivities } from '@views/walk/model/hooks/useActivities';
 import { useAmbience, useAmbienceScene } from '@views/walk/model/hooks/useAmbience';
-import { useCollection } from '@views/walk/model/hooks/useCollection';
 import { useEngineCommands } from '@views/walk/model/hooks/useEngineCommands';
 import { useIsFirstVisit } from '@views/walk/model/hooks/useIsFirstVisit';
 import { useShortcuts } from '@views/walk/model/hooks/useShortcuts';
@@ -16,16 +15,19 @@ import { useWalkInteraction } from '@views/walk/model/hooks/useWalkInteraction';
 import { SCHOOL_REGION } from '@views/walk/model/schoolmateRoster';
 import { schoolRegion } from '@views/walk/model/schoolmates';
 import { appearanceStore } from '@views/walk/model/store/appearance';
-import type { Memory } from '@views/walk/model/types/memory';
 import { useRef, useState, useSyncExternalStore } from 'react';
 
 export type WalkModel = ReturnType<typeof useWalk>;
+
+function sceneMotion(isPaused: boolean, dialog: (typeof DIALOG)[keyof typeof DIALOG]): SceneMotion {
+  if (dialog === DIALOG.observe) return SCENE_MOTION.observing;
+  return isPaused ? SCENE_MOTION.paused : SCENE_MOTION.walking;
+}
 
 export function useWalk() {
   const landscapeRef = useRef<HTMLDivElement>(null);
   const engine = useRef<WalkEngine | null>(null);
   const [isSprinting, setIsSprinting] = useState(false);
-  const [memory, setMemory] = useState<Memory | null>(null);
   const [hasGuided, setHasGuided] = useState(false);
   const [isSleeping, setIsSleeping] = useState(false);
   const appearance = useSyncExternalStore(appearanceStore.subscribe, appearanceStore.get, appearanceStore.getServer);
@@ -38,7 +40,6 @@ export function useWalk() {
   const weather = today.weather;
   const isRaining = weather === WEATHER.rain;
   const toast = useToast();
-  const collection = useCollection();
   const isFirstVisit = useIsFirstVisit();
   const ambience = useAmbience(() => toast.notify('이 브라우저에서는 소리를 재생할 수 없어요.'));
   const { isReady, error, status, hasWalked } = useWalkEngine(
@@ -48,7 +49,7 @@ export function useWalk() {
       timeOfDay,
       weather,
       isSprinting,
-      isPaused,
+      motion: sceneMotion(isPaused, dialog),
       onNotice: toast.notify,
       onStep: ambience.step,
       onSleep: () => setIsSleeping(true),
@@ -66,15 +67,13 @@ export function useWalk() {
     engineRef: engine,
     status,
     isPaused,
-    timeOfDay,
-    pages: collection.pages,
+    weather,
     onCue: ambience.cue,
     onNotice: toast.notify,
     onCompanion: activities.openCompanion,
     onFishing: activities.startFishing,
     onDialog: setDialog,
     onFriend: activities.startFriend,
-    onMemory: setMemory,
   });
 
   const commands = useEngineCommands({
@@ -91,7 +90,6 @@ export function useWalk() {
     appearance,
     activities,
     ambience,
-    collection,
     toast,
     today,
     timeOfDay,
@@ -105,13 +103,12 @@ export function useWalk() {
     isPaused,
     isSprinting,
     isSleeping,
-    memory,
     dialog,
     closeDialog,
     closeAtlas,
     openDialog,
     friendRegion: schoolRegion(status.region),
-    canPlayBall: status.region === SCHOOL_REGION.yard && !isRaining,
+    canMeetInYard: status.region === SCHOOL_REGION.yard && !isRaining,
     toggleSprint: () => setIsSprinting((value) => !value),
     finishSleep: () => {
       engine.current?.finishSleep();

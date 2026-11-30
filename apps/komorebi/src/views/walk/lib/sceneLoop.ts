@@ -37,7 +37,7 @@ function isBallInPlay({ ballFrame }: WalkState) {
 }
 
 function isChildMoving(state: WalkState, hasMoveKey: boolean, wasAirborne: boolean) {
-  if (state.paused) return false;
+  if (state.paused) return state.greetingId !== null && state.route.length > 0;
   return hasMoveKey || state.route.length > 0 || wasAirborne || state.moveSpeed > SCENE_LOOP.movingSpeed;
 }
 
@@ -57,20 +57,25 @@ function advanceFishingClock(state: WalkState, dt: number) {
   state.fishingLift = isCaught ? catchCelebration(state.fishingAge, state.reducedMotion).childLift : 0;
 }
 
+function shouldAnimateScenery(state: WalkState): boolean {
+  return !state.paused || Boolean(state.fishingFrame) || state.isRestingWithFriend || state.isObserving;
+}
+
 function advanceClocks({ state, parts }: SceneContext, time: number) {
   const dt = state.last ? Math.min((time - state.last) / MS_PER_SECOND, SCENE_LOOP.maxFrameDelta) : 0;
   state.last = time;
   state.elapsed += dt;
   state.companionAge += dt;
+  state.greetingAge += dt;
   advanceFishingClock(state, dt);
-  const isSceneryRunning = (!state.paused || Boolean(state.fishingFrame)) && !state.reducedMotion;
+  const isSceneryRunning = shouldAnimateScenery(state) && !state.reducedMotion;
   if (isSceneryRunning) state.sceneryTime += dt;
   parts.background.uniforms.sceneryTime!.value = state.reducedMotion ? 0 : state.sceneryTime;
   return dt;
 }
 
 function isFootfall(state: WalkState, regionBefore: WalkState['region'], hasLanded: boolean, hasStepped: boolean) {
-  const canStep = !state.paused || state.ballFrame?.phase === BALL_PHASE.ready;
+  const canStep = !state.paused || state.greetingId !== null;
   return canStep && state.region === regionBefore && (hasLanded || hasStepped);
 }
 
@@ -110,8 +115,11 @@ function updateWorld({ state }: SceneContext, steps: SceneLoopSteps, dt: number,
   steps.world.placeMarkers();
   const isAtmosphereChanging = steps.world.easeAtmosphere(dt);
   steps.world.paintBackground(dt, frame.size);
-  const isLifeStill = state.paused && !state.fishingFrame;
-  steps.world.animateLife(isLifeStill ? 0 : dt, frame.rest !== null);
+  steps.world.animateLife({
+    worldDt: shouldAnimateScenery(state) ? dt : 0,
+    actorDt: dt,
+    isResting: frame.rest !== null,
+  });
   return isCameraMoving || isAtmosphereChanging;
 }
 

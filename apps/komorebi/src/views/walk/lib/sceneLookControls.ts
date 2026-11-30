@@ -58,7 +58,7 @@ export function createLookControls({
       ctx.font = `${Math.max(20, canvas.width / 55)}px ${CANVAS_FONT_FAMILY}`;
       ctx.shadowColor = '#18372c';
       ctx.shadowBlur = 5;
-      ctx.fillText('여름빛 산책', canvas.width * 0.04, canvas.height * 0.95);
+      ctx.fillText('여름 산책', canvas.width * 0.04, canvas.height * 0.95);
       return new Promise<boolean>((resolve) => {
         canvas.toBlob((blob) => {
           if (!blob) {
@@ -67,7 +67,7 @@ export function createLookControls({
           }
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
-          a.download = `komorebi-${state.region}-${Date.now()}.png`;
+          a.download = `여름-산책-${state.region}-${Date.now()}.png`;
           a.href = url;
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
