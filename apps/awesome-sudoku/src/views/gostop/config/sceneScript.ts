@@ -34,7 +34,7 @@ export const SCENE_SCRIPTS: Record<SceneId, SceneScript> = {
     lines: [
       { speaker: CHICK, text: '선배님?! 선배님도 잘리셨어요?', mood: MOOD.SHOCKED },
       { speaker: CHICK, text: '저는 입사 석 달 만에… 삐약. 화투는 어제 배웠어요!', mood: MOOD.HAPPY },
-      { speaker: ME, text: '그래, 살살 하자. 점당 500원.' },
+      { speaker: ME, text: '그래, 살살 하자. 점당 2,000원.' },
     ],
   },
   'exit-chick': {
