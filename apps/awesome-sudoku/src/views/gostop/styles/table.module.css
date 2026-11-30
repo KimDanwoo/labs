@@ -473,3 +473,20 @@
     --app-header-height: 44px;
   }
 }
+
+.capturedPeekIn {
+  animation: captured-peek-in 240ms var(--ease-snappy) both;
+}
+
+@keyframes captured-peek-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capturedPeekIn {
+    animation: none;
+  }
+}

@@ -105,3 +105,10 @@ export const GUKJIN_SWITCH: Record<GukjinTone, { frame: string; track: string; l
     preview: 'text-text-primary',
   },
 };
+
+export const ASK_TAP_GUARD_MS = 500;
+
+export const PEEK_CROWD_LIMIT = 2;
+
+export const CAPTURED_PEEK =
+  'relative z-20 inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full bg-white/10 px-1.5 text-[12px] font-bold whitespace-nowrap text-lemon ring-1 ring-lemon/45 transition-colors duration-150 before:absolute before:-inset-2 hover:bg-white/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lemon data-[compact=false]:pr-2.5';

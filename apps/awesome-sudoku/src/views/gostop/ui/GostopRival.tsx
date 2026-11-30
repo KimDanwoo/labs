@@ -3,6 +3,7 @@ import { SIDE } from '@views/gostop/config/game';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import styles from '@views/gostop/styles/table.module.css';
 import { CapturedOpener } from '@views/gostop/ui/CapturedOpener';
+import { CapturedPeek } from '@views/gostop/ui/CapturedPeek';
 import { CapturedRow } from '@views/gostop/ui/CapturedRow';
 import { RivalAvatar } from '@views/gostop/ui/RivalAvatar';
 import { RivalBacks } from '@views/gostop/ui/RivalBacks';
@@ -41,10 +42,13 @@ export function GostopRival() {
         <RivalGukjin />
         <SideScore side={SIDE.COMPUTER} />
       </div>
-      <div className="min-w-0 [grid-area:cap]">
-        <CapturedRow side={SIDE.COMPUTER} />
+      <div className="flex min-w-0 items-center gap-1.5 [grid-area:cap] lg:gap-2">
+        <div className="min-w-0 flex-1">
+          <CapturedRow side={SIDE.COMPUTER} />
+        </div>
+        <CapturedPeek side={SIDE.COMPUTER} />
       </div>
-      <CapturedOpener />
+      <CapturedOpener side={SIDE.COMPUTER} />
     </section>
   );
 }

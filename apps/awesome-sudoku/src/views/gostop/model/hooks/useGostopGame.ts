@@ -1,6 +1,7 @@
 import { createCryptoRandom } from '@shared/lib/random';
 import { COMPUTER_DELAY_MS } from '@views/gostop/config/game';
 import { MOTION, PASS_LEAVE_MS, PLAYBACK_ACTION, SHOWN_MS, SPEED_FACTOR } from '@views/gostop/config/playback';
+import { ASK_TAP_GUARD_MS } from '@views/gostop/config/table';
 import { boardView, type BoardView } from '@views/gostop/lib/board';
 import { flightPlanOf, type FlightPlan } from '@views/gostop/lib/flight';
 import { withMoneyLine } from '@views/gostop/lib/moneyView';
@@ -25,6 +26,7 @@ import type { SceneControl } from '@views/gostop/model/hooks/useScenes';
 import { useShakeAsk, type ShakeAskControl } from '@views/gostop/model/hooks/useShakeAsk';
 import { useStoryDeal, type ActOpening } from '@views/gostop/model/hooks/useStoryDeal';
 import { useTable, type TableControl } from '@views/gostop/model/hooks/useTable';
+import { useTapGuard } from '@views/gostop/model/hooks/useTapGuard';
 import { INITIAL_PLAYBACK, playbackReducer } from '@views/gostop/model/reducer/playbackReducer';
 import type { GameAction, Side } from '@views/gostop/model/types/gostop';
 import type { PlaybackStep, ShownLead } from '@views/gostop/model/types/playback';
@@ -67,10 +69,11 @@ export const useGostopGame = (): GostopGame => {
   const isSheetBlocked = [board.isDeciding, board.isChongtongAsked, board.choice !== null, board.result !== null].some(
     Boolean,
   );
-  const capturedSheet = useCapturedSheet(isSheetBlocked);
+  const guard = useTapGuard(ASK_TAP_GUARD_MS);
+  const capturedSheet = useCapturedSheet(isSheetBlocked, guard);
   const decideSheet = useDecideSheet(board.isDeciding);
   const handFocus = useHandFocusRequest();
-  const shakeAsk = useShakeAsk(board.isMyTurn, board.myHand);
+  const shakeAsk = useShakeAsk(board.isMyTurn, board.myHand, guard);
 
   const table = useTable({ game: playback.game, gameId: playback.gameId, isSettled, freeLevel: settings.level });
   const { wallet, settlement, settledGameId, bonus, openTable, advanceStory, setup, rivalCopy, stageClear } = table;
@@ -106,7 +109,7 @@ export const useGostopGame = (): GostopGame => {
   useCoinSound(hasCoinFlow ? settledGameId : null, settings.isMuted, audioRef);
   useCoinSound(bonus?.date ?? null, settings.isMuted, audioRef);
 
-  const actions = useGameActions({ act, deal, shakable: board.shakable, shakeAsk });
+  const actions = useGameActions({ act, deal, shakable: board.shakable, shakeAsk, guard });
 
   return useMemo(
     () => ({
