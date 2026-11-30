@@ -1,6 +1,6 @@
 import { LEVEL } from '@views/gostop/config/ai';
 import { SIDE } from '@views/gostop/config/game';
-import { RELIEF_MONEY, RIVAL_MONEY } from '@views/gostop/config/money';
+import { MONEY_LIMIT, RELIEF_MONEY, RIVAL_MONEY } from '@views/gostop/config/money';
 import { RIVAL_ID, STAGES, STORY_RELIEF_POINTS } from '@views/gostop/config/story';
 import { INITIAL_WALLET, settleGame } from '@views/gostop/lib/money';
 import { walletView } from '@views/gostop/lib/moneyView';
@@ -153,10 +153,18 @@ describe('스토리 단계', () => {
     expect(back.wallet.money[SIDE.COMPUTER]).toBe(340_000);
   });
 
+  it('내 돈을 따 처음 머니보다 불어난 상대 머니도 저장했다 읽은 뒤 그대로 돌아온다', () => {
+    const story = { ...INITIAL_STORY, stage: 3, seeded: 3 };
+    const fallen = preparedTable(story, walletOf(0, 1_100_000)).story;
+    const restored = parseStory(JSON.parse(JSON.stringify(fallen)));
+    expect(restored.kept).toEqual({ [RIVAL_ID.BEAR]: 1_100_000 });
+    expect(preparedTable(restored, walletOf(350_000, 0)).wallet.money[SIDE.COMPUTER]).toBe(1_100_000);
+  });
+
   it('남겨 둔 상대 머니는 저장했다 읽어도 같고, 깨진 값은 버린다', () => {
     const fallen = { ...INITIAL_STORY, stage: 2, seeded: 2, kept: { [RIVAL_ID.BEAR]: 300_000 } };
     expect(parseStory(JSON.parse(JSON.stringify(fallen)))).toEqual(fallen);
-    const broken = { ...fallen, kept: { bear: -5, tiger: 'many', chick: 1000, robot: 9_999_999, nobody: 3 } };
+    const broken = { ...fallen, kept: { bear: -5, tiger: 'many', chick: 1000, robot: MONEY_LIMIT + 1, nobody: 3 } };
     expect(parseStory(JSON.parse(JSON.stringify(broken))).kept).toEqual({});
     expect(parseStory({ stage: 2, seeded: 2, isFinished: false, freeRival: RIVAL_ID.TIGER }).kept).toEqual({});
   });

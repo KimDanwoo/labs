@@ -1,4 +1,5 @@
 import { SIDE } from '@views/gostop/config/game';
+import { MONEY_LIMIT } from '@views/gostop/config/money';
 import { NO_CARRY } from '@views/gostop/config/score';
 import {
   FREE_RIVAL,
@@ -39,18 +40,18 @@ const isStageIndex = (value: unknown): value is number =>
   Number.isInteger(value) && Number(value) >= 0 && Number(value) < STAGES.length;
 const isSeed = (value: unknown): value is number | null => value === null || isStageIndex(value);
 
-function keptMoneyOf(raw: unknown, stage: Stage, index: number, current: number): number | null {
+function keptMoneyOf(raw: unknown, index: number, current: number): number | null {
   const isAhead = index > current;
-  const isAmount = Number.isInteger(raw) && Number(raw) > 0 && Number(raw) <= stage.money;
+  const isAmount = Number.isInteger(raw) && Number(raw) > 0 && Number(raw) <= MONEY_LIMIT;
   const isKept = isAhead && isAmount;
   return isKept ? Number(raw) : null;
 }
 
 function parseKept(raw: unknown, current: number): KeptMoney {
   if (!isPlainObject(raw)) return {};
-  const entries = STAGES.flatMap((stage, index) => {
-    const money = keptMoneyOf(raw[stage.rival], stage, index, current);
-    return money === null ? [] : [[stage.rival, money] as const];
+  const entries = STAGES.flatMap(({ rival }, index) => {
+    const money = keptMoneyOf(raw[rival], index, current);
+    return money === null ? [] : [[rival, money] as const];
   });
   return Object.fromEntries(entries);
 }

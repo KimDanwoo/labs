@@ -43,13 +43,21 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0 10px, transparent 10px 24px);
+  background: repeating-linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.16) 0 10px,
+    transparent 10px 24px
+  );
   animation: hwatu-cut-in-stripes 850ms linear both;
   pointer-events: none;
 }
 
 .cutIn[data-tone='rival'] .cutInBand::before {
-  background: repeating-linear-gradient(65deg, rgba(0, 0, 0, 0.16) 0 10px, transparent 10px 24px);
+  background: repeating-linear-gradient(
+    65deg,
+    rgba(0, 0, 0, 0.16) 0 10px,
+    transparent 10px 24px
+  );
 }
 
 .cutInText {
