@@ -14,7 +14,9 @@ import {
   hasMultiplierOf,
   isLedgerShown,
   netFormulaOf,
+  ppukBonusLine,
   resultCaptionOf,
+  stopCappedNote,
   stopMoneyOf,
 } from '@views/gostop/lib/settleView';
 import { stackOwnerLabel, stackOwnerOf } from '@views/gostop/lib/stackView';
@@ -250,6 +252,36 @@ describe('고·스톱 창의 스톱 예상 금액', () => {
       expect(settlementOf(wallet, preview)).toEqual(settlementOf(wallet, stopNow(state)));
     },
   );
+});
+
+describe('스톱 예상의 상한과 결과 안내', () => {
+  const GWANGS = [0, 8, 28];
+  const PI = [2, 3, 6, 7, 10, 11, 14, 15, 18, 19, 22, 23];
+
+  it('내는 쪽이 나이고 내 머니가 모자라면 상한 메모의 주어가 나다', () => {
+    const state: GameState = {
+      ...INITIAL_STATE,
+      phase: PHASE.DECIDE,
+      turn: SIDE.ME,
+      ppuk: { ...INITIAL_STATE.ppuk, bonus: bonusOf(0, 21) },
+      table: { ...INITIAL_STATE.table, captured: { [SIDE.ME]: GWANGS, [SIDE.COMPUTER]: [40, ...PI] } },
+    };
+    const poor = walletOf({ money: { [SIDE.ME]: 500, [SIDE.COMPUTER]: RICH } });
+    const money = stopMoneyOf(poor, stopPreviewOf(state, state.table).stop[SIDE.ME]);
+    expect(money).toEqual({ flow: 'loss', label: '스톱하면 내는 돈', amount: 500 });
+    expect(stopCappedNote(money.flow, TIGER)).toBe('내가 가진 만큼');
+    expect(stopCappedNote('gain', TIGER)).toBe('호 사장이 가진 만큼');
+  });
+
+  it('결과 안내 문장은 뻑 보상을 함께 읽어 준다', () => {
+    expect(ppukBonusLine(bonusOf(7, 21), TIGER)).toBe('뻑 보상 나 7점어치, 호 사장 21점어치.');
+    expect(ppukBonusLine(NO_BONUS, TIGER)).toBe('');
+    const prev: GameState = { ...INITIAL_STATE, phase: PHASE.DECIDE, turn: SIDE.ME };
+    const next: GameState = { ...prev, phase: PHASE.OVER, result: resultOf({ bonus: bonusOf(0, 21) }) };
+    expect(announce(prev, next, { type: GAME_ACTION.STOP, side: SIDE.ME }, TIGER)).toBe(
+      '내가 스톱했어요. 이겼어요! 15점 뻑 보상 호 사장 21점어치.',
+    );
+  });
 });
 
 describe('뻑 더미 주인 표시', () => {

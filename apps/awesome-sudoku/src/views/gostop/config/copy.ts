@@ -351,6 +351,7 @@ export const MONEY_COPY = {
   settleTitle: '머니 정산',
   noChange: '머니 변동 없음',
   cappedLoss: '내가 가진 만큼만 냈어요',
+  stopCappedLoss: '내가 가진 만큼',
   bestMoney: '최고 보유',
   biggestWin: '한 판 최대',
   allInStamp: '올인 승!',

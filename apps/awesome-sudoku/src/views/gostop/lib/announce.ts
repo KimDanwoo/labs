@@ -3,21 +3,25 @@ import { GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game'
 import { carryNowLine } from '@views/gostop/lib/carryView';
 import { eventLineOf } from '@views/gostop/lib/eventView';
 import { bombPassesFor } from '@views/gostop/lib/moves';
+import { ppukBonusLine } from '@views/gostop/lib/settleView';
 import { cardLabel, outcomeOf } from '@views/gostop/lib/view';
 import type { RivalCopy } from '@views/gostop/model/types/copy';
 import type { GameAction, GameResult, GameState, Side, TurnReport } from '@views/gostop/model/types/gostop';
 
 const whoOf = (side: Side, rival: RivalCopy): string => (side === SIDE.ME ? GOSTOP_COPY.turnMe : rival.subject);
 
-function resultLine(result: GameResult | null): string {
+function resultTitleLine(result: GameResult | null): string {
   const title = OUTCOME_TITLE[outcomeOf(result)];
   if (!result?.winner) return title;
   const special = result.special ? PPUK_COPY.threePpuk : '';
   return [title, special, `${result.points}${GOSTOP_COPY.points}`].filter(Boolean).join(' ');
 }
 
+const resultLine = (result: GameResult | null, rival: RivalCopy): string =>
+  [resultTitleLine(result), result ? ppukBonusLine(result.bonus, rival) : ''].filter(Boolean).join(' ');
+
 function followUp(next: GameState, rival: RivalCopy): string {
-  if (next.phase === PHASE.OVER) return resultLine(next.result);
+  if (next.phase === PHASE.OVER) return resultLine(next.result, rival);
   const isMine = next.turn === SIDE.ME;
   if (next.phase === PHASE.DECIDE) return isMine ? ANNOUNCE_COPY.deciding : '';
   return isMine ? ANNOUNCE_COPY.myTurn : rival.turnLine;

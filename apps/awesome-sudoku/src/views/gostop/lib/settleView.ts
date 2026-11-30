@@ -99,3 +99,13 @@ export const hasMultiplierOf = (result: GameResult): boolean =>
 
 export const isLedgerShown = (result: GameResult | null): boolean =>
   result !== null && (result.winner !== null || hasPpukBonus(result.bonus));
+
+export const stopCappedNote = (flow: MoneyFlow, rival: RivalCopy): string =>
+  flow === 'loss' ? MONEY_COPY.stopCappedLoss : rival.stopCapped;
+
+export function ppukBonusLine(bonus: Record<Side, number>, rival: RivalCopy): string {
+  const lines = bonusLinesOf(bonus, rival);
+  if (lines.length === 0) return '';
+  const parts = lines.map((line) => `${line.name} ${bonusPointsLabel(line.points)}`).join(', ');
+  return `${PPUK_COPY.bonusRow} ${parts}.`;
+}
