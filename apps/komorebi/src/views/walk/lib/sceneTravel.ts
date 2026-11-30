@@ -1,3 +1,4 @@
+import { puddlesFor } from '@views/walk/lib/afterRain';
 import { SCENERY_STYLE } from '@views/walk/lib/breeze';
 import { isAirborne } from '@views/walk/lib/motion';
 import { lampUniforms } from '@views/walk/lib/nightLights';
@@ -66,6 +67,7 @@ export function createSceneTravel({ container, state, wake, parts, options: { on
     state.position = { ...spawn };
     state.route = [];
     background.uniforms.map!.value = plate;
+    background.uniforms.puddles!.value = puddlesFor(next);
     const lamps = lampUniforms(next);
     background.uniforms.lamps!.value = lamps.values;
     background.uniforms.waterMap!.value = waterMaps.of(next);

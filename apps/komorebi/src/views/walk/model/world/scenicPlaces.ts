@@ -1,4 +1,13 @@
-import { REGION } from '@views/walk/model/world/world';
+import { REGION, type Point, type Region } from '@views/walk/model/world/world';
+
+const SCENIC_SEATS: Partial<Record<Region, { point?: Point }>> = {
+  [REGION.busStop]: { point: { x: 27.8, z: 57 } },
+  [REGION.shallows]: {},
+};
+
+export function scenicSeat(region: Region): { point?: Point } | undefined {
+  return SCENIC_SEATS[region];
+}
 
 export const SCENIC_PLACES = [
   {
@@ -11,7 +20,7 @@ export const SCENIC_PLACES = [
     icon: '停',
     observe: {
       label: '정류장에서 쉬기',
-      heading: -Math.PI / 2,
+      heading: Math.PI / 2,
       rainLabel: '처마 밑에서 비 피하기',
     },
   },

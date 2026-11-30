@@ -1,23 +1,28 @@
-import { DIALOG, TIME_LABEL } from '@views/walk/config/walk';
+import { DIALOG, TIME_LABEL, WEATHER_LABEL } from '@views/walk/config/walk';
 import { useWalkContext } from '@views/walk/model/hooks/useWalkContext';
 import { Icon } from '@views/walk/ui/Icon';
 import { TIME_ICON } from '@views/walk/ui/timeIcon';
 
 export function WalkToolBar() {
-  const { timeOfDay, isRaining, ambience, isReady: isSceneReady, isBusy, takePhoto, openDialog } = useWalkContext();
+  const {
+    timeOfDay,
+    today,
+    isRaining,
+    ambience,
+    isReady: isSceneReady,
+    isBusy,
+    takePhoto,
+    openDialog,
+  } = useWalkContext();
   const isSoundOn = ambience.isOn;
   const isReady = isSceneReady && !isBusy;
   const soundLabel = isSoundOn ? '자연 소리 끄기' : '자연 소리 켜기';
+  const weatherLabel = `${TIME_LABEL[timeOfDay]} · ${WEATHER_LABEL[today.weather]}`;
   return (
     <nav className="tools" aria-label="산책 설정">
-      <span
-        className="weather-indicator"
-        title={`${TIME_LABEL[timeOfDay]} · ${isRaining ? '지나가는 소나기' : '맑음'}`}
-      >
+      <span className="weather-indicator" title={weatherLabel}>
         <Icon name={isRaining ? 'rain' : TIME_ICON[timeOfDay]} />
-        <span className="sr-only">
-          {TIME_LABEL[timeOfDay]} · {isRaining ? '비' : '맑음'}
-        </span>
+        <span className="sr-only">{weatherLabel}</span>
       </span>
       <button
         className="tool"

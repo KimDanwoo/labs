@@ -11,6 +11,7 @@ import type { WalkState } from '@views/walk/lib/walkState';
 import { BALL_PHASE, BALL_ROLE } from '@views/walk/model/ballGame';
 import { DESTINATIONS } from '@views/walk/model/world/landmarks';
 import { movePlayer } from '@views/walk/model/world/movement';
+import { scenicSeat } from '@views/walk/model/world/scenicPlaces';
 import { surfaceAt } from '@views/walk/model/world/surfaces';
 import { HOME_BED } from '@views/walk/model/world/world';
 import * as THREE from 'three';
@@ -22,6 +23,8 @@ const RUN_SPEED = 24;
 const SPRINT_SPEED = 36;
 const SOCIAL_WALK_SPEED = 9;
 const GREETING_REPLY_DELAY = 0.18;
+const SEATED_CAMERA_ZOOM = 1.09;
+const SEATED_CAMERA_DIP = 3;
 
 export type Stride = { walking: boolean; sprinting: boolean; frameTravel: number };
 export type BedRestFrame = NonNullable<ReturnType<ReturnType<typeof createBedRest>['update']>>;
@@ -52,42 +55,56 @@ function steerAlongRoute(state: WalkState) {
     routeDistance,
   };
 }
+function cameraFraming(state: WalkState, camera: THREE.OrthographicCamera, dt: number) {
+  const isSeated = state.isObserving && scenicSeat(state.region) !== undefined;
+  const isRestView = isSeated && !state.reducedMotion;
+  const cameraLag = state.reducedMotion ? 100 : 3;
+  const targetZoom = isRestView ? SEATED_CAMERA_ZOOM : 1;
+  const zoom = settle(THREE.MathUtils.damp(camera.zoom, targetZoom, cameraLag, dt), targetZoom, CAMERA_EPSILON);
+  if (zoom !== camera.zoom) {
+    camera.zoom = zoom;
+    camera.updateProjectionMatrix();
+  }
+  return {
+    isRestView,
+    cameraLag,
+    isZooming: zoom !== targetZoom,
+    halfWidth: state.halfWidth / zoom,
+    halfHeight: state.halfHeight / zoom,
+  };
+}
 function followCameraFor(
   state: WalkState,
   { camera, child, schoolmates }: SceneContext['parts'],
   dt: number,
   size: number,
 ) {
-  const maxX = Math.max(0, 60 - state.halfWidth),
-    maxY = Math.max(0, 40 - state.halfHeight);
+  const { isRestView, cameraLag, isZooming, halfWidth, halfHeight } = cameraFraming(state, camera, dt);
+  const maxX = Math.max(0, 60 - halfWidth);
+  const maxY = Math.max(0, 40 - halfHeight);
   const friend = schoolmates.standing.find((friend) => friend.id === state.greetingId);
   const focusX = friend ? (child.position.x + sceneX(friend.x)) / 2 : child.position.x;
-  const cameraX = THREE.MathUtils.clamp(focusX * (state.halfWidth < 35 ? 1 : 0), -maxX, maxX);
+  const shouldFollowX = isRestView || halfWidth < 35;
+  const cameraX = THREE.MathUtils.clamp(shouldFollowX ? focusX : 0, -maxX, maxX);
+  const dip = isRestView ? SEATED_CAMERA_DIP : 0;
   const cameraY = state.ballFrame
     ? -maxY
-    : THREE.MathUtils.clamp(Math.min(0, child.position.y + state.halfHeight - 7), -maxY, maxY);
+    : THREE.MathUtils.clamp(Math.min(0, child.position.y + halfHeight - 7) - dip, -maxY, maxY);
   const characterHeight = 10.4 * size;
   const characterHalfWidth = 3.9 * size;
   const keepX = (x: number) =>
-    constrainCameraAxis(
-      x,
-      state.halfWidth,
-      60,
-      child.position.x - characterHalfWidth,
-      child.position.x + characterHalfWidth,
-    );
+    constrainCameraAxis(x, halfWidth, 60, child.position.x - characterHalfWidth, child.position.x + characterHalfWidth);
   const keepY = (y: number) =>
-    constrainCameraAxis(y, state.halfHeight, 40, child.position.y - 1, child.position.y + characterHeight);
+    constrainCameraAxis(y, halfHeight, 40, child.position.y - 1, child.position.y + characterHeight);
   const targetX = keepX(cameraX);
   const targetY = keepY(cameraY);
-  const cameraLag = state.reducedMotion ? 100 : 3;
   camera.position.x = keepX(
     settle(THREE.MathUtils.damp(camera.position.x, targetX, cameraLag, dt), targetX, CAMERA_EPSILON),
   );
   camera.position.y = keepY(
     settle(THREE.MathUtils.damp(camera.position.y, targetY, cameraLag, dt), targetY, CAMERA_EPSILON),
   );
-  return camera.position.x !== targetX || camera.position.y !== targetY;
+  return camera.position.x !== targetX || camera.position.y !== targetY || isZooming;
 }
 function pace(state: WalkState, isSprinting: boolean): number {
   if (state.paused) return SOCIAL_WALK_SPEED;
@@ -185,6 +202,7 @@ export function createPlayerMotion({ container, state, parts, options: { onStep 
       ? bedRest.update(state.darkness, lampGlowAt(state.region, HOME_BED), state.reducedMotion)
       : null;
     const timing = characterTiming(rest, walking, frameTravel, dt);
+    const isSitting = state.isObserving && scenicSeat(state.region) !== undefined;
     child.scale.setScalar(size);
     character.setOpacity(rest?.opacity ?? 1);
     const { hasStepped } = character.update({
@@ -194,6 +212,7 @@ export function createPlayerMotion({ container, state, parts, options: { onStep 
       isWalking: rest?.walking ?? walking,
       isRunning: !state.paused || Boolean(rest?.walking),
       isStill: state.reducedMotion,
+      isSitting,
       jumpHeight: jump.height + state.fishingLift,
       landing: jump.landing,
     });
@@ -201,7 +220,8 @@ export function createPlayerMotion({ container, state, parts, options: { onStep 
     return { scale, size, rest, hasStepped };
   }
   function placeCharacter(scale: number, size: number, rest: BedRestFrame | null) {
-    const visualPosition = rest?.point ?? state.position;
+    const seat = state.isObserving ? scenicSeat(state.region) : undefined;
+    const visualPosition = rest?.point ?? seat?.point ?? state.position;
     child.position.set(
       sceneX(visualPosition.x),
       sceneY(visualPosition.z) + jump.height * scale + state.fishingLift * size,

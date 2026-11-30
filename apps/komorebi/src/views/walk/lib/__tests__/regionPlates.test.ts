@@ -6,15 +6,8 @@ import test from 'node:test';
 import * as THREE from 'three';
 
 test('nearby regions are the current painting and the ones its exits lead to', () => {
-  assert.deepEqual(nearbyRegions('village').sort(), [
-    'bus-stop',
-    'forest',
-    'home',
-    'platform',
-    'river',
-    'shops',
-    'village',
-  ]);
+  assert.deepEqual(nearbyRegions('village').sort(), ['forest', 'home', 'platform', 'river', 'shops', 'village']);
+  assert.ok(nearbyRegions('shops').includes('bus-stop'));
   assert.equal(nearbyRegions('river')[0], 'river');
   assert.ok(!nearbyRegions('forest').includes('coast'));
 });

@@ -1,3 +1,5 @@
+export const MOVE_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
+
 export function gameKey(event: { code: string; key: string }) {
   const physical: Record<string, string> = {
     KeyW: 'w',

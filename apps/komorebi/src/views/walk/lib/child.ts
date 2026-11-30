@@ -15,6 +15,7 @@ type ChildFrame = {
   isWalking: boolean;
   isRunning: boolean;
   isStill: boolean;
+  isSitting?: boolean;
   jumpHeight?: number;
   landing?: number;
 };
@@ -37,6 +38,7 @@ type ChildCharacter = {
 const GREETING_SECONDS = 0.68;
 const GREETING_TILT = 0.095;
 const GREETING_DIP = 0.13;
+const SEATED_HEIGHT_RATIO = 0.92;
 
 function nodCharacter({ age, isStill }: CompanionPose, facing: number, sprites: THREE.Sprite[]): void {
   const canNod = !isStill && age >= 0 && age < GREETING_SECONDS;
@@ -88,21 +90,14 @@ export function createChild(initialLayers: ChildLayers): ChildCharacter {
         sprite.visible = value > 0.001;
       });
     },
-    update({
-      dt,
-      travel,
-      heading,
-      isWalking: walking,
-      isRunning: running,
-      isStill: reducedMotion,
-      jumpHeight = 0,
-      landing = 0,
-    }: ChildFrame) {
+    update(frameData: ChildFrame) {
+      const { dt, travel, heading, isWalking: walking, isRunning: running, isStill: reducedMotion } = frameData;
+      const { jumpHeight = 0, landing = 0 } = frameData;
       time += dt;
       const previousPhase = motion.phase;
       const m = advanceMotion(motion, dt, travel, heading, running, walking);
       facing = childFacing(facing, heading);
-      const column = atlasColumn(jumpHeight > 0, walking && !reducedMotion, m.phase);
+      const column = atlasColumn(frameData, m.phase);
       const nextFrame = facing * CHARACTER_RIG.columns + column;
       if (frame !== nextFrame) {
         Object.values(layers).forEach((atlas) =>
@@ -119,8 +114,9 @@ export function createChild(initialLayers: ChildLayers): ChildCharacter {
         material.rotation = reducedMotion ? 0 : -Math.sin((facing * Math.PI) / 2) * m.run * m.energy * 0.045;
       });
       const squash = reducedMotion ? 0 : landing * 0.045;
+      const posture = frameData.isSitting ? SEATED_HEIGHT_RATIO : 1;
       sprites.forEach((sprite) => {
-        sprite.scale.set(7.8 * (1 + squash * 0.4), 10.4 * (1 - squash), 1);
+        sprite.scale.set(7.8 * (1 + squash * 0.4), 10.4 * (1 - squash) * posture, 1);
         sprite.position.y = reducedMotion ? 0 : Math.sin(time * 2.2) * 0.015 * (1 - m.energy);
       });
       return { hasStepped: walking && jumpHeight <= 0 && crossedFootfall(previousPhase, m.phase) };
@@ -173,8 +169,10 @@ const AIR_COLUMN = 7;
 const STAND_COLUMN = 0;
 const WALK_FRAMES = 6;
 
-function atlasColumn(isAirborne: boolean, isStepping: boolean, phase: number) {
-  if (isAirborne) return AIR_COLUMN;
+function atlasColumn({ isSitting, jumpHeight = 0, isWalking, isStill }: ChildFrame, phase: number) {
+  const hasBentLegs = isSitting || jumpHeight > 0;
+  if (hasBentLegs) return AIR_COLUMN;
+  const isStepping = isWalking && !isStill;
   if (!isStepping) return STAND_COLUMN;
   return 1 + (Math.floor((phase / (Math.PI * 2)) * WALK_FRAMES) % WALK_FRAMES);
 }

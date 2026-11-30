@@ -33,6 +33,7 @@ export interface WalkState {
   darkness: number;
   weather: Weather;
   wetness: number;
+  roadMoisture: number;
   paused: boolean;
   isObserving: boolean;
   sleeping: boolean;
@@ -83,6 +84,7 @@ export function createWalkState(appearance: Appearance, reducedMotion: boolean):
     darkness: 0,
     weather: WEATHER.clear,
     wetness: 0,
+    roadMoisture: 0,
     paused: false,
     isObserving: false,
     sleeping: false,

@@ -20,9 +20,9 @@ const CONNECTIONS = {
       { x: 42, z: 62 },
     ],
     exit: { edge: 'top', boundary: 45, center: { x: 61, z: 44 }, lateralRange: [56, 64], extent: 3 },
-    origin: REGION.village,
-    originLabel: '논길',
-    originSpawn: { x: 46, z: 89 },
+    origin: REGION.shops,
+    originLabel: '상점가',
+    originSpawn: { x: 89, z: 63 },
   },
   [REGION.platform]: {
     image: 'wooden-platform',
@@ -117,13 +117,6 @@ function branch(
   };
 }
 
-const busStop = branch(SCENIC_PLACES[0], 'bottom', {
-  edge: 'left',
-  boundary: 42.4,
-  center: { x: 42, z: 90 },
-  lateralRange: [87, 92],
-  extent: 3,
-});
 const platform = branch(SCENIC_PLACES[1], 'left', {
   edge: 'top',
   boundary: 42.7,
@@ -133,11 +126,13 @@ const platform = branch(SCENIC_PLACES[1], 'left', {
 });
 
 export const SCENIC_EXITS = {
-  village: {
-    nodes: [...busStop.nodes, ...platform.nodes],
-    routes: [...busStop.routes, ...platform.routes],
-    portals: [...busStop.portals, ...platform.portals],
-  },
+  village: platform,
+  shops: branch(SCENIC_PLACES[0], 'right', {
+    edge: 'right',
+    boundary: 97,
+    center: { x: 97.5, z: 63.5 },
+    lateralRange: [61.3, 65.5],
+  }),
   river: branch(SCENIC_PLACES[2], 'picnic', {
     edge: 'bottom',
     boundary: 91.8,

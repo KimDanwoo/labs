@@ -3,6 +3,7 @@ import { type BedRestFrame, type Stride } from '@views/walk/lib/scenePlayer';
 import { type SchoolmateId } from '@views/walk/model/schoolmateRoster';
 import { nearestSchoolmate } from '@views/walk/model/schoolmates';
 import { closestLandmark, type Landmark } from '@views/walk/model/world/landmarks';
+import { scenicSeat } from '@views/walk/model/world/scenicPlaces';
 import { type Point, type Region } from '@views/walk/model/world/world';
 
 export type SceneStatus = Point & {
@@ -22,6 +23,13 @@ const STATUS_KEYS = ['x', 'z', 'region', 'walking', 'nearby', 'schoolmateId'] as
 export const hasStatusChanged = (previous: SceneStatus, next: SceneStatus) =>
   STATUS_KEYS.some((key) => previous[key] !== next[key]);
 
+function restLabel(state: SceneContext['state'], rest: BedRestFrame | null): string {
+  const isTucked = rest !== null && rest.tucked > 0.99;
+  if (state.sleeping) return isTucked ? 'tucked' : 'settling';
+  const isSeated = state.isObserving && scenicSeat(state.region) !== undefined;
+  return isSeated ? 'seated' : '';
+}
+
 export function createStatusReporter({ container, state, parts, options: { onStatus } }: SceneContext) {
   const { schoolmates, jump } = parts;
   function reportStatus({ walking, sprinting }: Stride, rest: BedRestFrame | null) {
@@ -34,10 +42,7 @@ export function createStatusReporter({ container, state, parts, options: { onSta
       .map(({ x, z }) => `${x.toFixed(2)},${z.toFixed(2)}`)
       .join(' ');
     container.dataset.motion = state.sleeping ? 'sleeping' : motionLabel(jump.height > 0, walking, sprinting);
-    let restLabel = state.sleeping ? 'settling' : '';
-    const isTucked = rest && rest.tucked > 0.99;
-    if (isTucked) restLabel = 'tucked';
-    container.dataset.rest = restLabel;
+    container.dataset.rest = restLabel(state, rest);
     const nextStatus: SceneStatus = {
       ...state.position,
       region: state.region,
