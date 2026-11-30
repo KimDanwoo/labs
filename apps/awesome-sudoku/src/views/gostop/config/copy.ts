@@ -327,6 +327,7 @@ export const RESULT_CAPTION: Record<Outcome, string> = {
 
 export const SHEET_COPY = {
   openCaptured: '먹은 패 크게 보기',
+  peek: '먹은 패 보기',
   title: '먹은 패',
   mine: '나',
   empty: '아직 없어요',
@@ -491,7 +492,7 @@ export const SHAKE_ASK_COPY = {
   note: '세 장을 상대에게 보여 주고, 이 판을 이기면 점수가 2배예요.',
   shake: '흔들기',
   plain: '그냥 내기',
-  plainNote: '이 달은 이번 판에 다시 흔들 수 없어요',
+  plainNote: '그냥 내면 이 달은 이번 판에 다시 흔들 수 없어요.',
   cancel: '다른 패 고르기',
   hint: '흔들 수 있음',
 } as const;
