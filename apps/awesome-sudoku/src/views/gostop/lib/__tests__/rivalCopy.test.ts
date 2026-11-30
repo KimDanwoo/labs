@@ -39,7 +39,7 @@ describe('상대 이름 문구', () => {
     expect(fox.capturedLabel).toBe('여우 QA가 먹은 패');
     expect(fox.refillNote).toBe('여우 QA는 다음 판에 100만 원을 다시 채워요.');
     expect(rivalCopy(RIVAL_ID.BEAR).allInLine).toBe('곰 CTO 머니를 모두 땄어요.');
-    expect(rivalCopyOf('AI 개발자').turnLine).toBe('AI 개발자 차례예요.');
+    expect(rivalCopyOf('AI').turnLine).toBe('AI 차례예요.');
   });
 
   it('최종 점수·보통 실력 설명만 이름을 쓴다', () => {

@@ -16,7 +16,7 @@ export const RIVAL_NAMES: Record<RivalId, string> = {
   [RIVAL_ID.FOX]: '여우 QA',
   [RIVAL_ID.BEAR]: '곰 CTO',
   [RIVAL_ID.TIGER]: '호 사장',
-  [RIVAL_ID.ROBOT]: 'AI 개발자',
+  [RIVAL_ID.ROBOT]: 'AI',
 };
 
 export const STAGES: readonly Stage[] = [

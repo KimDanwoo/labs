@@ -188,7 +188,7 @@ describe('스크린리더 머니 안내', () => {
       stageClear: { cleared: RIVAL_ID.ROBOT, next: null },
     };
     expect(moneyAnnouncement(settlementOf({ isAllIn: true }), money, voice)).toContain(
-      'AI 개발자를 털었어요! 6명을 모두 꺾었어요. 이제 자유 대전이에요.',
+      'AI를 털었어요! 6명을 모두 꺾었어요. 이제 자유 대전이에요.',
     );
   });
 
