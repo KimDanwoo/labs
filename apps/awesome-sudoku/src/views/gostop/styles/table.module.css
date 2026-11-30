@@ -37,8 +37,7 @@
   border-radius: var(--table-radius);
   background:
     radial-gradient(ellipse 85% 46% at 50% 44%, rgba(255, 255, 255, 0.055), transparent 72%),
-    repeating-linear-gradient(128deg, rgba(255, 255, 255, 0.016) 0 1px, transparent 1px 5px),
-    rgb(var(--rgb-ink));
+    repeating-linear-gradient(128deg, rgba(255, 255, 255, 0.016) 0 1px, transparent 1px 5px), rgb(var(--rgb-ink));
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.07),
     inset 0 0 0 5px rgb(var(--rgb-ink)),
@@ -267,9 +266,7 @@
 
 .dealPanel {
   border-radius: calc(var(--table-radius) - 8px);
-  background:
-    linear-gradient(180deg, rgba(var(--rgb-lemon), 0.07), transparent 46%),
-    rgb(var(--rgb-ink));
+  background: linear-gradient(180deg, rgba(var(--rgb-lemon), 0.07), transparent 46%), rgb(var(--rgb-ink));
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.08),
     0 -18px 36px -18px rgba(0, 0, 0, 0.6);
@@ -446,7 +443,8 @@
           (
               var(--fit-deficit) - var(--rival-save) - var(--mine-save) - var(--overlap-max) -
                 (var(--floor-card-cap) - var(--floor-card-comfort)) * var(--floor-k)
-            ) / 1.5,
+            ) /
+            1.5,
           var(--hand-card-full) - var(--hand-card-min)
         )
     );

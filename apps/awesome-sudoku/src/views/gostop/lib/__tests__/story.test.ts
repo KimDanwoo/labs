@@ -105,16 +105,60 @@ describe('스토리 단계', () => {
     expect(preparedTable(INITIAL_STORY, walletOf(100_000, 0)).story.stage).toBe(0);
   });
 
-  it('내가 올인되면 같은 상대와 다시 하고, 그 단계 판돈의 50점어치를 받는다', () => {
-    const story = { ...INITIAL_STORY, stage: 2, seeded: 2 };
+  it('첫 상대에게 올인되면 물러날 곳이 없어 그 자리에서 판돈의 50점어치를 받는다', () => {
+    const story = { ...INITIAL_STORY, seeded: 0 };
     const broke = walletOf(0, 99_000);
     const { story: after, wallet } = preparedTable(story, broke);
     expect(after).toBe(story);
     expect(wallet.money).toEqual({
-      [SIDE.ME]: (STAGES[2]?.stake ?? 0) * STORY_RELIEF_POINTS,
+      [SIDE.ME]: (FIRST?.stake ?? 0) * STORY_RELIEF_POINTS,
       [SIDE.COMPUTER]: 99_000,
     });
     expect(wallet.refills).toBe(broke.refills + 1);
+  });
+
+  it('올인되면 한 단계 물러나 앞 상대 머니의 20%를 뽀찌로 받고, 앞 상대는 절반만 들고 앉는다', () => {
+    const story = { ...INITIAL_STORY, stage: 3, seeded: 3 };
+    const broke = { ...walletOf(0, 300_000), carry: 4 };
+    const { story: after, wallet } = preparedTable(story, broke);
+    expect(after).toEqual({ ...INITIAL_STORY, stage: 2, seeded: 2, kept: { [RIVAL_ID.BEAR]: 300_000 } });
+    expect(wallet.money).toEqual({ [SIDE.ME]: 100_000, [SIDE.COMPUTER]: 250_000 });
+    expect(wallet.refills).toBe(broke.refills + 1);
+    expect(wallet.carry).toBe(1);
+    expect(tableSetupOf(after, wallet, LEVEL.EASY)).toMatchObject({ rival: RIVAL_ID.FOX, stake: STAGES[2]?.stake });
+    expect(preparedTable(after, wallet).story).toBe(after);
+  });
+
+  it('앞 상대를 다시 꺾고 돌아오면 막혔던 상대는 깎아 둔 머니 그대로 앉는다', () => {
+    const fallen = { ...INITIAL_STORY, stage: 2, seeded: 2, kept: { [RIVAL_ID.BEAR]: 300_000 } };
+    const beaten = walletOf(350_000, 0);
+    expect(stageClearOf(fallen, beaten)).toEqual({ cleared: RIVAL_ID.FOX, next: RIVAL_ID.BEAR });
+    const { story: after, wallet } = preparedTable(fallen, beaten);
+    expect(after).toEqual({ ...INITIAL_STORY, stage: 3, seeded: 3, kept: {} });
+    expect(wallet.money).toEqual({ [SIDE.ME]: 350_000, [SIDE.COMPUTER]: 300_000 });
+  });
+
+  it('물러난 자리에서 또 올인되면 한 단계씩 더 밀리고, 지나온 상대 머니를 모두 기억한다', () => {
+    const fallen = { ...INITIAL_STORY, stage: 2, seeded: 2, kept: { [RIVAL_ID.BEAR]: 300_000 } };
+    const { story: twice, wallet } = preparedTable(fallen, walletOf(0, 340_000));
+    expect(twice).toEqual({
+      ...INITIAL_STORY,
+      stage: 1,
+      seeded: 1,
+      kept: { [RIVAL_ID.BEAR]: 300_000, [RIVAL_ID.FOX]: 340_000 },
+    });
+    expect(wallet.money).toEqual({ [SIDE.ME]: 60_000, [SIDE.COMPUTER]: 150_000 });
+    const back = preparedTable(twice, walletOf(210_000, 0));
+    expect(back.story).toEqual({ ...INITIAL_STORY, stage: 2, seeded: 2, kept: { [RIVAL_ID.BEAR]: 300_000 } });
+    expect(back.wallet.money[SIDE.COMPUTER]).toBe(340_000);
+  });
+
+  it('남겨 둔 상대 머니는 저장했다 읽어도 같고, 깨진 값은 버린다', () => {
+    const fallen = { ...INITIAL_STORY, stage: 2, seeded: 2, kept: { [RIVAL_ID.BEAR]: 300_000 } };
+    expect(parseStory(JSON.parse(JSON.stringify(fallen)))).toEqual(fallen);
+    const broken = { ...fallen, kept: { bear: -5, tiger: 'many', chick: 1000, robot: 9_999_999, nobody: 3 } };
+    expect(parseStory(JSON.parse(JSON.stringify(broken))).kept).toEqual({});
+    expect(parseStory({ stage: 2, seeded: 2, isFinished: false, freeRival: RIVAL_ID.TIGER }).kept).toEqual({});
   });
 
   it('마지막 상대를 꺾으면 스토리가 끝나고 자유 대전처럼 채운다', () => {
@@ -184,6 +228,7 @@ describe('스토리 저장값', () => {
       isFinished: false,
       freeRival: RIVAL_ID.FOX,
       seen: ['prologue', 'enter-chick'],
+      kept: {},
     };
     expect(parseStory(JSON.parse(JSON.stringify(story)))).toEqual(story);
   });

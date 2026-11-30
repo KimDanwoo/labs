@@ -59,8 +59,8 @@ export const TIGER_SCENES: Record<ActSceneId<typeof TIGER>, SceneScript> = {
     rival: TIGER,
     lines: [
       { speaker: TIGER, text: '벌써 끝인가? 대출도 해 주지. 이자는 세고.', mood: MOOD.GLOAT },
-      { speaker: BEAR, text: '받지 말게. 우리가 모으지.', mood: MOOD.IDLE },
-      { speaker: CHICK, text: '붕어빵 아저씨도 보탰어요!', mood: MOOD.HAPPY },
+      { speaker: BEAR, text: '받지 말게. 내 걸 쓰게. 대신 나부터 다시 넘고 가게.', mood: MOOD.IDLE },
+      { speaker: ME, text: '금방 돌아옵니다. 그 돈 그대로 두세요.' },
     ],
   },
 };

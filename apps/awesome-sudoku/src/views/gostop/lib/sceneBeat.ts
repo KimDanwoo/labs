@@ -2,6 +2,7 @@ import { SIDE } from '@views/gostop/config/game';
 import { HALF_MONEY_RATIO, SCENE_BEAT } from '@views/gostop/config/scene';
 import { STAGES } from '@views/gostop/config/story';
 import { beatSceneOf } from '@views/gostop/lib/sceneSeen';
+import { blockedStageOf } from '@views/gostop/lib/story';
 import type { Wallet } from '@views/gostop/model/types/money';
 import type { SceneBeat, SceneId } from '@views/gostop/model/types/scene';
 import type { Stage, StoryState } from '@views/gostop/model/types/story';
@@ -31,12 +32,20 @@ function isBeatMet(beat: SceneBeat, stage: Stage, wallet: Wallet): boolean {
   return BEAT_MET[beat];
 }
 
-export function beatScenesOf(story: StoryState, prepared: StoryState, wallet: Wallet): SceneId[] {
+function fallSceneOf(blocked: Stage, wallet: Wallet): SceneId[] {
+  return isBrokeLately(wallet) ? [beatSceneOf(SCENE_BEAT.RELIEF, blocked.rival)] : [];
+}
+
+function stageScenesOf(story: StoryState, prepared: StoryState, wallet: Wallet): SceneId[] {
+  const blocked = blockedStageOf(prepared);
+  if (blocked) return fallSceneOf(blocked, wallet);
   const stage = playingStageOf(story, prepared);
   if (!stage) return [];
-  return BEAT_PRIORITY.filter((beat) => isBeatMet(beat, stage, wallet))
-    .map((beat) => beatSceneOf(beat, stage.rival))
-    .filter((id) => !story.seen.includes(id));
+  return BEAT_PRIORITY.filter((beat) => isBeatMet(beat, stage, wallet)).map((beat) => beatSceneOf(beat, stage.rival));
+}
+
+export function beatScenesOf(story: StoryState, prepared: StoryState, wallet: Wallet): SceneId[] {
+  return stageScenesOf(story, prepared, wallet).filter((id) => !story.seen.includes(id));
 }
 
 const RELIEF_SCENES: ReadonlySet<SceneId> = new Set(STAGES.map(({ rival }) => beatSceneOf(SCENE_BEAT.RELIEF, rival)));

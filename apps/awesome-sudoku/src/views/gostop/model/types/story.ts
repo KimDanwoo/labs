@@ -12,12 +12,15 @@ export interface Stage {
   money: number;
 }
 
+export type KeptMoney = Readonly<Partial<Record<RivalId, number>>>;
+
 export interface StoryState {
   stage: number;
   seeded: number | null;
   isFinished: boolean;
   freeRival: RivalId;
   seen: readonly SceneId[];
+  kept: KeptMoney;
 }
 
 export interface TableSetup {

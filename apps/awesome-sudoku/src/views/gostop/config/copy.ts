@@ -12,7 +12,7 @@ import {
   THREE_PPUK_SCORE,
   WIN_SCORE,
 } from '@views/gostop/config/score';
-import { STAGES, STORY_RELIEF_POINTS } from '@views/gostop/config/story';
+import { REMATCH_MONEY_PERCENT, STAGES, STORY_RELIEF_POINTS, STORY_TIP_PERCENT } from '@views/gostop/config/story';
 import type { Level } from '@views/gostop/model/types/ai';
 import type { Bak, CardKind, ChoiceSource, TurnEvent, WinKind } from '@views/gostop/model/types/gostop';
 import type { RungState } from '@views/gostop/model/types/storyView';
@@ -155,7 +155,8 @@ export const GOSTOP_RULES = [
   `하루에 한 번, 그날 처음 들어오면 출석 보너스로 ${manWon(DAILY_BONUS)}을 받아요.`,
   `도장깨기: 상대 ${STAGES.length}명과 차례로 붙어요. 상대마다 실력과 점당 판돈이 정해져 있어요.`,
   '상대 머니를 모두 따면 통과예요. 다음 판에서 다음 상대가 새 머니를 들고 앉아요.',
-  `내 머니가 0이 되면 올인이에요. 같은 상대와 다시 붙고, 다음 판을 시작할 때 그 상대 점당 판돈의 ${STORY_RELIEF_POINTS}점어치를 채워 드려요.`,
+  `내 머니가 0이 되면 올인이에요. 바로 앞 상대가 자기 처음 머니의 ${STORY_TIP_PERCENT}%를 뽀찌로 주고, 그 상대와 다시 붙어요. 앞 상대는 처음 머니의 ${REMATCH_MONEY_PERCENT}%만 들고 앉고, 나를 막았던 상대의 머니는 그대로 남아요.`,
+  `첫 상대에게 올인되면 물러날 곳이 없으니 그 자리에서 점당 판돈의 ${STORY_RELIEF_POINTS}점어치를 채워 드려요.`,
   '마지막 상대까지 꺾으면 자유 대전이에요. 상대·실력·점당 판돈을 직접 골라요.',
   `자유 대전의 점당 판돈은 ${STAKES.map((stake) => stake.toLocaleString('ko-KR')).join('·')}원 중에서 고르고, 판이 진행 중일 때는 바꿀 수 없어요.`,
   `자유 대전에서 머니가 0이 되면 다음 판을 시작할 때 내 머니는 ${manWon(RELIEF_MONEY)}, 상대 머니는 ${manWon(RIVAL_MONEY)}으로 다시 채워요.`,
@@ -426,6 +427,8 @@ export const STORY_COPY = {
   allCleared: `${STAGES.length}명을 모두 꺾었어요. 이제 자유 대전이에요.`,
   reliefPrefix: '다음 판에',
   reliefTail: '채워 드려요.',
+  tipFrom: '에게 뽀찌',
+  fallTail: '받고 한 단계 물러나요. 막힌 상대의 머니는 그대로 남아요.',
   nextRival: '다음 상대',
   freePlay: '자유 대전',
   level: '실력',

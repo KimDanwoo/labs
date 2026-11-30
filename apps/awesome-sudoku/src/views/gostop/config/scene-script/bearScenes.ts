@@ -55,9 +55,9 @@ export const BEAR_SCENES: Record<ActSceneId<typeof BEAR>, SceneScript> = {
     title: '빈털터리',
     rival: BEAR,
     lines: [
-      { speaker: BEAR, text: '이건 내가 내지. 보고서 값으로 치게.', mood: MOOD.IDLE },
-      { speaker: FOX, text: '같은 실수 두 번은 버그예요.', mood: MOOD.IDLE },
+      { speaker: FOX, text: '같은 실수 두 번은 버그예요. 이거 받고 저부터 다시 이겨 봐요.', mood: MOOD.IDLE },
       { speaker: ME, text: '세 번째엔 기능이라고 우길게.' },
+      { speaker: BEAR, text: '다녀오게. 내 자리는 그대로 두지.', mood: MOOD.IDLE },
     ],
   },
 };

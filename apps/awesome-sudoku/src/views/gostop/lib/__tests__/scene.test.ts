@@ -24,7 +24,7 @@ import {
   seenBeforeEntrance,
   withSeenScene,
 } from '@views/gostop/lib/sceneSeen';
-import { INITIAL_STORY, parseStory } from '@views/gostop/lib/story';
+import { INITIAL_STORY, parseStory, preparedTable } from '@views/gostop/lib/story';
 import type { Wallet } from '@views/gostop/model/types/money';
 import type { ScenePlayer } from '@views/gostop/model/types/scene';
 import type { StoryState } from '@views/gostop/model/types/story';
@@ -207,6 +207,13 @@ describe('앞서기·절반·구제 씬 고르기', () => {
     const robot = storyAt(5, seenUpTo('enter-robot'));
     expect(pendingScenesOf(robot, walletOf(1_000_000, ROBOT_MONEY - 1))).toEqual(['first-robot']);
     expect(pendingScenesOf(robot, walletOf(0, ROBOT_MONEY * 2))).toEqual(['relief-robot']);
+    const fallen = preparedTable(robot, walletOf(0, ROBOT_MONEY - 1));
+    const lost = { winner: SIDE.COMPUTER, points: 30, stake: 20_000, amount: 600_000, isAllIn: true };
+    const justLost = { ...fallen.wallet, lastSettlement: lost };
+    expect(fallen.story.stage).toBe(4);
+    expect(pendingScenesOf(fallen.story, justLost)).toEqual(['relief-robot']);
+    expect(pendingScenesOf(withSeenScene(fallen.story, 'relief-robot'), justLost)).toEqual([]);
+    expect(pendingScenesOf(fallen.story, fallen.wallet)).toEqual([]);
     const free = storyAt(
       5,
       SCENE_ORDER.filter((id) => !id.startsWith('relief-')),
@@ -332,7 +339,7 @@ describe('씬 화면 값', () => {
     const narratedRelief = sceneViewOf(play(openPlayer(['relief-chick'], SCENE_MODE.STORY), 1));
     expect(narratedRelief?.portrait).toEqual({ rival: RIVAL_ID.CHICK, mood: MOOD.SHOCKED });
     const opening = sceneViewOf(openPlayer(['relief-bear'], SCENE_MODE.STORY));
-    expect(opening?.portrait).toEqual({ rival: RIVAL_ID.BEAR, mood: MOOD.IDLE });
+    expect(opening?.portrait).toEqual({ rival: RIVAL_ID.FOX, mood: MOOD.IDLE });
   });
 
   it('마지막 줄 버튼 문구는 다음에 열릴 것을 알린다', () => {

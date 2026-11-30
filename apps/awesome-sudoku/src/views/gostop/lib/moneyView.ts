@@ -1,13 +1,14 @@
 import { BONUS_COPY, GOSTOP_COPY, MONEY_COPY, STORY_COPY } from '@views/gostop/config/copy';
 import { PHASE, SIDE } from '@views/gostop/config/game';
 import { JOSA } from '@views/gostop/config/josa';
-import { RIVAL_NAMES, STORY_RELIEF_POINTS } from '@views/gostop/config/story';
+import { RIVAL_NAMES, STAGES, STORY_RELIEF_POINTS } from '@views/gostop/config/story';
 import { withJosa } from '@views/gostop/lib/josa';
 import { claimDaily, dateKeyOf, settleGame, settlementOf } from '@views/gostop/lib/money';
+import { tipMoneyOf } from '@views/gostop/lib/story';
 import type { RivalCopy, TableVoice } from '@views/gostop/model/types/copy';
 import type { Bak, GameResult, Phase, Side } from '@views/gostop/model/types/gostop';
 import type { Settlement, Wallet } from '@views/gostop/model/types/money';
-import type { StageClear } from '@views/gostop/model/types/story';
+import type { Stage, StageClear, TableSetup } from '@views/gostop/model/types/story';
 import type { MoneyFlow } from '@views/gostop/model/types/view';
 
 export type AllInMood = 'jackpot' | 'broke' | 'none';
@@ -127,9 +128,19 @@ function jackpotNote({ rival, stageClear }: TableVoice): AllInNote {
   return { mood: 'jackpot', badge, headline: badge, note: `${rival.allInLine} ${rival.refillNote}` };
 }
 
+function fallNote(back: Stage): string {
+  const tip = withJosa(formatMoney(tipMoneyOf(back)), JOSA.OBJECT);
+  return `${RIVAL_NAMES[back.rival]}${STORY_COPY.tipFrom} ${tip} ${STORY_COPY.fallTail}`;
+}
+
+function storyBrokeNote(rival: RivalCopy, setup: TableSetup, stage: number): string {
+  const back = STAGES[stage - 1];
+  if (back) return fallNote(back);
+  return `${rival.rematch} ${reliefNote(setup.stake * STORY_RELIEF_POINTS)}`;
+}
+
 function brokeNote({ rival, setup }: TableVoice): AllInNote {
-  const isStory = setup.stage !== null;
-  const note = isStory ? `${rival.rematch} ${reliefNote(setup.stake * STORY_RELIEF_POINTS)}` : MONEY_COPY.brokeNote;
+  const note = setup.stage === null ? MONEY_COPY.brokeNote : storyBrokeNote(rival, setup, setup.stage);
   return { mood: 'broke', badge: MONEY_COPY.brokeStamp, headline: `${MONEY_COPY.brokeTitle}.`, note };
 }
 

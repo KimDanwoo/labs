@@ -4,7 +4,7 @@ import { RIVAL_ID } from '@views/gostop/config/story';
 import type { ActSceneId, SceneScript } from '@views/gostop/model/types/scene';
 
 const { NARRATOR, ME } = SPEAKER;
-const { CHICK, RACCOON, FOX, BEAR, TIGER, ROBOT } = RIVAL_ID;
+const { CHICK, FOX, BEAR, TIGER, ROBOT } = RIVAL_ID;
 
 export const ROBOT_SCENES: Record<ActSceneId<typeof ROBOT> | typeof SCENE_ID.ENDING, SceneScript> = {
   'enter-robot': {
@@ -45,7 +45,7 @@ export const ROBOT_SCENES: Record<ActSceneId<typeof ROBOT> | typeof SCENE_ID.END
     rival: ROBOT,
     lines: [
       { speaker: ROBOT, text: '자금이 0입니다. 종료를 권장합니다.', mood: MOOD.IDLE },
-      { speaker: RACCOON, text: '일정 연장합니다. 예산은 저희가 대죠.', mood: MOOD.GLOAT },
+      { speaker: TIGER, text: '종료는 무슨! 이거 받게. 나부터 다시 꺾고 와.', mood: MOOD.ANGRY },
       { speaker: ME, text: '한 판 더. 이번엔 다르게 친다.' },
     ],
   },
