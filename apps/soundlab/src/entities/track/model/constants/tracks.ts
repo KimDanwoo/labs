@@ -2,6 +2,19 @@ import type { Track } from '@entities/track/model/types/track';
 
 export const TRACKS: readonly Track[] = [
   {
+    id: 2445736815,
+    title: 'Let It Go',
+    permalinkUrl: 'https://soundcloud.com/danwooking/let-it-go',
+    artworkBase: 'https://i1.sndcdn.com/artworks-Urhg2fywM9OTQ8ko-GInWzA',
+    artworkExt: '.jpg',
+    waveformUrl: 'https://wave.sndcdn.com/GKnIo4ESAQla_m.json',
+    durationMs: 201646,
+    genre: 'R&B & Soul',
+    description:
+      "[가사]\n\n네 번호를 지우다가\n익숙하게 다시 눌러 보고 말았어\n아무 말도 없이 통화 목록만 봤어\n네가 없는 밤은 조금 길어져\nLeave it on the line\nLeave it on the line\n\n별일은 없어\n오늘 하루도 네 소식은 듣지 못했어\n쓰다 만 문장을 지웠다 다시 적어 봐도\n보내지 못한 말만 남아\n손끝에 맴돌다가\nLet it go\n\nI leave the light on every night\nI keep it on for you\nLet it go\nI leave the light on every night\nI keep it on for you\n너 없는 밤을 켜 둔 채\n이 밤은 가고 있는데\n보내지 못한 말만 남아\nI still wait here for you\n꺼 놓은 화면에 내 얼굴만 남아\n\n친구들은 잘 지내냐고 물어봐\n대답 대신 잔을 들어 한 모금 삼켜 나\nI say that I'm just fine\nBut I still check my phone\n\n별일 없어\n오늘 하루도 네 소식은 듣지 못했어\n\n쓰다 만 문장을 지웠다 다시 적어 봐도\n보내지 못한 말만 남아\n대답은 오지 않아도\nLet it go\nI leave the light on every night\nI keep it on for you\nLet it go\nLet it go\nI leave the light on every night\nI keep it on for you\n너 없는 밤을 켜 둔 채\n이 밤은 가고 있는데\n보내지 못한 말만 남아\n\n이제는 지워 볼까 해\n네 이름을 누르다\n아무 말도 못 했어\n다시 손을 떼 봐도\n네 이름을 누르다\n그대로 화면을 껐어\n아무 말도 못 했어\n불은 아직 켜 둔 채\n\nLet it go\nI leave the light on every night\nI keep it on for you\nLet it go\nLet it go\nI leave the light on every night\nI keep it on for you\n너 없는 밤을 켜 둔 채\n이 밤은 가고 있는데\n보내지 못한 말만 남아\nLet it go\n\nStay on\nStay on\nStay on\nStay on\nStay on",
+    isAvailable: true,
+  },
+  {
     id: 2440314894,
     title: 'Still Up',
     permalinkUrl: 'https://soundcloud.com/danwooking/still-up',
