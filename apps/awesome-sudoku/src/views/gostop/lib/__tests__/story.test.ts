@@ -71,8 +71,8 @@ describe('스토리 단계', () => {
   it('점당 판돈은 처음과 끝이 5배, 상대 머니는 10배 차이를 넘지 않는다', () => {
     const first = STAGES[0];
     const last = STAGES.at(-1);
-    expect(first).toMatchObject({ stake: 2000, money: 100_000 });
-    expect(last).toMatchObject({ stake: 10_000, money: 1_000_000 });
+    expect(first).toMatchObject({ stake: 4000, money: 200_000 });
+    expect(last).toMatchObject({ stake: 20_000, money: 2_000_000 });
   });
 
   it('첫 판을 열면 상대 머니를 그 단계 금액으로 채우고 내 머니는 그대로 둔다', () => {
@@ -136,7 +136,7 @@ describe('판 설정', () => {
     expect(tableSetupOf({ ...INITIAL_STORY, stage: 2, seeded: 2 }, wallet, LEVEL.EASY)).toEqual({
       rival: RIVAL_ID.FOX,
       level: LEVEL.NORMAL,
-      stake: 4000,
+      stake: 8000,
       stage: 2,
     });
   });
