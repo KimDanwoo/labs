@@ -1,4 +1,5 @@
 import { SIDE } from '@views/gostop/config/game';
+import { NO_CARRY } from '@views/gostop/config/score';
 import { FREE_RIVAL, RIVAL_ID, STAGES, STORY_RELIEF_POINTS } from '@views/gostop/config/story';
 import { readyWallet } from '@views/gostop/lib/money';
 import { parseSeen } from '@views/gostop/lib/sceneSeen';
@@ -68,6 +69,7 @@ function seededWallet(wallet: Wallet, stage: Stage, shouldSeed: boolean): Wallet
       [SIDE.COMPUTER]: shouldSeed ? stage.money : wallet.money[SIDE.COMPUTER],
     },
     refills: wallet.refills + (isMineEmpty ? 1 : 0),
+    carry: NO_CARRY,
   };
 }
 

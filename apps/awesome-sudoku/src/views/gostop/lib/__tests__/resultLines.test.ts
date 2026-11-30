@@ -26,7 +26,17 @@ describe('점수 낸 내역', () => {
 const TIGER = rivalCopy(RIVAL_ID.TIGER);
 
 describe('박 이유', () => {
-  const result: GameResult = { winner: SIDE.ME, base: 9, goCount: 0, baks: ['piBak', 'goBak'], shakes: 0, points: 36 };
+  const result: GameResult = {
+    winner: SIDE.ME,
+    base: 9,
+    goCount: 0,
+    baks: ['piBak', 'goBak'],
+    shakes: 0,
+    carry: 1,
+    bonus: { me: 0, computer: 0 },
+    special: null,
+    points: 36,
+  };
   const captured = { [SIDE.ME]: PI_ELEVEN, [SIDE.COMPUTER]: [23, 26, 27, 47] };
 
   it('박마다 진 쪽의 패 수로 이유를 붙인다', () => {

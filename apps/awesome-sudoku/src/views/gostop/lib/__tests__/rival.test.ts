@@ -37,7 +37,20 @@ const stepOf = (kind: PlaybackStep['kind'], tone: CutInTone | null): PlaybackSte
 const rivalReaction = (game: GameState, step: PlaybackStep | null) => rivalReactionOf(game, step, RIVAL_ID.TIGER);
 
 const over = (winner: Side | null): GameState =>
-  playing({ phase: PHASE.OVER, result: { winner, base: 7, goCount: 0, baks: [], shakes: 0, points: 7 } });
+  playing({
+    phase: PHASE.OVER,
+    result: {
+      winner,
+      base: 7,
+      goCount: 0,
+      baks: [],
+      shakes: 0,
+      carry: 1,
+      bonus: { me: 0, computer: 0 },
+      special: null,
+      points: 7,
+    },
+  });
 
 describe('상대 캐릭터 반응 — 재생 중', () => {
   it('컷인이 없는 단계에서는 평소 표정이고 말이 없다', () => {

@@ -1,20 +1,27 @@
-import { ANNOUNCE_COPY, EVENT_LABEL, GOSTOP_COPY, OUTCOME_TITLE } from '@views/gostop/config/copy';
+import { ANNOUNCE_COPY, GOSTOP_COPY, OUTCOME_TITLE, PPUK_COPY } from '@views/gostop/config/copy';
 import { GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
+import { carryNowLine } from '@views/gostop/lib/carryView';
+import { eventLineOf } from '@views/gostop/lib/eventView';
 import { bombPassesFor } from '@views/gostop/lib/moves';
+import { ppukBonusLine } from '@views/gostop/lib/settleView';
 import { cardLabel, outcomeOf } from '@views/gostop/lib/view';
 import type { RivalCopy } from '@views/gostop/model/types/copy';
 import type { GameAction, GameResult, GameState, Side, TurnReport } from '@views/gostop/model/types/gostop';
 
 const whoOf = (side: Side, rival: RivalCopy): string => (side === SIDE.ME ? GOSTOP_COPY.turnMe : rival.subject);
 
-function resultLine(result: GameResult | null): string {
+function resultTitleLine(result: GameResult | null): string {
   const title = OUTCOME_TITLE[outcomeOf(result)];
   if (!result?.winner) return title;
-  return `${title} ${result.points}${GOSTOP_COPY.points}`;
+  const special = result.special ? PPUK_COPY.threePpuk : '';
+  return [title, special, `${result.points}${GOSTOP_COPY.points}`].filter(Boolean).join(' ');
 }
 
+const resultLine = (result: GameResult | null, rival: RivalCopy): string =>
+  [resultTitleLine(result), result ? ppukBonusLine(result.bonus, rival) : ''].filter(Boolean).join(' ');
+
 function followUp(next: GameState, rival: RivalCopy): string {
-  if (next.phase === PHASE.OVER) return resultLine(next.result);
+  if (next.phase === PHASE.OVER) return resultLine(next.result, rival);
   const isMine = next.turn === SIDE.ME;
   if (next.phase === PHASE.DECIDE) return isMine ? ANNOUNCE_COPY.deciding : '';
   return isMine ? ANNOUNCE_COPY.myTurn : rival.turnLine;
@@ -51,7 +58,7 @@ function turnLine(report: TurnReport, rival: RivalCopy): string {
     shownLine(report),
     report.flipped === null ? '' : `${cardLabel(report.flipped)} ${ANNOUNCE_COPY.flipped}`,
     report.taken.length > 0 ? `${report.taken.length}${ANNOUNCE_COPY.taken}` : ANNOUNCE_COPY.placed,
-    report.events.map((event) => `${EVENT_LABEL[event]}!`).join(' '),
+    eventLineOf(report.events),
     stolenLine(report),
     bombLine(report),
   ];
@@ -64,7 +71,8 @@ const joinLines = (...lines: string[]): string => lines.filter(Boolean).join(' '
 
 export function announce(prev: GameState, next: GameState, action: GameAction, rival: RivalCopy): string {
   if (action.type === GAME_ACTION.RESET) return '';
-  if (action.type === GAME_ACTION.DEAL) return joinLines(ANNOUNCE_COPY.dealt, followUp(next, rival));
+  if (action.type === GAME_ACTION.DEAL)
+    return joinLines(ANNOUNCE_COPY.dealt, carryNowLine(next.carry), followUp(next, rival));
   if (next.phase === PHASE.CHOOSE) return ANNOUNCE_COPY.choosing;
   if (TURN_ACTIONS.has(action.type)) {
     return next.lastTurn ? joinLines(turnLine(next.lastTurn, rival), followUp(next, rival)) : '';

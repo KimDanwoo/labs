@@ -11,6 +11,7 @@ import type {
   GameResult,
   GameState,
   Phase,
+  PpukState,
   ScoreBreakdown,
   Side,
   Table,
@@ -43,6 +44,8 @@ export interface BoardView {
   matchable: ReadonlySet<number>;
   result: GameResult | null;
   preview: StopPreview;
+  carry: number;
+  ppukStacks: PpukState['stacks'];
 }
 
 const ACTIVE_PHASES: ReadonlySet<Phase> = new Set([PHASE.PLAY, PHASE.CHOOSE, PHASE.DECIDE]);
@@ -106,5 +109,7 @@ export function boardView(game: GameState, step: PlaybackStep | null): BoardView
     shakes: game.shakes,
     ...passViewOf(game, step),
     preview: stopPreviewOf(game, table),
+    carry: game.carry,
+    ppukStacks: game.ppuk.stacks,
   };
 }

@@ -1,9 +1,10 @@
 import { GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
-import { WIN_SCORE } from '@views/gostop/config/score';
+import { CARRY_STEPS, NO_CARRY, WIN_SCORE } from '@views/gostop/config/score';
 import { monthOf, rivalOf } from '@views/gostop/lib/cards';
 import { dealTable } from '@views/gostop/lib/deck';
 import { bombPassesFor, movesLeft } from '@views/gostop/lib/moves';
-import { DRAW_RESULT, scoreOf, winResult } from '@views/gostop/lib/score';
+import { NO_PPUK, ppukAfter, ppukEventsOf } from '@views/gostop/lib/ppuk';
+import { drawResult, scoreOf, threePpukResult, winResult } from '@views/gostop/lib/score';
 import { leadOf, nextChoice, PASS_LEAD, resolveTurn } from '@views/gostop/lib/turn';
 import type { GameAction, GameState, Lead, Side } from '@views/gostop/model/types/gostop';
 
@@ -23,12 +24,19 @@ export const INITIAL_STATE: GameState = {
   goScore: NO_GO,
   shakes: NO_SHAKES,
   passes: NO_GO,
+  ppuk: NO_PPUK,
+  carry: NO_CARRY,
   lastTurn: null,
   pending: null,
   result: null,
 };
 
-const deal = (deck: readonly number[]): GameState => ({ ...INITIAL_STATE, phase: PHASE.PLAY, table: dealTable(deck) });
+const deal = (deck: readonly number[], carry: number = NO_CARRY): GameState => ({
+  ...INITIAL_STATE,
+  phase: PHASE.PLAY,
+  table: dealTable(deck),
+  carry: CARRY_STEPS.includes(carry) ? carry : NO_CARRY,
+});
 
 const scoreNow = (state: GameState, side: Side): number => scoreOf(state.table.captured[side]).total;
 
@@ -46,7 +54,7 @@ function afterTurn(state: GameState, side: Side): GameState {
     return isOutOfMoves ? stop(state, side) : { ...state, phase: PHASE.DECIDE };
   }
   const isOver = movesLeft(state, side) + movesLeft(state, rivalOf(side)) === 0;
-  if (isOver) return { ...state, phase: PHASE.OVER, result: DRAW_RESULT };
+  if (isOver) return { ...state, phase: PHASE.OVER, result: drawResult(state) };
   return { ...state, turn: rivalOf(side) };
 }
 
@@ -70,7 +78,8 @@ function shakesAfter(shaken: readonly number[], lead: Lead): readonly number[] {
 function resolvePlay(state: GameState, { side, lead, picks }: Play): GameState {
   const choice = nextChoice(state.table, lead.cards, picks);
   if (choice) return { ...state, phase: PHASE.CHOOSE, pending: { lead, picks, choice } };
-  const { table, report } = resolveTurn(state.table, side, lead, picks);
+  const { table, report: matched } = resolveTurn(state.table, side, lead, picks, state.ppuk.stacks);
+  const report = { ...matched, events: [...matched.events, ...ppukEventsOf(state.ppuk, side, matched.events)] };
   const played: GameState = {
     ...state,
     phase: PHASE.PLAY,
@@ -79,7 +88,10 @@ function resolvePlay(state: GameState, { side, lead, picks }: Play): GameState {
     pending: null,
     shakes: { ...state.shakes, [side]: shakesAfter(state.shakes[side], lead) },
     passes: { ...state.passes, [side]: passesAfter(state.passes[side], lead) },
+    ppuk: ppukAfter(state.ppuk, side, report, table.floor),
   };
+  const isThreePpuk = report.events.includes(TURN_EVENT.THREE_PPUK);
+  if (isThreePpuk) return { ...played, phase: PHASE.OVER, result: threePpukResult(played, side) };
   return afterTurn(played, side);
 }
 
@@ -124,7 +136,7 @@ function go(state: GameState, side: Side): GameState {
 }
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
-  if (action.type === GAME_ACTION.DEAL) return deal(action.deck);
+  if (action.type === GAME_ACTION.DEAL) return deal(action.deck, action.carry);
   if (action.type === GAME_ACTION.PLAY)
     return play(state, { side: action.side, card: action.card, picks: action.picks ?? [] });
   if (action.type === GAME_ACTION.CHOOSE) return choose(state, action.side, action.pick);

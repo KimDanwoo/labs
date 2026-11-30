@@ -1,28 +1,20 @@
-import { RESULT_COPY } from '@views/gostop/config/copy';
+import { isLedgerShown } from '@views/gostop/lib/settleView';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
-import { ResultMultipliers } from '@views/gostop/ui/ResultMultipliers';
-import { ResultRow } from '@views/gostop/ui/ResultRow';
-import { ScoreLineChips } from '@views/gostop/ui/ScoreLineChips';
-import { SettlementFormula } from '@views/gostop/ui/SettlementFormula';
+import { ResultBonusRow } from '@views/gostop/ui/ResultBonusRow';
+import { ResultMultiplierRow } from '@views/gostop/ui/ResultMultiplierRow';
+import { ResultScoreRow } from '@views/gostop/ui/ResultScoreRow';
+import { ResultSettleRow } from '@views/gostop/ui/ResultSettleRow';
 
 export function ResultSummary() {
   const { result } = useGostopContext();
-  if (!result?.winner) return null;
-  const hasMultiplier = [result.goCount, result.baks.length, result.shakes].some((count) => count > 0);
+  if (!isLedgerShown(result)) return null;
 
   return (
     <dl className="grid gap-2">
-      <ResultRow label={RESULT_COPY.ledgerScore}>
-        <ScoreLineChips side={result.winner} />
-      </ResultRow>
-      {hasMultiplier && (
-        <ResultRow label={RESULT_COPY.ledgerMultiplier}>
-          <ResultMultipliers />
-        </ResultRow>
-      )}
-      <ResultRow label={RESULT_COPY.ledgerSettle}>
-        <SettlementFormula />
-      </ResultRow>
+      <ResultScoreRow />
+      <ResultMultiplierRow />
+      <ResultBonusRow />
+      <ResultSettleRow />
     </dl>
   );
 }

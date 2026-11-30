@@ -1,8 +1,9 @@
 import type { RandomInt } from '@shared/lib/random';
 import { AI_PROFILE, LEVEL } from '@views/gostop/config/ai';
-import { GAME_ACTION, PHASE } from '@views/gostop/config/game';
+import { GAME_ACTION, PHASE, SIDE } from '@views/gostop/config/game';
 import { shouldGo, turnAction } from '@views/gostop/lib/ai';
 import { rivalOf } from '@views/gostop/lib/cards';
+import { netPointsOf } from '@views/gostop/lib/money';
 import { gameReducer } from '@views/gostop/model/reducer/gameReducer';
 import type { GameAction, GameState, Side } from '@views/gostop/model/types/gostop';
 
@@ -39,8 +40,9 @@ function playedOut(state: GameState, side: Side, random: RandomInt): number {
   let current = state;
   while (current.phase !== PHASE.OVER) current = gameReducer(current, nextAction(current, random));
   const { result } = current;
-  if (!result?.winner) return 0;
-  return result.winner === side ? result.points : -result.points;
+  if (!result) return 0;
+  const mine = netPointsOf(result);
+  return side === SIDE.ME ? mine : -mine;
 }
 
 const worldsOf = (state: GameState, side: Side, random: RandomInt): GameState[] =>

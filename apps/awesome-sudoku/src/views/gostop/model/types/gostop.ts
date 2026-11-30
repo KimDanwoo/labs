@@ -1,5 +1,5 @@
 import type { CARD_KIND, RIBBON } from '@views/gostop/config/cards';
-import type { CHOICE_SOURCE, GAME_ACTION, PHASE, SIDE, TURN_EVENT } from '@views/gostop/config/game';
+import type { CHOICE_SOURCE, GAME_ACTION, PHASE, SIDE, TURN_EVENT, WIN_KIND } from '@views/gostop/config/game';
 
 export type CardKind = (typeof CARD_KIND)[keyof typeof CARD_KIND];
 export type Ribbon = (typeof RIBBON)[keyof typeof RIBBON];
@@ -7,6 +7,7 @@ export type Side = (typeof SIDE)[keyof typeof SIDE];
 export type Phase = (typeof PHASE)[keyof typeof PHASE];
 export type TurnEvent = (typeof TURN_EVENT)[keyof typeof TURN_EVENT];
 export type ChoiceSource = (typeof CHOICE_SOURCE)[keyof typeof CHOICE_SOURCE];
+export type WinKind = (typeof WIN_KIND)[keyof typeof WIN_KIND];
 export type Bak = 'piBak' | 'gwangBak' | 'meongTta' | 'goBak';
 
 export interface CardSpec {
@@ -79,6 +80,16 @@ export interface GameResult {
   baks: readonly Bak[];
   shakes: number;
   points: number;
+  carry: number;
+  bonus: Record<Side, number>;
+  special: WinKind | null;
+}
+
+export interface PpukState {
+  counts: Record<Side, number>;
+  turns: Record<Side, number>;
+  bonus: Record<Side, number>;
+  stacks: Readonly<Record<number, Side>>;
 }
 
 export interface GameState {
@@ -89,6 +100,8 @@ export interface GameState {
   goScore: Record<Side, number>;
   shakes: Record<Side, readonly number[]>;
   passes: Record<Side, number>;
+  ppuk: PpukState;
+  carry: number;
   lastTurn: TurnReport | null;
   pending: PendingPlay | null;
   result: GameResult | null;
@@ -97,7 +110,7 @@ export interface GameState {
 export type TurnAction = Extract<GameAction, { type: typeof GAME_ACTION.PLAY | typeof GAME_ACTION.PASS }>;
 
 export type GameAction =
-  | { type: typeof GAME_ACTION.DEAL; deck: readonly number[] }
+  | { type: typeof GAME_ACTION.DEAL; deck: readonly number[]; carry?: number }
   | { type: typeof GAME_ACTION.PLAY; side: Side; card: number; picks?: readonly number[] }
   | { type: typeof GAME_ACTION.CHOOSE; side: Side; pick: number }
   | { type: typeof GAME_ACTION.PASS; side: Side; picks?: readonly number[] }

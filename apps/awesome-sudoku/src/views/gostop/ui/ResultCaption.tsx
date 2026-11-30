@@ -1,17 +1,21 @@
 import { cn } from '@shared/lib/cn';
-import { RESULT_CAPTION } from '@views/gostop/config/copy';
+import { nextCarryOfWallet } from '@views/gostop/lib/carryView';
 import { allInNoteOf } from '@views/gostop/lib/moneyView';
-import { outcomeOf } from '@views/gostop/lib/view';
+import { resultCaptionOf } from '@views/gostop/lib/settleView';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import styles from '@views/gostop/styles/money.module.css';
 
 export function ResultCaption() {
-  const { result, settlement, rivalCopy, setup, stageClear } = useGostopContext();
+  const { result, settlement, wallet, rivalCopy, setup, stageClear } = useGostopContext();
   if (stageClear) return null;
   const note = allInNoteOf(settlement, { rival: rivalCopy, setup, stageClear });
 
   if (!note) {
-    return <p className="text-[13px] font-semibold opacity-80 break-keep">{RESULT_CAPTION[outcomeOf(result)]}</p>;
+    return (
+      <p className="text-[13px] font-semibold opacity-80 break-keep">
+        {resultCaptionOf(result, settlement, nextCarryOfWallet(wallet))}
+      </p>
+    );
   }
 
   return (

@@ -1,7 +1,16 @@
 import { CARD_KIND, CARDS_PER_MONTH } from '@views/gostop/config/cards';
 import { CHOICE_SOURCE, SHAKE_HAND_COUNT, STEALING_EVENTS, TURN_EVENT } from '@views/gostop/config/game';
 import { bestCard, cardOf, isSameMonth, monthOf, rivalOf, without } from '@views/gostop/lib/cards';
-import type { FloorChoice, Lead, Side, Table, TurnEvent, TurnReport } from '@views/gostop/model/types/gostop';
+import { ownCollectCount } from '@views/gostop/lib/ppuk';
+import type {
+  FloorChoice,
+  Lead,
+  PpukState,
+  Side,
+  Table,
+  TurnEvent,
+  TurnReport,
+} from '@views/gostop/model/types/gostop';
 
 interface MatchStep {
   floor: readonly number[];
@@ -135,10 +144,19 @@ function turnEvents(lead: Lead, step: MatchStep, deckLeft: number): TurnEvent[] 
   return [...(lead.event ? [lead.event] : []), ...step.events, ...(isSweep ? [TURN_EVENT.SWEEP] : [])];
 }
 
-export function resolveTurn(table: Table, side: Side, lead: Lead, picks: readonly number[] = []): TurnOutcome {
+const NO_STACKS: PpukState['stacks'] = {};
+
+export function resolveTurn(
+  table: Table,
+  side: Side,
+  lead: Lead,
+  picks: readonly number[] = [],
+  stacks: PpukState['stacks'] = NO_STACKS,
+): TurnOutcome {
   const [flipped = null, ...deck] = table.deck;
   const step = matchTurn({ floor: table.floor, cards: lead.cards, flipped, picks });
-  const events = turnEvents(lead, step, deck.length);
+  const ownCollects = Array.from({ length: ownCollectCount(stacks, side, step.taken) }, () => TURN_EVENT.JA_PPUK);
+  const events = [...turnEvents(lead, step, deck.length), ...ownCollects];
   const rival = rivalOf(side);
   const stolen = stealPi(table.captured[rival], events.filter((event) => STEALING_EVENTS.has(event)).length);
 

@@ -2,6 +2,8 @@ export type GameStatus = 'ready' | 'myTurn' | 'rivalTurn' | 'choosing' | 'decidi
 
 export type Outcome = 'win' | 'lose' | 'draw';
 
+export type MoneyFlow = 'gain' | 'loss' | 'even';
+
 export type CardMark =
   'gwang' | 'rainGwang' | 'godori' | 'yeol' | 'hong' | 'cheong' | 'cho' | 'plain' | 'ssangPi' | 'pi';
 
