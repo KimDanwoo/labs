@@ -32,6 +32,9 @@ const resultOf = (winner: GameResult['winner'], points: number): GameResult => (
   goCount: 0,
   baks: [],
   shakes: 0,
+  carry: 1,
+  bonus: { me: 0, computer: 0 },
+  special: null,
   points,
 });
 

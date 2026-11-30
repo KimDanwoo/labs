@@ -32,6 +32,18 @@ describe('진행 상태', () => {
 
   it('승자가 없으면 나가리다', () => {
     expect(outcomeOf(null)).toBe('draw');
-    expect(outcomeOf({ winner: SIDE.COMPUTER, base: 7, goCount: 0, baks: [], shakes: 0, points: 7 })).toBe('lose');
+    expect(
+      outcomeOf({
+        winner: SIDE.COMPUTER,
+        base: 7,
+        goCount: 0,
+        baks: [],
+        shakes: 0,
+        carry: 1,
+        bonus: { me: 0, computer: 0 },
+        special: null,
+        points: 7,
+      }),
+    ).toBe('lose');
   });
 });

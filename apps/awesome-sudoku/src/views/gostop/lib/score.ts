@@ -1,4 +1,5 @@
 import { CARD_KIND, RIBBON } from '@views/gostop/config/cards';
+import { WIN_KIND } from '@views/gostop/config/game';
 import {
   ADDITIVE_GO_LIMIT,
   BAK_MULTIPLIER,
@@ -13,6 +14,7 @@ import {
   PI_BASE_COUNT,
   SHAKE_MULTIPLIER,
   THREE_GWANG_COUNT,
+  THREE_PPUK_SCORE,
   TTI_BASE_COUNT,
   YEOL_BASE_COUNT,
 } from '@views/gostop/config/score';
@@ -75,13 +77,35 @@ export function goPoints(base: number, goCount: number): number {
   return (base + bonus) * multiplier;
 }
 
+const carriedOf = (state: GameState): Pick<GameResult, 'carry' | 'bonus'> => ({
+  carry: state.carry,
+  bonus: state.ppuk.bonus,
+});
+
 export function winResult(state: GameState, winner: Side): GameResult {
   const score = scoreOf(state.table.captured[winner]);
   const goCount = state.goCount[winner];
   const baks = baksOf(state, winner, score);
   const shakes = state.shakes[winner].length;
-  const points = goPoints(score.total, goCount) * BAK_MULTIPLIER ** baks.length * SHAKE_MULTIPLIER ** shakes;
-  return { winner, base: score.total, goCount, baks, shakes, points };
+  const multiplier = BAK_MULTIPLIER ** baks.length * SHAKE_MULTIPLIER ** shakes * state.carry;
+  const points = goPoints(score.total, goCount) * multiplier;
+  return { ...carriedOf(state), winner, base: score.total, goCount, baks, shakes, points, special: null };
 }
 
-export const DRAW_RESULT: GameResult = { winner: null, base: 0, goCount: 0, baks: [], shakes: 0, points: 0 };
+const PLAIN_RESULT = { base: 0, goCount: 0, baks: [], shakes: 0, special: null };
+
+export const drawResult = (state: GameState): GameResult => ({
+  ...PLAIN_RESULT,
+  ...carriedOf(state),
+  winner: null,
+  points: 0,
+});
+
+export const threePpukResult = (state: GameState, winner: Side): GameResult => ({
+  ...PLAIN_RESULT,
+  ...carriedOf(state),
+  winner,
+  base: THREE_PPUK_SCORE,
+  points: THREE_PPUK_SCORE * state.carry,
+  special: WIN_KIND.THREE_PPUK,
+});

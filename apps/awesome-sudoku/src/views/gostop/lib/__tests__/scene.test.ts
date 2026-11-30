@@ -32,6 +32,7 @@ const walletOf = (me: number, computer: number): Wallet => ({
   lastGameId: null,
   lastBonusDate: null,
   lastSettlement: null,
+  carry: 1,
 });
 
 const seenUpTo = (id: string) => SCENE_ORDER.slice(0, SCENE_ORDER.indexOf(id as never) + 1);

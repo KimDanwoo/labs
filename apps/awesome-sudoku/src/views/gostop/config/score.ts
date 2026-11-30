@@ -29,3 +29,13 @@ export const PI_BAK_MAX_PI = 7;
 export const MEONG_TTA_YEOL_COUNT = 7;
 export const BAK_MULTIPLIER = 2;
 export const SHAKE_MULTIPLIER = 2;
+
+export const THREE_PPUK_COUNT = 3;
+export const THREE_PPUK_SCORE = 7;
+export const FIRST_PPUK_POINTS = 7;
+export const CHAIN_PPUK_POINTS = 14;
+
+export const NO_CARRY = 1;
+export const DRAW_CARRY_MULTIPLIER = 2;
+export const MAX_CARRY = 8;
+export const CARRY_STEPS: readonly number[] = [NO_CARRY, 2, 4, MAX_CARRY];

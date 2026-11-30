@@ -2,6 +2,14 @@ import { LEVEL } from '@views/gostop/config/ai';
 import { CARD_KIND } from '@views/gostop/config/cards';
 import { CHOICE_SOURCE, TURN_EVENT } from '@views/gostop/config/game';
 import { DAILY_BONUS, RELIEF_MONEY, RIVAL_MONEY, STAKES } from '@views/gostop/config/money';
+import {
+  CHAIN_PPUK_POINTS,
+  DRAW_CARRY_MULTIPLIER,
+  FIRST_PPUK_POINTS,
+  MAX_CARRY,
+  THREE_PPUK_COUNT,
+  THREE_PPUK_SCORE,
+} from '@views/gostop/config/score';
 import { STAGES, STORY_RELIEF_POINTS } from '@views/gostop/config/story';
 import type { Level } from '@views/gostop/model/types/ai';
 import type { Bak, CardKind, ChoiceSource, TurnEvent } from '@views/gostop/model/types/gostop';
@@ -86,6 +94,10 @@ export const EVENT_LABEL: Record<TurnEvent, string> = {
   [TURN_EVENT.TTADAK]: '따닥',
   [TURN_EVENT.COLLECT]: '뻑 먹기',
   [TURN_EVENT.SWEEP]: '싹쓸이',
+  [TURN_EVENT.JA_PPUK]: '자뻑',
+  [TURN_EVENT.FIRST_PPUK]: '첫뻑',
+  [TURN_EVENT.CHAIN_PPUK]: '연뻑',
+  [TURN_EVENT.THREE_PPUK]: '쓰리뻑',
 };
 
 export const BAK_LABEL: Record<Bak, string> = {
@@ -103,8 +115,11 @@ export const GOSTOP_RULES = [
   '고도리는 5점, 홍단·청단·초단은 각각 3점이에요.',
   '7점 이상이 되면 고 또는 스톱을 골라요. 고는 1번에 +1점, 2번에 +2점, 3번부터는 두 배씩 늘어요. 고 뒤에는 점수가 더 올라야 다시 고나 스톱을 고를 수 있고, 마지막 패에서 점수가 오르면 자동으로 스톱해요.',
   '쪽·따닥·뻑 먹기·싹쓸이(마지막 차례 제외)를 하면 상대 피 1장을 가져와요. 뻑이 나면 세 장이 바닥에 남아요.',
+  '자뻑: 내가 싼 뻑을 내가 먹으면 상대 피를 2장 가져와요.',
+  `첫뻑: 그 판 내 첫 차례에 뻑이 나면 ${FIRST_PPUK_POINTS}점어치를 받아요. 바로 다음 차례에 또 뻑이면 연뻑으로 ${CHAIN_PPUK_POINTS}점어치를 더 받아요. 판이 끝날 때 승패와 함께 정산하고, 고·박·흔들기 배수는 붙지 않아요.`,
+  `쓰리뻑: 한 판에 뻑을 ${THREE_PPUK_COUNT}번 하면 그 자리에서 ${THREE_PPUK_SCORE}점으로 이겨요. 고·박·흔들기 배수는 붙지 않아요.`,
   '피박(상대 피 7장 이하, 쌍피는 2장), 광박(상대 광 0장), 멍따(열끗 7장 이상), 고박(고를 부른 쪽이 지면)은 각각 두 배예요.',
-  '아무도 스톱하지 못하고 패가 떨어지면 나가리예요. 고를 한 뒤 점수를 더 내지 못한 채 끝나도 나가리예요.',
+  `아무도 스톱하지 못하고 패가 떨어지면 나가리예요. 고를 한 뒤 점수를 더 내지 못한 채 끝나도 나가리예요. 나가리 다음 판은 점수가 ${DRAW_CARRY_MULTIPLIER}배이고, 연달아 나가리면 최대 ${MAX_CARRY}배까지 쌓여요. 승패가 나거나 상대가 바뀌면 원래대로 돌아가요.`,
   '흔들기: 손에 같은 달 3장이 있고 바닥에 그 달이 없을 때 그 달 패를 내면 묻지 않고 흔들어요. 세 장을 상대에게 보여 주고, 흔든 쪽이 그 판을 이기면 점수가 2배예요. 한 달은 한 번만 세고, 여러 달을 흔들면 2배씩 곱해요.',
   '폭탄: 손에 같은 달 3장, 바닥에 나머지 1장이 있으면 그 달 패를 낼 때 세 장을 한꺼번에 내요. 4장을 모두 먹고 상대 피 1장을 뺏어요. 흔들기처럼 이기면 2배가 붙고, 폭탄패 2장을 받아요. 손에 같은 달 4장이 다 있으면 네 장을 한꺼번에 내서 모두 먹고, 폭탄패 3장을 받아요.',
   '폭탄패: 손패 대신 내는 차례예요. 내면 손패는 그대로 두고 더미만 1장 뒤집어요. 내 차례에 아무 때나 낼 수 있고, 손패가 없으면 폭탄패만 내요. 총통은 없어요.',
@@ -128,6 +143,10 @@ export const CUT_IN_COPY = {
     [TURN_EVENT.TTADAK]: '따닥!',
     [TURN_EVENT.COLLECT]: '뻑 먹기!',
     [TURN_EVENT.SWEEP]: '싹쓸이!',
+    [TURN_EVENT.JA_PPUK]: '자뻑!',
+    [TURN_EVENT.FIRST_PPUK]: '첫뻑!',
+    [TURN_EVENT.CHAIN_PPUK]: '연뻑!',
+    [TURN_EVENT.THREE_PPUK]: '쓰리뻑!',
   } satisfies Record<TurnEvent, string>,
   go: '고!',
   stop: '스톱!',

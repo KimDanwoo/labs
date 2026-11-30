@@ -19,6 +19,7 @@ export interface RivalEntrance {
 export interface TableOpening {
   rival: RivalId;
   intro: string;
+  carry: number;
 }
 
 export interface TableControl extends Omit<WalletControl, 'prepareTable'> {
@@ -63,10 +64,11 @@ export const useTable = ({ game, gameId, isSettled, freeLevel }: TableInput): Ta
     const opened = tableSetupOf(prepared.story, prepared.wallet, freeLevel);
     holdStake(opened.stake);
     const isEntrance = isFreshStage(prepared) && !introduced.current.has(opened.rival);
-    if (!isEntrance) return { rival: opened.rival, intro: '' };
+    const { carry } = prepared.wallet;
+    if (!isEntrance) return { rival: opened.rival, intro: '', carry };
     introduced.current.add(opened.rival);
     setEntrance(nextEntrance(opened.rival));
-    return { rival: opened.rival, intro: introLine(opened) };
+    return { rival: opened.rival, intro: introLine(opened), carry };
   }, [prepareTable, holdStake, freeLevel]);
 
   const advanceStory = useCallback(() => {

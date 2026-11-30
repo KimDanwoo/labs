@@ -1,5 +1,6 @@
 import { SIDE } from '@views/gostop/config/game';
 import { DAILY_BONUS, DEFAULT_STAKE, MONEY_LIMIT, RELIEF_MONEY, RIVAL_MONEY, STAKES } from '@views/gostop/config/money';
+import { CARRY_STEPS, DRAW_CARRY_MULTIPLIER, MAX_CARRY, NO_CARRY } from '@views/gostop/config/score';
 import { rivalOf } from '@views/gostop/lib/cards';
 import { isPlainObject } from '@views/gostop/lib/storage';
 import type { GameResult, Side } from '@views/gostop/model/types/gostop';
@@ -14,6 +15,7 @@ export const INITIAL_WALLET: Wallet = {
   lastGameId: null,
   lastBonusDate: null,
   lastSettlement: null,
+  carry: NO_CARRY,
 };
 
 const SIDES: readonly Side[] = [SIDE.ME, SIDE.COMPUTER];
@@ -27,6 +29,7 @@ const isStake = (value: unknown): value is number => STAKES.some((stake) => stak
 const isSide = (value: unknown): value is Side => SIDES.some((side) => side === value);
 const isGameId = (value: unknown): value is string | null => value === null || typeof value === 'string';
 const isDateKey = (value: unknown): value is string => typeof value === 'string' && DATE_KEY.test(value);
+const isCarry = (value: unknown): value is number => CARRY_STEPS.some((step) => step === value);
 const isBonusDate = (value: unknown): value is string | null => value === null || isDateKey(value);
 
 function parseMoney(raw: unknown): Record<Side, number> | null {
@@ -62,16 +65,30 @@ export function parseWallet(raw: unknown): Wallet {
     lastGameId,
     lastBonusDate,
     lastSettlement: parseSettlement(raw.lastSettlement),
+    carry: isCarry(raw.carry) ? raw.carry : NO_CARRY,
   };
 }
 
+function wonPointsOf({ winner, points }: GameResult): number {
+  if (winner === null) return 0;
+  return winner === SIDE.ME ? points : -points;
+}
+
+export const netPointsOf = (result: GameResult): number =>
+  wonPointsOf(result) + result.bonus[SIDE.ME] - result.bonus[SIDE.COMPUTER];
+
 export function settlementOf(wallet: Wallet, result: GameResult, stake: number = wallet.stake): Settlement {
-  const { winner, points } = result;
-  if (winner === null) return { winner, points: 0, stake, amount: 0, isAllIn: false };
+  const net = netPointsOf(result);
+  if (net === 0) return { winner: null, points: 0, stake, amount: 0, isAllIn: false };
+  const winner = net > 0 ? SIDE.ME : SIDE.COMPUTER;
+  const points = Math.abs(net);
   const loserMoney = wallet.money[rivalOf(winner)];
   const amount = Math.min(points * stake, loserMoney);
   return { winner, points, stake, amount, isAllIn: amount === loserMoney };
 }
+
+export const nextCarryOf = (result: GameResult): number =>
+  result.winner === null ? Math.min(result.carry * DRAW_CARRY_MULTIPLIER, MAX_CARRY) : NO_CARRY;
 
 function transfer(money: Record<Side, number>, { winner, amount }: Settlement): Record<Side, number> {
   if (winner === null) return money;
@@ -91,6 +108,7 @@ export function settleGame(wallet: Wallet, gameId: string, result: GameResult, s
     biggestWin: Math.max(wallet.biggestWin, myWin),
     lastGameId: gameId,
     lastSettlement: settlement,
+    carry: nextCarryOf(result),
   };
 }
 
@@ -111,6 +129,7 @@ export function readyWallet(wallet: Wallet): Wallet {
       [SIDE.COMPUTER]: isRivalEmpty ? RIVAL_MONEY : wallet.money[SIDE.COMPUTER],
     },
     refills: wallet.refills + (isMineEmpty ? 1 : 0),
+    carry: NO_CARRY,
   };
 }
 

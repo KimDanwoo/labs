@@ -37,7 +37,17 @@ const FINISHED: StoryState = {
   isFinished: true,
 };
 const RACCOON_SETUP: TableSetup = { rival: RIVAL_ID.RACCOON, level: LEVEL.NORMAL, stake: 1000, stage: 1 };
-const WIN: GameResult = { winner: SIDE.ME, base: 7, goCount: 0, baks: [], shakes: 0, points: 7 };
+const WIN: GameResult = {
+  winner: SIDE.ME,
+  base: 7,
+  goCount: 0,
+  baks: [],
+  shakes: 0,
+  carry: 1,
+  bonus: { me: 0, computer: 0 },
+  special: null,
+  points: 7,
+};
 
 describe('도장깨기 진행 표시', () => {
   it('지난 상대는 통과, 지금 상대는 강조, 남은 상대는 잠금이다', () => {

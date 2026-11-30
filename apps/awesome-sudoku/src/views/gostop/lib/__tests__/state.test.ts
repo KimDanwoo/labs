@@ -54,10 +54,33 @@ const win = (points: number): GameResult => ({
   goCount: 0,
   baks: [],
   shakes: 0,
+  carry: 1,
+  bonus: { me: 0, computer: 0 },
+  special: null,
   points,
 });
-const lose: GameResult = { winner: SIDE.COMPUTER, base: 7, goCount: 0, baks: [], shakes: 0, points: 7 };
-const draw: GameResult = { winner: null, base: 0, goCount: 0, baks: [], shakes: 0, points: 0 };
+const lose: GameResult = {
+  winner: SIDE.COMPUTER,
+  base: 7,
+  goCount: 0,
+  baks: [],
+  shakes: 0,
+  carry: 1,
+  bonus: { me: 0, computer: 0 },
+  special: null,
+  points: 7,
+};
+const draw: GameResult = {
+  winner: null,
+  base: 0,
+  goCount: 0,
+  baks: [],
+  shakes: 0,
+  carry: 1,
+  bonus: { me: 0, computer: 0 },
+  special: null,
+  points: 0,
+};
 
 describe('전적', () => {
   it('판 결과를 세고 연승과 최고 점수를 갱신한다', () => {

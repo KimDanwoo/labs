@@ -34,6 +34,14 @@ export const TURN_EVENT = {
   SWEEP: 'sweep',
   SHAKE: 'shake',
   BOMB: 'bomb',
+  JA_PPUK: 'jaPpuk',
+  FIRST_PPUK: 'firstPpuk',
+  CHAIN_PPUK: 'chainPpuk',
+  THREE_PPUK: 'threePpuk',
+} as const;
+
+export const WIN_KIND = {
+  THREE_PPUK: 'threePpuk',
 } as const;
 
 export const STEALING_EVENTS: ReadonlySet<string> = new Set([
@@ -42,6 +50,7 @@ export const STEALING_EVENTS: ReadonlySet<string> = new Set([
   TURN_EVENT.COLLECT,
   TURN_EVENT.SWEEP,
   TURN_EVENT.BOMB,
+  TURN_EVENT.JA_PPUK,
 ]);
 
 export const DOUBLING_EVENTS: ReadonlySet<string> = new Set([TURN_EVENT.SHAKE, TURN_EVENT.BOMB]);

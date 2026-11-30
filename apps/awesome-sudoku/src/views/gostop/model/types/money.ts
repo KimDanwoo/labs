@@ -17,4 +17,5 @@ export interface Wallet {
   lastGameId: string | null;
   lastBonusDate: string | null;
   lastSettlement: Settlement | null;
+  carry: number;
 }

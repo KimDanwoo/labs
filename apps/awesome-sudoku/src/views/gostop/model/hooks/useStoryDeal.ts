@@ -11,7 +11,7 @@ import type { SceneAfter } from '@views/gostop/model/types/scene';
 import type { StoryState } from '@views/gostop/model/types/story';
 import { useCallback, useMemo } from 'react';
 
-export interface ActOpening extends TableOpening {
+export interface ActOpening extends Omit<TableOpening, 'carry'> {
   gameId: string;
 }
 
@@ -35,8 +35,11 @@ const createGameId = (random: RandomInt): string =>
 
 export const useStoryDeal = ({ story, random, act, openTable, advanceStory }: StoryDealInput): StoryDeal => {
   const dealNow = useCallback(() => {
-    const opening = openTable();
-    act({ type: GAME_ACTION.DEAL, deck: shuffleDealableDeck(random) }, { ...opening, gameId: createGameId(random) });
+    const { carry, ...opening } = openTable();
+    act(
+      { type: GAME_ACTION.DEAL, deck: shuffleDealableDeck(random), carry },
+      { ...opening, gameId: createGameId(random) },
+    );
   }, [act, openTable, random]);
 
   const openFreePlay = useCallback(() => {
