@@ -29,6 +29,10 @@ function playGame(seed: number, levels: Record<Side, Level>): GameState {
   while (state.phase !== PHASE.OVER) {
     const side = state.turn;
     const level = levels[side];
+    if (state.phase === PHASE.CHONGTONG) {
+      state = gameReducer(state, { type: GAME_ACTION.CHONGTONG, side, claim: false });
+      continue;
+    }
     state =
       state.phase === PHASE.DECIDE
         ? gameReducer(state, { type: levelGo(state, side, random, level) ? GAME_ACTION.GO : GAME_ACTION.STOP, side })

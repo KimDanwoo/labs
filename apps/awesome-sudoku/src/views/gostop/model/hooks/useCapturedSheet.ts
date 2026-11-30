@@ -1,3 +1,4 @@
+import type { TapGuard } from '@views/gostop/model/hooks/useTapGuard';
 import { useCallback, useMemo, useState } from 'react';
 
 export interface CapturedSheetControl {
@@ -6,7 +7,7 @@ export interface CapturedSheetControl {
   closeCaptured: () => void;
 }
 
-export const useCapturedSheet = (isBlocked: boolean): CapturedSheetControl => {
+export const useCapturedSheet = (isBlocked: boolean, guard: TapGuard): CapturedSheetControl => {
   const [isRequested, setIsRequested] = useState(false);
   const [wasBlocked, setWasBlocked] = useState(isBlocked);
 
@@ -15,8 +16,14 @@ export const useCapturedSheet = (isBlocked: boolean): CapturedSheetControl => {
     if (isBlocked) setIsRequested(false);
   }
 
-  const openCaptured = useCallback(() => setIsRequested(true), []);
-  const closeCaptured = useCallback(() => setIsRequested(false), []);
+  const openCaptured = useCallback(() => {
+    if (!guard.isHushed()) setIsRequested(true);
+  }, [guard]);
+
+  const closeCaptured = useCallback(() => {
+    guard.hush();
+    setIsRequested(false);
+  }, [guard]);
 
   return useMemo(
     () => ({ isCapturedOpen: isRequested, openCaptured, closeCaptured }),

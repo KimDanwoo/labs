@@ -37,6 +37,7 @@ export function GostopPage() {
       <Gostop.Announcer />
       <Gostop.Bonus />
       <Gostop.DecideSheet />
+      <Gostop.ChongtongSheet />
       <Gostop.CapturedSheet />
       <Gostop.ResultSheet />
       <Gostop.Scene />

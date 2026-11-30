@@ -77,8 +77,9 @@ const TWIST_CAPTION: Partial<Record<Twist, (points: number) => string>> = {
 };
 
 function plainCaption(outcome: Outcome, result: GameResult | null): string {
-  const isSpecial = outcome !== 'draw' && Boolean(result?.special);
-  return isSpecial ? SPECIAL_CAPTION[outcome] : RESULT_CAPTION[outcome];
+  const special = result?.special ?? null;
+  if (outcome === 'draw') return RESULT_CAPTION[outcome];
+  return special ? SPECIAL_CAPTION[special][outcome] : RESULT_CAPTION[outcome];
 }
 
 function settledCaption(outcome: Outcome, result: GameResult | null, settlement: Settlement | null): string {

@@ -60,6 +60,7 @@ const MY_PHASE_STATUS: Partial<Record<Phase, GameStatus>> = {
   [PHASE.PLAY]: 'myTurn',
   [PHASE.CHOOSE]: 'choosing',
   [PHASE.DECIDE]: 'deciding',
+  [PHASE.CHONGTONG]: 'chongtong',
 };
 
 export function gameStatus(phase: Phase, turn: Side): GameStatus {

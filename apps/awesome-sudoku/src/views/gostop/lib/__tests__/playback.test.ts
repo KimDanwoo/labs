@@ -57,6 +57,7 @@ const settle = (state: PlaybackState): PlaybackState => {
 
 const nextAction = (game: GameState, random: RandomInt): GameAction => {
   const side = game.turn;
+  if (game.phase === PHASE.CHONGTONG) return { type: GAME_ACTION.CHONGTONG, side, claim: false };
   if (game.phase === PHASE.DECIDE) return { type: shouldGo(game, side) ? GAME_ACTION.GO : GAME_ACTION.STOP, side };
   return turnAction(game, side, random);
 };

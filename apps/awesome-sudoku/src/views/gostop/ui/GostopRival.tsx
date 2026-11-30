@@ -3,11 +3,13 @@ import { SIDE } from '@views/gostop/config/game';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import styles from '@views/gostop/styles/table.module.css';
 import { CapturedOpener } from '@views/gostop/ui/CapturedOpener';
+import { CapturedPeek } from '@views/gostop/ui/CapturedPeek';
 import { CapturedRow } from '@views/gostop/ui/CapturedRow';
 import { RivalAvatar } from '@views/gostop/ui/RivalAvatar';
 import { RivalBacks } from '@views/gostop/ui/RivalBacks';
 import { RivalBubble } from '@views/gostop/ui/RivalBubble';
 import { RivalEntrance } from '@views/gostop/ui/RivalEntrance';
+import { RivalGukjin } from '@views/gostop/ui/RivalGukjin';
 import { RivalProfile } from '@views/gostop/ui/RivalProfile';
 import { RivalShown } from '@views/gostop/ui/RivalShown';
 import { SideScore } from '@views/gostop/ui/SideScore';
@@ -36,13 +38,17 @@ export function GostopRival() {
         <RivalBubble />
         <RivalShown />
       </div>
-      <div className="flex justify-end [grid-area:score] lg:self-start">
+      <div className="flex items-center justify-end gap-1 [grid-area:score] lg:self-start">
+        <RivalGukjin />
         <SideScore side={SIDE.COMPUTER} />
       </div>
-      <div className="min-w-0 [grid-area:cap]">
-        <CapturedRow side={SIDE.COMPUTER} />
+      <div className="flex min-w-0 items-center gap-1.5 [grid-area:cap] lg:gap-2">
+        <div className="min-w-0 flex-1">
+          <CapturedRow side={SIDE.COMPUTER} />
+        </div>
+        <CapturedPeek side={SIDE.COMPUTER} />
       </div>
-      <CapturedOpener />
+      <CapturedOpener side={SIDE.COMPUTER} />
     </section>
   );
 }

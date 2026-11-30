@@ -3,6 +3,7 @@ import { WIN_KIND } from '@views/gostop/config/game';
 import {
   ADDITIVE_GO_LIMIT,
   BAK_MULTIPLIER,
+  CHONGTONG_SCORE,
   DAN_SCORE,
   DAN_SET_SIZE,
   GODORI_SCORE,
@@ -108,4 +109,13 @@ export const threePpukResult = (state: GameState, winner: Side): GameResult => (
   base: THREE_PPUK_SCORE,
   points: THREE_PPUK_SCORE * state.carry,
   special: WIN_KIND.THREE_PPUK,
+});
+
+export const chongtongResult = (state: GameState, winner: Side): GameResult => ({
+  ...PLAIN_RESULT,
+  ...carriedOf(state),
+  winner,
+  base: CHONGTONG_SCORE,
+  points: CHONGTONG_SCORE * state.carry,
+  special: WIN_KIND.CHONGTONG,
 });

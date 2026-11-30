@@ -4,7 +4,9 @@ import { SIDE } from '@views/gostop/config/game';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
 import styles from '@views/gostop/styles/table.module.css';
 import { CapturedOpener } from '@views/gostop/ui/CapturedOpener';
+import { CapturedPeek } from '@views/gostop/ui/CapturedPeek';
 import { CapturedRow } from '@views/gostop/ui/CapturedRow';
+import { GukjinSwitch } from '@views/gostop/ui/GukjinSwitch';
 import { RiskChips } from '@views/gostop/ui/RiskChips';
 import { SidePurse } from '@views/gostop/ui/SidePurse';
 import { SideScore } from '@views/gostop/ui/SideScore';
@@ -26,12 +28,14 @@ export function GostopMine() {
       >
         <SidePurse side={SIDE.ME} />
         <RiskChips />
+        <GukjinSwitch tone="table" />
         <SideScore side={SIDE.ME} />
+        <CapturedPeek side={SIDE.ME} />
       </div>
       <div className="min-w-0 [grid-area:cap]">
         <CapturedRow side={SIDE.ME} />
       </div>
-      <CapturedOpener />
+      <CapturedOpener side={SIDE.ME} />
     </section>
   );
 }

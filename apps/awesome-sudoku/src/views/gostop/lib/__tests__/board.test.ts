@@ -10,7 +10,11 @@ import type { GameAction, GameState } from '@views/gostop/model/types/gostop';
 import { describe, expect, it } from 'vitest';
 
 const DEAL: GameAction = { type: GAME_ACTION.DEAL, deck: Array.from({ length: 48 }, (_, id) => id) };
-const dealt = gameReducer(INITIAL_STATE, DEAL);
+const playable = (state: GameState): GameState =>
+  state.phase === PHASE.CHONGTONG
+    ? playable(gameReducer(state, { type: GAME_ACTION.CHONGTONG, side: state.turn, claim: false }))
+    : state;
+const dealt = playable(gameReducer(INITIAL_STATE, DEAL));
 const [dealStep] = transitionSteps(INITIAL_STATE, dealt, DEAL);
 
 describe('화면용 판', () => {

@@ -88,3 +88,27 @@ export const JOKBO_CHIP = {
   open: 'bg-surface-elevated text-text-secondary ring-1 ring-border-light',
   done: 'bg-lemon text-ink',
 } as const;
+
+export type GukjinTone = 'table' | 'sheet';
+
+export const GUKJIN_SWITCH: Record<GukjinTone, { frame: string; track: string; label: string; preview: string }> = {
+  table: {
+    frame: 'bg-black/35 text-white ring-white/20',
+    track: 'bg-white/12',
+    label: 'text-white/70',
+    preview: 'text-lemon',
+  },
+  sheet: {
+    frame: 'bg-surface-elevated text-text-primary ring-border-light',
+    track: 'bg-weak',
+    label: 'text-text-secondary',
+    preview: 'text-text-primary',
+  },
+};
+
+export const ASK_TAP_GUARD_MS = 500;
+
+export const PEEK_CROWD_LIMIT = 2;
+
+export const CAPTURED_PEEK =
+  'relative z-20 inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full bg-white/10 px-1.5 text-[12px] font-bold whitespace-nowrap text-lemon ring-1 ring-lemon/45 transition-colors duration-150 before:absolute before:-inset-2 hover:bg-white/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lemon data-[compact=false]:pr-2.5';

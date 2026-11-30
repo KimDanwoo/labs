@@ -5,7 +5,7 @@ import type { Level } from '@views/gostop/model/types/ai';
 import type { GameAction, GameState } from '@views/gostop/model/types/gostop';
 import { useEffect } from 'react';
 
-const ACTIVE_PHASES: ReadonlySet<string> = new Set([PHASE.PLAY, PHASE.DECIDE]);
+const ACTIVE_PHASES: ReadonlySet<string> = new Set([PHASE.PLAY, PHASE.DECIDE, PHASE.CHONGTONG]);
 
 interface ComputerTurn {
   state: GameState;

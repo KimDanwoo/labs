@@ -1,33 +1,21 @@
 import { StatusPill } from '@shared/ui/status-pill';
-import { GOSTOP_COPY, OUTCOME_TITLE, STATUS_TEXT } from '@views/gostop/config/copy';
+import { OUTCOME_TITLE, STATUS_TEXT } from '@views/gostop/config/copy';
 import { STATUS_PILL } from '@views/gostop/config/table';
 import { gameStatus, outcomeOf } from '@views/gostop/lib/view';
 import { useGostopContext } from '@views/gostop/model/hooks/useGostopContext';
+import { StatusReopen } from '@views/gostop/ui/StatusReopen';
 
 export function GostopStatus() {
-  const { phase, turn, result, isDecideClosed, openDecide } = useGostopContext();
+  const { phase, turn, result, isDecideClosed, isChongtongClosed } = useGostopContext();
   const status = gameStatus(phase, turn);
-  const statusText = STATUS_TEXT[status];
   const isOver = status === 'over';
+  const isReopenable = isDecideClosed || isChongtongClosed;
 
-  if (isDecideClosed) {
-    return (
-      <button
-        type="button"
-        aria-label={GOSTOP_COPY.decideReopen}
-        onClick={openDecide}
-        className="grid min-h-11 place-items-center rounded-full motion-safe:animate-pulse"
-      >
-        <StatusPill.Root tone="lemon" className={STATUS_PILL}>
-          {statusText}
-        </StatusPill.Root>
-      </button>
-    );
-  }
+  if (isReopenable) return <StatusReopen />;
 
   return (
     <StatusPill.Root tone={isOver ? 'weak' : 'lemon'} className={STATUS_PILL}>
-      {isOver ? OUTCOME_TITLE[outcomeOf(result)] : statusText}
+      {isOver ? OUTCOME_TITLE[outcomeOf(result)] : STATUS_TEXT[status]}
     </StatusPill.Root>
   );
 }

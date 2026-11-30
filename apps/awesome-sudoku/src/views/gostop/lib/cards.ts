@@ -1,4 +1,4 @@
-import { CARD_KIND, CARDS, RIBBON } from '@views/gostop/config/cards';
+import { CARD_KIND, CARDS, GUKJIN_PI_CARD, RIBBON } from '@views/gostop/config/cards';
 import { SIDE } from '@views/gostop/config/game';
 import type { CardKind, HwatuCard, Side } from '@views/gostop/model/types/gostop';
 
@@ -12,8 +12,10 @@ const RAIN_GWANG_VALUE = 3;
 const GODORI_BONUS = 1.5;
 const DAN_BONUS = 0.5;
 
+const CARD_BY_ID: readonly HwatuCard[] = [...CARDS, GUKJIN_PI_CARD];
+
 export const cardOf = (id: number): HwatuCard => {
-  const card = CARDS[id];
+  const card = CARD_BY_ID[id];
   if (!card) throw new Error(`없는 카드예요: ${id}`);
   return card;
 };
