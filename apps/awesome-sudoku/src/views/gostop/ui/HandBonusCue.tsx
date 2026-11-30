@@ -10,8 +10,9 @@ import { HandCueChip } from '@views/gostop/ui/HandCueChip';
 
 export function HandBonusCue() {
   const { isMyTurn, myHand } = useGostopContext();
-  const flash = useFlash(bonusCueKeyOf(isMyTurn, myHand), BONUS_CUE_MS);
-  const isHidden = !isMyTurn || flash === null;
+  const cueKey = bonusCueKeyOf(isMyTurn, myHand);
+  const flash = useFlash(cueKey, BONUS_CUE_MS);
+  const isHidden = cueKey === null || flash === null;
   if (isHidden) return null;
 
   return (

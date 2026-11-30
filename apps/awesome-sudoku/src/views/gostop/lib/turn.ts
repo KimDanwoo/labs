@@ -117,10 +117,14 @@ function matchTurn({ floor, cards, flipped, picks }: TurnInput): MatchStep {
   };
 }
 
+const BONUS_STEAL_PENALTY = 0.5;
+
+const stealRank = (id: number): number => cardOf(id).piValue + (isBonus(id) ? BONUS_STEAL_PENALTY : 0);
+
 export function stealPi(captured: readonly number[], count: number): number[] {
   return captured
     .filter((id) => cardOf(id).kind === CARD_KIND.PI && id !== GUKJIN_PI_ID)
-    .sort((a, b) => cardOf(a).piValue - cardOf(b).piValue)
+    .sort((a, b) => stealRank(a) - stealRank(b))
     .slice(0, count);
 }
 
@@ -179,7 +183,8 @@ export function resolveTurn(
   const step = matchTurn({ floor: table.floor, cards: lead.cards, flipped, picks });
   const ownCollects = Array.from({ length: ownCollectCount(stacks, side, step.taken) }, () => TURN_EVENT.JA_PPUK);
   const bonusEvents = bonus.length > 0 ? [TURN_EVENT.BONUS] : [];
-  const events = [...turnEvents(lead, step, deck.length), ...ownCollects, ...bonusEvents];
+  const turnsLeft = deck.filter((id) => !isBonus(id)).length;
+  const events = [...turnEvents(lead, step, turnsLeft), ...ownCollects, ...bonusEvents];
   const rival = rivalOf(side);
   const stealCount = events.filter((event) => STEALING_EVENTS.has(event)).length + bonus.length;
   const stolen = stealPi(table.captured[rival], stealCount);

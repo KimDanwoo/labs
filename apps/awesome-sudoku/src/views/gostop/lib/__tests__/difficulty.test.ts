@@ -85,7 +85,7 @@ describe('난이도별 실력', () => {
     expect(netPoints(LEVEL.EXPERT, LEVEL.NORMAL, SEARCH_GAMES)).toBeGreaterThan(SEARCH_GAMES);
   });
 
-  it('어느 단계끼리 붙어도 카드 48장으로 판이 끝난다', () => {
+  it('어느 단계끼리 붙어도 카드를 잃지 않고 판이 끝난다', () => {
     const levels = Object.values(LEVEL);
     const games = levels.flatMap((me) => levels.map((computer, index) => playGame(index + 11, { me, computer })));
     expect(

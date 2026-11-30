@@ -253,7 +253,7 @@ const SEEDS = Array.from({ length: 40 }, (_, index) => index * 7919 + 5);
 const MAX_ACTIONS = 200;
 
 describe('직접 고르며 한 판 끝까지', () => {
-  it('선택이 섞인 판도 모든 단계에서 48장이고, 차례가 끝나면 마지막 단계가 리듀서 판과 같다', () => {
+  it('선택이 섞인 판도 모든 단계에서 51장이고, 차례가 끝나면 마지막 단계가 리듀서 판과 같다', () => {
     let choiceCount = 0;
     SEEDS.forEach((seed) => {
       const random = seeded(seed);

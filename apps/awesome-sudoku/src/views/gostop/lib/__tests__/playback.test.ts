@@ -80,7 +80,7 @@ function playWholeGame(
 const SEEDS = Array.from({ length: 40 }, (_, index) => index * 7919 + 1);
 
 describe('재생 단계 불변식', () => {
-  it('한 판을 끝까지 재생해도 모든 단계에서 48장이 중복·누락 없이 있고, 마지막 단계는 리듀서 판과 같다', () => {
+  it('한 판을 끝까지 재생해도 모든 단계에서 51장이 중복·누락 없이 있고, 마지막 단계는 리듀서 판과 같다', () => {
     SEEDS.forEach((seed) => {
       playWholeGame(seed, MOTION.FULL, (steps, game) => {
         steps.forEach((step) => {

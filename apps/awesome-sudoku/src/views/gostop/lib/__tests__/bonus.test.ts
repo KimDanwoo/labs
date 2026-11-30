@@ -9,7 +9,7 @@ import { isBonus, isSameMonth } from '@views/gostop/lib/cards';
 import { dealTable, hasFullMonth } from '@views/gostop/lib/deck';
 import { countPi } from '@views/gostop/lib/score';
 import { revealedTable } from '@views/gostop/lib/stage';
-import { canShake, flipOf } from '@views/gostop/lib/turn';
+import { canShake, flipOf, stealPi } from '@views/gostop/lib/turn';
 import { cardLabel } from '@views/gostop/lib/view';
 import { gameReducer, INITIAL_STATE } from '@views/gostop/model/reducer/gameReducer';
 import type { GameState, Table } from '@views/gostop/model/types/gostop';
@@ -127,6 +127,40 @@ describe('더미에서 뒤집힌 보너스패', () => {
     const revealed = revealedTable(table, SIDE.ME);
     expect(revealed.deck).toEqual([24]);
     expect(revealed.captured[SIDE.ME]).toEqual([SSANG_A]);
+  });
+});
+
+describe('보너스패와 다른 규칙', () => {
+  it('뻑이 나도 보너스패는 뒤집은 쪽이 가져간다', () => {
+    const state = playing({ me: [0, 40], computer: [36, 37], floor: [1], deck: [SSANG_A, 2, 24, 25, 26] });
+    const next = play(state, 0);
+    expect(next.lastTurn?.events).toEqual(expect.arrayContaining([TURN_EVENT.PPUK, TURN_EVENT.BONUS]));
+    expect(next.table.captured[SIDE.ME]).toEqual([SSANG_A]);
+    expect(next.table.floor).toEqual([1, 0, 2]);
+  });
+
+  it('더미에 보너스패만 남은 마지막 차례에는 싹쓸이로 치지 않는다', () => {
+    const last = playing({ me: [0], computer: [], floor: [1], deck: [20, SSANG_A], rivalCaptured: [10, 11] });
+    const next = play({ ...last, table: { ...last.table, floor: [1, 21] } }, 0);
+    expect(next.lastTurn?.events).not.toContain(TURN_EVENT.SWEEP);
+    const earlier = playing({ me: [0, 40], computer: [36], floor: [1, 21], deck: [20, 24, 25], rivalCaptured: [10] });
+    expect(play(earlier, 0).lastTurn?.events).toContain(TURN_EVENT.SWEEP);
+  });
+
+  it('값이 같으면 보통 쌍피부터 뺏고, 보너스패는 그다음이다', () => {
+    expect(stealPi([SSANG_A, 41], 1)).toEqual([41]);
+    expect(stealPi([THREE, SSANG_A, 2], 2)).toEqual([2, SSANG_A]);
+    expect(stealPi([SSANG_A], 1)).toEqual([SSANG_A]);
+  });
+
+  it('폭탄패로 뒤집기만 하는 차례에도 보너스패를 얻는다', () => {
+    const state = {
+      ...playing({ me: [40], computer: [36], floor: [8], deck: [THREE, 20, 24, 25] }),
+      passes: { me: 1, computer: 0 },
+    };
+    const next = gameReducer(state, { type: GAME_ACTION.PASS, side: SIDE.ME });
+    expect(next.lastTurn).toMatchObject({ played: [], flipped: 20, bonus: [THREE] });
+    expect(next.table.captured[SIDE.ME]).toEqual([THREE]);
   });
 });
 
