@@ -1,7 +1,7 @@
 import { Icon } from '@views/walk/ui/Icon';
 
 interface DialogHeadingProps {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   titleId: string;
   closeLabel: string;
@@ -12,7 +12,7 @@ export function DialogHeading({ eyebrow, title, titleId, closeLabel, onClose }: 
   return (
     <div className="dialog-heading">
       <div>
-        <span className="eyebrow">{eyebrow}</span>
+        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h2 id={titleId}>{title}</h2>
       </div>
       <button className="tool" aria-label={closeLabel} onClick={onClose}>

@@ -26,12 +26,28 @@ type ChildCharacter = {
   setOutfit: (next: THREE.Texture) => void;
   setOpacity: (value: number) => void;
   update: (frame: ChildFrame) => { hasStepped: boolean };
+  setGreetingPose: (pose: CompanionPose) => void;
   setCompanionPose: (pose: CompanionPose) => void;
   setFishingPose: (pose: FishingPose) => void;
   setBallPose: (pose: BallPose) => void;
   setLight: (darkness: number, glow: number) => void;
   dispose: () => void;
 };
+
+const GREETING_SECONDS = 0.68;
+const GREETING_TILT = 0.095;
+const GREETING_DIP = 0.13;
+
+function nodCharacter({ age, isStill }: CompanionPose, facing: number, sprites: THREE.Sprite[]): void {
+  const canNod = !isStill && age >= 0 && age < GREETING_SECONDS;
+  if (!canNod) return;
+  const bend = Math.sin((age / GREETING_SECONDS) * Math.PI) ** 2;
+  const side = Math.sin((facing * Math.PI) / 2);
+  sprites.forEach((sprite) => {
+    sprite.material.rotation -= side * bend * GREETING_TILT;
+    sprite.scale.y -= bend * GREETING_DIP;
+  });
+}
 
 export function createChild(initialLayers: ChildLayers): ChildCharacter {
   const layers = { body: initialLayers.body, outfit: initialLayers.outfit };
@@ -109,6 +125,7 @@ export function createChild(initialLayers: ChildLayers): ChildCharacter {
       });
       return { hasStepped: walking && jumpHeight <= 0 && crossedFootfall(previousPhase, m.phase) };
     },
+    setGreetingPose: (pose) => nodCharacter(pose, facing, sprites),
     setCompanionPose({ age, isStill: reducedMotion }: CompanionPose) {
       if (reducedMotion) return;
       if (age >= 2.4) return;
@@ -145,9 +162,7 @@ export function createChild(initialLayers: ChildLayers): ChildCharacter {
         sprite.scale.y *= compression;
       });
     },
-    setLight(darkness: number, glow: number) {
-      materials.forEach((material) => lightSprite(material.color, darkness, glow));
-    },
+    setLight: (darkness, glow) => materials.forEach((material) => lightSprite(material.color, darkness, glow)),
     dispose() {
       materials.forEach((material) => material.dispose());
     },

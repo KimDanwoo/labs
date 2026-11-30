@@ -2,9 +2,9 @@ import '@app/globals.css';
 import '@repo/fonts/fonts.css';
 import type { Metadata } from 'next';
 
-const SITE_URL = 'https://komorebi.danwoo.dev';
-const TITLE = '코모레비 — 여름빛 산책';
-const DESCRIPTION = '논길을 지나 강과 바다로. 작은 꼬마와 함께 걷는 2.5D 여름 시골, Three.js 산책 프로젝트.';
+const SITE_URL = 'https://walk.danwoo.dev';
+const TITLE = '여름 산책';
+const DESCRIPTION = '논길과 강, 바닷길을 따라 천천히 걷는 여름 시골 산책.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -1,18 +1,16 @@
-export const LEGACY_DISCOVERY_STORAGE_KEY = 'komorebi-discoveries-v1';
-export const DAY_PAGE_STORAGE_KEY = 'komorebi-day-pages-v1';
-export const EVENING_DISCOVERY_STORAGE_KEY = 'komorebi-evening-discoveries-v1';
-export const NIGHT_PAGE_STORAGE_KEY = 'komorebi-night-pages-v1';
 export const CONTROLS_SEEN_STORAGE_KEY = 'komorebi-controls-seen-v1';
 
 export const DIALOG = {
   none: 'none',
   map: 'map',
-  journal: 'journal',
-  memory: 'memory',
+  observe: 'observe',
   wardrobe: 'wardrobe',
   chalkboard: 'chalkboard',
 } as const;
 export type Dialog = (typeof DIALOG)[keyof typeof DIALOG];
+
+export const SCENE_MOTION = { walking: 'walking', paused: 'paused', observing: 'observing' } as const;
+export type SceneMotion = (typeof SCENE_MOTION)[keyof typeof SCENE_MOTION];
 
 export const TIME = { day: 'day', evening: 'evening', night: 'night' } as const;
 export type TimeOfDay = (typeof TIME)[keyof typeof TIME];
@@ -24,10 +22,4 @@ export type Weather = (typeof WEATHER)[keyof typeof WEATHER];
 
 export const TOAST_DURATION_MS = 3_500;
 
-export const FIRST_LOOK_LABEL = {
-  day: '잠깐 머물러 보기',
-  evening: '노을빛으로 머물러 보기',
-  night: '밤의 풍경 바라보기',
-} satisfies Record<TimeOfDay, string>;
-
-export const FRIEND_ACTIVITY = { none: 'none', greeting: 'greeting', ball: 'ball' } as const;
+export const FRIEND_ACTIVITY = { none: 'none', greeting: 'greeting', rest: 'rest', ball: 'ball' } as const;

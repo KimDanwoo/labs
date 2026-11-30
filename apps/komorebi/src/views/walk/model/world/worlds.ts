@@ -1,8 +1,7 @@
+import { SCENIC_EXITS, SCENIC_WORLDS } from '@views/walk/model/world/scenicWorlds';
 import {
-  type Point,
   type Region,
-  type Route,
-  type RouteNode,
+  type World,
   CLASSROOM_BOARD,
   HOME,
   HOME_BED,
@@ -10,16 +9,8 @@ import {
   HOME_DOOR,
 } from '@views/walk/model/world/world';
 
-export const WORLDS: Record<
-  Region,
-  {
-    image: string;
-    name: string;
-    nodes: RouteNode[];
-    routes: Route[];
-    portals: { node: string; to: Region; spawn: Point; label: string }[];
-  }
-> = {
+export const WORLDS: Record<Region, World> = {
+  ...SCENIC_WORLDS,
   home: {
     image: '/art/home-interior-scaled-roof.webp',
     name: '파란 지붕 우리 집',
@@ -48,6 +39,7 @@ export const WORLDS: Record<
     image: '/art/village-game.webp',
     name: '파란 지붕 아래 논길',
     nodes: [
+      ...SCENIC_EXITS.village.nodes,
       { id: 'start', x: 50, z: 82 },
       { id: 'bottom', x: 50, z: 94 },
       { id: 'bend', x: 50, z: 65 },
@@ -61,6 +53,7 @@ export const WORLDS: Record<
       { id: 'rivergate', x: 96, z: 39.5 },
     ],
     routes: [
+      ...SCENIC_EXITS.village.routes,
       { a: 'bottom', b: 'start', width: 7 },
       { a: 'start', b: 'bend', width: 5.5 },
       { a: 'bend', b: 'fork', width: 5 },
@@ -73,6 +66,7 @@ export const WORLDS: Record<
       { a: 'bridge', b: 'rivergate', width: 0.65 },
     ],
     portals: [
+      ...SCENIC_EXITS.village.portals,
       { node: HOME.id, to: 'home', spawn: { x: 30, z: 66 }, label: '우리 집' },
       { node: 'bottom', to: 'shops', spawn: { x: 50, z: 46 }, label: '상점가' },
       { node: 'forestgate', to: 'forest', spawn: { x: 50, z: 88 }, label: '산길' },
@@ -83,6 +77,7 @@ export const WORLDS: Record<
     image: '/art/river-game.webp',
     name: '졸졸, 물소리 다리',
     nodes: [
+      ...SCENIC_EXITS.river.nodes,
       { id: 'back', x: 4, z: 48 },
       { id: 'entry', x: 14, z: 48 },
       { id: 'bank', x: 28, z: 48 },
@@ -94,6 +89,7 @@ export const WORLDS: Record<
       { id: 'picnic', x: 17, z: 88 },
     ],
     routes: [
+      ...SCENIC_EXITS.river.routes,
       { a: 'back', b: 'entry', width: 3 },
       { a: 'entry', b: 'bank', width: 3 },
       { a: 'bank', b: 'river', width: 1.1 },
@@ -104,6 +100,7 @@ export const WORLDS: Record<
       { a: 'pathbend', b: 'picnic', width: 3.8 },
     ],
     portals: [
+      ...SCENIC_EXITS.river.portals,
       { node: 'back', to: 'village', spawn: { x: 84, z: 42.33 }, label: '마을' },
       { node: 'coastgate', to: 'coast', spawn: { x: 12, z: 62 }, label: '바다' },
     ],
@@ -112,6 +109,7 @@ export const WORLDS: Record<
     image: '/art/coast-harbour-road.webp',
     name: '바람 부는 바닷길',
     nodes: [
+      ...SCENIC_EXITS.coast.nodes,
       { id: 'back', x: 4, z: 60 },
       { id: 'entry', x: 15, z: 64 },
       { id: 'middle', x: 40, z: 70 },
@@ -124,6 +122,7 @@ export const WORLDS: Record<
       { id: 'end', x: 93, z: 77 },
     ],
     routes: [
+      ...SCENIC_EXITS.coast.routes,
       { a: 'back', b: 'entry', width: 3 },
       { a: 'entry', b: 'middle', width: 5 },
       { a: 'middle', b: 'sea', width: 5 },
@@ -134,12 +133,13 @@ export const WORLDS: Record<
       { a: 'pier-bend', b: 'pier-middle', width: 1.5 },
       { a: 'pier-middle', b: 'fishing-pier', width: 1.5 },
     ],
-    portals: [{ node: 'back', to: 'river', spawn: { x: 85, z: 47 }, label: '강가' }],
+    portals: [...SCENIC_EXITS.coast.portals, { node: 'back', to: 'river', spawn: { x: 85, z: 47 }, label: '강가' }],
   },
   forest: {
     image: '/art/forest-game.webp',
     name: '나뭇잎 사이의 산길',
     nodes: [
+      ...SCENIC_EXITS.forest.nodes,
       { id: 'back', x: 50, z: 96 },
       { id: 'entry', x: 50, z: 88 },
       { id: 'center', x: 50, z: 74 },
@@ -149,6 +149,7 @@ export const WORLDS: Record<
       { id: 'shrine', x: 50, z: 57 },
     ],
     routes: [
+      ...SCENIC_EXITS.forest.routes,
       { a: 'back', b: 'entry', width: 5 },
       { a: 'entry', b: 'center', width: 6 },
       { a: 'center', b: 'left', width: 6 },
@@ -156,7 +157,7 @@ export const WORLDS: Record<
       { a: 'center', b: 'steps', width: 4 },
       { a: 'steps', b: 'shrine', width: 3.4 },
     ],
-    portals: [{ node: 'back', to: 'village', spawn: { x: 16, z: 41 }, label: '마을' }],
+    portals: [...SCENIC_EXITS.forest.portals, { node: 'back', to: 'village', spawn: { x: 16, z: 41 }, label: '마을' }],
   },
   school: {
     image: '/art/school-game.webp',

@@ -14,6 +14,8 @@ export interface WalkState {
   fishingAge: number;
   fishingLift: number;
   companionAge: number;
+  greetingAge: number;
+  isRestingWithFriend: boolean;
   greetingId: SchoolmateId | null;
   ballFrame: BallGame | null;
   sceneryTime: number;
@@ -25,7 +27,6 @@ export interface WalkState {
   last: number;
   nextFrame: number;
   statusTime: number;
-  distance: number;
   animation: number;
   disposed: boolean;
   timeOfDay: TimeOfDay;
@@ -33,6 +34,7 @@ export interface WalkState {
   weather: Weather;
   wetness: number;
   paused: boolean;
+  isObserving: boolean;
   sleeping: boolean;
   preparingSleep: boolean;
   sleepBlocked: boolean;
@@ -62,6 +64,8 @@ export function createWalkState(appearance: Appearance, reducedMotion: boolean):
     fishingAge: 0,
     fishingLift: 0,
     companionAge: 10,
+    greetingAge: Infinity,
+    isRestingWithFriend: false,
     greetingId: null,
     ballFrame: null,
     sceneryTime: 0,
@@ -73,7 +77,6 @@ export function createWalkState(appearance: Appearance, reducedMotion: boolean):
     last: 0,
     nextFrame: 0,
     statusTime: -1,
-    distance: 0,
     animation: 0,
     disposed: false,
     timeOfDay: TIME.day,
@@ -81,6 +84,7 @@ export function createWalkState(appearance: Appearance, reducedMotion: boolean):
     weather: WEATHER.clear,
     wetness: 0,
     paused: false,
+    isObserving: false,
     sleeping: false,
     preparingSleep: false,
     sleepBlocked: false,

@@ -24,7 +24,7 @@ export function WalkView() {
 
       <Walk.Atlas />
       <Walk.Sleep />
-      <Walk.Memory />
+      <Walk.Observation />
       <Walk.Chalkboard />
       <Walk.Wardrobe />
       <MusicDock />

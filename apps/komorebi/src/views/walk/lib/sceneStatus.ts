@@ -9,7 +9,6 @@ export type SceneStatus = Point & {
   region: Region;
   walking: boolean;
   nearby: Landmark | null;
-  steps: number;
   schoolmateId: SchoolmateId | null;
 };
 
@@ -19,15 +18,7 @@ export function motionLabel(isAirborne: boolean, isMoving: boolean, isSprinting:
   return isSprinting ? 'sprinting' : 'running';
 }
 
-const STATUS_KEYS = [
-  'x',
-  'z',
-  'region',
-  'walking',
-  'nearby',
-  'steps',
-  'schoolmateId',
-] as const satisfies (keyof SceneStatus)[];
+const STATUS_KEYS = ['x', 'z', 'region', 'walking', 'nearby', 'schoolmateId'] as const satisfies (keyof SceneStatus)[];
 export const hasStatusChanged = (previous: SceneStatus, next: SceneStatus) =>
   STATUS_KEYS.some((key) => previous[key] !== next[key]);
 
@@ -52,7 +43,6 @@ export function createStatusReporter({ container, state, parts, options: { onSta
       region: state.region,
       walking,
       nearby: closestLandmark(state.position.x, state.position.z, state.region),
-      steps: Math.floor(state.distance * 5),
       schoolmateId: nearestSchoolmate(schoolmates.standing, state.position),
     };
     const isUnchangedStatus = state.previousStatus && !hasStatusChanged(state.previousStatus, nextStatus);

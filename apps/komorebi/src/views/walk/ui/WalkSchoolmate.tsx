@@ -7,6 +7,6 @@ export function WalkSchoolmate() {
   const { activeFriend, friendActivity } = activities;
   if (!activeFriend) return null;
   if (!friendRegion) return null;
-  if (friendActivity.kind !== FRIEND_ACTIVITY.greeting) return null;
-  return <SchoolmateDialog friend={activeFriend} region={friendRegion} />;
+  if (friendActivity.kind === FRIEND_ACTIVITY.ball) return null;
+  return <SchoolmateDialog key={friendActivity.kind} friend={activeFriend} region={friendRegion} />;
 }

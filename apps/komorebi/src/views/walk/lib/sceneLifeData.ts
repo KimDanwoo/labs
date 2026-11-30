@@ -31,8 +31,14 @@ export const PATCHES: Record<Region, Patch[]> = {
   forest: [patch(INSECT.butterfly, 24, 40, 32, 44, [1, 2]), patch(INSECT.butterfly, 72, 86, 32, 44, [1, 1])],
   school: [patch(INSECT.butterfly, 2, 18, 26, 42, [1, 2]), patch(INSECT.dragonfly, 22, 78, 40, 70, [1, 2])],
   shops: [patch(INSECT.butterfly, 26, 40, 40, 50, [1, 2])],
+  'bus-stop': [patch(INSECT.butterfly, 13, 35, 60, 72, [1, 2])],
+  platform: [patch(INSECT.butterfly, 25, 52, 55, 68, [1, 2])],
+  shallows: [patch(INSECT.dragonfly, 28, 73, 48, 72, [1, 3])],
+  hill: [patch(INSECT.butterfly, 55, 83, 49, 62, [1, 2])],
+  lighthouse: [],
 };
 export const GULL_PATHS: Partial<Record<Region, { x: number; z: number; spread: number }[]>> = {
+  lighthouse: [{ x: 90, z: 22, spread: 8 }],
   coast: [
     { x: 72, z: 22, spread: 18 },
     { x: 58, z: 30, spread: 14 },

@@ -1,3 +1,4 @@
+import { SCHOOL_REST_HEADING } from '@views/walk/config/schoolmate';
 import { canvasTexture } from '@views/walk/lib/art';
 import { createChild, type ChildLayers } from '@views/walk/lib/child';
 import { WALK_CYCLE_DISTANCE } from '@views/walk/lib/motion';
@@ -11,6 +12,7 @@ import {
   createSchoolmate,
   nearestSchoolmate,
   schoolRegion,
+  turnSchoolmate,
   type Schoolmate,
 } from '@views/walk/model/schoolmates';
 import { characterLayers } from '@views/walk/model/world/appearance';
@@ -25,19 +27,32 @@ type SchoolmateActor = {
   shadow: THREE.Sprite;
   state: Schoolmate | null;
 };
-type Frame = { region: Region; dt: number; darkness: number; isStill: boolean; isRaining: boolean; player: Point };
+type Frame = {
+  actorDt?: number;
+  region: Region;
+  dt: number;
+  darkness: number;
+  isStill: boolean;
+  isRaining: boolean;
+  player: Point;
+};
+type Encounter = { id: SchoolmateId; age: number; isResting: boolean; ball: BallGame | null };
+
 type SchoolmatesScene = {
   readonly standing: readonly Standing[];
   update: (frame: Frame) => void;
   greet: (id: SchoolmateId, player: Point) => Point | null;
   endGreeting: () => void;
+  startRest: () => void;
   setBallGame: (frame: BallGame | null) => void;
   dispose: () => void;
 };
 const CHILD_ORDER = 4;
 const DEPTH_ORDER_SCALE = 0.01;
 const NIGHT_THRESHOLD = 0.5;
-const NPC_STRIDE_DISTANCE = 2.5;
+const NPC_STRIDE_DISTANCE = 3.2;
+const NPC_SHADOW_WIDTH = 3.4;
+const NPC_SHADOW_HEIGHT = 0.85;
 
 function paintShadow(ctx: CanvasRenderingContext2D) {
   const gradient = ctx.createRadialGradient(32, 16, 1, 32, 16, 30);
@@ -70,17 +85,24 @@ function placeActor(actor: SchoolmateActor, next: Schoolmate, frame: Frame, ball
   });
   character.setBallPose({ game: ballGame, role: BALL_ROLE.friend, heading: next.heading, isStill: frame.isStill });
   shadow.position.set(character.group.position.x, character.group.position.y - 0.08, 1);
-  shadow.scale.set(3.8 * size, 1.1 * size, 1);
+  shadow.scale.set(NPC_SHADOW_WIDTH * size, NPC_SHADOW_HEIGHT * size, 1);
   return order;
+}
+
+function faceEncounter(next: Schoolmate, frame: Frame, isResting: boolean): number {
+  const facingPlayer = Math.atan2(frame.player.x - next.position.x, frame.player.z - next.position.z);
+  const heading = isResting ? SCHOOL_REST_HEADING : facingPlayer;
+  return frame.isStill ? heading : turnSchoolmate(next.heading, heading, frame.actorDt ?? frame.dt);
 }
 
 function updateActor(
   actor: SchoolmateActor,
   region: SchoolRegion,
   frame: Frame,
-  { isGreeted, ballFrame }: { isGreeted: boolean; ballFrame: BallGame | null },
+  encounter: Encounter | null,
 ): Standing | null {
   if (!actor.state) return null;
+  const isGreeted = encounter !== null;
   const next = advanceSchoolmate(actor.state, {
     spec: actor.spec,
     region,
@@ -88,9 +110,11 @@ function updateActor(
     isStill: frame.isStill || isGreeted,
     player: frame.player,
   });
-  if (isGreeted) next.heading = Math.atan2(frame.player.x - next.position.x, frame.player.z - next.position.z);
+  if (encounter) next.heading = faceEncounter(next, frame, encounter.isResting);
   actor.state = next;
-  const order = placeActor(actor, next, frame, isGreeted ? ballFrame : null);
+  const order = placeActor(actor, next, frame, encounter?.ball ?? null);
+  const shouldGreet = encounter && !encounter.isResting && !encounter.ball;
+  if (shouldGreet) actor.character.setGreetingPose({ age: encounter.age, isStill: frame.isStill });
   actor.character.setLight(frame.darkness, lampGlowAt(region, next.position));
   return { ...next.position, order, id: actor.spec.id };
 }
@@ -116,8 +140,7 @@ export function createSchoolmates(
   let isDisposed = false;
   let standing: Standing[] = [];
   let shadowTexture: THREE.CanvasTexture | null = null;
-  let greetingId: SchoolmateId | null = null;
-  let ballFrame: BallGame | null = null;
+  let greeting: Encounter | null = null;
 
   function createShadowSprite() {
     shadowTexture ??= canvasTexture(64, 32, paintShadow);
@@ -177,8 +200,7 @@ export function createSchoolmates(
   }
 
   function enterRegion(region: SchoolRegion | null) {
-    greetingId = null;
-    ballFrame = null;
+    greeting = null;
     currentRegion = region;
     actors.forEach((actor) => {
       actor.state = region ? createSchoolmate(actor.spec, region) : null;
@@ -192,27 +214,31 @@ export function createSchoolmates(
     },
     greet(id, player) {
       if (nearestSchoolmate(standing, player) !== id) return null;
-      greetingId = id;
+      greeting = { id, age: 0, isResting: false, ball: null };
       return standing.find((friend) => friend.id === id) ?? null;
     },
     endGreeting() {
-      greetingId = null;
-      ballFrame = null;
+      greeting = null;
+    },
+    startRest() {
+      if (greeting) greeting.isResting = true;
     },
     setBallGame(frame) {
-      ballFrame = frame;
+      if (greeting) greeting.ball = frame;
     },
     update(frame: Frame): void {
       const region = schoolRegion(frame.region);
       if (region !== currentRegion) enterRegion(region);
       standing = [];
+      if (greeting) greeting.age += frame.actorDt ?? frame.dt;
       const isVisible = isCrowdVisible(region, frame);
       actors.forEach((actor) => {
         actor.character.group.visible = isVisible;
         actor.shadow.visible = isVisible;
         if (!isVisible) return;
         if (!region) return;
-        const entry = updateActor(actor, region, frame, { isGreeted: greetingId === actor.spec.id, ballFrame });
+        const encounter = greeting?.id === actor.spec.id ? greeting : null;
+        const entry = updateActor(actor, region, frame, encounter);
         if (entry) standing.push(entry);
       });
     },

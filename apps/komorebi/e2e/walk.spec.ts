@@ -61,19 +61,23 @@ test('browser shortcuts with ⌘ or Ctrl neither open the map nor leave the walk
   await page.keyboard.up('ArrowRight');
 });
 
-test('corrupt or duplicated saved discoveries are cleaned on load', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('komorebi-discoveries-v1', JSON.stringify(['fields', 'fields', 'nowhere', 7]));
-  });
+test('the walk shows its Korean title and the map ignores old notebook records', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('komorebi-discoveries-v1', '["fields"]'));
   await openWalk(page);
-  await expect(page.locator('.journal-button b')).toHaveText('1 / 7');
+  await expect(page).toHaveTitle('여름 산책');
+  await expect(page.getByRole('button', { name: /그림일기/ })).toHaveCount(0);
+  await page.getByRole('button', { name: '산책 지도 열기' }).click();
+  const map = page.getByRole('dialog', { name: '여름을 걷는 지도' });
+  await expect(map.getByRole('button', { name: '바람이 머무는 논' })).toBeEnabled();
+  await expect(map.getByRole('button', { name: /추억 다시 읽기/ })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('komorebi-discoveries-v1'))).toBe('["fields"]');
 });
 
 async function guideTo(page: Page, landmark: string) {
   await page.getByRole('button', { name: '산책 지도 열기' }).click();
   await page
     .getByRole('dialog', { name: '여름을 걷는 지도' })
-    .locator('.discovery-guide, .home-guide')
+    .locator('.map-destination, .home-guide')
     .filter({ hasText: landmark })
     .click();
 }
@@ -169,28 +173,14 @@ test('choosing a new destination while an exit is loading cancels that crossing'
   await expect(landscape(page)).toHaveAttribute('data-region', 'village');
 });
 
-test('a place found at dusk keeps a dusk page that the diary can reread', async ({ page }) => {
-  test.setTimeout(120_000);
+test('the fields action is available on the first visit at dusk', async ({ page }) => {
   await openWalk(page);
   await sleepAtHome(page);
+  await expect(page.locator('main.walk')).toHaveClass(/is-evening/);
   await guideTo(page, '바람이 머무는 논');
-  await expect(interactPrompt(page, '노을빛으로 머물러 보기')).toBeVisible(WALK_TO_PROMPT);
-  await interactPrompt(page, '노을빛으로 머물러 보기').click();
-  const memory = page.getByRole('dialog', { name: '바람이 머무는 논' });
-  await expect(memory).toContainText('노을이 논물 위에 길게 눕는다');
-  await memory.getByRole('button', { name: '추억 닫기' }).click();
-  await sleepAtHome(page, 2);
-  await guideTo(page, '바람이 머무는 논');
-  await expect(interactPrompt(page, '잠깐 머물러 보기')).toBeVisible({ timeout: 20_000 });
-  await interactPrompt(page, '잠깐 머물러 보기').click();
-  await expect(memory).toContainText('초록빛 파도가 발끝까지 밀려온다');
-  await memory.getByRole('button', { name: '추억 닫기' }).click();
-  await page.getByRole('button', { name: '산책 지도 열기' }).click();
-  await page.getByRole('button', { name: '바람이 머무는 논 추억 다시 읽기' }).click();
-  await expect(memory).toContainText('초록빛 파도가 발끝까지 밀려온다');
-  await expect(memory).toContainText('노을이 논물 위에 길게 눕는다');
-  await expect(memory).toContainText('여름의 조각 2 / 21');
-  await expect(page.locator('.journal-button b')).toHaveText('1 / 7');
+  await interactPrompt(page, '바람 불어 보기').click(WALK_TO_PROMPT);
+  await expect(page.getByRole('status', { name: '산책 알림' })).toContainText('바람이 논을 한 줄로 쓸고 지나간다');
+  await expect(page.getByRole('dialog', { name: '바람이 머무는 논' })).toBeHidden();
 });
 
 test('choosing the cancelled exit again resumes the crossing once it loads', async ({ page }) => {
@@ -228,57 +218,30 @@ test('footfalls follow the ground: dirt in the village, wood on the river bridge
   expect(errors).toEqual([]);
 });
 
-test('sleeping at home advances the day and a night visit keeps a night page', async ({ page }) => {
+test('sleeping advances the day and a night visit still lets the player stop to rest', async ({ page }) => {
   test.setTimeout(120_000);
   await openWalk(page);
   await sleepAtHome(page, 2);
   await expect(page.locator('main.walk')).toHaveClass(/is-night/);
-  await guideTo(page, '바람이 머무는 논');
-  await expect(interactPrompt(page, '밤의 풍경 바라보기')).toBeVisible(WALK_TO_PROMPT);
-  await interactPrompt(page, '밤의 풍경 바라보기').click();
-  const memory = page.getByRole('dialog', { name: '바람이 머무는 논' });
-  await expect(memory).toContainText('논물에 별이 하나씩 내려앉는다');
-  await expect(memory).toContainText('여름의 조각 1 / 21');
-  await memory.getByRole('button', { name: '추억 닫기' }).click();
-  await page.getByRole('button', { name: '산책 지도 열기' }).click();
-  await page.getByRole('button', { name: '바람이 머무는 논 추억 다시 읽기' }).click();
-  await expect(memory).toContainText('논물에 별이 하나씩 내려앉는다');
-  await expect(memory).not.toContainText('초록빛 파도가 발끝까지 밀려온다');
-  await page.keyboard.press('Escape');
+  await guideTo(page, '마을 어귀 버스정류장');
+  await interactPrompt(page, '마을 어귀 버스정류장').click(WALK_TO_PROMPT);
+  const view = page.getByRole('dialog', { name: '마을 어귀 버스정류장' });
+  await expect(view).toBeVisible();
+  await view.getByRole('button', { name: '산책 계속하기' }).click();
+  await expect(page.locator('.landscape canvas')).toBeFocused();
   await sleepAtHome(page);
   await expect(page.locator('main.walk')).toHaveClass(/is-day/);
 });
 
-test('players from before the day pages keep every page they could read', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('komorebi-discoveries-v1', JSON.stringify(['fields', 'river']));
-    localStorage.setItem('komorebi-evening-discoveries-v1', JSON.stringify(['fields']));
-  });
-  await openWalk(page);
-  await expect(page.locator('.journal-button b')).toHaveText('2 / 7');
-  await page.getByRole('button', { name: '산책 지도 열기' }).click();
-  await page.getByRole('button', { name: '바람이 머무는 논 추억 다시 읽기' }).click();
-  const memory = page.getByRole('dialog', { name: '바람이 머무는 논' });
-  await expect(memory).toContainText('초록빛 파도가 발끝까지 밀려온다');
-  await expect(memory).toContainText('노을이 논물 위에 길게 눕는다');
-  await expect(memory).toContainText('여름의 조각 3 / 21');
-});
-
-test('once a page is kept, the place offers its little action instead', async ({ page }) => {
+test('a river action works straight away and does not make a note', async ({ page }) => {
   const errors: Error[] = [];
   page.on('pageerror', (error) => errors.push(error));
   await openWalk(page);
-  await page.getByRole('button', { name: '자연 소리 켜기' }).click();
   await guideTo(page, '물소리 다리');
-  const prompt = page.locator('.interact', { hasText: '물소리 다리' });
-  await expect(prompt).toContainText('잠깐 머물러 보기', { timeout: 30_000 });
-  await prompt.click();
-  await page.getByRole('dialog', { name: '물소리 다리' }).getByRole('button', { name: '추억 닫기' }).click();
-  await expect(prompt).toContainText('물수제비 뜨기');
-  await prompt.click();
+  await interactPrompt(page, '물수제비 뜨기').click(WALK_TO_PROMPT);
   await expect(page.getByRole('status', { name: '산책 알림' })).toContainText('돌이 세 번 튀었다');
   await expect(page.getByRole('dialog', { name: '물소리 다리' })).toBeHidden();
-  await expect(page.locator('.journal-button b')).toHaveText('1 / 7');
+  expect(await page.evaluate(() => localStorage.getItem('komorebi-day-pages-v1'))).toBeNull();
   expect(errors).toEqual([]);
 });
 
@@ -348,13 +311,9 @@ test('home is a walkable map with a bed and a doorway back to the village', asyn
   await page.keyboard.up('ArrowUp');
   await expect(landscape(page)).toHaveAttribute('data-motion', 'idle');
   await page.screenshot({ path: '/tmp/komorebi-home-desk.png' });
-  await expect(interactPrompt(page, '그림일기 펼치기')).toBeVisible(WALK_TO_PROMPT);
+  await expect(interactPrompt(page, '그림일기 펼치기')).toHaveCount(0);
   await page.keyboard.press('KeyE');
-  const journal = page.getByRole('dialog', { name: '나의 여름 그림일기' });
-  await expect(journal).toBeVisible();
-  await expect(journal.locator('.village-map')).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await expect(journal).toBeHidden();
+  await expect(page.getByRole('dialog', { name: /그림일기/ })).toHaveCount(0);
   await expect(landscape(page)).toHaveAttribute('data-region', 'home');
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -368,7 +327,7 @@ test('home is a walkable map with a bed and a doorway back to the village', asyn
   expect(errors).toEqual([]);
 });
 
-test('tapping the painted quilt and desk walks to their usable side', async ({ page }) => {
+test('the painted quilt brings the player to bed without an action at the desk', async ({ page }) => {
   await openWalk(page);
   await guideTo(page, '파란 지붕 우리 집');
   await expect(landscape(page)).toHaveAttribute('data-region', 'home', { timeout: 25_000 });
@@ -381,10 +340,11 @@ test('tapping the painted quilt and desk walks to their usable side', async ({ p
   await expect(page.locator('.sleep-transition')).toHaveCount(0, { timeout: 6_000 });
   await expect(landscape(page)).toHaveAttribute('data-rest', '');
   await expect(landscape(page)).toHaveAttribute('data-motion', 'idle');
+  await canvas.hover({ position: { x: 495, y: 395 } });
+  await expect(canvas).not.toHaveCSS('cursor', 'pointer');
   await canvas.click({ position: { x: 495, y: 395 } });
-  await expect(page.locator('.interact', { hasText: '그림일기 책상' })).toBeVisible({ timeout: 15_000 });
   await page.keyboard.press('KeyE');
-  await expect(page.getByRole('dialog', { name: '나의 여름 그림일기' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: /그림일기/ })).toHaveCount(0);
 });
 
 test('a rainy home stays sheltered and the mobile sleeper wakes with movement restored', async ({ page }) => {

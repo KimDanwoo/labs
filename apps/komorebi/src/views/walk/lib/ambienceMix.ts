@@ -21,6 +21,11 @@ const REGION_LAYERS = {
   shops: { water: 0, waves: 0, cicadas: 0.2 },
   hallway: { water: 0, waves: 0, cicadas: 0.2 },
   classroom: { water: 0, waves: 0, cicadas: 0.12 },
+  'bus-stop': { water: 0.1, waves: 0, cicadas: 0.2 },
+  platform: { water: 0, waves: 0, cicadas: 0.5 },
+  shallows: { water: 1, waves: 0, cicadas: 0.08 },
+  hill: { water: 0, waves: 0, cicadas: 0.25 },
+  lighthouse: { water: 0, waves: 1, cicadas: 0 },
 } satisfies Record<Region, Layers>;
 
 const EVENING_CICADA_SHARE = 0.3;

@@ -69,3 +69,33 @@
     margin-inline: auto;
   }
 }
+
+.schoolmate-optional {
+  display: block;
+  width: fit-content;
+  min-height: 2.75rem;
+  margin-inline: auto;
+  padding-inline: 0.35rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: rgb(var(--ink) / 0.75);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.scenic-rest .wardrobe-done {
+  font-size: 0.875rem;
+  word-break: keep-all;
+}
+
+.scenic-rest::backdrop {
+  background: transparent;
+}
+
+@media (min-width: 701px) {
+  .scenic-rest {
+    margin-inline: auto 1.5rem;
+  }
+}

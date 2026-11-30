@@ -7,10 +7,9 @@ import { WORLDS } from '@views/walk/model/world/worlds';
 interface WalkMapProps {
   region: Region;
   position: Point;
-  visited: readonly string[];
 }
 
-export function WalkMap({ region, position, visited }: WalkMapProps) {
+export function WalkMap({ region, position }: WalkMapProps) {
   const world = WORLDS[region];
   const nodeById = new Map(world.nodes.map((node) => [node.id, node]));
   return (
@@ -37,24 +36,17 @@ export function WalkMap({ region, position, visited }: WalkMapProps) {
           />
         );
       })}
-      {DESTINATIONS.filter((p) => p.region === region).map((p) => {
-        const isCollected = visited.includes(p.id);
-        return (
-          <g
-            key={p.id}
-            className={`map-landmark ${isCollected ? 'is-collected' : ''}`}
-            transform={`translate(${mapX(p.x)}, ${mapY(p.z)})`}
-          >
-            <circle r="12" />
-            <text className="map-landmark-icon" textAnchor="middle" dy="5" fontSize="13">
-              {isCollected ? '✓' : p.icon}
-            </text>
-            <text className="map-landmark-label" textAnchor="middle" y="27" fontSize="10" paintOrder="stroke">
-              {p.short}
-            </text>
-          </g>
-        );
-      })}
+      {DESTINATIONS.filter((p) => p.region === region).map((p) => (
+        <g key={p.id} className="map-landmark" transform={`translate(${mapX(p.x)}, ${mapY(p.z)})`}>
+          <circle r="12" />
+          <text className="map-landmark-icon" textAnchor="middle" dy="5" fontSize="13">
+            {p.icon}
+          </text>
+          <text className="map-landmark-label" textAnchor="middle" y="27" fontSize="10" paintOrder="stroke">
+            {p.short}
+          </text>
+        </g>
+      ))}
       {getWorldPortals(region).map((portal) => (
         <g key={portal.node} transform={`translate(${mapX(portal.center.x)}, ${mapY(portal.center.z)})`}>
           <title>{`${portal.label} 출구`}</title>

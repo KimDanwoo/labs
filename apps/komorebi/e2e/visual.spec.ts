@@ -5,10 +5,6 @@ test.skip(!DIR, 'visual capture only runs with SHOT_DIR');
 test.use({ reducedMotion: 'reduce' });
 
 async function open(page: Page) {
-  await page.addInitScript(() => {
-    localStorage.setItem('komorebi-discoveries-v1', JSON.stringify(['fields', 'river']));
-    localStorage.setItem('komorebi-evening-discoveries-v1', JSON.stringify(['fields']));
-  });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('.loading').waitFor({ state: 'detached', timeout: 20_000 });
   await page.waitForTimeout(800);
@@ -20,9 +16,10 @@ test('desktop states', async ({ page }) => {
   await page.getByRole('button', { name: '산책 지도 열기' }).click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${DIR}/map.png` });
-  await page.getByRole('button', { name: '바람이 머무는 논 추억 다시 읽기' }).click();
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: `${DIR}/memory.png` });
+  await page.getByRole('button', { name: '마을 어귀 버스정류장' }).click();
+  await page.locator('.interact', { hasText: '마을 어귀 버스정류장' }).click({ timeout: 25_000 });
+  await page.getByRole('dialog', { name: '마을 어귀 버스정류장' }).waitFor();
+  await page.screenshot({ path: `${DIR}/observation.png` });
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: '산책 지도 열기' }).click();
   await page.getByRole('button', { name: /집에 돌아가 쉬어 가기/ }).click();
