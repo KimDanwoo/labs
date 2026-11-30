@@ -1,4 +1,4 @@
-import { CARD_KIND, CARDS_PER_MONTH } from '@views/gostop/config/cards';
+import { CARD_KIND, CARDS_PER_MONTH, GUKJIN_PI_ID } from '@views/gostop/config/cards';
 import { CHOICE_SOURCE, SHAKE_HAND_COUNT, STEALING_EVENTS, TURN_EVENT } from '@views/gostop/config/game';
 import { bestCard, cardOf, isSameMonth, monthOf, rivalOf, without } from '@views/gostop/lib/cards';
 import { ownCollectCount } from '@views/gostop/lib/ppuk';
@@ -53,7 +53,7 @@ export const PASS_LEAD: Lead = { cards: [], shown: [], event: null };
 
 export const plainLead = (card: number): Lead => ({ cards: [card], shown: [], event: null });
 
-export function leadOf(table: Table, side: Side, card: number, shaken: readonly number[]): Lead {
+function setLeadOf(table: Table, side: Side, card: number, shaken: readonly number[]): Lead {
   const held = table.hands[side].filter((id) => isSameMonth(id, card));
   const onFloor = sameMonthOn(table.floor, card).length;
   const hasSet = held.length >= SHAKE_HAND_COUNT;
@@ -62,6 +62,15 @@ export function leadOf(table: Table, side: Side, card: number, shaken: readonly 
   const isShake = hasSet && onFloor === 0 && !shaken.includes(monthOf(card));
   if (isShake) return { cards: [card], shown: held, event: TURN_EVENT.SHAKE };
   return plainLead(card);
+}
+
+export const canShake = (table: Table, side: Side, card: number, shaken: readonly number[]): boolean =>
+  setLeadOf(table, side, card, shaken).event === TURN_EVENT.SHAKE;
+
+export function leadOf(table: Table, side: Side, card: number, shaken: readonly number[], wantsShake = true): Lead {
+  const lead = setLeadOf(table, side, card, shaken);
+  const isDeclined = lead.event === TURN_EVENT.SHAKE && !wantsShake;
+  return isDeclined ? plainLead(card) : lead;
 }
 
 function matchLead(floor: readonly number[], cards: readonly number[], picks: readonly number[]): MatchStep {
@@ -97,7 +106,7 @@ function matchTurn({ floor, cards, flipped, picks }: TurnInput): MatchStep {
 
 export function stealPi(captured: readonly number[], count: number): number[] {
   return captured
-    .filter((id) => cardOf(id).kind === CARD_KIND.PI)
+    .filter((id) => cardOf(id).kind === CARD_KIND.PI && id !== GUKJIN_PI_ID)
     .sort((a, b) => cardOf(a).piValue - cardOf(b).piValue)
     .slice(0, count);
 }

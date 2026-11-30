@@ -55,4 +55,19 @@ export const CARDS: readonly HwatuCard[] = MONTH_SPECS.flatMap((specs, monthInde
   })),
 );
 
-export const DECK_SIZE = CARDS.length;
+export const DECK_SIZE = MONTH_COUNT * CARDS_PER_MONTH;
+
+const GUKJIN_MONTH = 9;
+
+export const GUKJIN_ID = (GUKJIN_MONTH - 1) * CARDS_PER_MONTH;
+export const GUKJIN_PI_ID = DECK_SIZE;
+
+export const GUKJIN_PI_CARD: HwatuCard = {
+  id: GUKJIN_PI_ID,
+  month: GUKJIN_MONTH,
+  kind: CARD_KIND.PI,
+  ribbon: null,
+  piValue: SSANG_PI.piValue ?? 0,
+  isGodori: false,
+  isRainGwang: false,
+};

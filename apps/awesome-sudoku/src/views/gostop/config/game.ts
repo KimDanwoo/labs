@@ -8,6 +8,7 @@ export const PHASE = {
   PLAY: 'play',
   CHOOSE: 'choose',
   DECIDE: 'decide',
+  CHONGTONG: 'chongtong',
   OVER: 'over',
 } as const;
 
@@ -18,6 +19,8 @@ export const GAME_ACTION = {
   PASS: 'pass',
   GO: 'go',
   STOP: 'stop',
+  GUKJIN: 'gukjin',
+  CHONGTONG: 'chongtong',
   RESET: 'reset',
 } as const;
 
@@ -42,6 +45,7 @@ export const TURN_EVENT = {
 
 export const WIN_KIND = {
   THREE_PPUK: 'threePpuk',
+  CHONGTONG: 'chongtong',
 } as const;
 
 export const STEALING_EVENTS: ReadonlySet<string> = new Set([

@@ -186,12 +186,15 @@ function turnTransition(prev: GameState, next: GameState): PlaybackStep[] {
 
 const TURN_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.PLAY, GAME_ACTION.CHOOSE, GAME_ACTION.PASS]);
 
+const QUIET_ACTIONS: ReadonlySet<string> = new Set([GAME_ACTION.RESET, GAME_ACTION.GUKJIN]);
+
 const dealSteps = (next: GameState): PlaybackStep[] => [step(STEP_KIND.DEAL, next.table, { sound: 'deal' })];
 
 export function transitionSteps(prev: GameState, next: GameState, action: GameAction): PlaybackStep[] {
   if (action.type === GAME_ACTION.DEAL) return dealSteps(next);
   if (TURN_ACTIONS.has(action.type)) return turnTransition(prev, next);
-  if (action.type === GAME_ACTION.RESET) return [];
+  if (QUIET_ACTIONS.has(action.type)) return [];
+  if (action.type === GAME_ACTION.CHONGTONG) return next.phase === PHASE.OVER ? [resultStep(next)] : [];
   return callStep(prev, next, action);
 }
 

@@ -39,3 +39,5 @@ export const NO_CARRY = 1;
 export const DRAW_CARRY_MULTIPLIER = 2;
 export const MAX_CARRY = 8;
 export const CARRY_STEPS: readonly number[] = [NO_CARRY, 2, 4, MAX_CARRY];
+
+export const CHONGTONG_SCORE = 10;

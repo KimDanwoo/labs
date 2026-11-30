@@ -67,8 +67,16 @@ const settle = (state: PlaybackState): PlaybackState => {
   return current;
 };
 
+const playable = (state: PlaybackState, motion: Motion): PlaybackState =>
+  state.game.phase === PHASE.CHONGTONG
+    ? playable(
+        settle(apply(state, { type: GAME_ACTION.CHONGTONG, side: state.game.turn, claim: false }, motion)),
+        motion,
+      )
+    : state;
+
 const dealt = (plan: DeckPlan, motion: Motion = MOTION.FULL) =>
-  settle(apply(INITIAL_PLAYBACK, { type: GAME_ACTION.DEAL, deck: deckWith(plan) }, motion));
+  playable(settle(apply(INITIAL_PLAYBACK, { type: GAME_ACTION.DEAL, deck: deckWith(plan) }, motion)), motion);
 
 const kindsOf = (steps: readonly PlaybackStep[]): StepKind[] => steps.map((item) => item.kind);
 
@@ -246,7 +254,8 @@ describe('직접 고르며 한 판 끝까지', () => {
     let choiceCount = 0;
     SEEDS.forEach((seed) => {
       const random = seeded(seed);
-      let state = settle(apply(INITIAL_PLAYBACK, { type: GAME_ACTION.DEAL, deck: shuffleDealableDeck(random) }));
+      const opened = apply(INITIAL_PLAYBACK, { type: GAME_ACTION.DEAL, deck: shuffleDealableDeck(random) });
+      let state = playable(settle(opened), MOTION.FULL);
       let actions = 0;
       const isRunning = () => state.game.phase !== PHASE.OVER;
       while (isRunning()) {

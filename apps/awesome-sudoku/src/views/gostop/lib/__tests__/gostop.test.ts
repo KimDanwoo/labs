@@ -325,6 +325,10 @@ describe('컴퓨터끼리 끝까지 두기', () => {
     let state = gameReducer(INITIAL_STATE, { type: GAME_ACTION.DEAL, deck: shuffleDealableDeck(random) });
     while (state.phase !== PHASE.OVER) {
       const side = state.turn;
+      if (state.phase === PHASE.CHONGTONG) {
+        state = gameReducer(state, { type: GAME_ACTION.CHONGTONG, side, claim: false });
+        continue;
+      }
       if (state.phase === PHASE.DECIDE) {
         state = gameReducer(state, { type: shouldGo(state, side) ? GAME_ACTION.GO : GAME_ACTION.STOP, side });
         continue;

@@ -13,6 +13,7 @@ export function levelGo(state: GameState, side: Side, random: RandomInt, level: 
 
 export function computerAction(state: GameState, random: RandomInt, level: Level = DEFAULT_LEVEL): GameAction {
   const side = SIDE.COMPUTER;
+  if (state.phase === PHASE.CHONGTONG) return { type: GAME_ACTION.CHONGTONG, side, claim: true };
   if (state.phase !== PHASE.DECIDE) return turnAction(state, side, random, level);
   return { type: levelGo(state, side, random, level) ? GAME_ACTION.GO : GAME_ACTION.STOP, side };
 }

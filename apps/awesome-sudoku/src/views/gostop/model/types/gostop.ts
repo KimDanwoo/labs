@@ -111,9 +111,11 @@ export type TurnAction = Extract<GameAction, { type: typeof GAME_ACTION.PLAY | t
 
 export type GameAction =
   | { type: typeof GAME_ACTION.DEAL; deck: readonly number[]; carry?: number }
-  | { type: typeof GAME_ACTION.PLAY; side: Side; card: number; picks?: readonly number[] }
+  | { type: typeof GAME_ACTION.PLAY; side: Side; card: number; picks?: readonly number[]; shake?: boolean }
   | { type: typeof GAME_ACTION.CHOOSE; side: Side; pick: number }
   | { type: typeof GAME_ACTION.PASS; side: Side; picks?: readonly number[] }
   | { type: typeof GAME_ACTION.GO; side: Side }
   | { type: typeof GAME_ACTION.STOP; side: Side }
+  | { type: typeof GAME_ACTION.GUKJIN; side: Side; asPi: boolean }
+  | { type: typeof GAME_ACTION.CHONGTONG; side: Side; claim: boolean }
   | { type: typeof GAME_ACTION.RESET };
