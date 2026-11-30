@@ -1,5 +1,5 @@
 import { MOOD } from '@views/gostop/config/rival';
-import { SPEAKER } from '@views/gostop/config/scene';
+import { SCENE_ART, SPEAKER } from '@views/gostop/config/scene';
 import { RIVAL_ID } from '@views/gostop/config/story';
 import type { ActSceneId, SceneScript } from '@views/gostop/model/types/scene';
 
@@ -11,7 +11,7 @@ export const TIGER_SCENES: Record<ActSceneId<typeof TIGER>, SceneScript> = {
     title: '5번째 상대 · 호 사장',
     rival: TIGER,
     lines: [
-      { speaker: NARRATOR, text: '안쪽 방. 돈과 봉투가 탁자 가득 쌓여 있다.' },
+      { speaker: NARRATOR, text: '안쪽 방. 돈과 봉투가 탁자 가득 쌓여 있다.', art: SCENE_ART.BOSS },
       { speaker: TIGER, text: '오, 자네도 왔나. 퇴직금은 잘 쓰고 있고?', mood: MOOD.GLOAT },
       { speaker: ME, text: '이 판, 사장님이 여셨더군요.' },
       { speaker: TIGER, text: '퇴직금은 비용이야. 비용은 줄이는 걸세.', mood: MOOD.GLOAT },
@@ -48,7 +48,7 @@ export const TIGER_SCENES: Record<ActSceneId<typeof TIGER>, SceneScript> = {
       { speaker: TIGER, text: '좋아. 자네를 대신한 그 녀석을 부르지.', mood: MOOD.ANGRY },
       { speaker: TIGER, text: '그 녀석은 실수를 안 해. 지지도 않고.', mood: MOOD.GLOAT },
       { speaker: NARRATOR, text: '사장이 자리를 비운다. 여우가 눈짓한다.' },
-      { speaker: NARRATOR, text: '접힌 리포트를 편다. 딱 두 줄이다.' },
+      { speaker: NARRATOR, text: '접힌 리포트를 편다. 딱 두 줄이다.', art: SCENE_ART.REPORT },
       { speaker: NARRATOR, text: '“이 AI는 원 저자의 습관을 그대로 따른다.”' },
       { speaker: NARRATOR, text: '“원 저자가 미뤄 둔 곳에서 똑같이 미룬다.”' },
       { speaker: ME, text: '…원 저자가 나잖아.' },

@@ -1,5 +1,5 @@
 import { MOOD } from '@views/gostop/config/rival';
-import { SPEAKER } from '@views/gostop/config/scene';
+import { SCENE_ART, SPEAKER } from '@views/gostop/config/scene';
 import { RIVAL_ID } from '@views/gostop/config/story';
 import type { ActSceneId, SceneScript } from '@views/gostop/model/types/scene';
 
@@ -33,7 +33,7 @@ export const CHICK_SCENES: Record<ActSceneId<typeof CHICK>, SceneScript> = {
     title: '병아리 인턴 · 봉투 속 약도',
     rival: CHICK,
     lines: [
-      { speaker: NARRATOR, text: '병아리가 봉투 하나를 만지작거린다.' },
+      { speaker: NARRATOR, text: '병아리가 봉투 하나를 만지작거린다.', art: SCENE_ART.ENVELOPE },
       { speaker: CHICK, text: '선배님, 퇴직금 봉투 열어 보셨어요?', mood: MOOD.IDLE },
       { speaker: CHICK, text: '제 건 안에 이 골목 약도가 있었어요.', mood: MOOD.IDLE },
       { speaker: ME, text: '…약도?' },

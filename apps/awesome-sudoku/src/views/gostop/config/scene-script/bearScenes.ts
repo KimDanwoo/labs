@@ -1,5 +1,5 @@
 import { MOOD } from '@views/gostop/config/rival';
-import { SPEAKER } from '@views/gostop/config/scene';
+import { SCENE_ART, SPEAKER } from '@views/gostop/config/scene';
 import { RIVAL_ID } from '@views/gostop/config/story';
 import type { ActSceneId, SceneScript } from '@views/gostop/model/types/scene';
 
@@ -32,7 +32,7 @@ export const BEAR_SCENES: Record<ActSceneId<typeof BEAR>, SceneScript> = {
     title: '곰 CTO · 지워진 한 단어',
     rival: BEAR,
     lines: [
-      { speaker: NARRATOR, text: '곰이 두꺼운 서류철을 꺼내 놓는다.' },
+      { speaker: NARRATOR, text: '곰이 두꺼운 서류철을 꺼내 놓는다.', art: SCENE_ART.ORIGINAL },
       { speaker: BEAR, text: '내 보고서 원본일세. 묻어 둔 거지.', mood: MOOD.IDLE },
       { speaker: BEAR, text: "'개발자와 AI를 함께 쓴다'고 썼네.", mood: MOOD.IDLE },
       { speaker: BEAR, text: "사장님이 '함께'를 지웠고,", mood: MOOD.SHOCKED },

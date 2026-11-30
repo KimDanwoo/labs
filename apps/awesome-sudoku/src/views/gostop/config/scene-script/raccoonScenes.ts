@@ -1,5 +1,5 @@
 import { MOOD } from '@views/gostop/config/rival';
-import { SPEAKER } from '@views/gostop/config/scene';
+import { SCENE_ART, SPEAKER } from '@views/gostop/config/scene';
 import { RIVAL_ID } from '@views/gostop/config/story';
 import type { ActSceneId, SceneScript } from '@views/gostop/model/types/scene';
 
@@ -31,7 +31,7 @@ export const RACCOON_SCENES: Record<ActSceneId<typeof RACCOON>, SceneScript> = {
     title: '너구리 기획자 · 일정표',
     rival: RACCOON,
     lines: [
-      { speaker: NARRATOR, text: '너구리가 가방에서 긴 종이를 꺼낸다.' },
+      { speaker: NARRATOR, text: '너구리가 가방에서 긴 종이를 꺼낸다.', art: SCENE_ART.SCHEDULE },
       { speaker: RACCOON, text: '하나만 솔직히 말할게요.', mood: MOOD.IDLE },
       { speaker: RACCOON, text: '구조조정 일정표, 그거 제가 짰어요.', mood: MOOD.SHOCKED },
       { speaker: RACCOON, text: '제 이름도 거기 있는 줄은 몰랐고요.', mood: MOOD.SHOCKED },

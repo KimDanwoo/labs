@@ -1,5 +1,5 @@
 import { MOOD } from '@views/gostop/config/rival';
-import { SPEAKER } from '@views/gostop/config/scene';
+import { SCENE_ART, SPEAKER } from '@views/gostop/config/scene';
 import { RIVAL_ID } from '@views/gostop/config/story';
 import type { ActSceneId, SceneScript } from '@views/gostop/model/types/scene';
 
@@ -32,7 +32,7 @@ export const FOX_SCENES: Record<ActSceneId<typeof FOX>, SceneScript> = {
     title: '여우 QA · 마지막 리포트',
     rival: FOX,
     lines: [
-      { speaker: NARRATOR, text: '여우가 접힌 종이 한 장을 밀어 준다.' },
+      { speaker: NARRATOR, text: '여우가 접힌 종이 한 장을 밀어 준다.', art: SCENE_ART.REPORT },
       { speaker: FOX, text: '제 마지막 버그 리포트예요.', mood: MOOD.IDLE },
       { speaker: FOX, text: "대상은 '신규 AI 개발자'. 재현율 100%.", mood: MOOD.GLOAT },
       { speaker: ME, text: '그걸 왜 나한테.' },

@@ -1,17 +1,16 @@
 .companions {
-  --kibitz-full-face: 20px;
+  --kibitz-face: 20px;
   --kibitz-step: 14px;
-  position: relative;
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% - 8px);
   z-index: 45;
   display: flex;
-  flex: 0 1 calc(var(--kibitz-full-face) + (var(--seats) - 1) * var(--kibitz-step));
-  justify-content: flex-end;
-  min-width: 0;
-  container-type: inline-size;
+  width: calc(var(--kibitz-face) + (var(--seats) - 1) * var(--kibitz-step));
+  pointer-events: none;
 }
 
 .seats {
-  --kibitz-face: min(var(--kibitz-full-face), 100cqw);
   display: flex;
   justify-content: flex-end;
   width: 100%;
@@ -20,13 +19,12 @@
 
 .seat {
   position: relative;
-  flex: 0 1 var(--kibitz-step);
-  min-width: 0;
+  flex: none;
+  width: var(--kibitz-step);
   height: var(--kibitz-face);
 }
 
 .seat:last-child {
-  flex: none;
   width: var(--kibitz-face);
 }
 
@@ -64,12 +62,9 @@
 
 @media (min-width: 1024px) {
   .companions {
-    --kibitz-full-face: 24px;
+    --kibitz-face: 24px;
     --kibitz-step: 17px;
-    position: absolute;
-    right: 12px;
     bottom: calc(100% + 6px);
-    width: calc(var(--kibitz-full-face) + (var(--seats) - 1) * var(--kibitz-step));
   }
 }
 
