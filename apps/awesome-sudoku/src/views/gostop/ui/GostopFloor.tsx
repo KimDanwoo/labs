@@ -7,6 +7,7 @@ import styles from '@views/gostop/styles/table.module.css';
 import { ChoicePrompt } from '@views/gostop/ui/ChoicePrompt';
 import { DeckPile } from '@views/gostop/ui/DeckPile';
 import { FloorSlot } from '@views/gostop/ui/FloorSlot';
+import { StackPeek } from '@views/gostop/ui/stackPeek';
 
 export function GostopFloor() {
   const { floor } = useGostopContext();
@@ -18,17 +19,20 @@ export function GostopFloor() {
       className={cn('rounded-[20px] [grid-area:floor] lg:px-3', styles.felt)}
     >
       <ChoicePrompt />
-      <ul
-        className={cn(
-          'relative grid grid-cols-7 grid-rows-[auto_auto] justify-items-center gap-x-[2px] lg:gap-x-3',
-          styles.months,
-        )}
-      >
-        {MONTHS.map((month) => (
-          <FloorSlot key={month} month={month} ids={slots[month] ?? []} />
-        ))}
-        <DeckPile />
-      </ul>
+      <StackPeek.Root>
+        <ul
+          className={cn(
+            'relative grid grid-cols-7 grid-rows-[auto_auto] justify-items-center gap-x-[2px] lg:gap-x-3',
+            styles.months,
+          )}
+        >
+          {MONTHS.map((month) => (
+            <FloorSlot key={month} month={month} ids={slots[month] ?? []} />
+          ))}
+          <DeckPile />
+          <StackPeek.Panel />
+        </ul>
+      </StackPeek.Root>
     </section>
   );
 }

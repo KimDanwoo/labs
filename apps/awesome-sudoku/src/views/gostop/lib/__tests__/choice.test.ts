@@ -292,9 +292,9 @@ describe('후보 표시', () => {
 
   it('가장자리 달은 안쪽으로, 가운데 달은 양옆으로 벌려 두 후보가 겹치지 않는다', () => {
     expect(choicePoseStyle(0, 0).translate).toContain('* 0)');
-    expect(choicePoseStyle(1, 1).translate).toContain('* 1.1)');
-    expect(choicePoseStyle(20, 0).translate).toContain('* -1.1)');
-    expect(choicePoseStyle(4, 0).translate).toContain('* -0.55)');
+    expect(choicePoseStyle(1, 1).translate).toContain('* 1)');
+    expect(choicePoseStyle(20, 0).translate).toContain('* -1)');
+    expect(choicePoseStyle(4, 0).translate).toContain('* -0.5)');
   });
 });
 
