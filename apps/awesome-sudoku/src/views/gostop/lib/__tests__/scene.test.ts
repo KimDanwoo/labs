@@ -64,7 +64,7 @@ describe('씬 순서', () => {
 
   it('그림은 프롤로그(사무실→화투판), AI 등장(로봇), 엔딩에서 쓴다', () => {
     const artsOf = (id: keyof typeof SCENE_SCRIPTS) => SCENE_SCRIPTS[id].lines.flatMap((line) => line.art ?? []);
-    expect(artsOf(SCENE_ID.PROLOGUE)).toEqual([SCENE_ART.INTRO, SCENE_ART.DEN]);
+    expect(artsOf(SCENE_ID.PROLOGUE)).toEqual([SCENE_ART.NOTICE, SCENE_ART.INTRO, SCENE_ART.ALLEY, SCENE_ART.DEN]);
     expect(artsOf('enter-robot')).toEqual([SCENE_ART.ROBOT]);
     expect(artsOf(SCENE_ID.ENDING)).toEqual([SCENE_ART.ENDING]);
   });
@@ -211,13 +211,14 @@ describe('씬 화면 값', () => {
   it('나레이션은 이름 없이 대사만 읽는다', () => {
     const view = sceneViewOf(openPlayer([SCENE_ID.PROLOGUE], SCENE_MODE.STORY));
     expect(view?.speakerName).toBe('');
-    expect(view?.spoken).toBe('월요일 아침, 전사 공지가 왔다.');
+    expect(view?.spoken).toBe('월요일 아침 9시. 십 년째 같은 자리, 같은 모니터.');
   });
 
   it('그림은 바뀐 줄부터 이어지고, 그림 없는 씬은 상대 얼굴을 크게 보이며 그 상대의 마지막 표정을 따른다', () => {
     const prologue = openPlayer([SCENE_ID.PROLOGUE], SCENE_MODE.STORY);
-    expect(sceneViewOf(play(prologue, 3))?.art).toBe(SCENE_ART.INTRO);
-    expect(sceneViewOf(play(prologue, 5))?.art).toBe(SCENE_ART.DEN);
+    expect(sceneViewOf(play(prologue, 3))?.art).toBe(SCENE_ART.NOTICE);
+    expect(sceneViewOf(play(prologue, 5))?.art).toBe(SCENE_ART.INTRO);
+    expect(sceneViewOf(play(prologue, 11))?.art).toBe(SCENE_ART.DEN);
     const meLine = sceneViewOf(play(openPlayer(['enter-chick'], SCENE_MODE.STORY), 2));
     expect(meLine?.art).toBeNull();
     expect(meLine?.portrait).toEqual({ rival: RIVAL_ID.CHICK, mood: MOOD.HAPPY });

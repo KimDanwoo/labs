@@ -6,7 +6,9 @@ export const SCENE_ID = {
 } as const;
 
 export const SCENE_ART = {
+  NOTICE: 'notice',
   INTRO: 'intro',
+  ALLEY: 'alley',
   DEN: 'den',
   ROBOT: 'robot',
   ENDING: 'ending',
@@ -41,7 +43,10 @@ export const SCENE_ART_IMAGE = {
 } as const;
 
 export const SCENE_ART_ALT: Record<SceneArt, string> = {
+  [SCENE_ART.NOTICE]:
+    '월요일 아침 사무실, 모니터에 뜬 알림을 보고 굳어 버린 개발자와 수레를 밀고 들어오는 작은 로봇들 그림',
   [SCENE_ART.INTRO]: '로봇들이 줄지어 앉아 일하는 사무실을 짐 상자를 든 개발자가 혼자 걸어 나가는 그림',
+  [SCENE_ART.ALLEY]: '밤의 회사 뒷골목, 상자를 든 개발자가 불빛이 새는 간판 없는 문 앞에 서 있는 그림',
   [SCENE_ART.DEN]:
     '간판 없는 방 안, 병아리·너구리·여우·곰이 화투를 치고 호랑이 사장이 뒤에 앉아 있는 판을 개발자가 문틈으로 보는 그림',
   [SCENE_ART.ROBOT]:

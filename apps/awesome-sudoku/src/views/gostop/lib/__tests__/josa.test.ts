@@ -8,7 +8,7 @@ describe('받침 판별', () => {
     expect(finalSoundOf('너구리 기획자')).toBe('none');
     expect(finalSoundOf('서울')).toBe('rieul');
     expect(hasFinalConsonant('호 사장')).toBe(true);
-    expect(hasFinalConsonant('AI 개발자')).toBe(false);
+    expect(hasFinalConsonant('AI')).toBe(false);
   });
 
   it('영문은 읽는 소리로 받침을 정한다', () => {
@@ -28,7 +28,7 @@ describe('받침 판별', () => {
 });
 
 describe('조사 붙이기', () => {
-  const NAMES = ['병아리 인턴', '너구리 기획자', '여우 QA', '곰 CTO', '호 사장', 'AI 개발자'];
+  const NAMES = ['병아리 인턴', '너구리 기획자', '여우 QA', '곰 CTO', '호 사장', 'AI'];
 
   it('이/가', () => {
     expect(NAMES.map((name) => withJosa(name, JOSA.SUBJECT))).toEqual([
@@ -37,7 +37,7 @@ describe('조사 붙이기', () => {
       '여우 QA가',
       '곰 CTO가',
       '호 사장이',
-      'AI 개발자가',
+      'AI가',
     ]);
   });
 
@@ -47,7 +47,7 @@ describe('조사 붙이기', () => {
     expect(withJosa('병아리 인턴', JOSA.OBJECT)).toBe('병아리 인턴을');
     expect(withJosa('곰 CTO', JOSA.OBJECT)).toBe('곰 CTO를');
     expect(withJosa('호 사장', JOSA.WITH)).toBe('호 사장과');
-    expect(withJosa('AI 개발자', JOSA.WITH)).toBe('AI 개발자와');
+    expect(withJosa('AI', JOSA.WITH)).toBe('AI와');
   });
 
   it('으로/로는 ㄹ 받침 뒤에 로를 쓴다', () => {

@@ -59,10 +59,10 @@ describe('도장깨기 진행 표시', () => {
       '여우 QA',
       '곰 CTO',
       '호 사장',
-      'AI 개발자',
+      'AI',
     ]);
     expect(ladder[0]?.lines).toEqual(['병아리', '인턴']);
-    expect(ladder[5]?.lines).toEqual(['AI', '개발자']);
+    expect(ladder[5]?.lines).toEqual(['AI']);
   });
 
   it('스토리를 끝내면 모두 통과이고 진행 선은 끝까지 찬다', () => {
