@@ -1,5 +1,6 @@
+import { isBookmarked, toggleBookmark } from '@entities/bookmark';
 import { getQuestionRecord, recordReview } from '@entities/progress';
-import { isBookmarked, toggleBookmark } from '@features/bookmark';
+import { subscribeDataChanged } from '@shared/lib/accountScope';
 
 type QuestionActionState = {
   isBookmarked: boolean;
@@ -8,6 +9,7 @@ type QuestionActionState = {
 
 const cache = new Map<string, QuestionActionState>();
 const listeners = new Map<string, Set<() => void>>();
+let stopWatchingData: (() => void) | null = null;
 
 export const SERVER_SNAPSHOT: QuestionActionState = { isBookmarked: false, isKnown: false };
 
@@ -34,11 +36,15 @@ function refreshFromOtherTab() {
 function dropUnwatchedQuestion(questionId: string) {
   listeners.delete(questionId);
   cache.delete(questionId);
-  if (listeners.size === 0) window.removeEventListener('storage', refreshFromOtherTab);
+  const isLastListener = listeners.size === 0;
+  if (isLastListener) {
+    stopWatchingData?.();
+    stopWatchingData = null;
+  }
 }
 
 export function subscribe(questionId: string, listener: () => void) {
-  if (listeners.size === 0) window.addEventListener('storage', refreshFromOtherTab);
+  stopWatchingData ??= subscribeDataChanged(refreshFromOtherTab);
   let set = listeners.get(questionId);
   if (!set) {
     set = new Set();

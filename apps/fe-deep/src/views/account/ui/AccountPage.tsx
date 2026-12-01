@@ -3,6 +3,7 @@
 import { PageContainer } from '@shared/ui/PageContainer';
 import { PageTitle } from '@shared/ui/PageTitle';
 
+import { AccountDataDelete } from '@views/account/ui/AccountDataDelete';
 import { AccountDelete } from '@views/account/ui/AccountDelete';
 import { AccountNotice } from '@views/account/ui/AccountNotice';
 import { AccountSignedIn } from '@views/account/ui/AccountSignedIn';
@@ -17,6 +18,7 @@ export function AccountPage() {
       <AccountUnavailable />
       <AccountSignedOut />
       <AccountSignedIn />
+      <AccountDataDelete />
       <AccountDelete />
     </PageContainer>
   );

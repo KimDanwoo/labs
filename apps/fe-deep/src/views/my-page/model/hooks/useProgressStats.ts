@@ -10,6 +10,8 @@ import {
 import { getAllCategories, getAllQuestions, type Category } from '@entities/question';
 import { useEffect, useState } from 'react';
 
+import { useDataVersion } from '@shared/lib/useDataVersion';
+
 import { toPercent } from '@views/my-page/lib/toPercent';
 
 interface OverallStats extends KnownSummary {
@@ -27,6 +29,7 @@ export function useProgressStats() {
   const [heatmap, setHeatmap] = useState<Record<string, number>>({});
   const [streak, setStreak] = useState(0);
   const [error, setError] = useState<Error | null>(null);
+  const dataVersion = useDataVersion();
 
   useEffect(() => {
     let cancelled = false;
@@ -67,7 +70,7 @@ export function useProgressStats() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [dataVersion]);
 
   const overallPercent = stats ? toPercent(stats.known, stats.total) : 0;
 

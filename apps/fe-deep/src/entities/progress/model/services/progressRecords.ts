@@ -5,6 +5,9 @@ import { localDateKey } from '@entities/progress/lib/progressDates';
 import { KNOWN_STATE, STREAK_LOOKBACK_DAYS } from '@entities/progress/model/constants/constants';
 import { getProgressStore, saveProgressStore } from '@entities/progress/model/services/progressStorage';
 import type { KnownState, QuestionRecord, QuestionRecords, StudyActivity } from '@entities/progress/model/types/types';
+import { ACCOUNT_OP } from '@shared/config/accountOps';
+import { enqueueAccountOp } from '@shared/lib/accountOutbox';
+import { emitDataChanged } from '@shared/lib/accountScope';
 
 export interface KnownSummary {
   known: number;
@@ -48,11 +51,14 @@ function withActivity(activity: StudyActivity, day: string, questionId: string):
 export function recordReview(questionId: string, isKnown: boolean, now: Date = new Date()): QuestionRecord {
   const store = getProgressStore();
   const record = reviewRecord(store.questions[questionId], questionId, isKnown, now);
+  const day = localDateKey(now);
   saveProgressStore({
     ...store,
     questions: { ...store.questions, [questionId]: record },
-    activity: withActivity(store.activity, localDateKey(now), questionId),
+    activity: withActivity(store.activity, day, questionId),
   });
+  enqueueAccountOp(ACCOUNT_OP.record, { record, day });
+  emitDataChanged();
   return record;
 }
 

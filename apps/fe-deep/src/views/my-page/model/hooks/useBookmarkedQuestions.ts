@@ -1,23 +1,23 @@
 'use client';
 
+import { toggleBookmark, useBookmarkIds } from '@entities/bookmark';
 import { getAllCategories, getQuestionsByIds, type Category, type Question } from '@entities/question';
-import { getBookmarks, toggleBookmark } from '@features/bookmark';
 import { useEffect, useState } from 'react';
 
 export function useBookmarkedQuestions() {
+  const ids = useBookmarkIds();
   const [categories, setCategories] = useState<Category[]>([]);
-  const [bookmarkedQuestions, setBookmarkedQuestions] = useState<Question[]>([]);
+  const [loadedQuestions, setLoadedQuestions] = useState<Question[]>([]);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    const ids = getBookmarks();
     if (ids.length === 0) return undefined;
     Promise.all([getAllCategories(), getQuestionsByIds(ids)])
       .then(([cats, qs]) => {
         if (!cancelled) {
           setCategories(cats);
-          setBookmarkedQuestions(qs);
+          setLoadedQuestions(qs);
         }
       })
       .catch((cause: unknown) => {
@@ -26,13 +26,10 @@ export function useBookmarkedQuestions() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [ids]);
 
-  const handleRemoveBookmark = (questionId: string) => {
-    toggleBookmark(questionId);
-    setBookmarkedQuestions((prev) => prev.filter((q) => q.id !== questionId));
-  };
-
+  const bookmarkedQuestions = loadedQuestions.filter((question) => ids.includes(question.id));
+  const handleRemoveBookmark = (questionId: string) => toggleBookmark(questionId);
   const getCategoryForQuestion = (categoryId: string) => categories.find((c) => c.id === categoryId);
 
   if (error) throw error;
