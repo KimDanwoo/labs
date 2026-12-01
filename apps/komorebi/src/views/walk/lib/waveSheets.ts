@@ -27,7 +27,7 @@ export const SHEETS = {
     fps: 0,
     width: 16,
     heightRatio: 0.32,
-    opacity: 0.35,
+    opacity: 0.22,
     contact: 0.625,
     isLoop: true,
   },

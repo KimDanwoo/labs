@@ -10,13 +10,12 @@ export const BACKGROUND_VERTEX =
   'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 
 export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uniform float time; uniform float evening; uniform float night; uniform float rain; uniform float fade;
-  uniform vec3 lamps[${MAX_LAMPS}]; uniform int lampCount; uniform vec2 walker; uniform sampler2D waterMap; uniform sampler2D foam; uniform sampler2D glitter; uniform float isSea; uniform float isVillage; uniform float isHome;
+  uniform vec3 lamps[${MAX_LAMPS}]; uniform int lampCount; uniform vec2 walker; uniform sampler2D waterMap; uniform sampler2D foam; uniform float isSea; uniform float isLighthouse; uniform float isVillage; uniform float isHome;
   ${BREEZE_GLSL}
   ${FAN_GLSL}
   ${CHALK_GLSL}
   ${INDOOR_WEATHER_GLSL}
   ${AFTER_RAIN_GLSL}
-  // Sun glitter on the sea (designed by Codex): painted glints, each fading in and out on its own beat.
   ${SEA_ATMOSPHERE_GLSL}
   // The painted sea itself sways and rolls shoreward, and the moored boat bobs with it (designed by Codex).
   uniform float renderDpr;
@@ -155,86 +154,6 @@ export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uni
     );
     return BOAT_PIVOT + sourcePx * cssPixel;
   }
-  vec3 glitterHash(vec2 p) {
-    vec3 h = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));
-    h += dot(h, h.yxz + 33.33);
-    return fract((h.xxy + h.yzz) * h.zyx);
-  }
-
-  float glitterLayer(vec2 painting, float seed) {
-    vec2 p = painting + vec2(seed * .0031, seed * .0017);
-
-    // Rows increase in height toward the viewer.
-    // Each row also increases horizontal spacing by the same ratio.
-    const float growth = .018;
-    const float farHeight = .004;
-    float depth = max(p.y - .12, 0.);
-    float rowCoord =
-      log(1. + depth * growth / farHeight) / log(1. + growth);
-    float row = floor(rowCoord);
-    float rowScale = pow(1. + growth, row);
-    float rowStart = farHeight * (rowScale - 1.) / growth;
-    float cellHeight = farHeight * rowScale;
-    float cellWidth = .009 * rowScale;
-
-    float rowShift = glitterHash(vec2(row, seed + 41.)).x;
-    float columnCoord = p.x / cellWidth + rowShift;
-    vec2 id = vec2(floor(columnCoord), row);
-    vec2 local = vec2(
-      fract(columnCoord),
-      (depth - rowStart) / cellHeight
-    );
-
-    vec3 rnd = glitterHash(id + vec2(seed * 71., seed * 19.));
-    vec3 groupRnd = glitterHash(floor(id / vec2(4., 3.)) + seed * 37.);
-
-    float period = mix(1.1, 3.2, rnd.y);
-    float phase = fract(time / period + rnd.x);
-    float pulse =
-      smoothstep(.06, .24, phase) *
-      (1. - smoothstep(.38, .76, phase));
-
-    float groupPhase = fract(time / 8.7 + groupRnd.x);
-    float groupPulse =
-      smoothstep(.0, .30, groupPhase) *
-      (1. - smoothstep(.50, 1., groupPhase));
-    float groupGain = mix(.18, 1., groupPulse);
-
-    float depthMix = smoothstep(.14, .53, painting.y);
-    float keep = 1. - step(mix(.67, .58, depthMix), rnd.z);
-
-    // The motif stays within its cell, including drift and jitter.
-    // Phase resets only while the motif is invisible.
-    vec2 jitter = (rnd.xy - .5) * .68;
-    vec2 drift = vec2(.10, .055) * (phase - .4);
-    vec2 stamp = local - jitter - drift;
-    if (rnd.z > .5) stamp.x = 1. - stamp.x;
-
-    float inside =
-      step(0., stamp.x) * step(stamp.x, 1.) *
-      step(0., stamp.y) * step(stamp.y, 1.);
-
-    float motif = floor(
-      glitterHash(id + vec2(93., seed * 53.)).x * 16.
-    );
-    vec2 tile = vec2(mod(motif, 4.), floor(motif / 4.));
-
-    // Image coordinates run downward; texture UVs run upward.
-    vec2 atlasUv =
-      (tile + clamp(stamp, vec2(.002), vec2(.998))) / 4.;
-    atlasUv.y = 1. - atlasUv.y;
-
-    float ink = texture2D(glitter, atlasUv).r;
-    vec2 facet = stamp - .5;
-    float aa = max(fwidth(painting.y) / cellHeight, .025);
-    float width = mix(.10, .34, rnd.x);
-    float glint = (1. - smoothstep(width * .55, width, abs(facet.x))) *
-      (1. - smoothstep(.025, .065 + aa, abs(facet.y + sin(facet.x * 14. + rnd.y * 7.) * .035)));
-    float pixelsAcross = cellWidth / max(fwidth(painting.x), .000001);
-    float resolved = smoothstep(1., 3., pixelsAcross);
-    return max(ink * .45, glint) * inside * keep * pulse * pulse * groupGain *
-      mix(.8, 1.4, rnd.y) * resolved;
-  }
   void main(){
     vec2 uv=sceneryUv(vUv);
     // Rivers carry broken foam downstream and spray off the rocks (designed by Codex); the sea's waves are
@@ -339,7 +258,7 @@ export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uni
         seaBodyNoise(seaOutputPainting, 0.);
 
       float carrier = seaCarrier(seaOutputPainting, time);
-      float amplitudePx = mix(1.0, 8.0, depth) *
+      float amplitudePx = mix(.7, 4.5, depth) *
         mix(1., 1.12, clamp(rain, 0., 1.));
 
       vec2 displacementPx = amplitudePx * vec2(
@@ -382,11 +301,6 @@ export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uni
       smoothstep(.008, .080, max(tex.g, tex.b) - tex.r) *
       smoothstep(.70, .98, tex.b / max(tex.g, .001));
     float waterEffect = wet * waterColour;
-    vec2 glitterPainting = mix(
-      vec2(vUv.x, nearWater),
-      seaSourcePainting,
-      step(.5, isSea)
-    );
     // Keep low-frequency body motion separate from painted bright foam.
     float seaBodyMask =
       isSea *
@@ -399,7 +313,7 @@ export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uni
     float seaBoatValue = 0.;
 
     float seaBoatAA = max(
-      length(fwidth(glitterPainting) / vec2(.058, .011)) * 1.2,
+      length(fwidth(seaSourcePainting) / vec2(.058, .011)) * 1.2,
       .018
     );
 
@@ -408,9 +322,9 @@ export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uni
 
       seaSwellValue =
         (
-          .16 * seaCarrier(seaOutputPainting, time) +
-          .035 * seaRipple(seaOutputPainting, time) +
-          .035 * seaNoiseDelta.y
+          .075 * seaCarrier(seaOutputPainting, time) +
+          .018 * seaRipple(seaOutputPainting, time) +
+          .020 * seaNoiseDelta.y
         ) * mix(.35, 1., swellDepth);
 
       // Cloud shadows stay put on the world.
@@ -431,63 +345,6 @@ export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uni
       (1. - night) *
       (1. - rain) * (1. - rain) *
       mix(1., .7, evening);
-
-    // Exactly two additional texture samples.
-    float glitterFine = glitterLayer(glitterPainting, 0.);
-    float glitterScatter = glitterLayer(glitterPainting, 1.);
-
-    float glitterDepth = clamp((nearWater - .14) / .38, 0., 1.);
-    float glitterExtent =
-      smoothstep(.125, .16, nearWater) *
-      (1. - smoothstep(.49, .555, nearWater));
-
-    float sunCentre = mix(.66, .78, glitterDepth);
-    float sunWidth = mix(.07, .19, glitterDepth);
-    float sunBand = 1. - smoothstep(
-      sunWidth * .18, sunWidth, abs(vUv.x - sunCentre)
-    );
-
-    float seaMoonCentre = mix(.88, .81, glitterDepth);
-    float seaMoonWidth = mix(.02, .05, glitterDepth);
-    float seaMoonBand = 1. - smoothstep(
-      seaMoonWidth * .15,
-      seaMoonWidth,
-      abs(vUv.x - seaMoonCentre)
-    );
-
-    float seaMask =
-      isSea *
-      smoothstep(.72, .98, water.r) *
-      (1. - river) *
-      mix(.30, 1., waterColour);
-
-    float glitterClear = pow(1. - clamp(rain, 0., 1.), 3.);
-    float glitterAmount =
-      seaMask * glitterExtent * glitterClear *
-      min(1., glitterFine + glitterScatter * .55);
-    if (isSea > .5) {
-      // Reflections catch the moving faces of the waves.
-      glitterAmount *= .65 + .35 * smoothstep(
-        -.4, .65, seaRipple(seaOutputPainting, time)
-      );
-    }
-
-    // Do not repeatedly bleach the highlights already painted into the sea.
-    float paintedBright = max(tex.r, max(tex.g, tex.b));
-    glitterAmount *= mix(
-      1., .40, smoothstep(.65, .95, paintedBright)
-    );
-
-    vec3 glitterDayColour = mix(
-      vec3(1., .94, .77),
-      vec3(1., .57, .20),
-      evening
-    );
-    vec3 glitterLight = mix(
-      glitterDayColour * (.08 + sunBand * 1.8),
-      vec3(.40, .59, .86) * (.06 + seaMoonBand * .65),
-      night
-    );
 
     // Fixed-distance probes avoid the old resetting wake sweep.
     vec2 riverUv = vec2(riverDir.x / 1.5, -riverDir.y);
@@ -542,7 +399,7 @@ export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uni
         (1. - river) *
         (1. - seaBoatWeight);
 
-                // Exactly zero at time 0; no texture samples.
+      // Exactly zero at time 0; no texture samples.
       float paintedTwinkle =
         seaNoise(
           seaSourcePainting * vec2(31., 53.) +
@@ -551,7 +408,7 @@ export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uni
         seaNoise(seaSourcePainting * vec2(31., 53.));
 
       float paintedTwinkleGain =
-        .40 *
+        .19 *
         mix(1., .45, clamp(night, 0., 1.)) *
         mix(1., .20, clamp(rain, 0., 1.));
 
@@ -574,7 +431,9 @@ export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uni
 
     // 2. Soft cloud shadows: subtle cooling, no white overlay.
     c *= vec3(1.) -
-      vec3(.13, .10, .055) * seaCloudShade * seaBodyMask;
+      vec3(.070, .055, .033) * seaCloudShade * seaBodyMask;
+    if (isSea > .5) c = gradeBayWater(c, bayColourCoverage(c, vUv));
+    if (isLighthouse > .5) c = gradeLighthouse(c, vUv, wet);
     c=wetRoad(c,vUv);
     vec3 warm=c*vec3(1.09,.79,.67)+vec3(.025,.005,.018);
     c=mix(c,warm,evening*.65);
@@ -629,13 +488,6 @@ export const BACKGROUND_FRAGMENT = `varying vec2 vUv; uniform sampler2D map; uni
       vec3(1., .76, .44) * lampLight * .42;
     vec3 foamColour = mix(foamDay, foamNight, night);
     c = mix(c, foamColour, waterFoam);
-    // The same cloud field dims the sun glitter.
-    float seaSunVisibility =
-      1. - seaCloudShade * seaBodyMask * .78;
-
-    c += glitterAmount * glitterLight * seaSunVisibility *
-      (vec3(1.) - clamp(c, 0., 1.));
-
     // 3. Short, broken ripples on the visible side of the hull.
     // foamColour already follows evening, night and nearby lights.
     float seaHullRippleAmount =

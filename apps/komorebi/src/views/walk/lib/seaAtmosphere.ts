@@ -1,4 +1,45 @@
 export const SEA_ATMOSPHERE_GLSL = `
+  float paintLuminance(vec3 paint) {
+    return dot(paint, vec3(.2126, .7152, .0722));
+  }
+
+  vec3 gradeBayWater(vec3 paint, float coverage) {
+    vec3 softened = mix(paint, vec3(paintLuminance(paint)), .17);
+    return mix(paint, softened * vec3(.98, 1.025, 1.02), coverage);
+  }
+
+  float bayColourCoverage(vec3 paint, vec2 uv) {
+    float bay = smoothstep(.38, .49, uv.x) * smoothstep(.40, .50, uv.y);
+    float blue = smoothstep(.02, .13, paint.b - paint.r) *
+      smoothstep(-.028, .028, paint.b - paint.g);
+    return bay * blue;
+  }
+
+  vec3 gradeLighthouse(vec3 paint, vec2 uv, float tracedWater) {
+    float day = (1. - smoothstep(0., .7, evening)) * (1. - night);
+    float seaBlue = smoothstep(.03, .16, paint.b - paint.r) *
+      smoothstep(.005, .055, paint.g - paint.r);
+    float openWater = smoothstep(.18, .32, 1. - uv.y) *
+      (1. - smoothstep(.68, .80, 1. - uv.y)) * smoothstep(.36, .57, uv.x);
+    float body = seaBlue * max(openWater, tracedWater);
+    vec3 water = gradeBayWater(paint * vec3(1.04, 1.20, 1.13) + vec3(.010, .035, .032), 1.);
+    vec3 colour = mix(paint, water, body * day);
+
+    float horizon = mix(.11, .249, smoothstep(.23, .78, uv.x));
+    float tower = smoothstep(.725, .739, uv.x) * (1. - smoothstep(.772, .79, uv.x));
+    float skyBand = (1. - smoothstep(horizon - .01, horizon + .02, 1. - uv.y)) * (1. - tower);
+    float rosyCloud = smoothstep(.026, .16, paint.r - paint.g) * smoothstep(.10, .35, paint.b);
+    float blueSky = smoothstep(.07, .22, paint.b - paint.r);
+    vec3 daylightSky = mix(vec3(.30, .49, .63), vec3(.73, .81, .86),
+      smoothstep(.12, .66, paintLuminance(paint)));
+    colour = mix(colour, daylightSky, skyBand * day * max(rosyCloud * .92, blueSky * .32));
+
+    float amberWater = tracedWater * smoothstep(.08, .23, paint.r - paint.b) *
+      smoothstep(.035, .14, paint.r - paint.g);
+    vec3 paleReflection = paintLuminance(paint) * vec3(.83, 1.02, 1.08);
+    return mix(colour, paleReflection, amberWater * day * .79);
+  }
+
   float seaHash(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * .1031);
     q += dot(q, q.yzx + 33.33);

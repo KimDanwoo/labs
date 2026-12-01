@@ -137,11 +137,11 @@ function paintPortholes(c: Painter) {
   }
 }
 
-export function boatTexture(isFerry: boolean) {
+export function boatTexture() {
   return canvasTexture(512, 256, (c) => {
     c.lineJoin = 'round';
     paintHull(c);
-    paintCabin(c, isFerry ? 117 : 220);
+    paintCabin(c, 117);
     paintMast(c);
     paintRailing(c);
     paintPortholes(c);
