@@ -1,0 +1,68 @@
+import { expect, test, type Page } from '@playwright/test';
+import { CONTENT, QUESTION } from './fixtures.mjs';
+
+const DAY = 24 * 60 * 60 * 1000;
+const STUDY_START = new Date(2026, 11, 1, 9);
+
+async function useOneQuestion(page: Page) {
+  await page.route('**/api/questions', (route) => route.fulfill({ status: 200, json: CONTENT }));
+}
+
+async function startStudy(page: Page) {
+  await page.goto('/learn');
+  await page.getByRole('button', { name: '학습 시작', exact: true }).click();
+}
+
+async function answerAsKnown(page: Page) {
+  await startStudy(page);
+  await expect(page.getByText(QUESTION.question)).toBeVisible();
+  await page.getByRole('button', { name: '답변 확인' }).click();
+  const known = page.getByRole('button', { name: '알았어요' });
+  await known.click();
+  await expect(known).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: '다음', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '학습 완료!' })).toBeVisible();
+}
+
+test('a question checked as known leaves "모르는 것만" but still shows up in "전체"', async ({ page }) => {
+  await page.clock.setFixedTime(STUDY_START);
+  await useOneQuestion(page);
+  await answerAsKnown(page);
+
+  await startStudy(page);
+  await expect(page.getByText('조건에 맞는 문제가 없습니다.')).toBeVisible();
+
+  await page.getByRole('group', { name: '범위' }).getByRole('button', { name: '전체', exact: true }).click();
+  await page.getByRole('button', { name: '학습 시작', exact: true }).click();
+  await expect(page.getByText(QUESTION.question)).toBeVisible();
+});
+
+test('a known question comes back for a recheck after 7 days', async ({ page }) => {
+  await page.clock.setFixedTime(STUDY_START);
+  await useOneQuestion(page);
+  await answerAsKnown(page);
+
+  await page.clock.setFixedTime(new Date(STUDY_START.getTime() + 7 * DAY));
+  await startStudy(page);
+  await expect(page.getByText(QUESTION.question)).toBeVisible();
+  await expect(page.getByText('아직 기억나나요?')).toBeVisible();
+});
+
+test('legacy progress moves over as not yet known and the old key is kept', async ({ page }) => {
+  const legacy = JSON.stringify({ [QUESTION.id]: { status: 'mastered', last_reviewed: '2026-10-01T03:00:00.000Z' } });
+  await page.addInitScript((value) => {
+    if (!localStorage.getItem('fe-interview-progress')) localStorage.setItem('fe-interview-progress', value);
+  }, legacy);
+  await useOneQuestion(page);
+  await page.goto('/mypage/progress');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('fe-deep-known'))).not.toBeNull();
+
+  const stored = await page.evaluate(() => ({
+    known: localStorage.getItem('fe-deep-known'),
+    legacy: localStorage.getItem('fe-interview-progress'),
+  }));
+  expect(stored.legacy).toBe(legacy);
+  const migrated = JSON.parse(stored.known ?? '{}');
+  expect(migrated.questions[QUESTION.id].is_known).toBe(false);
+  expect(Object.values(migrated.activity).flat()).toContain(QUESTION.id);
+});
