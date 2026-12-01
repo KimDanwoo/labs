@@ -23,7 +23,7 @@
 }
 
 .markdown-body p {
-  @apply text-muted-foreground leading-7 my-3;
+  @apply text-foreground leading-7 my-3;
 }
 
 .markdown-body strong {
@@ -92,7 +92,7 @@
 }
 
 .markdown-body ul > li {
-  @apply relative text-muted-foreground leading-7;
+  @apply relative text-foreground leading-7;
   padding-left: 0.5rem;
 }
 
@@ -108,7 +108,7 @@
 }
 
 .markdown-body ol > li {
-  @apply relative text-muted-foreground leading-7;
+  @apply relative text-foreground leading-7;
   padding-left: 0.5rem;
   counter-increment: md-ol;
 }

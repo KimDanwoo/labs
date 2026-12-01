@@ -15,9 +15,9 @@ export function LearnStepList({ steps }: LearnStepListProps) {
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold tabular-nums text-primary">
               {index + 1}
             </span>
-            <div className="text-sm leading-relaxed">
+            <div className="space-y-1 text-base leading-relaxed">
               <p className="font-semibold">{step.title}</p>
-              <p className="text-muted-foreground">{step.description}</p>
+              <p>{step.description}</p>
             </div>
           </li>
         ))}

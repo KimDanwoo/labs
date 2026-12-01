@@ -7,8 +7,8 @@ interface LearnSectionProps {
 
 export function LearnSection({ title, children }: LearnSectionProps) {
   return (
-    <section className="space-y-2">
-      <h3 className="text-xs font-normal text-muted-foreground">{title}</h3>
+    <section className="space-y-3">
+      <h3 className="text-base font-bold text-foreground">{title}</h3>
       {children}
     </section>
   );

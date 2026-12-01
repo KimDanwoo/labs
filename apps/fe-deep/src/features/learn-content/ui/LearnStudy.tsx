@@ -12,13 +12,15 @@ interface LearnStudyProps {
 
 export function LearnStudy({ content }: LearnStudyProps) {
   return (
-    <div className="space-y-6">
-      <p className="text-base font-semibold leading-relaxed">{content.summary}</p>
+    <div className="space-y-10">
+      <p className="rounded-lg border-l-4 border-primary bg-primary/10 px-4 py-3 text-base leading-relaxed">
+        {content.summary}
+      </p>
       <LearnSection title="왜 필요한가">
-        <p className="text-sm leading-relaxed text-muted-foreground">{content.why}</p>
+        <p className="text-base leading-relaxed">{content.why}</p>
       </LearnSection>
       {content.viz && (
-        <LearnSection title="그림으로 보기 · 한 단계씩 넘기거나 자동 재생">
+        <LearnSection title="그림으로 보기">
           <VizPlayer.Root viz={content.viz}>
             <VizPlayer.Stage />
             <VizPlayer.Caption />
@@ -28,7 +30,7 @@ export function LearnStudy({ content }: LearnStudyProps) {
       )}
       <LearnStepList steps={content.steps} />
       <LearnSection title="비유">
-        <p className="rounded-lg bg-muted/40 p-3 text-sm leading-relaxed">{content.analogy}</p>
+        <p className="rounded-lg bg-muted/40 p-4 text-base leading-relaxed">{content.analogy}</p>
       </LearnSection>
       <LearnMythList myths={content.myths} />
       <LearnSourceList sources={content.sources} />
