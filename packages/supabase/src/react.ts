@@ -21,7 +21,8 @@ export function useLabAuth(): LabAuthState {
     queryKey: LAB_AUTH_QUERY_KEY,
     queryFn: loadLabUser,
     enabled: isAvailable,
-    refetchOnWindowFocus: true,
+    staleTime: 0,
+    refetchOnWindowFocus: 'always',
   });
   return toLabAuthState({ isAvailable, isPending: query.isPending, isError: query.isError, user: query.data });
 }

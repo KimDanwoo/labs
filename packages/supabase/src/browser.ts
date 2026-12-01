@@ -13,6 +13,8 @@ export function createLabBrowserClient() {
 }
 
 export async function loadLabUser(): Promise<LabUser | null> {
-  const { data } = await createLabBrowserClient().auth.getClaims();
-  return data ? { nickname: readNickname(data.claims.user_metadata) } : null;
+  const { data, error } = await createLabBrowserClient().auth.getClaims();
+  if (error) throw error;
+  if (!data) return null;
+  return { id: data.claims.sub, nickname: readNickname(data.claims.user_metadata) };
 }
