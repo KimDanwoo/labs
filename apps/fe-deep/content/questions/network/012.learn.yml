@@ -1,0 +1,77 @@
+guess: TCP는 연결을 맺을 때 왜 두 번이 아니라 세 번 주고받을까요?
+summary: 데이터를 보내기 전에 양쪽이 각자의 시작 번호를 알려주고, 상대가 그 번호를 받았는지 확인하는 과정이에요.
+why: TCP는 번호로 데이터의 순서와 빠진 부분을 추적해요. 그래서 데이터를 보내기 전에 서로의 시작 번호를 알고, 내 번호가 상대에게 도착했는지도 확인해야 해요. 또 오래된 연결 요청이 뒤늦게 도착해도 클라이언트가 자기 요청이 아니라고 알아채 거절할 수 있어서, 잘못된 연결이 열리는 것을 막아요. RFC는 이것을 세 번 주고받는 가장 큰 이유로 설명해요.
+steps:
+  - title: SYN
+    description: 클라이언트가 SYN 플래그를 켜고 자기 시작 번호 x를 알려요.
+  - title: SYN-ACK
+    description: 서버가 x를 받았다고 답하면서(ack = x + 1) 자기 시작 번호 y도 알려요.
+  - title: ACK
+    description: 클라이언트가 y를 받았다고 답해요(ack = y + 1). 이제 양쪽 모두 상대 번호를 알고, 내 번호가 도착한 것도 확인했어요.
+analogy: 전화 통화 시작과 같아요. “여보세요, 들리세요?” → “네, 들려요. 제 목소리도 들리세요?” → “네, 들려요.” 세 번째 말이 있어야 두 번째 사람도 자기 목소리가 전달된 걸 알아요.
+myths:
+  - wrong: 두 번이면 충분하다
+    right: 두 번으로 끝나면 서버는 자기 시작 번호 y가 클라이언트에 도착했는지 알 수 없어요. 세 번째 ACK가 그 확인이에요.
+  - wrong: 핸드셰이크가 끝나야만 웹 요청을 보낼 수 있으니 매 요청마다 이 지연이 생긴다
+    right: 한 번 맺은 연결은 Keep-Alive나 HTTP/2로 여러 요청에 다시 써요. 그래서 이 지연은 새 연결을 맺을 때만 생겨요.
+checks:
+  - type: order
+    prompt: 주고받는 순서대로 고르세요.
+    items:
+      - SYN
+      - SYN-ACK
+      - ACK
+  - type: ox
+    text: SYN-ACK은 서버가 클라이언트에게 보낸다.
+    answer: true
+    why: 서버가 클라이언트의 번호를 받았다는 확인(ACK)과 자기 시작 번호(SYN)를 한 번에 보내요.
+sources:
+  - https://www.rfc-editor.org/rfc/rfc9293
+  - https://developer.mozilla.org/en-US/docs/Glossary/TCP_handshake
+viz:
+  type: sequence
+  actors:
+    - 클라이언트
+    - 서버
+  fact_labels:
+    - 클라이언트가 아는 것
+    - 서버가 아는 것
+  messages:
+    - direction: right
+      label: SYN
+      detail: seq = x (내 시작 번호)
+    - direction: left
+      label: SYN-ACK
+      detail: seq = y, ack = x + 1 (x 받았음)
+    - direction: right
+      label: ACK
+      detail: ack = y + 1 (y 받았음)
+  frames:
+    - message_count: 0
+      caption: 연결 전이에요. 각자 자기 시작 번호만 알아요.
+      facts:
+        - - 내 번호 x
+        - - 내 번호 y
+    - message_count: 1
+      caption: 'SYN: 클라이언트가 x를 보냈어요. 이제 서버도 x를 알아요.'
+      facts:
+        - - 내 번호 x
+        - - 내 번호 y
+          - 상대 번호 x
+    - message_count: 2
+      caption: 'SYN-ACK: 서버가 x를 받았다고 답하면서 y를 보냈어요. 클라이언트는 y를 알게 됐고, x가 도착한 것도 확인했어요.'
+      facts:
+        - - 내 번호 x
+          - 상대 번호 y
+          - x 도착 확인 ✓
+        - - 내 번호 y
+          - 상대 번호 x
+    - message_count: 3
+      caption: 'ACK: 클라이언트가 y를 받았다고 답했어요. 이제 서버도 y가 도착한 걸 확인했어요. 두 번으로 끝났다면 서버 쪽에 이 확인이 없어요.'
+      facts:
+        - - 내 번호 x
+          - 상대 번호 y
+          - x 도착 확인 ✓
+        - - 내 번호 y
+          - 상대 번호 x
+          - y 도착 확인 ✓
