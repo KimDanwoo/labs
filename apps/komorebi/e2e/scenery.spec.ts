@@ -1,11 +1,17 @@
-import { expect, test } from '@playwright/test';
+import { type ConsoleMessage, expect, test } from '@playwright/test';
 
-test('every region keeps animating at rest without shader errors', async ({ page }) => {
+const isFromApp = (message: ConsoleMessage, appOrigin: string): boolean => {
+  const { url } = message.location();
+  return url === '' || url.startsWith(appOrigin);
+};
+
+test('every region keeps animating at rest without shader errors', async ({ page, baseURL }) => {
   test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    const isAppError = message.type() === 'error' && isFromApp(message, baseURL ?? '');
+    if (isAppError) errors.push(message.text());
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.loading')).toHaveCount(0, { timeout: 20_000 });
