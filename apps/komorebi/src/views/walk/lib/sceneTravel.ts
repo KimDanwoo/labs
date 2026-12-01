@@ -72,6 +72,7 @@ export function createSceneTravel({ container, state, wake, parts, options: { on
     background.uniforms.lamps!.value = lamps.values;
     background.uniforms.waterMap!.value = waterMaps.of(next);
     background.uniforms.isSea!.value = next === SEA_REGION ? 1 : 0;
+    background.uniforms.isLighthouse!.value = next === REGION.lighthouse ? 1 : 0;
     background.uniforms.isVillage!.value = next === REGION.village ? 1 : 0;
     background.uniforms.isHome!.value = next === REGION.home ? 1 : 0;
     background.uniforms.hasChalk!.value = next === CHALK_REGION ? 1 : 0;

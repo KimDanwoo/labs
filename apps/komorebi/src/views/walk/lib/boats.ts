@@ -5,23 +5,21 @@ import { sceneX, sceneY } from '@views/walk/lib/perspective';
 import { type Region, REGION } from '@views/walk/model/world/world';
 import * as THREE from 'three';
 
-const ROUTES = [
-  { from: 72, to: 105, z: 29, width: 5.5, duration: 105, phase: 0.32, ferry: false },
-  { from: 103, to: 70, z: 23.5, width: 3.7, duration: 138, phase: 0.68, ferry: true },
-];
+const ROUTES = [{ from: 103, to: 70, z: 25.5, width: 2.3, duration: 145, phase: 0.68 }];
+const DISTANT_HULL_OPACITY = 0.7;
 const vertexShader = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
 
 type Route = (typeof ROUTES)[number];
 type Boat = ReturnType<typeof createBoat>;
 
 function createBoat(scene: THREE.Scene, geometry: THREE.PlaneGeometry, route: Route) {
-  const map = boatTexture(route.ferry);
+  const map = boatTexture();
   const material = new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false });
   const windows = canvasTexture(512, 256, (c) => {
     c.fillStyle = '#ffcb77';
     c.shadowColor = '#ffb84d';
     c.shadowBlur = 7;
-    for (let x = route.ferry ? 129 : 232; x < 328; x += 35) c.fillRect(x, 124, 20, 20);
+    for (let x = 129; x < 328; x += 35) c.fillRect(x, 124, 20, 20);
   });
   const cabinMaterial = new THREE.SpriteMaterial({
     map: windows,
@@ -118,7 +116,7 @@ function updateBoat(entry: Boat, { region, clock, darkness }: BoatFrame) {
   boat.position.set(x, y, 0.6);
   boat.scale.set(route.width, route.width * 0.5, 1);
   material.rotation = Math.sin(clock * 0.83 + route.phase * 9) * 0.018;
-  material.opacity = fade;
+  material.opacity = fade * DISTANT_HULL_OPACITY;
   lightSprite(material.color, darkness, 0);
   material.color.multiplyScalar(1 - darkness * 0.3);
   entry.cabin.position.copy(boat.position);
@@ -128,12 +126,12 @@ function updateBoat(entry: Boat, { region, clock, darkness }: BoatFrame) {
   wake.position.set(x - direction * route.width * 0.95, y - 0.06, 0.5);
   wake.scale.set(route.width * 1.7, route.width * 0.3, 1);
   wakeMaterial.uniforms.time!.value = clock;
-  wakeMaterial.uniforms.opacity!.value = fade * 0.55;
+  wakeMaterial.uniforms.opacity!.value = fade * 0.27;
   wakeMaterial.uniforms.night!.value = darkness;
   reflection.position.set(x, y - route.width * 0.15, 0.5);
   reflection.scale.set(route.width, route.width * 0.34, 1);
   reflectionMaterial.uniforms.time!.value = clock;
-  reflectionMaterial.uniforms.opacity!.value = fade * 0.32 * (1 - darkness * 0.7);
+  reflectionMaterial.uniforms.opacity!.value = fade * 0.18 * (1 - darkness * 0.7);
 }
 
 function disposeBoat(scene: THREE.Scene, entry: Boat) {
