@@ -1,4 +1,4 @@
-import { Bookmark, BookOpen, GraduationCap, Search, User, type LucideIcon } from 'lucide-react';
+import { Bookmark, BookOpen, GraduationCap, KeyRound, Search, User, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   href: string;
@@ -22,6 +22,7 @@ export const MAIN_NAV_ITEMS: readonly NavItem[] = [
 export const MY_PAGE_NAV_ITEMS: readonly NavItem[] = [
   { href: '/mypage/progress', label: '학습 현황', icon: User },
   { href: '/mypage/bookmarks', label: '북마크', icon: Bookmark },
+  { href: '/mypage/account', label: '내 계정', icon: KeyRound },
 ];
 
 export const FOOTER_NAV_LINKS: readonly TextLink[] = [
