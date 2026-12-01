@@ -45,3 +45,24 @@ export const LEARN_CONTENT = {
   sources: ['https://developer.mozilla.org/en-US/docs/Web/JavaScript'],
   viz: null,
 };
+
+export const BOARD_VIZ = {
+  type: 'board',
+  code: ['console.log("A");', 'setTimeout(() => console.log("B"), 0);'],
+  columns: [
+    { id: 'stack', title: '콜 스택' },
+    { id: 'out', title: '콘솔 출력' },
+  ],
+  frames: [
+    {
+      caption: '첫 줄을 실행해요.',
+      line: 0,
+      columns: { stack: [{ text: 'console.log("A")', mark: null }], out: [{ text: 'A', mark: 'new' }] },
+    },
+    {
+      caption: '타이머를 맡겨요.',
+      line: 1,
+      columns: { stack: [{ text: 'setTimeout(...)', mark: 'hot' }], out: [{ text: 'A', mark: 'new' }] },
+    },
+  ],
+};
