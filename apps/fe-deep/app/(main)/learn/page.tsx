@@ -1,3 +1,11 @@
+import { Suspense } from 'react';
+
 import { LearnPage } from '@views/learn';
 
-export default LearnPage;
+export default function Page() {
+  return (
+    <Suspense>
+      <LearnPage />
+    </Suspense>
+  );
+}

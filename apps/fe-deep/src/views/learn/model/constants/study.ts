@@ -6,7 +6,7 @@ export type StudyPhase = keyof typeof PHASE;
 export const STUDY_ORDER = { sequential: 'sequential', random: 'random' } as const;
 export type StudyOrder = keyof typeof STUDY_ORDER;
 
-export const STUDY_SCOPE = { unknown: 'unknown', all: 'all' } as const;
+export const STUDY_SCOPE = { unknown: 'unknown', all: 'all', custom: 'custom' } as const;
 export type StudyScope = keyof typeof STUDY_SCOPE;
 
 export const LEARN_STAGE = { guess: 'guess', study: 'study', check: 'check', recall: 'recall' } as const;
@@ -17,6 +17,7 @@ export const ALL_CATEGORIES = 'all';
 export type StudySettings = {
   categorySlug: string;
   scope: StudyScope;
+  customSetId: string | null;
   order: StudyOrder;
   difficulties: Difficulty[];
 };
@@ -24,6 +25,7 @@ export type StudySettings = {
 export const DEFAULT_SETTINGS: StudySettings = {
   categorySlug: ALL_CATEGORIES,
   scope: STUDY_SCOPE.unknown,
+  customSetId: null,
   order: STUDY_ORDER.sequential,
   difficulties: [],
 };
