@@ -17,8 +17,12 @@ before(() => {
   Object.defineProperty(globalThis, 'window', {
     configurable: true,
     value: {
-      addEventListener: (_type: string, listener: () => void) => storageListeners.add(listener),
-      removeEventListener: (_type: string, listener: () => void) => storageListeners.delete(listener),
+      addEventListener: (type: string, listener: () => void) => {
+        if (type === 'storage') storageListeners.add(listener);
+      },
+      removeEventListener: (type: string, listener: () => void) => {
+        if (type === 'storage') storageListeners.delete(listener);
+      },
     },
   });
   Object.defineProperty(globalThis, 'localStorage', {

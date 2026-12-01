@@ -1,15 +1,13 @@
 'use client';
 
 import { normalizeSetName, parseCustomSets } from '@entities/custom-set/lib/parseCustomSets';
-import { CUSTOM_SET_STORE_VERSION } from '@entities/custom-set/model/constants/constants';
+import { CUSTOM_SET_QUESTION_LIMIT, CUSTOM_SET_STORE_VERSION } from '@entities/custom-set/model/constants/constants';
 import type { CustomSet, CustomSetDraft } from '@entities/custom-set/model/types/types';
 import { ACCOUNT_OP } from '@shared/config/accountOps';
 import { STORAGE_KEYS } from '@shared/config/storageKeys';
 import { enqueueAccountOp } from '@shared/lib/accountOutbox';
 import { ownerScopedKey, scopedKey, subscribeDataChanged } from '@shared/lib/accountScope';
 import { readStorage, writeStorage } from '@shared/lib/browserStorage';
-
-const SET_QUESTION_LIMIT = 300;
 
 function readRaw(): string | null {
   return readStorage(scopedKey(STORAGE_KEYS.CUSTOM_SETS));
@@ -74,8 +72,8 @@ export function saveCustomSet(draft: CustomSetDraft, now: Date = new Date()): Cu
   const questionIds = [...new Set(draft.questionIds)];
   if (!name) throw new Error('세트 이름을 입력해 주세요.');
   if (questionIds.length === 0) throw new Error('질문을 하나 이상 골라 주세요.');
-  if (questionIds.length > SET_QUESTION_LIMIT)
-    throw new Error(`한 세트에는 질문을 ${SET_QUESTION_LIMIT}개까지 담을 수 있어요.`);
+  if (questionIds.length > CUSTOM_SET_QUESTION_LIMIT)
+    throw new Error(`한 세트에는 질문을 ${CUSTOM_SET_QUESTION_LIMIT}개까지 담을 수 있어요.`);
   const saved: CustomSet = {
     id: draft.id ?? crypto.randomUUID(),
     name,
@@ -83,12 +81,12 @@ export function saveCustomSet(draft: CustomSetDraft, now: Date = new Date()): Cu
     updated_at: now.toISOString(),
   };
   const others = getCustomSets().filter((set) => set.id !== saved.id);
-  writeSets([saved, ...others]);
   enqueueAccountOp(ACCOUNT_OP.setPut, { id: saved.id, name: saved.name, question_ids: saved.question_ids });
+  writeSets([saved, ...others]);
   return saved;
 }
 
 export function deleteCustomSet(id: string) {
-  writeSets(getCustomSets().filter((set) => set.id !== id));
   enqueueAccountOp(ACCOUNT_OP.setDelete, { id });
+  writeSets(getCustomSets().filter((set) => set.id !== id));
 }

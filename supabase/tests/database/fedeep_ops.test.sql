@@ -1,5 +1,5 @@
 begin;
-select plan(15);
+select plan(21);
 
 insert into auth.users (id, aud, role, email) values
   ('00000000-0000-0000-0000-0000000000a2', 'authenticated', 'authenticated', 'a2@example.com'),
@@ -24,7 +24,14 @@ select ok((select is_known from fedeep.question_records where question_id = 'q-1
 select lives_ok($$select fedeep.import_local('00000000-0000-0000-0000-0000000000a2', '22222222-2222-2222-2222-222222222222', '{"sets":[{"name":"가져온 세트","question_ids":["q-3"]}]}')$$, 'retrying the same import is accepted');
 select is((select count(*)::int from fedeep.custom_sets), 2, 'retrying the same import does not duplicate sets');
 
-select lives_ok($$select fedeep.delete_my_data()$$, 'a deletes their fe-deep data');
+select lives_ok($$select fedeep.put_record('00000000-0000-0000-0000-0000000000a2', 0, 'q-1', false, 0, null, '2026-11-15T00:00:00Z', null)$$, 'an older review from an offline device runs');
+select ok((select is_known from fedeep.question_records where question_id = 'q-1'), 'an older review does not overwrite a newer one');
+select lives_ok($$select fedeep.put_record('00000000-0000-0000-0000-0000000000a2', null, 'q-4', false, 0, null, '2999-01-01T00:00:00Z', null)$$, 'an operation made before the first sync is accepted');
+select ok((select last_reviewed <= now() from fedeep.question_records where question_id = 'q-4'), 'a future review time is clamped to the server time');
+select lives_ok($$select fedeep.import_local('00000000-0000-0000-0000-0000000000a2', '33333333-3333-3333-3333-333333333333',
+  '{"records":[{"question_id":"q-5","is_known":false,"recheck_count":4,"next_check":null,"last_reviewed":"2026-11-01T00:00:00Z"}],"sets":[{"name":"가져온 세트","question_ids":["q-3"]},{"name":"","question_ids":["q-1"]}]}')$$, 'an import with invalid entries still succeeds');
+select is((select is_known from fedeep.question_records where question_id = 'q-5'), null, 'the invalid record is skipped');
+select is(fedeep.delete_my_data(), 1, 'a deletes their fe-deep data and gets the new generation');
 select throws_ok($$select fedeep.set_bookmark('00000000-0000-0000-0000-0000000000a2', 0, 'q-9', true)$$, 'FD002', null, 'a queued operation from before the deletion is rejected');
 select is((fedeep.snapshot()->>'generation')::int, 1, 'the snapshot reports the new generation');
 

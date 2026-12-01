@@ -105,7 +105,7 @@ begin
     raise exception 'owner mismatch' using errcode = 'FD001';
   end if;
   select coalesce(max(generation), 0) into current_generation from fedeep.account_state where user_id = current_user_id;
-  if expected_generation is distinct from current_generation then
+  if expected_generation is not null and expected_generation is distinct from current_generation then
     raise exception 'stale generation' using errcode = 'FD002';
   end if;
   return current_user_id;
@@ -152,12 +152,13 @@ declare
   owner uuid := fedeep.require_owner(expected_user, expected_generation);
 begin
   insert into fedeep.question_records (user_id, question_id, is_known, recheck_count, next_check, last_reviewed)
-  values (owner, record_question_id, record_is_known, record_recheck_count, record_next_check, record_last_reviewed)
+  values (owner, record_question_id, record_is_known, record_recheck_count, record_next_check, least(record_last_reviewed, now()))
   on conflict (user_id, question_id) do update set
     is_known = excluded.is_known,
     recheck_count = excluded.recheck_count,
     next_check = excluded.next_check,
-    last_reviewed = excluded.last_reviewed;
+    last_reviewed = excluded.last_reviewed
+  where fedeep.question_records.last_reviewed <= excluded.last_reviewed;
 
   if activity_day is not null then
     insert into fedeep.study_activity (user_id, day, question_id)
@@ -235,9 +236,15 @@ begin
   end if;
 
   insert into fedeep.question_records (user_id, question_id, is_known, recheck_count, next_check, last_reviewed)
-  select owner, r.question_id, r.is_known, r.recheck_count, r.next_check, r.last_reviewed
+  select distinct on (r.question_id) owner, r.question_id, r.is_known, r.recheck_count, r.next_check, least(r.last_reviewed, now())
   from jsonb_to_recordset(coalesce(payload->'records', '[]'::jsonb))
     as r(question_id text, is_known boolean, recheck_count integer, next_check date, last_reviewed timestamptz)
+  where char_length(r.question_id) between 1 and 64
+    and r.is_known is not null
+    and r.last_reviewed is not null
+    and r.recheck_count between 0 and 1000
+    and ((r.is_known and r.next_check is not null) or (not r.is_known and r.next_check is null and r.recheck_count = 0))
+  order by r.question_id, r.last_reviewed desc
   on conflict (user_id, question_id) do update set
     is_known = excluded.is_known,
     recheck_count = excluded.recheck_count,
@@ -248,28 +255,37 @@ begin
   insert into fedeep.study_activity (user_id, day, question_id)
   select owner, a.day, a.question_id
   from jsonb_to_recordset(coalesce(payload->'activity', '[]'::jsonb)) as a(day date, question_id text)
+  where a.day is not null and char_length(a.question_id) between 1 and 64
   on conflict do nothing;
 
   insert into fedeep.bookmarks (user_id, question_id)
   select owner, b.value
   from jsonb_array_elements_text(coalesce(payload->'bookmarks', '[]'::jsonb)) as b(value)
+  where char_length(b.value) between 1 and 64
   on conflict do nothing;
 
   insert into fedeep.custom_sets (user_id, name, question_ids)
   select owner, btrim(s.name), s.question_ids
-  from jsonb_to_recordset(coalesce(payload->'sets', '[]'::jsonb)) as s(name text, question_ids text[]);
+  from jsonb_to_recordset(coalesce(payload->'sets', '[]'::jsonb)) as s(name text, question_ids text[])
+  where char_length(btrim(s.name)) between 1 and 30
+    and cardinality(s.question_ids) between 1 and 300
+    and not exists (
+      select 1 from fedeep.custom_sets existing
+      where existing.user_id = owner and existing.name = btrim(s.name) and existing.question_ids = s.question_ids
+    );
 
   insert into fedeep.imports (user_id, import_id) values (owner, import_key);
 end;
 $$;
 
 create function fedeep.delete_my_data()
-returns void
+returns integer
 language plpgsql
 set search_path = ''
 as $$
 declare
   owner uuid := auth.uid();
+  next_generation integer;
 begin
   if owner is null then
     raise exception 'not authenticated' using errcode = '42501';
@@ -279,7 +295,9 @@ begin
   delete from fedeep.bookmarks where user_id = owner;
   delete from fedeep.custom_sets where user_id = owner;
   insert into fedeep.account_state (user_id, generation) values (owner, 1)
-  on conflict (user_id) do update set generation = fedeep.account_state.generation + 1;
+  on conflict (user_id) do update set generation = fedeep.account_state.generation + 1
+  returning generation into next_generation;
+  return next_generation;
 end;
 $$;
 
