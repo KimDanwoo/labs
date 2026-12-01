@@ -23,10 +23,10 @@ test('the state waits, then shows the user or the signed-out state', () => {
     status: 'signed-out',
   });
   assert.deepEqual(
-    toLabAuthState({ isAvailable: true, isPending: false, isError: false, user: { nickname: '단우' } }),
+    toLabAuthState({ isAvailable: true, isPending: false, isError: false, user: { id: 'user-1', nickname: '단우' } }),
     {
       status: 'signed-in',
-      user: { nickname: '단우' },
+      user: { id: 'user-1', nickname: '단우' },
     },
   );
 });

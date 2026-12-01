@@ -1,4 +1,5 @@
 export interface LabUser {
+  id: string;
   nickname: string;
 }
 
