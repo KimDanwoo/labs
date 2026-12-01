@@ -1,0 +1,87 @@
+guess: Cache-Control에 no-cache라고 적힌 응답은 정말 캐시에 저장되지 않을까요?
+summary: HTTP 캐시는 받은 응답을 저장해 두고, 신선한 동안은 서버에 묻지 않고 다시 쓰고, 신선도가 지나면 바뀌었는지만 서버에 확인하는 방식이에요.
+why: 같은 파일을 매번 새로 받으면 느리고 서버도 부담이에요. Cache-Control로 얼마나 다시 써도 되는지, ETag로 바뀌었는지를 판단해 요청 수와 전송량을 줄여요.
+steps:
+  - title: 저장 규칙 받기
+    description: 서버가 응답에 Cache-Control로 max-age(신선한 시간), no-cache, no-store, public·private 같은 규칙을 붙여요.
+  - title: 신선한 동안
+    description: max-age 안이면 서버에 묻지 않고 저장본을 바로 써요.
+  - title: 재검증
+    description: 신선도가 지났거나 no-cache면, 저장해 둔 ETag를 If-None-Match 헤더에 담아 아직 유효한지 물어요.
+  - title: 304 또는 200
+    description: 그대로면 본문 없는 304를 받아 저장본을 쓰고, 바뀌었으면 200과 새 본문을 받아요.
+analogy: 우유에 비유하면 max-age는 유통기한, no-cache는 마시기 전마다 가게에 아직 괜찮은지 전화로 확인하는 것, no-store는 아예 냉장고에 넣지 않는 거예요.
+myths:
+  - wrong: no-cache는 캐시하지 말라는 뜻이다
+    right: 저장은 해요. 다만 다시 쓰기 전에 서버에 유효한지 꼭 확인해야 해요. 저장 자체를 막는 건 no-store예요.
+  - wrong: 캐시를 오래 두면 배포해도 새 파일이 안 보이니, JS·CSS도 캐시를 짧게 줘야 한다
+    right: 주소가 그대로면 맞는 말이에요. 그래서 JS·CSS는 파일 이름에 내용 해시를 넣어요. 내용이 바뀌면 주소가 바뀌어 새 파일을 받으니, 옛 주소의 파일은 길게 캐시해도 돼요.
+checks:
+  - type: order
+    prompt: 저장해 둔 응답의 신선도가 지난 뒤 다시 요청할 때의 순서대로 고르세요.
+    items:
+      - 저장본이 신선한지 확인
+      - If-None-Match로 재검증 요청
+      - 304 Not Modified 응답
+      - 저장본 다시 사용
+  - type: ox
+    text: Cache-Control에 no-cache가 있는 응답도 브라우저 캐시에 저장될 수 있다.
+    answer: true
+    why: 저장은 되고, 쓸 때마다 서버에 재검증해요. 뒤로 가기 이동처럼 예외도 있어요.
+  - type: ox
+    text: 304 응답에는 새 본문이 담겨 온다.
+    answer: false
+    why: 304는 바뀌지 않았다는 뜻이라 본문 없이 오고, 브라우저는 저장본을 써요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control
+  - https://www.rfc-editor.org/rfc/rfc9111
+viz:
+  type: sequence
+  actors:
+    - 브라우저
+    - 서버
+  fact_labels:
+    - 브라우저 캐시
+    - 서버의 app.js
+  messages:
+    - direction: right
+      label: GET /app.js
+      detail: 처음 방문
+    - direction: left
+      label: 200 OK
+      detail: '본문 + Cache-Control: max-age=60 · ETag: "v1"'
+    - direction: right
+      label: GET /app.js
+      detail: 'If-None-Match: "v1" (60초가 지난 뒤)'
+    - direction: left
+      label: 304 Not Modified
+      detail: '본문 없음 · Cache-Control: max-age=60'
+  frames:
+    - message_count: 0
+      caption: 처음 방문이라 캐시가 비어 있어요.
+      facts:
+        - - 비어 있음
+        - - 버전 v1
+    - message_count: 1
+      caption: 저장된 게 없으니 서버에 요청해요.
+    - message_count: 2
+      caption: 응답을 저장해요. 앞으로 60초 동안은 신선해서 서버에 묻지 않고 바로 써요.
+      facts:
+        - - app.js (v1) · 60초 동안 신선
+        - - 버전 v1
+    - message_count: 2
+      caption: 30초 뒤 링크로 다시 방문했어요. 아직 신선하니 요청을 보내지 않고 저장본을 바로 써요. 새로고침하면 브라우저가 신선해도 재검증을 보내요.
+      facts:
+        - - app.js (v1) · 저장본 바로 사용 ✓
+        - - 버전 v1
+    - message_count: 3
+      caption: 60초가 지나 신선도가 끝났어요. 저장본의 ETag를 보내 아직 유효한지 물어요.
+      facts:
+        - - app.js (v1) · 재검증 필요
+        - - 버전 v1
+    - message_count: 4
+      caption: 서버 파일이 그대로라 본문 없는 304만 와요. 304에 실린 Cache-Control로 저장본을 갱신해 다시 60초 동안 신선하게 써요. 바뀌었다면 200과 새 본문이 왔을 거예요.
+      facts:
+        - - app.js (v1) · 다시 신선 ✓
+        - - 버전 v1

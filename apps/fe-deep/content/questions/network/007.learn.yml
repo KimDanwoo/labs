@@ -1,0 +1,98 @@
+guess: HTTP/2는 연결 하나로 여러 파일을 동시에 받는데, 왜 HTTP/3가 또 필요했을까요?
+summary: HTTP/1.1은 한 연결에서 요청을 하나씩, HTTP/2는 한 TCP 연결에 여러 스트림을 동시에, HTTP/3는 UDP 위의 QUIC으로 스트림을 서로 독립적으로 보내요.
+why: 웹 페이지는 파일을 수십 개 받아요. 앞의 응답이 늦거나 패킷 하나가 유실될 때 나머지가 얼마나 기다리느냐(head-of-line blocking)가 버전마다 달라서 체감 속도가 달라져요.
+steps:
+  - title: HTTP/1.1
+    description: 한 연결에서 응답이 끝나야 다음 응답이 와요. 그래서 브라우저는 서버(출처)마다 연결을 여러 개(보통 최대 6개) 열어 동시에 받아요.
+  - title: HTTP/2
+    description: 한 TCP 연결에 여러 스트림을 섞어 보내고(멀티플렉싱), 헤더를 압축해요. 하지만 TCP 패킷 하나가 유실되면 그 연결의 모든 스트림이 다시 올 때까지 기다려요.
+  - title: HTTP/3
+    description: UDP 위의 QUIC이 스트림을 따로 관리해서, 유실된 패킷에 데이터가 담긴 스트림만 기다려요.
+  - title: 연결 준비
+    description: HTTP/1.1·2는 TCP 연결 뒤 TLS를 따로 맺지만, QUIC은 연결 설정과 TLS 1.3 핸드셰이크를 함께 처리해 더 빨리 시작해요.
+analogy: 도로에 비유하면 HTTP/1.1은 1차선 도로를 여러 개 까는 것, HTTP/2는 한 도로에 차선을 여러 개 그었지만 사고가 나면 도로 전체가 멈추는 것, HTTP/3는 차선마다 따로 통제해 사고 난 차선만 멈추는 거예요.
+myths:
+  - wrong: HTTP/2가 head-of-line blocking을 완전히 없앴다
+    right: HTTP 수준의 대기는 없앴지만, TCP 패킷 유실 때문에 생기는 대기는 남아 있어요. 그걸 해결한 게 QUIC 기반 HTTP/3예요.
+  - wrong: HTTP/3는 UDP라서 데이터가 유실되어도 그냥 넘어간다
+    right: QUIC이 유실된 데이터를 다시 보내고, 스트림 안에서는 순서도 맞춰 줘요. 신뢰성은 유지하면서 스트림끼리만 독립적으로 처리해요.
+checks:
+  - type: ox
+    text: HTTP/2에서도 TCP 패킷 하나가 유실되면 같은 연결의 다른 스트림들이 기다릴 수 있다.
+    answer: true
+    why: TCP는 바이트 순서를 지켜 전달해야 해서, 빠진 패킷이 다시 올 때까지 뒤의 데이터를 넘기지 않아요.
+  - type: ox
+    text: HTTP/3는 TCP 대신 UDP 위의 QUIC을 쓴다.
+    answer: true
+    why: QUIC이 UDP 위에서 TCP가 하던 재전송·흐름 제어·혼잡 제어를 직접 맡고, 데이터 순서는 스트림별로 맞춰요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP
+  - https://www.rfc-editor.org/rfc/rfc9113
+  - https://www.rfc-editor.org/rfc/rfc9114
+  - https://www.rfc-editor.org/rfc/rfc9000
+  - https://www.rfc-editor.org/rfc/rfc9001
+viz:
+  type: board
+  columns:
+    - id: h1
+      title: HTTP/1.1
+    - id: h2
+      title: HTTP/2
+    - id: h3
+      title: HTTP/3
+  frames:
+    - caption: a.css, b.js, c.png 세 파일을 받는다고 해 볼게요. HTTP/1.1은 연결마다 하나씩 받고, HTTP/2·3는 연결 하나에 스트림 여러 개를 동시에 실어요.
+      columns:
+        h1:
+          - 연결 1 · a.css
+          - 연결 2 · b.js
+          - 연결 3 · c.png
+        h2:
+          - TCP 연결 1개
+          - 스트림 · a.css
+          - 스트림 · b.js
+          - 스트림 · c.png
+        h3:
+          - QUIC 연결 1개
+          - 스트림 · a.css
+          - 스트림 · b.js
+          - 스트림 · c.png
+    - caption: HTTP/1.1에서 한 연결로 a.css와 b.js를 차례로 받으면, a.css 응답이 늦는 동안 b.js는 기다려야 해요. 이게 HTTP 수준의 head-of-line blocking이에요.
+      columns:
+        h1:
+          - text: 연결 1 · a.css 느림
+            mark: bad
+          - text: 연결 1 · b.js 대기
+            mark: dim
+          - 연결 2 · c.png
+    - caption: HTTP/2는 응답을 섞어 보내서 HTTP 수준 대기는 없어요. 하지만 TCP 패킷 하나가 유실되면 다시 올 때까지 같은 연결의 모든 스트림이 멈춰요.
+      columns:
+        h2:
+          - text: TCP 패킷 유실
+            mark: bad
+          - text: 스트림 · a.css 멈춤
+            mark: dim
+          - text: 스트림 · b.js 멈춤
+            mark: dim
+          - text: 스트림 · c.png 멈춤
+            mark: dim
+    - caption: HTTP/3의 QUIC은 스트림을 따로 관리해요. 유실된 패킷이 b.js 것이라면 b.js만 기다리고 나머지는 계속 받아요.
+      columns:
+        h3:
+          - text: b.js 패킷 유실
+            mark: bad
+          - text: 스트림 · a.css 계속
+            mark: new
+          - text: 스트림 · b.js만 대기
+            mark: changed
+          - text: 스트림 · c.png 계속
+            mark: new
+    - caption: 연결 준비도 달라요. TCP 위의 HTTP는 TCP 연결 뒤 TLS를 따로 맺지만, QUIC은 둘을 함께 처리해 첫 요청을 더 빨리 보내요.
+      columns:
+        h1:
+          - TCP 연결 → TLS
+        h2:
+          - TCP 연결 → TLS
+        h3:
+          - text: QUIC 연결 + TLS 1.3 함께
+            mark: hot
