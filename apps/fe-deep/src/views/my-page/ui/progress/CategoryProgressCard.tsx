@@ -12,8 +12,8 @@ interface CategoryProgressCardProps {
 }
 
 export function CategoryProgressCard({ category, progress }: CategoryProgressCardProps) {
-  const total = progress.mastered + progress.learning + progress.unseen;
-  const percent = toPercent(progress.mastered + progress.learning, total);
+  const total = progress.known + progress.unknown + progress.unseen;
+  const percent = toPercent(progress.known, total);
 
   return (
     <Card className="shadow-sm">

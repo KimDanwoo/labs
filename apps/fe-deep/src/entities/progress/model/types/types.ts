@@ -1,15 +1,21 @@
-import type { PROGRESS_STATUS } from '@entities/progress/model/constants/constants';
+import type { KNOWN_STATE } from '@entities/progress/model/constants/constants';
 
-export type ProgressStatus = (typeof PROGRESS_STATUS)[keyof typeof PROGRESS_STATUS];
+export type KnownState = (typeof KNOWN_STATE)[keyof typeof KNOWN_STATE];
 
-export interface UserProgress {
+export interface QuestionRecord {
   question_id: string;
-  status: ProgressStatus;
-  correct_count: number;
-  wrong_count: number;
+  is_known: boolean;
+  recheck_count: number;
+  next_check: string | null;
   last_reviewed: string;
-  easiness_factor: number;
-  interval: number;
-  repetition: number;
-  next_review: string;
+}
+
+export type QuestionRecords = Record<string, QuestionRecord>;
+
+export type StudyActivity = Record<string, string[]>;
+
+export interface ProgressStore {
+  version: number;
+  questions: QuestionRecords;
+  activity: StudyActivity;
 }

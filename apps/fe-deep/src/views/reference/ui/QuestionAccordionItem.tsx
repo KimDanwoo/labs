@@ -14,7 +14,7 @@ interface QuestionAccordionItemProps {
 }
 
 export function QuestionAccordionItem({ question, number }: QuestionAccordionItemProps) {
-  const { isMastered } = useQuestionActions(question.id);
+  const { isKnown } = useQuestionActions(question.id);
 
   return (
     <CardAccordionItem
@@ -26,11 +26,7 @@ export function QuestionAccordionItem({ question, number }: QuestionAccordionIte
           </span>
           <div className="flex flex-col gap-1.5 min-w-0">
             <span className="font-normal text-sm leading-relaxed">{question.question}</span>
-            <QuestionMeta
-              difficulty={question.difficulty}
-              subCategory={question.sub_category}
-              isMastered={isMastered}
-            />
+            <QuestionMeta difficulty={question.difficulty} subCategory={question.sub_category} isKnown={isKnown} />
           </div>
         </div>
       }

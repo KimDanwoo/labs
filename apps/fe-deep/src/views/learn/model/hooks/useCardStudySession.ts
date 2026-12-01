@@ -1,6 +1,6 @@
 'use client';
 
-import { getLocalProgress, updateQuestionProgress } from '@entities/progress';
+import { getKnownState, getLocalProgress, KNOWN_STATE, recordReview } from '@entities/progress';
 import type { FollowUp, Question } from '@entities/question';
 import { getStepContent, type StepContent } from '@views/learn/lib/stepContent';
 import { PHASE, type StudyPhase } from '@views/learn/model/constants/study';
@@ -26,6 +26,9 @@ export interface CardStudySession {
   setRecallInput: (v: string) => void;
   progressPercent: number;
   isNewCard: boolean;
+  isRecheckCard: boolean;
+  isKnownChecked: boolean;
+  toggleKnown: () => void;
   handleFlip: () => void;
   handleNext: () => void;
   handleSkip: () => void;
@@ -38,6 +41,7 @@ export function useCardStudySession({ questions, phase, onComplete }: UseCardStu
   const [stepIndex, setStepIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [recallInput, setRecallInput] = useState('');
+  const [isKnownChecked, setIsKnownChecked] = useState(false);
   const isAdvancingRef = useRef(false);
 
   const currentQuestion = questions[currentIndex];
@@ -51,6 +55,7 @@ export function useCardStudySession({ questions, phase, onComplete }: UseCardStu
     setStepIndex(0);
     setIsFlipped(false);
     setRecallInput('');
+    setIsKnownChecked(false);
     isAdvancingRef.current = false;
   }, []);
 
@@ -60,6 +65,7 @@ export function useCardStudySession({ questions, phase, onComplete }: UseCardStu
       setStepIndex(0);
       setIsFlipped(false);
       setRecallInput('');
+      setIsKnownChecked(false);
       requestAnimationFrame(() => {
         isAdvancingRef.current = false;
       });
@@ -80,10 +86,10 @@ export function useCardStudySession({ questions, phase, onComplete }: UseCardStu
       return;
     }
 
+    recordReview(currentQuestion.id, isKnownChecked);
     isAdvancingRef.current = true;
-    updateQuestionProgress(currentQuestion.id, true);
     advance();
-  }, [currentQuestion, stepIndex, stepCount, advance]);
+  }, [currentQuestion, stepIndex, stepCount, isKnownChecked, advance]);
 
   const handleSkip = useCallback(() => {
     if (!currentQuestion) return;
@@ -94,9 +100,12 @@ export function useCardStudySession({ questions, phase, onComplete }: UseCardStu
 
   const handleFlip = useCallback(() => setIsFlipped(true), []);
 
+  const toggleKnown = useCallback(() => setIsKnownChecked((checked) => !checked), []);
+
   const handleRetry = useCallback(() => {
     setIsFlipped(false);
     setRecallInput('');
+    setIsKnownChecked(false);
   }, []);
 
   useEffect(() => {
@@ -104,8 +113,10 @@ export function useCardStudySession({ questions, phase, onComplete }: UseCardStu
 
     function handleKeyDown(e: KeyboardEvent) {
       const isTypingInField = e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement;
+      const isOnButton = e.target instanceof HTMLButtonElement;
       const isAdvanceKey = e.key === ' ' || e.key === 'Enter';
       if (isTypingInField) return;
+      if (isOnButton) return;
       if (!isAdvanceKey) return;
 
       e.preventDefault();
@@ -127,6 +138,11 @@ export function useCardStudySession({ questions, phase, onComplete }: UseCardStu
     return !progressSnapshot[currentQuestion.id];
   }, [currentQuestion, progressSnapshot]);
 
+  const isRecheckCard = useMemo(() => {
+    if (!currentQuestion) return false;
+    return getKnownState(progressSnapshot[currentQuestion.id]) === KNOWN_STATE.recheck;
+  }, [currentQuestion, progressSnapshot]);
+
   return {
     currentIndex,
     totalCount: questions.length,
@@ -141,6 +157,9 @@ export function useCardStudySession({ questions, phase, onComplete }: UseCardStu
     setRecallInput,
     progressPercent,
     isNewCard,
+    isRecheckCard,
+    isKnownChecked,
+    toggleKnown,
     handleFlip,
     handleNext,
     handleSkip,

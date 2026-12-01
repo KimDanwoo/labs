@@ -1,15 +1,17 @@
+import { filterStudyTargets } from '@entities/progress';
 import { getAllQuestions, getQuestionsByCategorySlug, type Category, type Question } from '@entities/question';
 import { shuffleArray } from '@shared/lib/shuffle';
-import { ALL_CATEGORIES, STUDY_ORDER, type StudySettings } from '@views/learn/model/constants/study';
+import { ALL_CATEGORIES, STUDY_ORDER, STUDY_SCOPE, type StudySettings } from '@views/learn/model/constants/study';
 
 export async function loadStudyQuestions(
-  { categorySlug, order, difficulties }: StudySettings,
+  { categorySlug, scope, order, difficulties }: StudySettings,
   categories: Category[],
 ): Promise<Question[]> {
   const loaded =
     categorySlug === ALL_CATEGORIES ? await getAllQuestions() : await getQuestionsByCategorySlug(categorySlug);
-  const matching =
+  const matchingDifficulty =
     difficulties.length > 0 ? loaded.filter((question) => difficulties.includes(question.difficulty)) : loaded;
+  const matching = scope === STUDY_SCOPE.unknown ? filterStudyTargets(matchingDifficulty) : matchingDifficulty;
 
   if (order === STUDY_ORDER.random) return shuffleArray(matching);
 

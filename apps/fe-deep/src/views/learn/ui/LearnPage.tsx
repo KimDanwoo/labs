@@ -18,6 +18,7 @@ export function LearnPage() {
         <StudySetup.Intro />
         <StudySetup.Form>
           <StudySetup.Category />
+          <StudySetup.Scope />
           <StudySetup.Order />
           <StudySetup.Difficulty />
           <StudySetup.Start />
@@ -42,6 +43,7 @@ export function LearnPage() {
         <StudySession.Hints />
         <StudySession.Response />
       </StudySession.Card>
+      <StudySession.KnownCheck />
       <StudySession.Actions />
     </StudySession.Root>
   );
