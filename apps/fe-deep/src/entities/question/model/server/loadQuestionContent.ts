@@ -8,7 +8,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { cache } from 'react';
 
-const QUESTIONS_DIR = path.join(process.cwd(), 'content', 'questions');
+export const QUESTIONS_DIR = path.join(process.cwd(), 'content', 'questions');
 const CATEGORIES_FILE = 'categories.yml';
 const QUESTION_FILE = /^(\d+)\.md$/;
 const MARKDOWN_EXTENSION = '.md';
