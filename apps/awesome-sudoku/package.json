@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@repo/fonts": "workspace:*",
+    "@repo/supabase": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "botid": "catalog:",
     "clsx": "catalog:",

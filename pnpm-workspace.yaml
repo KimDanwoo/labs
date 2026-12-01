@@ -95,6 +95,9 @@ catalog:
 
   # backend / data
   '@tanstack/react-query': ^5.108.2
+  '@supabase/ssr': 0.12.7
+  '@supabase/supabase-js': 2.120.0
+  zod: ^4.6.7
 
   # analytics
 
