@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 
 import { getCurrentStreak } from '@entities/progress';
 import { getAllCategories, type Question } from '@entities/question';
+import { useLearnQuestionIds } from '@features/learn-content';
 
 import { loadStudyQuestions } from '@views/learn/api/loadStudyQuestions';
 import { CATEGORIES_QUERY_KEY } from '@views/learn/config/queryKeys';
@@ -25,7 +26,8 @@ export function useLearnFlow() {
     setPhase(PHASE.done);
   }, []);
 
-  const session = useCardStudySession({ questions, phase, onComplete });
+  const learnQuestionIds = useLearnQuestionIds();
+  const session = useCardStudySession({ questions, phase, learnQuestionIds, onComplete });
 
   const startStudy = async (nextSettings: StudySettings) => {
     setSettings(nextSettings);

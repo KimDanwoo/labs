@@ -1,14 +1,18 @@
 'use client';
 
-import { getKnownState, getLocalProgress, KNOWN_STATE, recordReview } from '@entities/progress';
+import { recordReview } from '@entities/progress';
 import type { FollowUp, Question } from '@entities/question';
 import { getStepContent, type StepContent } from '@views/learn/lib/stepContent';
-import { PHASE, type StudyPhase } from '@views/learn/model/constants/study';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PHASE, type LearnStage, type StudyPhase } from '@views/learn/model/constants/study';
+import { useAdvanceKeys } from '@views/learn/model/hooks/useAdvanceKeys';
+import { useCardRecord } from '@views/learn/model/hooks/useCardRecord';
+import { useLearnStage } from '@views/learn/model/hooks/useLearnStage';
+import { useCallback, useRef, useState } from 'react';
 
 interface UseCardStudySessionOptions {
   questions: Question[];
   phase: StudyPhase;
+  learnQuestionIds: ReadonlySet<string>;
   onComplete: () => void;
 }
 
@@ -29,6 +33,9 @@ export interface CardStudySession {
   isRecheckCard: boolean;
   isKnownChecked: boolean;
   toggleKnown: () => void;
+  learnStage: LearnStage;
+  isLearning: boolean;
+  goToLearnStage: (stage: LearnStage) => void;
   handleFlip: () => void;
   handleNext: () => void;
   handleSkip: () => void;
@@ -36,7 +43,12 @@ export interface CardStudySession {
   resetStudy: () => void;
 }
 
-export function useCardStudySession({ questions, phase, onComplete }: UseCardStudySessionOptions): CardStudySession {
+export function useCardStudySession({
+  questions,
+  phase,
+  learnQuestionIds,
+  onComplete,
+}: UseCardStudySessionOptions): CardStudySession {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [stepIndex, setStepIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -49,6 +61,8 @@ export function useCardStudySession({ questions, phase, onComplete }: UseCardStu
   const stepCount = 1 + followUps.length;
   const currentFollowUp = stepIndex > 0 ? followUps[stepIndex - 1] : undefined;
   const progressPercent = questions.length > 0 ? (currentIndex / questions.length) * 100 : 0;
+  const hasLearn = stepIndex === 0 && learnQuestionIds.has(currentQuestion?.id ?? '');
+  const { learnStage, isLearning, goToLearnStage } = useLearnStage(`${currentIndex}-${stepIndex}`, hasLearn);
 
   const resetStudy = useCallback(() => {
     setCurrentIndex(0);
@@ -108,40 +122,9 @@ export function useCardStudySession({ questions, phase, onComplete }: UseCardStu
     setIsKnownChecked(false);
   }, []);
 
-  useEffect(() => {
-    if (phase !== PHASE.study) return undefined;
-
-    function handleKeyDown(e: KeyboardEvent) {
-      const isTypingInField = e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement;
-      const isOnButton = e.target instanceof HTMLButtonElement;
-      const isAdvanceKey = e.key === ' ' || e.key === 'Enter';
-      if (isTypingInField) return;
-      if (isOnButton) return;
-      if (!isAdvanceKey) return;
-
-      e.preventDefault();
-      if (isFlipped) handleNext();
-      else setIsFlipped(true);
-    }
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [phase, isFlipped, handleNext]);
-
-  const progressSnapshot = useMemo(() => {
-    if (phase !== PHASE.study) return {};
-    return getLocalProgress();
-  }, [phase]);
-
-  const isNewCard = useMemo(() => {
-    if (!currentQuestion) return true;
-    return !progressSnapshot[currentQuestion.id];
-  }, [currentQuestion, progressSnapshot]);
-
-  const isRecheckCard = useMemo(() => {
-    if (!currentQuestion) return false;
-    return getKnownState(progressSnapshot[currentQuestion.id]) === KNOWN_STATE.recheck;
-  }, [currentQuestion, progressSnapshot]);
+  const isStudying = phase === PHASE.study;
+  useAdvanceKeys({ isActive: isStudying && !isLearning, isFlipped, onFlip: handleFlip, onNext: handleNext });
+  const { isNewCard, isRecheckCard } = useCardRecord(currentQuestion?.id, isStudying);
 
   return {
     currentIndex,
@@ -160,6 +143,9 @@ export function useCardStudySession({ questions, phase, onComplete }: UseCardStu
     isRecheckCard,
     isKnownChecked,
     toggleKnown,
+    learnStage,
+    isLearning,
+    goToLearnStage,
     handleFlip,
     handleNext,
     handleSkip,

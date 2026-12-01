@@ -10,7 +10,8 @@ interface StudySessionHeaderProps {
 }
 
 export function StudySessionHeader({ children }: StudySessionHeaderProps) {
-  const { currentIndex, totalCount, isNewCard, isFlipped, progressPercent } = useStudySessionContext();
+  const { currentIndex, totalCount, isNewCard, isFlipped, isLearning, progressPercent } = useStudySessionContext();
+  const keyboardHint = isFlipped ? 'Space/Enter로 다음' : 'Space 또는 ⌘/Ctrl+Enter';
 
   return (
     <div className="mb-8">
@@ -26,8 +27,7 @@ export function StudySessionHeader({ children }: StudySessionHeaderProps) {
           )}
         </div>
         <div className="flex items-center gap-2">
-          {!isFlipped && <span className="text-xs text-muted-foreground/70">Space 또는 ⌘/Ctrl+Enter</span>}
-          {isFlipped && <span className="text-xs text-muted-foreground/70">Space/Enter로 다음</span>}
+          {!isLearning && <span className="text-xs text-muted-foreground/70">{keyboardHint}</span>}
           {children}
         </div>
       </div>
