@@ -1,5 +1,6 @@
 export { localDateKey } from '@entities/progress/lib/progressDates';
-export { KNOWN_STATE, RECHECK_DAYS } from '@entities/progress/model/constants/constants';
+export { emptyProgressStore, parseProgressStore } from '@entities/progress/lib/storedProgress';
+export { KNOWN_STATE, PROGRESS_STORE_VERSION, RECHECK_DAYS } from '@entities/progress/model/constants/constants';
 export {
   filterStudyTargets,
   getCurrentStreak,
@@ -11,5 +12,9 @@ export {
   summarizeKnown,
   type KnownSummary,
 } from '@entities/progress/model/services/progressRecords';
-export { getProgressStore } from '@entities/progress/model/services/progressStorage';
-export type { KnownState, QuestionRecord } from '@entities/progress/model/types/types';
+export {
+  getProgressStore,
+  readProgressStore,
+  replaceProgressStore,
+} from '@entities/progress/model/services/progressStorage';
+export type { KnownState, ProgressStore, QuestionRecord } from '@entities/progress/model/types/types';

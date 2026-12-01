@@ -1,5 +1,5 @@
+import { toggleBookmark } from '@entities/bookmark';
 import { getQuestionRecord } from '@entities/progress';
-import { toggleBookmark } from '@features/bookmark';
 import { getSnapshot, subscribe, toggleQuestionKnown } from '@views/reference/model/store/questionActionsStore';
 import assert from 'node:assert/strict';
 import test, { after, before, beforeEach } from 'node:test';
