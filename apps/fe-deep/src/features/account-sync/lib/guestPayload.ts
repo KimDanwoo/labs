@@ -1,7 +1,6 @@
-import type { CustomSet } from '@entities/custom-set';
+import { CUSTOM_SET_QUESTION_LIMIT, type CustomSet } from '@entities/custom-set';
 import type { ProgressStore } from '@entities/progress';
 
-import { SET_QUESTION_LIMIT } from '@features/account-sync/config/sync';
 import type { GuestSummary, ImportPayload } from '@features/account-sync/model/types/sync';
 
 export interface GuestData {
@@ -17,7 +16,7 @@ export function buildImportPayload({ progress, bookmarks, sets }: GuestData): Im
       questionIds.map((questionId) => ({ day, question_id: questionId })),
     ),
     bookmarks,
-    sets: sets.map((set) => ({ name: set.name, question_ids: set.question_ids.slice(0, SET_QUESTION_LIMIT) })),
+    sets: sets.map((set) => ({ name: set.name, question_ids: set.question_ids.slice(0, CUSTOM_SET_QUESTION_LIMIT) })),
   };
 }
 

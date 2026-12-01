@@ -77,6 +77,7 @@ test('server errors decide whether an operation is retried, dropped or reset', (
   assert.equal(classifyOpError('FD001'), 'drop');
   assert.equal(classifyOpError('23514'), 'drop');
   assert.equal(classifyOpError('22P02'), 'drop');
+  assert.equal(classifyOpError('42501'), 'retry');
   assert.equal(classifyOpError(undefined), 'retry');
   assert.equal(classifyOpError('PGRST301'), 'retry');
 });

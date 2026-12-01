@@ -1,4 +1,4 @@
-import { DATA_CHANGED_EVENT, STORAGE_KEYS } from '@shared/config/storageKeys';
+import { ACCOUNT_SCOPED_KEYS, DATA_CHANGED_EVENT, STORAGE_KEYS } from '@shared/config/storageKeys';
 import { readStorage, removeStorage, writeStorage } from '@shared/lib/browserStorage';
 
 const UNRESOLVED = Symbol('unresolved');
@@ -36,12 +36,22 @@ export function emitDataChanged(): void {
   dispatchAppEvent(DATA_CHANGED_EVENT);
 }
 
+const WATCHED_KEYS: readonly string[] = [...ACCOUNT_SCOPED_KEYS, STORAGE_KEYS.ACCOUNT, STORAGE_KEYS.LEGACY_PROGRESS];
+
+function isWatchedKey(key: string | null): boolean {
+  if (key === null) return true;
+  return WATCHED_KEYS.some((base) => key === base || key.startsWith(`${base}:`));
+}
+
 export function subscribeDataChanged(listener: () => void): () => void {
+  const handleStorage = (event?: StorageEvent) => {
+    if (isWatchedKey(event?.key ?? null)) listener();
+  };
   window.addEventListener(DATA_CHANGED_EVENT, listener);
-  window.addEventListener('storage', listener);
+  window.addEventListener('storage', handleStorage);
   return () => {
     window.removeEventListener(DATA_CHANGED_EVENT, listener);
-    window.removeEventListener('storage', listener);
+    window.removeEventListener('storage', handleStorage);
   };
 }
 

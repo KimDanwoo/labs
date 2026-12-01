@@ -48,8 +48,8 @@ export function toggleBookmark(questionId: string): boolean {
   const bookmarks = getBookmarks();
   const isOn = !bookmarks.includes(questionId);
   const next = isOn ? [...bookmarks, questionId] : bookmarks.filter((id) => id !== questionId);
-  writeStorage(scopedKey(STORAGE_KEYS.BOOKMARKS), JSON.stringify(next));
   enqueueAccountOp(ACCOUNT_OP.bookmark, { questionId, isOn });
+  writeStorage(scopedKey(STORAGE_KEYS.BOOKMARKS), JSON.stringify(next));
   emitDataChanged();
   return isOn;
 }

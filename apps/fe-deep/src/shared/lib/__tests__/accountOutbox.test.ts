@@ -3,6 +3,7 @@ import {
   enqueueAccountOp,
   listAccountOps,
   readWriteCount,
+  removeStaleOps,
   writeGeneration,
 } from '@shared/lib/accountOutbox';
 import { scopedKey, setVerifiedOwner } from '@shared/lib/accountScope';
@@ -39,18 +40,38 @@ test('a guest write is not queued for the server', () => {
 test('signed-in writes are queued in order with the owner and generation they were made under', () => {
   setVerifiedOwner('user-a');
   writeGeneration('user-a', 3);
-  enqueueAccountOp('bookmark', { questionId: 'q-1', isOn: true }, 2);
-  enqueueAccountOp('bookmark', { questionId: 'q-1', isOn: false }, 1);
+  enqueueAccountOp('bookmark', { questionId: 'q-1', isOn: true }, 5);
+  enqueueAccountOp('bookmark', { questionId: 'q-1', isOn: false }, 5);
   const ops = listAccountOps('user-a');
   assert.deepEqual(
-    ops.map((op) => [op.createdAt, op.ownerId, op.generation]),
+    ops.map((op) => [op.seq, op.ownerId, op.generation, (op.payload as { isOn: boolean }).isOn]),
     [
-      [1, 'user-a', 3],
-      [2, 'user-a', 3],
+      [1, 'user-a', 3, true],
+      [2, 'user-a', 3, false],
     ],
   );
   assert.equal(readWriteCount('user-a'), 2);
   assert.equal(scopedKey('fe-deep-known'), 'fe-deep-known:user-a');
+});
+
+test('a write made before the first sync carries no generation', () => {
+  setVerifiedOwner('user-a');
+  enqueueAccountOp('bookmark', { questionId: 'q-1', isOn: true });
+  assert.equal(listAccountOps('user-a')[0]?.generation, null);
+});
+
+test('only operations from the stale generation are dropped', () => {
+  setVerifiedOwner('user-a');
+  enqueueAccountOp('bookmark', { questionId: 'q-1', isOn: true });
+  writeGeneration('user-a', 1);
+  enqueueAccountOp('bookmark', { questionId: 'q-2', isOn: true });
+  writeGeneration('user-a', 2);
+  enqueueAccountOp('bookmark', { questionId: 'q-3', isOn: true });
+  removeStaleOps('user-a', 1);
+  assert.deepEqual(
+    listAccountOps('user-a').map((op) => (op.payload as { questionId: string }).questionId),
+    ['q-1', 'q-3'],
+  );
 });
 
 test('a corrupt queued entry is dropped instead of blocking the queue', () => {

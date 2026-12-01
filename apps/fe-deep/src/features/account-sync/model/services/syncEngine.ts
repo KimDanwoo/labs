@@ -2,20 +2,27 @@
 
 import { replaceBookmarks } from '@entities/bookmark';
 import { replaceCustomSets } from '@entities/custom-set';
-import { replaceProgressStore } from '@entities/progress';
+import { emptyProgressStore, replaceProgressStore } from '@entities/progress';
 import {
   clearAccountOps,
   listAccountOps,
+  readGeneration,
   readWriteCount,
+  recordFailedAttempt,
   removeAccountOp,
+  removeStaleOps,
   writeGeneration,
+  type AccountOp,
 } from '@shared/lib/accountOutbox';
 import { activeOwnerId } from '@shared/lib/accountScope';
 
-import { fetchAccountSnapshot, sendAccountOp } from '@features/account-sync/api/accountApi';
-import { SYNC_LOCK_PREFIX } from '@features/account-sync/config/sync';
+import { deleteAccountData, fetchAccountSnapshot, sendAccountOp } from '@features/account-sync/api/accountApi';
+import { MAX_REJECTED_ATTEMPTS, SYNC_LOCK_PREFIX } from '@features/account-sync/config/sync';
 import { classifyOpError } from '@features/account-sync/lib/classifyOpError';
 import { parseAccountData } from '@features/account-sync/lib/parseAccountData';
+import type { AccountData } from '@features/account-sync/model/types/sync';
+
+type FlushResult = 'done' | 'pending' | 'stale';
 
 let inTabQueue: Promise<void> = Promise.resolve();
 
@@ -30,7 +37,26 @@ async function withSyncLock(ownerId: string, task: () => Promise<void>): Promise
   await run;
 }
 
-async function flushOps(ownerId: string): Promise<'done' | 'pending' | 'stale'> {
+function settleRejectedOp(op: AccountOp, code: string | undefined): FlushResult | 'next' {
+  const failure = classifyOpError(code);
+  if (failure === 'stale') {
+    removeStaleOps(op.ownerId, op.generation);
+    return 'stale';
+  }
+  if (failure === 'drop') {
+    removeAccountOp(op);
+    return 'next';
+  }
+  const isServerRejection = code !== undefined;
+  const isGivingUp = isServerRejection && recordFailedAttempt(op) >= MAX_REJECTED_ATTEMPTS;
+  if (isGivingUp) {
+    removeAccountOp(op);
+    return 'next';
+  }
+  return 'pending';
+}
+
+async function flushOps(ownerId: string): Promise<FlushResult> {
   for (const op of listAccountOps(ownerId)) {
     const isCurrentOwner = activeOwnerId() === ownerId;
     if (!isCurrentOwner) return 'pending';
@@ -39,12 +65,21 @@ async function flushOps(ownerId: string): Promise<'done' | 'pending' | 'stale'> 
       removeAccountOp(op);
       continue;
     }
-    const failure = classifyOpError(error.code);
-    if (failure === 'stale') return 'stale';
-    if (failure === 'retry') return 'pending';
-    removeAccountOp(op);
+    const result = settleRejectedOp(op, error.code);
+    if (result !== 'next') return result;
   }
   return 'done';
+}
+
+function writeAccountData(ownerId: string, account: AccountData): void {
+  try {
+    replaceProgressStore(ownerId, account.progress);
+    replaceBookmarks(ownerId, account.bookmarks);
+    replaceCustomSets(ownerId, account.sets);
+    writeGeneration(ownerId, account.generation);
+  } catch {
+    return;
+  }
 }
 
 async function pullSnapshot(ownerId: string): Promise<void> {
@@ -53,28 +88,40 @@ async function pullSnapshot(ownerId: string): Promise<void> {
   if (error) return;
   const isStillOwner = activeOwnerId() === ownerId;
   const hasNewWrites = readWriteCount(ownerId) !== writesBefore || listAccountOps(ownerId).length > 0;
-  const isOutdated = !isStillOwner || hasNewWrites;
-  if (isOutdated) return;
   const account = parseAccountData(data);
-  if (!account) return;
-  writeGeneration(ownerId, account.generation);
-  replaceProgressStore(ownerId, account.progress);
-  replaceBookmarks(ownerId, account.bookmarks);
-  replaceCustomSets(ownerId, account.sets);
+  const localGeneration = readGeneration(ownerId);
+  const isOlderThanLocal = account !== null && localGeneration !== null && account.generation < localGeneration;
+  const isUsable = isStillOwner && !hasNewWrites && account !== null && !isOlderThanLocal;
+  if (isUsable) writeAccountData(ownerId, account);
+}
+
+async function flushUntilSettled(ownerId: string): Promise<FlushResult> {
+  const first = await flushOps(ownerId);
+  return first === 'stale' ? flushOps(ownerId) : first;
 }
 
 export function syncAccount(ownerId: string): Promise<void> {
   return withSyncLock(ownerId, async () => {
-    const result = await flushOps(ownerId);
-    if (result === 'stale') clearAccountOps(ownerId);
-    if (result === 'pending') return;
-    await pullSnapshot(ownerId);
+    const result = await flushUntilSettled(ownerId);
+    if (result === 'done') await pullSnapshot(ownerId);
   });
 }
 
 export function flushAccount(ownerId: string): Promise<void> {
   return withSyncLock(ownerId, async () => {
-    const result = await flushOps(ownerId);
-    if (result === 'stale') clearAccountOps(ownerId);
+    await flushUntilSettled(ownerId);
+  });
+}
+
+export function resetAccountData(ownerId: string): Promise<void> {
+  return withSyncLock(ownerId, async () => {
+    const { data, error } = await deleteAccountData();
+    if (error) throw new Error('프딥 기록을 삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    clearAccountOps(ownerId);
+    replaceProgressStore(ownerId, emptyProgressStore());
+    replaceBookmarks(ownerId, []);
+    replaceCustomSets(ownerId, []);
+    if (typeof data === 'number') writeGeneration(ownerId, data);
+    await pullSnapshot(ownerId);
   });
 }

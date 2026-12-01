@@ -52,12 +52,12 @@ export function recordReview(questionId: string, isKnown: boolean, now: Date = n
   const store = getProgressStore();
   const record = reviewRecord(store.questions[questionId], questionId, isKnown, now);
   const day = localDateKey(now);
+  enqueueAccountOp(ACCOUNT_OP.record, { record, day });
   saveProgressStore({
     ...store,
     questions: { ...store.questions, [questionId]: record },
     activity: withActivity(store.activity, day, questionId),
   });
-  enqueueAccountOp(ACCOUNT_OP.record, { record, day });
   emitDataChanged();
   return record;
 }

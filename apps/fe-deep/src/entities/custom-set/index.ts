@@ -4,6 +4,7 @@ export {
   CUSTOM_SET_EDITOR_PATH,
   CUSTOM_SET_NAME_MAX_LENGTH,
   CUSTOM_SET_QUERY_PARAM,
+  CUSTOM_SET_QUESTION_LIMIT,
   LEARN_PATH,
 } from '@entities/custom-set/model/constants/constants';
 export { useCustomSets } from '@entities/custom-set/model/hooks/useCustomSets';

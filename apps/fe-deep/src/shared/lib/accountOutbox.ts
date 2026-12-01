@@ -5,7 +5,9 @@ import { readStorage, removeStorage, storageKeys, writeStorage } from '@shared/l
 export interface AccountOp {
   opId: string;
   ownerId: string;
-  generation: number;
+  generation: number | null;
+  seq: number;
+  attempts: number;
   kind: string;
   payload: unknown;
   createdAt: number;
@@ -17,14 +19,18 @@ function opPrefix(ownerId: string): string {
   return `${STORAGE_KEYS.OP_PREFIX}:${ownerId}:`;
 }
 
-export function opStorageKey(op: Pick<AccountOp, 'ownerId' | 'createdAt' | 'opId'>): string {
-  return `${opPrefix(op.ownerId)}${String(op.createdAt).padStart(ORDER_WIDTH, '0')}:${op.opId}`;
+export function opStorageKey(op: Pick<AccountOp, 'ownerId' | 'seq' | 'opId'>): string {
+  return `${opPrefix(op.ownerId)}${String(op.seq).padStart(ORDER_WIDTH, '0')}:${op.opId}`;
 }
 
-export function readGeneration(ownerId: string): number {
-  const value = Number(readStorage(ownerScopedKey(STORAGE_KEYS.GENERATION, ownerId)));
-  const isValidGeneration = Number.isInteger(value) && value >= 0;
-  return isValidGeneration ? value : 0;
+function isGeneration(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+}
+
+export function readGeneration(ownerId: string): number | null {
+  const raw = readStorage(ownerScopedKey(STORAGE_KEYS.GENERATION, ownerId));
+  const value = raw === null ? null : Number(raw);
+  return isGeneration(value) ? value : null;
 }
 
 export function writeGeneration(ownerId: string, generation: number): void {
@@ -35,8 +41,10 @@ export function readWriteCount(ownerId: string): number {
   return Number(readStorage(ownerScopedKey(STORAGE_KEYS.WRITES, ownerId))) || 0;
 }
 
-function bumpWriteCount(ownerId: string): void {
-  writeStorage(ownerScopedKey(STORAGE_KEYS.WRITES, ownerId), String(readWriteCount(ownerId) + 1));
+function nextSequence(ownerId: string): number {
+  const seq = readWriteCount(ownerId) + 1;
+  writeStorage(ownerScopedKey(STORAGE_KEYS.WRITES, ownerId), String(seq));
+  return seq;
 }
 
 function isAccountOp(value: unknown): value is AccountOp {
@@ -44,7 +52,9 @@ function isAccountOp(value: unknown): value is AccountOp {
   if (!isObject) return false;
   const op = value as Record<string, unknown>;
   const hasIds = typeof op.opId === 'string' && typeof op.ownerId === 'string' && typeof op.kind === 'string';
-  return hasIds && Number.isInteger(op.generation) && Number.isFinite(op.createdAt);
+  const hasOrder = Number.isInteger(op.seq) && Number.isInteger(op.attempts);
+  const hasGeneration = op.generation === null || isGeneration(op.generation);
+  return hasIds && hasOrder && hasGeneration;
 }
 
 function parseOp(raw: string | null): AccountOp | null {
@@ -64,12 +74,13 @@ export function enqueueAccountOp(kind: string, payload: unknown, now: number = D
     opId: crypto.randomUUID(),
     ownerId,
     generation: readGeneration(ownerId),
+    seq: nextSequence(ownerId),
+    attempts: 0,
     kind,
     payload,
     createdAt: now,
   };
   writeStorage(opStorageKey(op), JSON.stringify(op));
-  bumpWriteCount(ownerId);
   dispatchAppEvent(OUTBOX_CHANGED_EVENT);
 }
 
@@ -88,6 +99,18 @@ export function listAccountOps(ownerId: string): AccountOp[] {
 
 export function removeAccountOp(op: AccountOp): void {
   removeStorage(opStorageKey(op));
+}
+
+export function recordFailedAttempt(op: AccountOp): number {
+  const attempts = op.attempts + 1;
+  writeStorage(opStorageKey(op), JSON.stringify({ ...op, attempts }));
+  return attempts;
+}
+
+export function removeStaleOps(ownerId: string, staleGeneration: number | null): void {
+  listAccountOps(ownerId)
+    .filter((op) => op.generation !== null && staleGeneration !== null && op.generation <= staleGeneration)
+    .forEach(removeAccountOp);
 }
 
 export function clearAccountOps(ownerId: string): void {
