@@ -63,16 +63,6 @@
   title: 디자인패턴
   icon: 🧩
   description: 소프트웨어 디자인 패턴
-- id: cat-14
-  slug: git
-  title: Git
-  icon: 📦
-  description: 버전 관리와 협업
-- id: cat-15
-  slug: testing
-  title: 테스트
-  icon: 🧪
-  description: 프론트엔드 테스팅
 - id: cat-16
   slug: cs-fundamentals
   title: CS 기초
@@ -88,8 +78,8 @@
   title: AI 프론트엔드
   icon: 🤖
   description: LLM 연동 UI, 스트리밍, 토큰·컨텍스트 관리
-- id: cat-ubiquitous
-  slug: ubiquitous
-  title: 유비쿼터스 컴퓨팅
-  icon: 📡
-  description: 유비쿼터스 컴퓨팅
+- id: cat-19
+  slug: monorepo
+  title: 모노레포
+  icon: 📚
+  description: pnpm workspace, Turborepo, 내부 패키지와 의존성 관리
