@@ -40,6 +40,7 @@ export function LearnPage() {
       <StudySession.Card>
         <StudySession.Badges />
         <StudySession.Prompt />
+        <StudySession.Learn />
         <StudySession.Hints />
         <StudySession.Response />
       </StudySession.Card>
