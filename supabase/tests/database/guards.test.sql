@@ -20,12 +20,12 @@ select is(
     select coalesce(array_agg(p.oid::regprocedure::text order by p.proname), '{}')
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public'
+    where n.nspname in ('public', 'fedeep')
       and has_function_privilege('anon', p.oid, 'execute')
       and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
   ),
   '{}'::text[],
-  'anon cannot execute app functions in public'
+  'anon cannot execute app functions'
 );
 
 select * from finish();
