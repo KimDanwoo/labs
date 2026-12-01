@@ -1,0 +1,70 @@
+guess: 로그인하지 않고 관리자 페이지를 요청했을 때와, 로그인했지만 권한이 없을 때 서버는 같은 상태 코드를 보내야 할까요?
+summary: 상태 코드는 요청 결과를 세 자리 숫자로 알려줘요. 첫 자리가 분류예요. 1xx 정보, 2xx 성공, 3xx 다른 곳으로 이동하거나 캐시 사용, 4xx 요청 쪽 문제, 5xx 서버 쪽 문제예요.
+why: 브라우저·검색 엔진·프런트엔드 코드가 본문을 읽지 않고도 결과를 판단할 수 있어요. 304면 캐시를 쓰고, 401이면 로그인 화면으로 보내고, 503이면 잠시 뒤 다시 시도하는 식이에요.
+steps:
+  - title: 2xx 성공
+    description: 200 OK, 201 Created(새 리소스를 만듦), 204 No Content(성공했지만 보낼 본문이 없음)
+  - title: 3xx 이동·캐시
+    description: 301 영구 이동, 302 임시 이동, 304 Not Modified(조건부 요청에 대한 응답으로, 저장해 둔 것을 그대로 쓰면 됨)
+  - title: 4xx 요청 문제
+    description: 400 잘못된 요청, 401 인증 필요, 403 권한 없음, 404 없음, 429 요청이 너무 많음
+  - title: 5xx 서버 문제
+    description: 500 서버 내부 오류, 502 게이트웨이가 위쪽 서버에서 잘못된 응답을 받음, 503 일시적으로 처리할 수 없음
+analogy: 택배 조회와 같아요. 배송 완료(2xx), 주소가 바뀌어 다른 곳으로 배송(3xx), 주소가 틀려 반송(4xx), 택배사 사정으로 지연(5xx).
+myths:
+  - wrong: 401 Unauthorized는 권한이 없다는 뜻이다
+    right: 이름과 달리 401은 인증(로그인)이 필요하거나 실패했다는 뜻이에요. 로그인은 됐지만 권한이 없으면 403 Forbidden이에요.
+  - wrong: 서버에서 에러가 나면 무조건 500을 보내면 된다
+    right: 요청이 잘못된 경우는 4xx로 구분해야 클라이언트가 요청을 고쳐 다시 보낼지, 기다렸다 재시도할지 정할 수 있어요.
+checks:
+  - type: ox
+    text: 로그인은 했지만 관리자 권한이 없는 사용자의 요청에는 403을 보낸다.
+    answer: true
+    why: 누구인지는 알지만 이 작업은 허락되지 않았으니 403 Forbidden이에요.
+  - type: ox
+    text: 304 Not Modified 응답에는 새 본문이 담겨 온다.
+    answer: false
+    why: 304는 바뀌지 않았다는 뜻이라 본문 없이 오고, 브라우저는 저장해 둔 응답을 써요.
+sources:
+  - https://www.rfc-editor.org/rfc/rfc9110#name-status-codes
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
+viz:
+  type: board
+  columns:
+    - id: success
+      title: 2xx 성공
+    - id: redirect
+      title: 3xx 이동·캐시
+    - id: client
+      title: 4xx 요청 문제
+    - id: server
+      title: 5xx 서버 문제
+  frames:
+    - caption: 글 목록을 GET으로 요청했어요. 정상이면 200 OK와 목록이 와요.
+      columns:
+        success:
+          - text: 200 OK · 글 목록
+            mark: new
+    - caption: 새 글을 POST로 만들면 201 Created가 오고, 보통 Location 헤더에 새 글의 주소가 담겨요.
+      columns:
+        success:
+          - 200 OK · 글 목록
+          - text: 201 Created · 새 글
+            mark: new
+    - caption: 저장해 둔 응답이 오래돼 서버에 바뀌었는지 조건부로 다시 물었는데 안 바뀌었다면 304 Not Modified가 와요. 본문 없이 와서 저장본을 그대로 써요.
+      columns:
+        redirect:
+          - text: 304 Not Modified
+            mark: new
+    - caption: 로그인하지 않고 관리자 페이지를 요청하면 401, 로그인했지만 권한이 없으면 403이에요.
+      columns:
+        client:
+          - text: 401 로그인 필요
+            mark: new
+          - text: 403 권한 없음
+            mark: new
+    - caption: 서버가 점검 중이면 503이에요. 요청은 문제없으니 잠시 뒤 같은 요청을 다시 보내면 돼요.
+      columns:
+        server:
+          - text: 503 Service Unavailable
+            mark: bad

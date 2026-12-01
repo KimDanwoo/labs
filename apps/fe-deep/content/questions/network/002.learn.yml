@@ -1,0 +1,74 @@
+guess: 결제 버튼을 실수로 두 번 눌렀을 때, POST 요청과 PUT 요청 중 어느 쪽이 더 위험할까요?
+summary: HTTP 메서드는 리소스에 무엇을 할지 나타내고, 메서드마다 안전한지(서버 상태를 바꾸지 않는지)와 멱등인지(여러 번 보내도 결과가 같은지)가 정해져 있어요.
+why: 브라우저·프록시·재시도 로직은 메서드의 성질을 보고 동작을 정해요. 안전한 GET은 미리 가져오거나 캐시해도 되고, 멱등인 PUT은 네트워크 오류 때 다시 보내도 결과가 같아요.
+steps:
+  - title: 안전(safe)
+    description: GET·HEAD·OPTIONS는 읽기용이라 서버 상태를 바꾸지 않아요. 안전한 메서드는 모두 멱등이기도 해요.
+  - title: 멱등(idempotent)
+    description: PUT·DELETE는 서버를 바꾸지만, 같은 요청을 여러 번 보내도 한 번 보낸 것과 서버 상태가 같아요.
+  - title: 둘 다 아님
+    description: POST는 보낼 때마다 새 리소스를 만들 수 있어 멱등이 아니에요. PATCH도 변경 내용에 따라 멱등이 아닐 수 있어요.
+  - title: PUT과 PATCH
+    description: PUT은 리소스 전체를 보낸 내용으로 바꾸고, PATCH는 일부만 고쳐요.
+analogy: 엘리베이터 버튼과 자판기 버튼의 차이예요. 5층 버튼(PUT)은 몇 번 눌러도 5층에 한 번 서지만, 자판기 구매 버튼(POST)은 누를 때마다 음료가 하나씩 더 나와요.
+myths:
+  - wrong: 멱등이면 응답도 매번 같다
+    right: 멱등은 서버 상태에 미치는 효과가 같다는 뜻이에요. 같은 DELETE를 두 번 보내면 첫 응답은 204, 두 번째는 404처럼 응답 코드는 달라질 수 있어요.
+  - wrong: DELETE는 멱등이니 안전한 메서드다
+    right: 멱등과 안전은 달라요. DELETE는 여러 번 보내도 결과는 같지만 리소스를 지우니 안전하지 않아요.
+checks:
+  - type: ox
+    text: 같은 내용의 PUT 요청을 여러 번 보내도 서버의 리소스는 같은 상태가 된다.
+    answer: true
+    why: PUT은 리소스를 보낸 내용으로 통째로 바꾸므로 몇 번을 보내도 결과가 같아요(멱등).
+  - type: ox
+    text: POST는 멱등 메서드다.
+    answer: false
+    why: 보낼 때마다 새 리소스가 생길 수 있어서 멱등이 아니에요. 그래서 결제 같은 요청은 중복을 막는 별도 장치가 필요해요.
+  - type: ox
+    text: 같은 DELETE 요청을 두 번 보내면 두 응답의 상태 코드가 다를 수 있다.
+    answer: true
+    why: 첫 요청이 지운 뒤에는 대상이 없으니 404가 올 수 있어요. 서버 상태(지워져 있음)는 같아서 여전히 멱등이에요.
+sources:
+  - https://www.rfc-editor.org/rfc/rfc9110#name-common-method-properties
+  - https://www.rfc-editor.org/rfc/rfc5789
+  - https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
+  - https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP
+viz:
+  type: board
+  columns:
+    - id: safe
+      title: 안전 + 멱등
+    - id: idempotent
+      title: 멱등만
+    - id: neither
+      title: 둘 다 아님
+  frames:
+    - caption: 읽기만 하는 메서드는 서버를 바꾸지 않아서 안전하고, 몇 번 보내도 결과가 같으니 멱등이기도 해요.
+      columns:
+        safe:
+          - GET
+          - HEAD
+          - OPTIONS
+    - caption: PUT은 리소스를 보낸 내용으로 덮어써요. 같은 PUT을 두 번 보내도 결과는 같아요.
+      columns:
+        idempotent:
+          - text: PUT
+            mark: new
+    - caption: DELETE도 두 번 지워도 리소스가 없는 상태는 같아요. 두 번째 응답은 404일 수 있지만 멱등이에요.
+      columns:
+        idempotent:
+          - PUT
+          - text: DELETE
+            mark: new
+    - caption: POST는 보낼 때마다 새 주문이 생길 수 있어요. 결제처럼 중복이 위험한 요청은 서비스마다 약속한 고유 키(Idempotency-Key 같은 방식)를 붙여 중복을 막아요.
+      columns:
+        neither:
+          - text: POST
+            mark: bad
+    - caption: PATCH는 '나이를 1 늘려라'처럼 쓰면 보낼 때마다 결과가 달라져요. 그래서 멱등이 보장되지 않아요.
+      columns:
+        neither:
+          - POST
+          - text: PATCH
+            mark: changed
