@@ -7,6 +7,7 @@ import { formatQuestionNumber } from '@views/reference/lib/formatQuestionNumber'
 import { useQuestionActions } from '@views/reference/model/hooks/useQuestionActions';
 import { QuestionActions } from '@views/reference/ui/QuestionActions';
 import { QuestionAnswer } from '@views/reference/ui/QuestionAnswer';
+import { QuestionLearn } from '@views/reference/ui/QuestionLearn';
 
 interface QuestionAccordionItemProps {
   question: Question;
@@ -33,6 +34,7 @@ export function QuestionAccordionItem({ question, number }: QuestionAccordionIte
     >
       <div className="pl-4 sm:pl-8 overflow-hidden">
         <QuestionAnswer answer={question.answer} />
+        <QuestionLearn questionId={question.id} />
         <QuestionActions questionId={question.id} />
       </div>
     </CardAccordionItem>
