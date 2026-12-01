@@ -7,13 +7,15 @@ import { useLearnQuestionIds } from '@features/learn-content';
 
 import { loadStudyQuestions } from '@views/learn/api/loadStudyQuestions';
 import { CATEGORIES_QUERY_KEY } from '@views/learn/config/queryKeys';
-import { DEFAULT_SETTINGS, PHASE, type StudyPhase, type StudySettings } from '@views/learn/model/constants/study';
+import { PHASE, type StudyPhase, type StudySettings } from '@views/learn/model/constants/study';
 import { useCardStudySession } from '@views/learn/model/hooks/useCardStudySession';
+import { useInitialStudySettings } from '@views/learn/model/hooks/useInitialStudySettings';
 import type { StudySetupSource } from '@views/learn/model/hooks/useStudySetup';
 
 export function useLearnFlow() {
   const [phase, setPhase] = useState<StudyPhase>(PHASE.setup);
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const initialSettings = useInitialStudySettings();
+  const [settings, setSettings] = useState(initialSettings);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [streak, setStreak] = useState(0);
   const [isEmpty, setIsEmpty] = useState(false);

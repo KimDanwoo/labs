@@ -17,8 +17,9 @@ export function LearnPage() {
       <StudySetup.Root setup={flow.setup}>
         <StudySetup.Intro />
         <StudySetup.Form>
-          <StudySetup.Category />
           <StudySetup.Scope />
+          <StudySetup.CustomSets />
+          <StudySetup.Category />
           <StudySetup.Order />
           <StudySetup.Difficulty />
           <StudySetup.Start />
