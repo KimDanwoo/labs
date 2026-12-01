@@ -1,8 +1,8 @@
 import { DIFFICULTY_VALUES } from '@entities/question/model/constants/constants';
+import { fail, isRecord, type UnknownRecord } from '@entities/question/model/server/contentReader';
 import type { Category, Difficulty, FollowUp, Question } from '@entities/question/model/types/types';
 import { parse } from 'yaml';
 
-type UnknownRecord = Record<string, unknown>;
 export type CategoryEntry = Omit<Category, 'order_num' | 'question_count'>;
 
 interface QuestionFileMeta {
@@ -12,14 +12,6 @@ interface QuestionFileMeta {
 }
 
 const FRONTMATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
-
-function fail(source: string, message: string): never {
-  throw new Error(`${source}: ${message}`);
-}
-
-function isRecord(value: unknown): value is UnknownRecord {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function readString(record: UnknownRecord, key: string, source: string): string {
   const value = record[key];
