@@ -1,16 +1,20 @@
 import { type ConsoleMessage, expect, test } from '@playwright/test';
 
+const originOf = (url: string): string => (URL.canParse(url) ? new URL(url).origin : '');
+
 const isFromApp = (message: ConsoleMessage, appOrigin: string): boolean => {
   const { url } = message.location();
-  return url === '' || url.startsWith(appOrigin);
+  return url === '' || originOf(url) === appOrigin;
 };
 
 test('every region keeps animating at rest without shader errors', async ({ page, baseURL }) => {
   test.setTimeout(240_000);
+  if (!baseURL) throw new Error('scenery e2e needs baseURL to tell app console errors from third-party ones');
+  const appOrigin = new URL(baseURL).origin;
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    const isAppError = message.type() === 'error' && isFromApp(message, baseURL ?? '');
+    const isAppError = message.type() === 'error' && isFromApp(message, appOrigin);
     if (isAppError) errors.push(message.text());
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
