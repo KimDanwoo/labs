@@ -1,5 +1,13 @@
 import { addDays, localDateKey } from '@entities/progress/lib/progressDates';
-import { getStudyHeatmap, updateQuestionProgress } from '@entities/progress/model/services/progressRecords';
+import {
+  filterStudyTargets,
+  getCurrentStreak,
+  getLocalProgress,
+  getStudyHeatmap,
+  recordReview,
+  summarizeKnown,
+} from '@entities/progress/model/services/progressRecords';
+import { getProgressStore } from '@entities/progress/model/services/progressStorage';
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 
@@ -23,40 +31,65 @@ function useMemoryStorage(t: TestContext): void {
   });
 }
 
-test('heatmap counts a review on the local calendar day, not the UTC day', () => {
-  const earlyMorning = new Date(2026, 10, 19, 1, 30);
-  const heatmap = getStudyHeatmap({
-    'q-1': {
-      question_id: 'q-1',
-      status: 'learning',
-      correct_count: 0,
-      wrong_count: 1,
-      last_reviewed: earlyMorning.toISOString(),
-      easiness_factor: 2.5,
-      interval: 1,
-      repetition: 0,
-      next_review: '2026-11-20',
-    },
-  });
-  assert.deepEqual(heatmap, { '2026-11-19': 1 });
-});
+const DAY_ONE = new Date(2026, 11, 1, 9);
+const atDay = (day: number) => new Date(2026, 11, day, 9);
+const QUESTIONS = [{ id: 'q-1' }, { id: 'q-2' }, { id: 'q-3' }];
 
 test('date keys and day arithmetic follow the local calendar', () => {
   assert.equal(localDateKey(new Date(2026, 0, 5)), '2026-01-05');
   assert.equal(addDays('2026-11-30', 3), '2026-12-03');
 });
 
-test('a wrong answer demotes a mastered question until it is answered right three times in a row again', (t) => {
+test('heatmap counts each question once per local study day, early morning included', () => {
+  assert.deepEqual(getStudyHeatmap({ '2026-11-19': ['q-1', 'q-2'], '2026-11-20': ['q-1'] }), {
+    '2026-11-19': 2,
+    '2026-11-20': 1,
+  });
+});
+
+test('studying a question again today keeps yesterday on the heatmap', (t) => {
   useMemoryStorage(t);
-  for (let i = 0; i < 3; i++) updateQuestionProgress('q-1', true);
-  assert.equal(updateQuestionProgress('q-1', true).status, 'mastered');
+  recordReview('q-1', false, new Date(2026, 10, 18, 1, 30));
+  recordReview('q-1', true, new Date(2026, 10, 19, 23, 0));
+  recordReview('q-1', true, new Date(2026, 10, 19, 23, 30));
+  assert.deepEqual(getStudyHeatmap(), { '2026-11-18': 1, '2026-11-19': 1 });
+});
 
-  const missed = updateQuestionProgress('q-1', false);
-  assert.equal(missed.status, 'learning');
-  assert.equal(missed.correct_count, 0);
-  assert.equal(missed.wrong_count, 1);
+test('the streak counts consecutive study days back from today, allowing today to be empty', () => {
+  const today = new Date();
+  const dayKey = (offset: number) =>
+    localDateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset));
+  assert.equal(getCurrentStreak({ [dayKey(1)]: 1, [dayKey(2)]: 3, [dayKey(4)]: 1 }), 2);
+  assert.equal(getCurrentStreak({ [dayKey(0)]: 1, [dayKey(1)]: 1 }), 2);
+});
 
-  updateQuestionProgress('q-1', true);
-  assert.equal(updateQuestionProgress('q-1', true).status, 'learning');
-  assert.equal(updateQuestionProgress('q-1', true).status, 'mastered');
+test('"모르는 것만" leaves out known questions until their recheck day', (t) => {
+  useMemoryStorage(t);
+  recordReview('q-1', true, DAY_ONE);
+  recordReview('q-2', false, DAY_ONE);
+  assert.deepEqual(
+    filterStudyTargets(QUESTIONS, atDay(7)).map((question) => question.id),
+    ['q-2', 'q-3'],
+  );
+  assert.deepEqual(
+    filterStudyTargets(QUESTIONS, atDay(8)).map((question) => question.id),
+    ['q-1', 'q-2', 'q-3'],
+  );
+});
+
+test('the summary splits questions into known, not yet known and unseen, and counts rechecks among the known', (t) => {
+  useMemoryStorage(t);
+  recordReview('q-1', true, DAY_ONE);
+  recordReview('q-2', false, DAY_ONE);
+  const ids = QUESTIONS.map((question) => question.id);
+  assert.deepEqual(summarizeKnown(ids, getLocalProgress(), atDay(2)), { known: 1, unknown: 1, unseen: 1, recheck: 0 });
+  assert.deepEqual(summarizeKnown(ids, getLocalProgress(), atDay(8)), { known: 1, unknown: 1, unseen: 1, recheck: 1 });
+});
+
+test('a review saves the question and the study day together', (t) => {
+  useMemoryStorage(t);
+  recordReview('q-1', true, DAY_ONE);
+  const store = getProgressStore();
+  assert.equal(store.questions['q-1']?.next_check, '2026-12-08');
+  assert.deepEqual(store.activity, { '2026-12-01': ['q-1'] });
 });

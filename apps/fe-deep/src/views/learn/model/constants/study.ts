@@ -6,16 +6,21 @@ export type StudyPhase = keyof typeof PHASE;
 export const STUDY_ORDER = { sequential: 'sequential', random: 'random' } as const;
 export type StudyOrder = keyof typeof STUDY_ORDER;
 
+export const STUDY_SCOPE = { unknown: 'unknown', all: 'all' } as const;
+export type StudyScope = keyof typeof STUDY_SCOPE;
+
 export const ALL_CATEGORIES = 'all';
 
 export type StudySettings = {
   categorySlug: string;
+  scope: StudyScope;
   order: StudyOrder;
   difficulties: Difficulty[];
 };
 
 export const DEFAULT_SETTINGS: StudySettings = {
   categorySlug: ALL_CATEGORIES,
+  scope: STUDY_SCOPE.unknown,
   order: STUDY_ORDER.sequential,
   difficulties: [],
 };

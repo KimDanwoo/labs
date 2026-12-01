@@ -6,7 +6,7 @@ import { FALLBACK_DIFFICULTY } from '@views/learn/config/studyCard';
 import { useStudySessionContext } from '@views/learn/model/hooks/useStudySessionContext';
 
 export function StudySessionBadges() {
-  const { currentQuestion, currentFollowUp, stepIndex, stepCount } = useStudySessionContext();
+  const { currentQuestion, currentFollowUp, stepIndex, stepCount, isRecheckCard } = useStudySessionContext();
 
   return (
     <div className="flex items-center gap-2 mb-5">
@@ -18,6 +18,11 @@ export function StudySessionBadges() {
       {!currentFollowUp && currentQuestion?.sub_category && (
         <Badge variant="secondary" className="text-xs">
           {currentQuestion.sub_category}
+        </Badge>
+      )}
+      {isRecheckCard && (
+        <Badge variant="warning" className="text-xs">
+          아직 기억나나요?
         </Badge>
       )}
       {stepCount > 1 && <StepDots stepIndex={stepIndex} stepCount={stepCount} />}

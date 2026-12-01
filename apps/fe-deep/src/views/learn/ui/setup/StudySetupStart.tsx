@@ -15,7 +15,11 @@ export function StudySetupStart() {
       >
         {isStarting ? '문제 불러오는 중...' : '학습 시작'}
       </Button>
-      {isEmpty && <p className="text-sm text-muted-foreground text-center">조건에 맞는 문제가 없습니다.</p>}
+      {isEmpty && (
+        <p className="text-sm text-muted-foreground text-center">
+          조건에 맞는 문제가 없습니다. 모두 알았다면 범위를 전체로 바꿔 보세요.
+        </p>
+      )}
     </>
   );
 }
