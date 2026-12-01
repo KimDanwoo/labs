@@ -10,12 +10,26 @@ export { categoryHref } from '@entities/question/lib/categoryHref';
 export { DIFFICULTY_CONFIG, DIFFICULTY_VALUES } from '@entities/question/model/constants/constants';
 export { findCategoryBySlug, questionsInCategory } from '@entities/question/model/services/questionQueries';
 export type {
+  BoardFrame,
+  BoardViz,
+  ConceptViz,
+  FlowViz,
   LearnContent,
   LearnMyth,
   LearnStep,
   OrderCheck,
   OxCheck,
   QuickCheck,
+  SequenceFrame,
+  SequenceMessage,
+  SequenceViz,
+  TimelineFrame,
+  TimelineKind,
+  TimelineMilestones,
+  TimelineRow,
+  TimelineViz,
+  VizItem,
+  VizItemMark,
 } from '@entities/question/model/types/learn';
 export type { Category, Difficulty, FollowUp, Question, SearchResult } from '@entities/question/model/types/types';
 export { DifficultyBadge } from '@entities/question/ui/DifficultyBadge';
