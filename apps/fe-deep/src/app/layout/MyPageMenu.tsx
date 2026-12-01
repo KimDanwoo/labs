@@ -5,6 +5,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { User } from 'lucide-react';
 import Link from 'next/link';
 
+import { LabAuthMenuItem } from '@features/lab-auth';
+
 import { MY_PAGE_NAV_ITEMS } from '@app/config/navigation';
 
 export function MyPageMenu() {
@@ -16,6 +18,7 @@ export function MyPageMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        <LabAuthMenuItem />
         {MY_PAGE_NAV_ITEMS.map(({ href, label, icon: Icon }) => (
           <DropdownMenuItem asChild key={href}>
             <Link href={href}>
