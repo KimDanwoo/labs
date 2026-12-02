@@ -3,6 +3,7 @@ export const HAVRUTA_MODEL = 'sonnet';
 export const HAVRUTA_DEFAULT_BIN = 'claude';
 export const HAVRUTA_TIMEOUT_MS = 120_000;
 export const HAVRUTA_MESSAGE_MAX_LENGTH = 2000;
+export const HAVRUTA_PARTNER_MESSAGE_MAX_LENGTH = 8000;
 export const HAVRUTA_MAX_MESSAGES = 40;
 export const HAVRUTA_QUESTION_ID_PATTERN = /^q-\d+$/;
 export const HAVRUTA_LOCAL_HOSTNAMES = ['localhost', '127.0.0.1', '[::1]'] as const;
