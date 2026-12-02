@@ -1,0 +1,50 @@
+guess: 주소창에 https://example.com을 치고 엔터를 눌렀어요. 화면이 뜨기 전에 네트워크에서는 몇 번의 왕복이 일어날까요?
+summary: 주소를 해석하고 캐시를 확인한 뒤, DNS로 IP를 찾고, TCP와 TLS로 안전한 연결을 맺고, HTTP로 HTML을 받아 렌더링해요.
+why: 각 단계는 앞 단계의 결과가 있어야 시작할 수 있어요. IP를 알아야 연결하고, 연결해야 요청을 보내요. 그래서 처음 방문은 왕복이 여러 번 쌓여 느리고, 캐시·연결 재사용·preconnect가 이 왕복을 줄여요.
+steps:
+  - title: 주소 해석과 캐시
+    description: 검색어인지 주소인지 판단하고, HSTS 목록과 캐시에 쓸 수 있는 응답이 있는지 확인해요.
+  - title: DNS 조회
+    description: 도메인 이름을 IP 주소로 바꿔요. 브라우저·OS·리졸버 캐시를 차례로 확인해요.
+  - title: TCP·TLS 연결
+    description: TCP 3-way handshake로 연결을 맺고, HTTPS면 TLS 핸드셰이크로 암호화 키를 합의해요. HTTP/3는 QUIC으로 둘을 함께 처리해요.
+  - title: 요청·응답과 렌더링
+    description: HTTP 요청을 보내 HTML을 받고, 파싱하며 CSS·JS·이미지를 추가로 요청해 화면을 그려요.
+analogy: 처음 가는 가게에 전화 주문하기와 같아요. 번호를 찾고(DNS), 전화를 걸어 연결되고(TCP), 본인 확인을 한 뒤(TLS), 주문하고 받아요(HTTP).
+myths:
+  - wrong: 페이지를 열 때마다 DNS 조회와 연결을 처음부터 한다
+    right: DNS 결과는 TTL 동안 캐시되고, 연결은 keep-alive로 재사용돼요. 재방문이 빠른 이유예요.
+  - wrong: HTML을 다 받아야 렌더링을 시작한다
+    right: HTML은 받는 대로 조금씩 파싱하고, 필요한 리소스 요청도 그 사이에 시작해요.
+checks:
+  - type: order
+    prompt: 캐시가 없는 첫 방문에서 일어나는 순서대로 고르세요.
+    items:
+      - DNS 조회
+      - TCP 연결
+      - TLS 핸드셰이크
+      - HTTP 요청·응답
+      - 렌더링
+  - type: ox
+    text: preconnect를 쓰면 다른 도메인의 DNS 조회와 연결을 미리 해 둘 수 있다.
+    answer: true
+    why: preconnect는 DNS 조회와 TCP·TLS 연결을 실제 요청 전에 맺어 둬요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/Performance/How_browsers_work
+  - https://developer.chrome.com/blog/inside-browser-part2
+  - https://web.dev/articles/critical-rendering-path
+viz:
+  type: flow
+  steps:
+    - label: 주소 해석·캐시
+      caption: 입력이 주소인지 검색어인지 판단하고, HSTS와 HTTP 캐시를 확인해요. 쓸 수 있는 캐시가 있으면 네트워크를 건너뛰어요.
+    - label: DNS
+      caption: example.com의 IP 주소를 찾아요. 캐시가 없으면 리졸버가 루트·TLD·권한 서버에 차례로 물어요.
+    - label: TCP
+      caption: SYN → SYN-ACK → ACK로 서버와 연결을 맺어요. 왕복 한 번이 들어요.
+    - label: TLS
+      caption: 인증서를 확인하고 세션 키를 합의해요. TLS 1.3은 왕복 한 번이면 끝나요.
+    - label: HTTP
+      caption: GET 요청을 보내고 HTML 응답을 받아요. 응답의 캐시 헤더로 다음 방문 때 재사용할지 정해져요.
+    - label: 렌더링
+      caption: HTML을 파싱해 DOM을 만들고, CSS·JS·이미지를 추가로 요청하며 화면을 그려요.
