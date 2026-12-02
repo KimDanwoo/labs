@@ -16,12 +16,19 @@ export interface HavrutaModel {
   verdict: HavrutaVerdict | null;
   summary: string | null;
   isStreaming: boolean;
+  isWrappingUp: boolean;
   isFinished: boolean;
   start: () => void;
+  retry: () => void;
   send: (text: string) => void;
   wrapUp: () => void;
   stop: () => void;
   reset: () => void;
+}
+
+interface HavrutaRequestEntry {
+  history: HavrutaMessage[];
+  mode: HavrutaMode;
 }
 
 export function useHavruta(questionId: string): HavrutaModel {
@@ -29,6 +36,7 @@ export function useHavruta(questionId: string): HavrutaModel {
   const [status, setStatus] = useState<HavrutaStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<string | null>(null);
+  const [lastRequest, setLastRequest] = useState<HavrutaRequestEntry | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
 
   const stop = useCallback(() => controllerRef.current?.abort(), []);
@@ -39,10 +47,13 @@ export function useHavruta(questionId: string): HavrutaModel {
       controllerRef.current?.abort();
       const controller = new AbortController();
       controllerRef.current = controller;
+      const isCurrent = () => controllerRef.current === controller;
+      setLastRequest({ history, mode });
       setStatus('streaming');
       setError(null);
       let reply = '';
       const handleText = (text: string) => {
+        if (!isCurrent()) return;
         reply += text;
         if (mode === 'chat') setMessages((current) => appendPartnerText(current, text));
       };
@@ -52,9 +63,11 @@ export function useHavruta(questionId: string): HavrutaModel {
           handleText,
           controller.signal,
         );
+        if (!isCurrent()) return;
         if (mode === 'wrap-up') setSummary(reply);
         setStatus(mode === 'wrap-up' ? 'done' : 'idle');
       } catch (caught) {
+        if (!isCurrent()) return;
         const isCancelled = controller.signal.aborted;
         setError(isCancelled ? null : havrutaErrorMessage(caught));
         setStatus(isCancelled ? 'idle' : 'error');
@@ -82,15 +95,26 @@ export function useHavruta(questionId: string): HavrutaModel {
 
   const wrapUp = useCallback(() => void request(messages, 'wrap-up'), [messages, request]);
 
+  const retry = useCallback(() => {
+    if (!lastRequest) {
+      start();
+      return;
+    }
+    setMessages(lastRequest.history);
+    void request(lastRequest.history, lastRequest.mode);
+  }, [lastRequest, request, start]);
+
   const reset = useCallback(() => {
     stop();
     setMessages([]);
     setSummary(null);
     setError(null);
+    setLastRequest(null);
     setStatus('idle');
   }, [stop]);
 
   const verdict = useMemo(() => (summary ? readHavrutaVerdict(summary) : null), [summary]);
+  const isStreaming = status === 'streaming';
   const visibleSummary = useMemo(() => (summary ? stripHavrutaVerdict(summary) : null), [summary]);
 
   return {
@@ -99,9 +123,11 @@ export function useHavruta(questionId: string): HavrutaModel {
     error,
     verdict,
     summary: visibleSummary,
-    isStreaming: status === 'streaming',
+    isStreaming,
+    isWrappingUp: isStreaming && lastRequest?.mode === 'wrap-up',
     isFinished: status === 'done',
     start,
+    retry,
     send,
     wrapUp,
     stop,
