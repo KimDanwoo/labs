@@ -2,6 +2,7 @@
 
 import { PHASE } from '@views/learn/model/constants/study';
 import { useLearnFlow } from '@views/learn/model/hooks/useLearnFlow';
+import { LearnAskRoot } from '@views/learn/ui/LearnAskRoot';
 import { LearnDone } from '@views/learn/ui/LearnDone';
 import { LearnExitButton } from '@views/learn/ui/LearnExitButton';
 import { StudySession } from '@views/learn/ui/session/studySession';
@@ -35,20 +36,29 @@ export function LearnPage() {
   }
 
   return (
-    <StudySession.Root session={flow.session}>
-      <StudySession.Header>
-        <StudySession.HavrutaExit />
-        <LearnExitButton onExit={flow.backToSetup} />
-      </StudySession.Header>
-      <StudySession.Card>
-        <StudySession.Badges />
-        <StudySession.Prompt />
-        <StudySession.Learn />
-        <StudySession.Hints />
-        <StudySession.Response />
-      </StudySession.Card>
-      <StudySession.KnownCheck />
-      <StudySession.Actions />
-    </StudySession.Root>
+    <LearnAskRoot session={flow.session}>
+      <StudySession.Root session={flow.session}>
+        <StudySession.Header>
+          <StudySession.HavrutaExit />
+          <StudySession.AskExit />
+          <LearnExitButton onExit={flow.backToSetup} />
+        </StudySession.Header>
+        <StudySession.Card>
+          <StudySession.Badges />
+          <StudySession.Prompt />
+          <StudySession.Study>
+            <StudySession.Learn />
+            <StudySession.Hints />
+            <StudySession.Response />
+          </StudySession.Study>
+          <StudySession.Ask />
+        </StudySession.Card>
+        <StudySession.Study>
+          <StudySession.KnownCheck />
+          <StudySession.Actions />
+        </StudySession.Study>
+        <StudySession.AskEntry />
+      </StudySession.Root>
+    </LearnAskRoot>
   );
 }

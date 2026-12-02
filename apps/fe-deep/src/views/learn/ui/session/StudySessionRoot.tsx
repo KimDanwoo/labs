@@ -1,5 +1,6 @@
 'use client';
 
+import { useAskAiContext } from '@features/ask-ai';
 import { PageContainer } from '@shared/ui/PageContainer';
 import type { ReactNode } from 'react';
 
@@ -14,7 +15,8 @@ interface StudySessionRootProps {
 }
 
 export function StudySessionRoot({ session, children }: StudySessionRootProps) {
-  const layout = sessionLayout(session.isHavrutaStage);
+  const { isOpen } = useAskAiContext();
+  const layout = sessionLayout(session.isHavrutaStage, isOpen);
   const isScreen = layout === 'screen';
 
   return (
