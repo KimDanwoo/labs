@@ -24,6 +24,10 @@ const WRAP_UP_RULE = [
   '보충할 개념: 빠졌거나 틀린 개념을 글머리표로, 없으면 "없음"',
   '다시 볼 질문: 한 문장',
   `마지막 줄: "${HAVRUTA_VERDICT_PREFIX} ${HAVRUTA_VERDICTS.join(`" 또는 "${HAVRUTA_VERDICT_PREFIX} `)}" 중 하나`,
+  '',
+  '판정 기준: 참고 자료의 핵심 요약과 이유를 학습자가 자기 말로 맞게 설명했으면 "충분"이다.',
+  '대화 중 한두 군데 틀렸어도 스스로 또는 힌트를 받고 바로잡았거나 곁가지 세부를 놓친 정도라면 "충분"으로 판정하고, 그 내용은 보충할 개념에만 적는다.',
+  '"보충 필요"는 핵심 개념이 빠졌거나 대화가 끝날 때까지 잘못 이해하고 있을 때, 또는 짝이 핵심을 대신 설명해 준 뒤에야 따라왔을 때만 쓴다.',
 ].join('\n');
 
 function formatReference(question: Question, learn: LearnContent): string {
