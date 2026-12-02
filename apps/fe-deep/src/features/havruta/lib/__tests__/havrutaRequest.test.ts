@@ -1,4 +1,8 @@
-import { HAVRUTA_MAX_MESSAGES, HAVRUTA_MESSAGE_MAX_LENGTH } from '@features/havruta/config/havruta';
+import {
+  HAVRUTA_MAX_MESSAGES,
+  HAVRUTA_MESSAGE_MAX_LENGTH,
+  HAVRUTA_PARTNER_MESSAGE_MAX_LENGTH,
+} from '@features/havruta/config/havruta';
 import { parseHavrutaRequest } from '@features/havruta/lib/havrutaRequest';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -33,4 +37,11 @@ test('rejects messages that are too long or too many', () => {
   assert.equal(parseHavrutaRequest({ ...valid, messages: [{ role: 'learner', text: longText }] }), null);
   const many = Array.from({ length: HAVRUTA_MAX_MESSAGES + 1 }, () => ({ role: 'learner', text: 'a' }));
   assert.equal(parseHavrutaRequest({ ...valid, messages: many }), null);
+});
+
+test('allows longer partner replies than learner messages', () => {
+  const longReply = 'a'.repeat(HAVRUTA_MESSAGE_MAX_LENGTH + 1);
+  assert.notEqual(parseHavrutaRequest({ ...valid, messages: [{ role: 'partner', text: longReply }] }), null);
+  const tooLong = 'a'.repeat(HAVRUTA_PARTNER_MESSAGE_MAX_LENGTH + 1);
+  assert.equal(parseHavrutaRequest({ ...valid, messages: [{ role: 'partner', text: tooLong }] }), null);
 });
