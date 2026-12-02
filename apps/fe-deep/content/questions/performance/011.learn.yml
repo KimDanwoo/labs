@@ -1,0 +1,34 @@
+guess: LCP가 4초인데 히어로 이미지 용량은 이미 작아요. 이미지 말고 어디서 시간이 샐 수 있을까요?
+summary: LCP 시간을 TTFB, 리소스 로드 지연, 리소스 로드 시간, 요소 렌더 지연 네 구간으로 나누면 어느 단계가 병목인지 보이고, 단계마다 처방이 달라요.
+why: LCP 숫자 하나만 보면 이미지 압축처럼 눈에 띄는 처방부터 하게 돼요. 실제로는 이미지를 늦게 발견하거나(로드 지연) 받고도 JS를 기다리느라 못 그리는(렌더 지연) 경우가 많아서, 구간을 나눠야 헛수고를 피해요.
+steps:
+  - title: TTFB
+    description: HTML 첫 바이트가 올 때까지예요. 서버 처리, 리다이렉트, CDN 여부가 좌우해요.
+  - title: 리소스 로드 지연
+    description: 브라우저가 LCP 이미지 요청을 시작하기까지예요. JS가 넣는 이미지나 CSS 배경 이미지는 늦게 발견돼요.
+  - title: 리소스 로드 시간
+    description: 이미지를 내려받는 시간이에요. 용량, 포맷, 네트워크 거리가 좌우해요.
+  - title: 요소 렌더 지연
+    description: 다 받은 뒤 화면에 그리기까지예요. 렌더링을 막는 CSS·JS나 클라이언트 렌더링이 원인이에요.
+analogy: 택배가 늦을 때 주문 접수, 출고 대기, 배송, 문 앞 수령 중 어디서 막혔는지 조회해 보는 것과 같아요. 배송 트럭만 빠르게 바꿔서는 출고 대기가 줄지 않아요.
+myths:
+  - wrong: LCP 이미지도 lazy loading을 걸면 초기 로딩이 빨라진다
+    right: lazy loading은 화면에 들어올 때까지 요청을 미뤄서 LCP 이미지에는 오히려 로드 지연을 늘려요.
+  - wrong: LCP가 느리면 이미지 압축이 답이다
+    right: 압축은 리소스 로드 시간만 줄여요. TTFB나 발견 지연, 렌더 지연이 길면 효과가 거의 없어요.
+checks:
+  - type: order
+    prompt: LCP를 이루는 구간을 시간 순서대로 고르세요.
+    items:
+      - TTFB
+      - 리소스 로드 지연
+      - 리소스 로드 시간
+      - 요소 렌더 지연
+  - type: ox
+    text: LCP 이미지에 fetchpriority="high"를 주면 리소스 로드 지연을 줄이는 데 도움이 된다.
+    answer: true
+    why: 브라우저가 그 이미지를 다른 리소스보다 먼저 요청하게 해서 요청 시작이 빨라져요.
+sources:
+  - https://web.dev/articles/optimize-lcp
+  - https://web.dev/articles/lcp
+  - https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img#fetchpriority

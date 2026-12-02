@@ -1,0 +1,30 @@
+guess: 작업이 계속 들어오는데 매번 가장 급한 것 하나만 꺼내면 돼요. 들어올 때마다 전체를 정렬해야 할까요?
+summary: 힙은 부모가 자식보다 항상 작은(또는 큰) 완전 이진 트리라서, 최솟값은 O(1)에 보고 삽입·꺼내기는 O(log n)에 할 수 있는 우선순위 큐의 기본 구현이에요.
+why: 정렬된 배열은 삽입할 때마다 자리를 밀어야 해서 O(n)이 들어요. 힙은 전체 순서가 아니라 부모와 자식 사이의 순서만 지켜서, 트리 높이(log n)만큼만 자리를 바꾸면 돼요.
+steps:
+  - title: 배열에 담기
+    description: 완전 이진 트리라 빈칸 없이 배열에 들어가요. i의 자식은 2i+1과 2i+2, 부모는 (i-1)/2를 내림한 값이에요.
+  - title: 삽입
+    description: 맨 끝에 넣고 부모보다 작으면 자리를 바꾸며 위로 올려요.
+  - title: 꺼내기
+    description: 루트를 꺼내고 마지막 원소를 루트로 옮긴 뒤, 더 작은 자식과 자리를 바꾸며 아래로 내려요.
+  - title: 활용
+    description: React scheduler의 작업 큐, 다익스트라 최단 경로, 상위 K개 구하기처럼 다음 하나만 빨리 꺼내면 되는 곳에 써요.
+analogy: 응급실 대기 줄과 같아요. 도착 순서가 아니라 가장 위급한 환자가 맨 앞에 오지만, 나머지 환자 전체를 정확한 순서로 줄 세우지는 않아요.
+myths:
+  - wrong: 힙은 배열 전체가 정렬된 상태다
+    right: 부모와 자식 사이의 순서만 보장해요. 형제끼리나 다른 가지끼리는 순서가 정해져 있지 않아요.
+  - wrong: 힙에서 아무 값이나 찾는 것도 O(log n)이다
+    right: 최솟값(또는 최댓값)만 바로 알 수 있고, 임의의 값을 찾으려면 O(n)이 걸려요.
+checks:
+  - type: ox
+    text: 최소 힙에서 최솟값을 확인하는 데는 O(1)이 걸린다.
+    answer: true
+    why: 최솟값은 항상 루트, 즉 배열의 0번에 있어요.
+  - type: ox
+    text: 배열로 만든 힙에서 인덱스 3의 부모는 인덱스 1이다.
+    answer: true
+    why: 부모는 (3 - 1) / 2를 내림한 1이에요.
+sources:
+  - https://en.wikipedia.org/wiki/Binary_heap
+  - https://github.com/facebook/react/blob/main/packages/scheduler/src/SchedulerMinHeap.js
