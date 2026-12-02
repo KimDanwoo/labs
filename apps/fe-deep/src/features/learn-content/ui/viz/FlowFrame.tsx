@@ -1,11 +1,7 @@
-import { ChevronRight } from 'lucide-react';
-import { Fragment } from 'react';
-
 import type { FlowViz } from '@entities/question';
-import { cn } from '@shared/lib/cn';
 
-import { FLOW_NODE_CLASS } from '@features/learn-content/config/vizMotion';
 import { flowNodeState } from '@features/learn-content/lib/vizFrames';
+import { FlowStepNode } from '@features/learn-content/ui/viz/FlowStepNode';
 
 interface FlowFrameProps {
   viz: FlowViz;
@@ -14,20 +10,14 @@ interface FlowFrameProps {
 
 export function FlowFrame({ viz, index }: FlowFrameProps) {
   return (
-    <ol className="flex flex-wrap items-center gap-1.5">
+    <ol className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center">
       {viz.steps.map((step, stepIndex) => (
-        <Fragment key={step.label}>
-          {stepIndex > 0 && <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
-          <li
-            aria-current={stepIndex === index ? 'step' : undefined}
-            className={cn(
-              'rounded-md border px-2.5 py-1 text-sm transition-colors duration-300',
-              FLOW_NODE_CLASS[flowNodeState(stepIndex, index)],
-            )}
-          >
-            {step.label}
-          </li>
-        </Fragment>
+        <FlowStepNode
+          key={step.label}
+          label={step.label}
+          order={stepIndex + 1}
+          state={flowNodeState(step, stepIndex, index)}
+        />
       ))}
     </ol>
   );

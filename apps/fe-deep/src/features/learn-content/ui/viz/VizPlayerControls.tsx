@@ -2,11 +2,11 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 
 import { Button } from '@shared/ui/Button';
 
+import { VIZ_KEY_HINT } from '@features/learn-content/config/viz';
 import { useVizPlayerContext } from '@features/learn-content/model/hooks/useVizPlayerContext';
 
 export function VizPlayerControls() {
-  const { index, frameCount, isFirst, isLast, isAutoPlaying, goFirst, goPrev, goNext, togglePlay } =
-    useVizPlayerContext();
+  const { isFirst, isLast, isAutoPlaying, goFirst, goPrev, goNext, togglePlay } = useVizPlayerContext();
 
   return (
     <div className="flex flex-wrap items-center gap-1.5 border-t border-border/60 px-3 py-2">
@@ -25,8 +25,8 @@ export function VizPlayerControls() {
         {isAutoPlaying ? <Pause /> : <Play />}
         {isAutoPlaying ? '멈춤' : '자동 재생'}
       </Button>
-      <span className="ml-auto text-xs tabular-nums text-muted-foreground">
-        {index + 1} / {frameCount}
+      <span aria-hidden="true" className="ml-auto hidden text-[11px] text-muted-foreground md:inline">
+        {VIZ_KEY_HINT.visible}
       </span>
     </div>
   );
