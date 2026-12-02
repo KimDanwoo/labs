@@ -66,5 +66,10 @@ export function changedItemIds(
 ): ReadonlySet<string> {
   if (!previous) return new Set();
   const previousMarks = new Map(previous.map((item) => [item.id, item.mark]));
-  return new Set(items.filter((item) => previousMarks.get(item.id) !== item.mark).map((item) => item.id));
+  const isChanged = (item: PlacedVizItem) => {
+    const isArrived = !previousMarks.has(item.id);
+    const isNewlyMarked = item.mark !== null && previousMarks.get(item.id) !== item.mark;
+    return isArrived || isNewlyMarked;
+  };
+  return new Set(items.filter(isChanged).map((item) => item.id));
 }

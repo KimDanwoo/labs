@@ -63,13 +63,14 @@ test('the same text living in two columns stays in its own column and never swap
   assert.equal(idAt(placed, 1, 'queue', 0), idAt(placed, 0, 'queue', 1));
 });
 
-test('items that are new, moved in, or re-marked count as changed', () => {
+test('items that are new, moved in, or newly marked count as changed, but clearing a mark does not', () => {
   const placed = placeBoardItems(EVENT_LOOP);
   const movedIn = changedItemIds(column(placed, 1, 'stack'), column(placed, 0, 'stack'));
   assert.deepEqual([...movedIn], [idAt(placed, 1, 'stack', 0)]);
   assert.equal(changedItemIds(column(placed, 0, 'queue'), undefined).size, 0);
   const marked = column(placed, 0, 'queue').map((placedItem) => ({ ...placedItem, mark: 'hot' as const }));
   assert.equal(changedItemIds(marked, column(placed, 0, 'queue')).size, 1);
+  assert.equal(changedItemIds(column(placed, 0, 'queue'), marked).size, 0);
 });
 
 test('plain texts get ids scoped to their side', () => {
