@@ -9,7 +9,13 @@ export type StudyOrder = keyof typeof STUDY_ORDER;
 export const STUDY_SCOPE = { unknown: 'unknown', all: 'all', custom: 'custom' } as const;
 export type StudyScope = keyof typeof STUDY_SCOPE;
 
-export const LEARN_STAGE = { guess: 'guess', study: 'study', check: 'check', recall: 'recall' } as const;
+export const LEARN_STAGE = {
+  guess: 'guess',
+  havruta: 'havruta',
+  study: 'study',
+  check: 'check',
+  recall: 'recall',
+} as const;
 export type LearnStage = keyof typeof LEARN_STAGE;
 
 export const ALL_CATEGORIES = 'all';
