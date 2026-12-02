@@ -6,8 +6,8 @@ import test from 'node:test';
 const FLOW: ConceptViz = {
   type: 'flow',
   steps: [
-    { label: 'DNS', caption: 'IP 찾기' },
-    { label: 'TCP', caption: '연결' },
+    { label: 'DNS', caption: 'IP 찾기', skip: false },
+    { label: 'TCP', caption: '연결', skip: false },
   ],
 };
 

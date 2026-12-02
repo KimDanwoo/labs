@@ -84,12 +84,13 @@ viz: # 선택, 아래 네 가지 중 하나
 
 | `viz.type` | 쓰는 곳         | 필드                                                                                                                                                       |
 | ---------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `flow`     | 순서 있는 단계  | `steps: [{ label, caption }]` — 한 단계씩 강조                                                                                                             |
+| `flow`     | 순서 있는 단계  | `steps: [{ label, caption, skip? }]` — 한 단계씩 강조, `skip: true`인 단계는 "이 경우엔 건너뜀"으로 흐리고 줄을 긋는다                                     |
 | `sequence` | 주고받는 메시지 | `actors: [왼쪽, 오른쪽]`, `fact_labels?`, `messages: [{ direction: right·left, label, detail }]`, `frames: [{ message_count, caption, facts? }]`           |
 | `board`    | 칸의 상태 변화  | `code?: [줄]`, `columns: [{ id, title }]`, `frames: [{ caption, line?, columns? }]`, 칸 항목은 문자열 또는 `{ text, mark: hot·new·changed·bad·dim·empty }` |
 | `timeline` | 시간 흐름 비교  | `note`, `rows: [{ name, milestones?: { visible_at, interactive_at }, segments: [{ label, start, end, kind }] }]`, `frames: [{ at, caption }]`              |
 
 - 프레임에서 생략한 `facts`·`columns`의 열은 앞 프레임 값을 이어받고, `[]`를 적으면 비운다. 첫 프레임 앞은 모두 빈 상태다. `line`을 생략하면 강조하지 않는다.
+- `flow`의 `skip`은 생략하면 `false`다. 건너뛴 단계도 한 프레임을 차지하므로 `caption`에 왜 건너뛰는지 적는다(예: transform만 바꾸면 Layout·Paint를 건너뛴다).
 - `timeline`의 0~100은 실제 시간이 아니라 상대 진행률이다. `frames`의 `at`은 앞 프레임보다 작을 수 없다.
 
 ## Architecture — FSD 2.1

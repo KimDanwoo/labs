@@ -13,6 +13,7 @@ import {
   hasKey,
   isRecord,
   itemSource,
+  readBooleanValue,
   readChoice,
   readIntegerIn,
   readList,
@@ -67,8 +68,9 @@ function readEach<T>(
 function parseFlow(value: unknown, source: string): FlowViz {
   const record = readRecord(value, source, { required: ['type', 'steps'] });
   const steps = readEach(record, 'steps', source, (step, at) => {
-    const item = readRecord(step, at, { required: ['label', 'caption'] });
-    return { label: readText(item, 'label', at), caption: readText(item, 'caption', at) };
+    const item = readRecord(step, at, { required: ['label', 'caption'], optional: ['skip'] });
+    const skip = hasKey(item, 'skip') ? readBooleanValue(item, 'skip', at) : false;
+    return { label: readText(item, 'label', at), caption: readText(item, 'caption', at), skip };
   });
   return { type: 'flow', steps };
 }

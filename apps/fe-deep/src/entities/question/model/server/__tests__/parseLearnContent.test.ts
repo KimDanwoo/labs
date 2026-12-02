@@ -96,8 +96,25 @@ test('flow viz keeps its steps in order', () => {
   assert.deepEqual(learn.viz, {
     type: 'flow',
     steps: [
-      { label: 'DNS', caption: 'IP 찾기' },
-      { label: 'TCP', caption: '연결' },
+      { label: 'DNS', caption: 'IP 찾기', skip: false },
+      { label: 'TCP', caption: '연결', skip: false },
+    ],
+  });
+});
+
+test('flow steps marked skip stay in order and read as skipped', () => {
+  const learn = parseLearnContent(
+    withViz(
+      '  type: flow\n  steps:\n    - { label: Style, caption: 스타일 계산 }\n    - { label: Layout, caption: 건너뛰어요, skip: true }\n    - { label: Composite, caption: 합성, skip: false }\n',
+    ),
+    META,
+  );
+  assert.deepEqual(learn.viz, {
+    type: 'flow',
+    steps: [
+      { label: 'Style', caption: '스타일 계산', skip: false },
+      { label: 'Layout', caption: '건너뛰어요', skip: true },
+      { label: 'Composite', caption: '합성', skip: false },
     ],
   });
 });
@@ -170,6 +187,10 @@ test('broken learn files fail with the file path and the field location', () => 
     [withViz(TIMELINE.replace('{ at: 40,', '{ at: -5,')), /viz\.frames\[1\]\.at/],
     [withViz(TIMELINE.replace('{ at: 0, caption: 시작 }', '{ at: 50, caption: 시작 }')), /viz\.frames\[1\].*앞 프레임/],
     [withViz(TIMELINE.replace('interactive_at: 75', 'interactive_at: 10')), /milestones.*앞설 수 없다/],
+    [
+      withViz('  type: flow\n  steps:\n    - { label: Layout, caption: 건너뛰어요, skip: yes please }\n'),
+      /viz\.steps\[0\]\.skip.*true 또는 false/,
+    ],
     ['guess: [unclosed\n', /network\/008\.learn\.yml: YAML 문법 오류/],
   ];
   for (const [raw, message] of broken) {
