@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 
-import { Badge } from '@shared/ui/Badge';
 import { Progress } from '@shared/ui/Progress';
 
 import { SESSION_HEADER_CLASS } from '@views/learn/config/sessionLayout';
 import { useSessionLayout } from '@views/learn/model/hooks/useSessionLayout';
 import { useStudySessionContext } from '@views/learn/model/hooks/useStudySessionContext';
+import { KnownStateBadge } from '@views/learn/ui/KnownStateBadge';
 import { StudySessionCounter } from '@views/learn/ui/session/StudySessionCounter';
 
 interface StudySessionHeaderProps {
@@ -13,7 +13,7 @@ interface StudySessionHeaderProps {
 }
 
 export function StudySessionHeader({ children }: StudySessionHeaderProps) {
-  const { isNewCard, isFlipped, isLearning, progressPercent } = useStudySessionContext();
+  const { knownState, isFlipped, isLearning, progressPercent } = useStudySessionContext();
   const layout = useSessionLayout();
   const keyboardHint = isFlipped ? 'Space/Enter로 다음' : 'Space 또는 ⌘/Ctrl+Enter';
 
@@ -22,11 +22,7 @@ export function StudySessionHeader({ children }: StudySessionHeaderProps) {
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <StudySessionCounter />
-          {isNewCard && (
-            <Badge variant="secondary" className="text-xs">
-              NEW
-            </Badge>
-          )}
+          <KnownStateBadge state={knownState} />
         </div>
         <div className="flex items-center gap-2">
           {!isLearning && <span className="text-xs text-muted-foreground/70">{keyboardHint}</span>}

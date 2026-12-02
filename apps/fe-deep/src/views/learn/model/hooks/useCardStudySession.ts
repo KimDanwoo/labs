@@ -1,11 +1,11 @@
 'use client';
 
-import { getQuestionRecord, recordReview } from '@entities/progress';
+import { getQuestionRecord, recordReview, type KnownState } from '@entities/progress';
 import type { FollowUp, Question } from '@entities/question';
 import { getStepContent, type StepContent } from '@views/learn/lib/stepContent';
 import { PHASE, type LearnStage, type StudyPhase } from '@views/learn/model/constants/study';
 import { useAdvanceKeys } from '@views/learn/model/hooks/useAdvanceKeys';
-import { useCardRecord } from '@views/learn/model/hooks/useCardRecord';
+import { useCardKnownState } from '@views/learn/model/hooks/useCardKnownState';
 import { useLearnStage } from '@views/learn/model/hooks/useLearnStage';
 import { useCallback, useRef, useState } from 'react';
 
@@ -31,8 +31,7 @@ export interface CardStudySession {
   recallInput: string;
   setRecallInput: (v: string) => void;
   progressPercent: number;
-  isNewCard: boolean;
-  isRecheckCard: boolean;
+  knownState: KnownState;
   isKnownChecked: boolean;
   toggleKnown: () => void;
   learnStage: LearnStage;
@@ -144,7 +143,7 @@ export function useCardStudySession({
 
   const isStudying = phase === PHASE.study;
   useAdvanceKeys({ isActive: isStudying && !isLearning, isFlipped, onFlip: handleFlip, onNext: handleNext });
-  const { isNewCard, isRecheckCard } = useCardRecord(currentQuestion?.id, isStudying);
+  const knownState = useCardKnownState(currentQuestion?.id, isStudying);
 
   return {
     questions,
@@ -161,8 +160,7 @@ export function useCardStudySession({
     recallInput,
     setRecallInput,
     progressPercent,
-    isNewCard,
-    isRecheckCard,
+    knownState,
     isKnownChecked,
     toggleKnown,
     learnStage,
