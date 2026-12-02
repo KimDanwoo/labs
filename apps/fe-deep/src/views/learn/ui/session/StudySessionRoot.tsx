@@ -3,6 +3,8 @@
 import { PageContainer } from '@shared/ui/PageContainer';
 import type { ReactNode } from 'react';
 
+import { SESSION_CONTAINER_CLASS } from '@views/learn/config/sessionLayout';
+import { sessionLayout } from '@views/learn/lib/sessionLayout';
 import type { CardStudySession } from '@views/learn/model/hooks/useCardStudySession';
 import { StudySessionContext } from '@views/learn/model/store/studySessionContext';
 
@@ -12,9 +14,18 @@ interface StudySessionRootProps {
 }
 
 export function StudySessionRoot({ session, children }: StudySessionRootProps) {
+  const layout = sessionLayout(session.isHavrutaStage);
+  const isScreen = layout === 'screen';
+
   return (
     <StudySessionContext.Provider value={session}>
-      <PageContainer width="narrow">{children}</PageContainer>
+      <PageContainer
+        width="narrow"
+        data-one-screen={isScreen ? '' : undefined}
+        className={SESSION_CONTAINER_CLASS[layout]}
+      >
+        {children}
+      </PageContainer>
     </StudySessionContext.Provider>
   );
 }

@@ -1,0 +1,39 @@
+'use client';
+
+import { ChevronDown } from 'lucide-react';
+import { useState } from 'react';
+
+import { cn } from '@shared/lib/cn';
+
+import { PROMPT_LINE_ICON_CLASS, PROMPT_LINE_TEXT_CLASS } from '@views/learn/config/sessionLayout';
+
+interface StudySessionPromptLineProps {
+  prompt: string;
+}
+
+export function StudySessionPromptLine({ prompt }: StudySessionPromptLineProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const state = isExpanded ? 'expanded' : 'collapsed';
+
+  return (
+    <div className="shrink-0">
+      <button
+        type="button"
+        aria-expanded={isExpanded}
+        onClick={() => setIsExpanded((value) => !value)}
+        className="flex w-full items-start gap-1.5 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        <span className={cn('min-w-0 flex-1 text-base font-bold leading-snug', PROMPT_LINE_TEXT_CLASS[state])}>
+          {prompt}
+        </span>
+        <ChevronDown
+          aria-hidden
+          className={cn(
+            'mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
+            PROMPT_LINE_ICON_CLASS[state],
+          )}
+        />
+      </button>
+    </div>
+  );
+}

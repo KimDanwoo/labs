@@ -5,7 +5,9 @@ import { useLearnContent } from '@features/learn-content';
 import { Button } from '@shared/ui/Button';
 
 import { ANSWER_REVEAL_MOTION } from '@views/learn/config/motion';
+import { LEARN_STAGE_FRAME_CLASS } from '@views/learn/config/sessionLayout';
 import { LEARN_STAGE } from '@views/learn/model/constants/study';
+import { useSessionLayout } from '@views/learn/model/hooks/useSessionLayout';
 import { useStudySessionContext } from '@views/learn/model/hooks/useStudySessionContext';
 import { LearnStageContent } from '@views/learn/ui/session/learn/LearnStageContent';
 
@@ -16,6 +18,7 @@ interface LearnStageViewProps {
 export function LearnStageView({ questionId }: LearnStageViewProps) {
   const { learnStage, goToLearnStage } = useStudySessionContext();
   const learn = useLearnContent(questionId, true);
+  const layout = useSessionLayout();
 
   if (learn.isPending) return <p className="text-sm text-muted-foreground">배우기 내용을 불러오는 중이에요…</p>;
   if (learn.isError) {
@@ -33,7 +36,7 @@ export function LearnStageView({ questionId }: LearnStageViewProps) {
 
   return (
     <Havruta.Root questionId={questionId}>
-      <motion.div key={learnStage} {...ANSWER_REVEAL_MOTION}>
+      <motion.div key={learnStage} className={LEARN_STAGE_FRAME_CLASS[layout]} {...ANSWER_REVEAL_MOTION}>
         <LearnStageContent stage={learnStage} content={learn.data} />
       </motion.div>
     </Havruta.Root>

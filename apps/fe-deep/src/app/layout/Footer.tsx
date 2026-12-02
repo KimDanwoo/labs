@@ -7,7 +7,10 @@ import { observeFooterHeight } from '@app/lib/observeFooterHeight';
 
 export function Footer() {
   return (
-    <footer ref={observeFooterHeight} className="sticky bottom-0 z-40 border-t border-border/50 bg-background">
+    <footer
+      ref={observeFooterHeight}
+      className="sticky bottom-0 z-40 border-t border-border/50 bg-background in-has-data-one-screen:hidden"
+    >
       <div className="bg-muted/30">
         <div className="container mx-auto max-w-7xl px-4 py-3 sm:py-6 flex flex-wrap items-center justify-center sm:justify-between gap-x-3 gap-y-1 sm:gap-4">
           <span className="hidden sm:inline text-sm font-semibold tracking-tight">{SITE_NAME}</span>

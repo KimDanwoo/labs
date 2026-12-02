@@ -1,15 +1,19 @@
 import { DifficultyBadge } from '@entities/question';
+import { cn } from '@shared/lib/cn';
 import { Badge } from '@shared/ui/Badge';
 import { StepDots } from '@shared/ui/StepDots';
 
+import { SESSION_BADGES_CLASS } from '@views/learn/config/sessionLayout';
 import { FALLBACK_DIFFICULTY } from '@views/learn/config/studyCard';
+import { useSessionLayout } from '@views/learn/model/hooks/useSessionLayout';
 import { useStudySessionContext } from '@views/learn/model/hooks/useStudySessionContext';
 
 export function StudySessionBadges() {
   const { currentQuestion, currentFollowUp, stepIndex, stepCount, isRecheckCard } = useStudySessionContext();
+  const layout = useSessionLayout();
 
   return (
-    <div className="flex items-center gap-2 mb-5">
+    <div className={cn('flex items-center gap-2', SESSION_BADGES_CLASS[layout])}>
       {currentFollowUp ? (
         <Badge className="text-xs">꼬꼬무</Badge>
       ) : (

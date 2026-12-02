@@ -14,5 +14,10 @@ export function useLearnStage(questionKey: string, hasLearn: boolean) {
 
   const goToLearnStage = useCallback((stage: LearnStage) => setEntry({ questionKey, stage }), [questionKey]);
 
-  return { learnStage, isLearning: learnStage !== LEARN_STAGE.recall, goToLearnStage };
+  return {
+    learnStage,
+    isLearning: learnStage !== LEARN_STAGE.recall,
+    isHavrutaStage: learnStage === LEARN_STAGE.havruta,
+    goToLearnStage,
+  };
 }

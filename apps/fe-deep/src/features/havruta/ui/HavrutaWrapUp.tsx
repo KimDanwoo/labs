@@ -14,14 +14,14 @@ export function HavrutaWrapUp() {
   if (isHidden) return null;
   if (isWrappingUp) {
     return (
-      <Button variant="outline" disabled className="gap-2">
+      <Button variant="outline" size="sm" disabled className="gap-1.5">
         <LoaderCircle className="motion-safe:animate-spin" />
         정리하는 중…
       </Button>
     );
   }
   return (
-    <Button variant="outline" onClick={wrapUp} disabled={isStreaming} className="gap-2">
+    <Button variant="outline" size="sm" onClick={wrapUp} disabled={isStreaming} className="gap-1.5">
       <NotebookPen />
       정리하기
     </Button>

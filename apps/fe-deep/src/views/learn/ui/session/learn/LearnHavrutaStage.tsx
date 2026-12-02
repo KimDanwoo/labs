@@ -5,20 +5,20 @@ import { LearnHavrutaNext } from '@views/learn/ui/session/learn/LearnHavrutaNext
 
 export function LearnHavrutaStage() {
   return (
-    <div className="space-y-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <Havruta.Guide />
       <Havruta.Messages />
+      <Havruta.Summary>
+        <LearnHavrutaNext />
+      </Havruta.Summary>
       <Havruta.Restart />
       <Havruta.Error />
       <Havruta.Composer />
-      <div className="flex flex-wrap items-center gap-2 empty:hidden">
+      <div className="flex shrink-0 flex-wrap items-center gap-1 empty:hidden">
         <Havruta.WrapUp />
         <Havruta.Again />
         <LearnHavrutaLeave />
       </div>
-      <Havruta.Summary>
-        <LearnHavrutaNext />
-      </Havruta.Summary>
       <Havruta.Announcer />
     </div>
   );
