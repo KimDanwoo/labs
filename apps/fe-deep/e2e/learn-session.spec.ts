@@ -33,6 +33,17 @@ test('a question with learn content walks through guess, learn and checks before
   await expect(page.getByRole('button', { name: '답변 확인' })).toBeVisible();
 });
 
+test('the answer can be revealed right away from the guess stage', async ({ page }) => {
+  await useLearnQuestion(page);
+  await page.goto('/learn');
+  await page.getByRole('button', { name: '학습 시작', exact: true }).click();
+
+  await page.getByRole('button', { name: '정답 바로 보기' }).click();
+  await expect(page.getByText(LEARN_CONTENT.summary)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '알았어요' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '다음', exact: true })).toBeVisible();
+});
+
 test('the learn content can be opened from the reference page', async ({ page }) => {
   await page.goto('/reference/network');
   await page.getByRole('button', { name: /CORS Preflight 요청의 동작 원리/ }).click();
