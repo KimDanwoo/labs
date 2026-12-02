@@ -1,3 +1,4 @@
+import { recordReview } from '@entities/progress';
 import { useCallback, useState } from 'react';
 
 import { cardKnownState } from '@views/learn/lib/cardKnownState';
@@ -18,8 +19,21 @@ export function useKnownCheck(questionId: string | undefined, isStudying: boolea
     setIsKnownTouched(false);
   }, []);
 
+  const saveCheck = useCallback(() => {
+    if (questionId === undefined) return;
+    recordReview(questionId, isKnownChecked);
+  }, [questionId, isKnownChecked]);
+
+  const saveTouchedCheck = useCallback(() => {
+    const hasTouchedCard = questionId !== undefined && isKnownTouched;
+    if (!hasTouchedCard) return;
+    recordReview(questionId, isKnownChecked);
+  }, [questionId, isKnownTouched, isKnownChecked]);
+
   return {
     isKnownChecked,
+    saveCheck,
+    saveTouchedCheck,
     toggleKnown,
     resetKnown,
     storedKnownState,
