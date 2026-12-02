@@ -1,6 +1,6 @@
 'use client';
 
-import { getQuestionRecord, recordReview, type KnownState } from '@entities/progress';
+import { getQuestionRecord, type KnownState } from '@entities/progress';
 import type { FollowUp, Question } from '@entities/question';
 import { getStepContent, type StepContent } from '@views/learn/lib/stepContent';
 import { PHASE, type LearnStage, type StudyPhase } from '@views/learn/model/constants/study';
@@ -62,10 +62,7 @@ export function useCardStudySession({
 
   const currentQuestion = questions[currentIndex];
   const isStudying = phase === PHASE.study;
-  const { isKnownChecked, toggleKnown, resetKnown, storedKnownState, cardKnownState } = useKnownCheck(
-    currentQuestion?.id,
-    isStudying,
-  );
+  const { resetKnown, saveCheck, saveTouchedCheck, ...knownView } = useKnownCheck(currentQuestion?.id, isStudying);
   const followUps = currentQuestion?.follow_ups ?? [];
   const stepCount = 1 + followUps.length;
   const currentFollowUp = stepIndex > 0 ? followUps[stepIndex - 1] : undefined;
@@ -115,26 +112,30 @@ export function useCardStudySession({
       return;
     }
 
-    recordReview(currentQuestion.id, isKnownChecked);
+    saveCheck();
     isAdvancingRef.current = true;
     advance();
-  }, [currentQuestion, stepIndex, stepCount, isKnownChecked, advance]);
+  }, [currentQuestion, stepIndex, stepCount, saveCheck, advance]);
 
   const handleSkip = useCallback(() => {
     if (!currentQuestion) return;
     if (isAdvancingRef.current) return;
+    saveTouchedCheck();
     isAdvancingRef.current = true;
     advance();
-  }, [currentQuestion, advance]);
+  }, [currentQuestion, saveTouchedCheck, advance]);
 
   const handleJump = useCallback(
     (index: number) => {
       const target = questions[index];
+      const isSameCard = index === currentIndex;
       if (!target) return;
+      if (isSameCard) return;
       if (isAdvancingRef.current) return;
+      saveTouchedCheck();
       goToQuestion(index, getQuestionRecord(target.id)?.is_known ?? false);
     },
-    [questions, goToQuestion],
+    [questions, currentIndex, saveTouchedCheck, goToQuestion],
   );
 
   const handlePrev = useCallback(() => handleJump(currentIndex - 1), [handleJump, currentIndex]);
@@ -164,10 +165,7 @@ export function useCardStudySession({
     recallInput,
     setRecallInput,
     progressPercent,
-    storedKnownState,
-    cardKnownState,
-    isKnownChecked,
-    toggleKnown,
+    ...knownView,
     learnStage,
     isLearning,
     isHavrutaStage,

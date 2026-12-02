@@ -54,3 +54,21 @@ test('havruta can be left from the header, which brings the card list back', asy
   await expect(page.getByRole('button', { name: '하브루타 나가기' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /문제 목록 열기/ })).toBeVisible();
 });
+
+test('a known check touched before jumping away is saved for that card', async ({ page }) => {
+  await page.route('**/api/questions', (route) => route.fulfill({ status: 200, json: MANY_QUESTION_CONTENT }));
+  await page.route('**/api/learn', (route) => route.fulfill({ status: 200, json: { question_ids: [] } }));
+  await startStudy(page);
+  const openList = () => page.getByRole('button', { name: /문제 목록 열기/ }).click();
+  const list = page.getByRole('dialog', { name: '문제로 이동' });
+
+  await page.getByRole('button', { name: '답변 확인' }).click();
+  await page.getByRole('button', { name: '알았어요' }).click();
+  await openList();
+  await list.getByRole('button', { name: /^3 3번째 질문/ }).click();
+  await expect(page.getByRole('button', { name: /3 \/ 12/ })).toBeVisible();
+
+  await openList();
+  await expect(list.getByRole('button', { name: /^1 1번째 질문/ })).toContainText('알았어요');
+  await expect(list.getByRole('button', { name: /^2 2번째 질문/ })).toContainText('NEW');
+});
