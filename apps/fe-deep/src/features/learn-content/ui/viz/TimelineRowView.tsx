@@ -1,8 +1,10 @@
 import type { TimelineRow } from '@entities/question';
 import { cn } from '@shared/lib/cn';
 
-import { TIMELINE_KIND_CLASS, TIMELINE_STATUS_LABEL } from '@features/learn-content/config/viz';
-import { timelineStatus } from '@features/learn-content/lib/vizFrames';
+import { TIMELINE_STATUS_LABEL } from '@features/learn-content/config/viz';
+import { VIZ_ENTER_CLASS } from '@features/learn-content/config/vizMotion';
+import { currentSegment, timelineStatus } from '@features/learn-content/lib/vizFrames';
+import { TimelineTrack } from '@features/learn-content/ui/viz/TimelineTrack';
 
 interface TimelineRowViewProps {
   row: TimelineRow;
@@ -12,38 +14,30 @@ interface TimelineRowViewProps {
 export function TimelineRowView({ row, at }: TimelineRowViewProps) {
   const status = timelineStatus(row.milestones, at);
   const statusLabel = status ? TIMELINE_STATUS_LABEL[status] : null;
+  const segment = currentSegment(row.segments, at);
 
   return (
-    <li className="grid grid-cols-[7.5rem_1fr] items-center gap-3">
-      <span className="flex flex-col text-xs font-semibold">
+    <li className="grid gap-1 sm:grid-cols-[7.5rem_1fr] sm:items-center sm:gap-3">
+      <span className="flex flex-wrap items-baseline gap-x-2 text-xs font-semibold sm:flex-col sm:gap-x-0">
         {row.name}
         {statusLabel && (
-          <span className={cn('text-[11px] font-normal whitespace-nowrap', statusLabel.className)}>
+          <span
+            key={status}
+            className={cn('text-[11px] font-normal whitespace-nowrap', statusLabel.className, VIZ_ENTER_CLASS)}
+          >
             {statusLabel.label}
           </span>
         )}
       </span>
-      <span className="relative block h-8 rounded-md bg-muted/40">
-        {row.segments.map((segment) => (
-          <span
-            key={segment.label}
-            title={segment.label}
-            style={{ left: `${segment.start}%`, width: `${segment.end - segment.start}%` }}
-            className={cn(
-              'absolute inset-y-1 flex items-center overflow-hidden rounded border px-1.5 text-[11px] whitespace-nowrap text-ellipsis transition-opacity duration-300',
-              TIMELINE_KIND_CLASS[segment.kind],
-              segment.start >= at && 'opacity-30',
-            )}
-          >
-            {segment.label}
-          </span>
-        ))}
+      <TimelineTrack row={row} at={at} />
+      {segment && (
         <span
-          aria-hidden="true"
-          style={{ left: `${at}%` }}
-          className="absolute -inset-y-1 w-0.5 bg-foreground transition-[left] duration-500 motion-reduce:transition-none"
-        />
-      </span>
+          key={segment.label}
+          className={cn('truncate text-[11px] text-muted-foreground sm:hidden', VIZ_ENTER_CLASS)}
+        >
+          지금: {segment.label}
+        </span>
+      )}
     </li>
   );
 }
