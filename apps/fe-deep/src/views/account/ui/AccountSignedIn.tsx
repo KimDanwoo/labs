@@ -8,11 +8,9 @@ import { AUTH_PATHS } from '@repo/supabase/sites';
 import { useLabAuth } from '@repo/supabase/react';
 
 import { flushBeforeSignOut, forgetAccount } from '@features/account-sync';
-import type { FormEvent } from 'react';
 
-function unsentSignOutMessage(count: number): string {
-  return `아직 저장되지 않은 기록이 ${count}건 있어요. 로그아웃하면 사라져요. 그래도 로그아웃할까요?`;
-}
+import { unsentSignOutMessage } from '@views/account/lib/unsentSignOutMessage';
+import type { FormEvent } from 'react';
 
 export function AccountSignedIn() {
   const auth = useLabAuth();
