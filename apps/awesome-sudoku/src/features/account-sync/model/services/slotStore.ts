@@ -130,3 +130,7 @@ export function announceReset(owner: string): void {
 export function isResetKey(key: string | null): boolean {
   return key?.startsWith(`${SYNC_RESET_PREFIX}:`) ?? false;
 }
+
+export function removeResetMark(owner: string): void {
+  removeText(`${SYNC_RESET_PREFIX}:${owner}`);
+}
