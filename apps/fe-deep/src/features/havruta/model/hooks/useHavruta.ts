@@ -19,6 +19,7 @@ export interface HavrutaModel {
   isWrappingUp: boolean;
   isFinished: boolean;
   start: () => void;
+  restart: () => void;
   retry: () => void;
   send: (text: string) => void;
   wrapUp: () => void;
@@ -113,6 +114,11 @@ export function useHavruta(questionId: string): HavrutaModel {
     setStatus('idle');
   }, [stop]);
 
+  const restart = useCallback(() => {
+    reset();
+    void request([], 'chat');
+  }, [reset, request]);
+
   const verdict = useMemo(() => (summary ? readHavrutaVerdict(summary) : null), [summary]);
   const isStreaming = status === 'streaming';
   const visibleSummary = useMemo(() => (summary ? stripHavrutaVerdict(summary) : null), [summary]);
@@ -127,6 +133,7 @@ export function useHavruta(questionId: string): HavrutaModel {
     isWrappingUp: isStreaming && lastRequest?.mode === 'wrap-up',
     isFinished: status === 'done',
     start,
+    restart,
     retry,
     send,
     wrapUp,

@@ -1,3 +1,4 @@
+import { HavrutaAgain } from '@features/havruta/ui/HavrutaAgain';
 import { HavrutaAnnouncer } from '@features/havruta/ui/HavrutaAnnouncer';
 import { HavrutaComposer } from '@features/havruta/ui/HavrutaComposer';
 import { HavrutaError } from '@features/havruta/ui/HavrutaError';
@@ -16,6 +17,7 @@ export const Havruta = {
   Error: HavrutaError,
   Composer: HavrutaComposer,
   WrapUp: HavrutaWrapUp,
+  Again: HavrutaAgain,
   Summary: HavrutaSummary,
   Announcer: HavrutaAnnouncer,
 };
