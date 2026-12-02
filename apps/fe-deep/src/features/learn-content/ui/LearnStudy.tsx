@@ -23,6 +23,7 @@ export function LearnStudy({ content }: LearnStudyProps) {
         <LearnSection title="그림으로 보기">
           <VizPlayer.Root viz={content.viz}>
             <VizPlayer.Stage />
+            <VizPlayer.Progress />
             <VizPlayer.Caption />
             <VizPlayer.Controls />
           </VizPlayer.Root>

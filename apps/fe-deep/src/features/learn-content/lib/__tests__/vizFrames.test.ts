@@ -1,5 +1,12 @@
 import type { ConceptViz } from '@entities/question';
-import { isNewItem, timelineStatus, vizCaption, vizFrameCount } from '@features/learn-content/lib/vizFrames';
+import {
+  currentSegment,
+  enteringMessageStart,
+  flowNodeState,
+  timelineStatus,
+  vizCaption,
+  vizFrameCount,
+} from '@features/learn-content/lib/vizFrames';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -38,8 +45,29 @@ test('a timeline row moves from blank to visible to interactive at its milestone
   assert.equal(timelineStatus(null, 50), null);
 });
 
-test('an item is new only when the previous frame did not have it', () => {
-  assert.equal(isNewItem('A', undefined), false);
-  assert.equal(isNewItem('A', ['A']), false);
-  assert.equal(isNewItem('B', [{ text: 'A', mark: null }]), true);
+test('a skipped flow step reads as skipping when active and skipped once passed', () => {
+  const layout = { label: 'Layout', caption: '건너뛰어요', skip: true };
+  const paint = { label: 'Paint', caption: '그려요', skip: false };
+  assert.equal(flowNodeState(layout, 1, 0), 'todo');
+  assert.equal(flowNodeState(layout, 1, 1), 'skipping');
+  assert.equal(flowNodeState(layout, 1, 2), 'skipped');
+  assert.equal(flowNodeState(paint, 1, 0), 'todo');
+  assert.equal(flowNodeState(paint, 1, 1), 'active');
+  assert.equal(flowNodeState(paint, 1, 2), 'done');
+});
+
+test('the current segment is the one the playhead sits inside, ending exclusive', () => {
+  const segments = [
+    { label: '서버', start: 0, end: 30, kind: 'server' as const },
+    { label: 'JS', start: 30, end: 80, kind: 'js' as const },
+  ];
+  assert.equal(currentSegment(segments, 0)?.label, '서버');
+  assert.equal(currentSegment(segments, 30)?.label, 'JS');
+  assert.equal(currentSegment(segments, 90), null);
+});
+
+test('only messages added since the shown frame enter, and none on first paint or going back', () => {
+  assert.equal(enteringMessageStart(3, null), 3);
+  assert.equal(enteringMessageStart(3, 1), 1);
+  assert.equal(enteringMessageStart(1, 3), 1);
 });
