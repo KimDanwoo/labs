@@ -8,9 +8,11 @@ export const STORAGE_KEYS = {
   WRITES: 'fe-deep-writes',
   OP_PREFIX: 'fe-deep-op',
   IMPORT: 'fe-deep-import',
+  LEARN_PROGRESS: 'fe-deep-learn-progress',
 } as const;
 
 export const ACCOUNT_SCOPED_KEYS = [STORAGE_KEYS.PROGRESS, STORAGE_KEYS.BOOKMARKS, STORAGE_KEYS.CUSTOM_SETS] as const;
 
 export const DATA_CHANGED_EVENT = 'fe-deep:data-changed';
 export const OUTBOX_CHANGED_EVENT = 'fe-deep:outbox-changed';
+export const LEARN_PROGRESS_CHANGED_EVENT = 'fe-deep:learn-progress-changed';
