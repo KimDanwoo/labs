@@ -7,7 +7,7 @@ export function CustomSetEditorBar() {
   const { selectedCount, canSave, error, save } = useCustomSetEditorContext();
 
   return (
-    <div className="sticky bottom-4 z-10 space-y-2 rounded-xl border border-border bg-card p-3 shadow-lg">
+    <div className="sticky bottom-[calc(var(--footer-height,0px)+1rem)] z-10 space-y-2 rounded-xl border border-border bg-card p-3 shadow-lg">
       {error && (
         <p role="alert" className="text-sm text-error">
           {error}
