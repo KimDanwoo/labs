@@ -1,16 +1,17 @@
 'use client';
 
-import { streamingMessageIndex } from '@features/havruta/lib/havrutaConversation';
+import { isPartnerTurnOpen, streamingMessageIndex } from '@shared/lib/chatMessages';
+import { useStickToBottom } from '@shared/lib/useStickToBottom';
+import { ChatBubble, ChatThinking } from '@shared/ui/chat';
+
+import { HAVRUTA_ROLE_LABEL } from '@features/havruta/config/havruta';
 import { useHavrutaContext } from '@features/havruta/model/hooks/useHavrutaContext';
-import { useStickToBottom } from '@features/havruta/model/hooks/useStickToBottom';
-import { HavrutaBubble } from '@features/havruta/ui/HavrutaBubble';
-import { HavrutaThinking } from '@features/havruta/ui/HavrutaThinking';
 
 export function HavrutaMessages() {
   const { messages, isStreaming, isWrappingUp, hasSummary } = useHavrutaContext();
   const isChatStreaming = isStreaming && !isWrappingUp;
   const typingIndex = streamingMessageIndex(messages, isChatStreaming);
-  const isThinking = isChatStreaming && typingIndex < 0;
+  const isThinking = isChatStreaming && !isPartnerTurnOpen(messages);
   const { containerRef, handleScroll } = useStickToBottom<HTMLElement>(
     `${messages.length}:${messages.at(-1)?.text.length ?? 0}:${isThinking}`,
   );
@@ -26,9 +27,14 @@ export function HavrutaMessages() {
       className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       {messages.map((message, index) => (
-        <HavrutaBubble key={index} message={message} isTyping={index === typingIndex} />
+        <ChatBubble
+          key={index}
+          message={message}
+          label={HAVRUTA_ROLE_LABEL[message.role]}
+          isTyping={index === typingIndex}
+        />
       ))}
-      {isThinking && <HavrutaThinking />}
+      {isThinking && <ChatThinking label={HAVRUTA_ROLE_LABEL.partner} />}
     </section>
   );
 }

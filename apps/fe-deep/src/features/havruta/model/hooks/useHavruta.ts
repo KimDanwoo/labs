@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { appendPartnerText, withoutEmptyMessages } from '@shared/lib/chatMessages';
+
 import { streamHavrutaReply } from '@features/havruta/api/havrutaApi';
-import { appendPartnerText, havrutaErrorMessage, withoutEmptyMessages } from '@features/havruta/lib/havrutaMessages';
+import { havrutaErrorMessage } from '@features/havruta/lib/havrutaMessages';
 import { readHavrutaVerdict, stripHavrutaVerdict } from '@features/havruta/lib/havrutaVerdict';
 import type { HavrutaMessage, HavrutaMode, HavrutaVerdict } from '@features/havruta/model/types/havruta';
 

@@ -1,7 +1,7 @@
-import { HAVRUTA_ALLOWED_FETCH_SITES, HAVRUTA_LOCAL_HOSTNAMES } from '@features/havruta/config/havruta';
+import { LOCAL_ALLOWED_FETCH_SITES, LOCAL_HOSTNAMES } from '@shared/config/localAi';
 
 function isLocalHostname(hostname: string): boolean {
-  return HAVRUTA_LOCAL_HOSTNAMES.some((local) => local === hostname);
+  return LOCAL_HOSTNAMES.some((local) => local === hostname);
 }
 
 function hostnameOf(host: string | null): string {
@@ -11,7 +11,7 @@ function hostnameOf(host: string | null): string {
 
 function isAllowedFetchSite(fetchSite: string | null): boolean {
   if (!fetchSite) return true;
-  return HAVRUTA_ALLOWED_FETCH_SITES.some((site) => site === fetchSite);
+  return LOCAL_ALLOWED_FETCH_SITES.some((site) => site === fetchSite);
 }
 
 export function isLocalRequest(request: Request): boolean {

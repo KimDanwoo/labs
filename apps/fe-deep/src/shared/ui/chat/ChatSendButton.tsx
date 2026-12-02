@@ -1,21 +1,17 @@
-'use client';
-
 import { ArrowUp, Square } from 'lucide-react';
 
 import { Button } from '@shared/ui/Button';
 
-import { useHavrutaContext } from '@features/havruta/model/hooks/useHavrutaContext';
-
-interface HavrutaSendButtonProps {
+interface ChatSendButtonProps {
   canSend: boolean;
+  isStreaming: boolean;
+  onStop: () => void;
 }
 
-export function HavrutaSendButton({ canSend }: HavrutaSendButtonProps) {
-  const { isStreaming, stop } = useHavrutaContext();
-
+export function ChatSendButton({ canSend, isStreaming, onStop }: ChatSendButtonProps) {
   if (isStreaming) {
     return (
-      <Button type="button" variant="outline" size="sm" onClick={stop} className="gap-1.5">
+      <Button type="button" variant="outline" size="sm" onClick={onStop} className="gap-1.5">
         <Square className="size-3 fill-current" />
         멈추기
       </Button>

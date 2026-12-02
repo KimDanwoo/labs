@@ -2,7 +2,7 @@
 
 import { useCallback, useLayoutEffect, useRef } from 'react';
 
-import { HAVRUTA_NEAR_BOTTOM_PX } from '@features/havruta/config/havrutaUi';
+import { CHAT_NEAR_BOTTOM_PX } from '@shared/config/chat';
 
 export function useStickToBottom<T extends HTMLElement>(contentSignature: string) {
   const containerRef = useRef<T | null>(null);
@@ -32,7 +32,7 @@ export function useStickToBottom<T extends HTMLElement>(contentSignature: string
     const container = containerRef.current;
     if (!container) return;
     const distance = container.scrollHeight - container.scrollTop - container.clientHeight;
-    isNearBottomRef.current = distance <= HAVRUTA_NEAR_BOTTOM_PX;
+    isNearBottomRef.current = distance <= CHAT_NEAR_BOTTOM_PX;
   }, []);
 
   useLayoutEffect(() => {

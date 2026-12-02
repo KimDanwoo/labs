@@ -1,13 +1,13 @@
-import type { HAVRUTA_MODES, HAVRUTA_ROLES, HAVRUTA_VERDICTS } from '@features/havruta/config/havruta';
+import type { ChatRole } from '@shared/config/chat';
+import type { ChatMessage } from '@shared/lib/chatMessages';
 
-export type HavrutaRole = (typeof HAVRUTA_ROLES)[number];
+import type { HAVRUTA_MODES, HAVRUTA_VERDICTS } from '@features/havruta/config/havruta';
+
+export type HavrutaRole = ChatRole;
 export type HavrutaMode = (typeof HAVRUTA_MODES)[number];
 export type HavrutaVerdict = (typeof HAVRUTA_VERDICTS)[number];
 
-export interface HavrutaMessage {
-  role: HavrutaRole;
-  text: string;
-}
+export type HavrutaMessage = ChatMessage;
 
 export interface HavrutaRequest {
   questionId: string;

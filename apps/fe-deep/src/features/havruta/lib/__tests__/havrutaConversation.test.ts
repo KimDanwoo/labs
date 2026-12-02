@@ -1,11 +1,7 @@
 import { HAVRUTA_MAX_MESSAGES } from '@features/havruta/config/havruta';
-import {
-  hasLearnerMessage,
-  isConversationFull,
-  lastPartnerText,
-  streamingMessageIndex,
-} from '@features/havruta/lib/havrutaConversation';
+import { hasLearnerMessage, isConversationFull, lastPartnerText } from '@features/havruta/lib/havrutaConversation';
 import type { HavrutaMessage } from '@features/havruta/model/types/havruta';
+import { streamingMessageIndex } from '@shared/lib/chatMessages';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 

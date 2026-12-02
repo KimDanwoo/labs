@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 
+import { isPartnerTurnOpen } from '@shared/lib/chatMessages';
 import { isEnterToSend } from '@shared/lib/isEnterToSend';
 
-import { isConversationFull, isPartnerTurnOpen } from '@features/havruta/lib/havrutaConversation';
+import { isConversationFull } from '@features/havruta/lib/havrutaConversation';
 import { useHavrutaContext } from '@features/havruta/model/hooks/useHavrutaContext';
 
 export function useHavrutaComposer() {

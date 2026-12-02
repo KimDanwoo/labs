@@ -1,4 +1,6 @@
-import { isPartnerTurnOpen, lastPartnerText } from '@features/havruta/lib/havrutaConversation';
+import { isPartnerTurnOpen } from '@shared/lib/chatMessages';
+
+import { lastPartnerText } from '@features/havruta/lib/havrutaConversation';
 import type { HavrutaMessage } from '@features/havruta/model/types/havruta';
 
 interface HavrutaAnnouncementState {

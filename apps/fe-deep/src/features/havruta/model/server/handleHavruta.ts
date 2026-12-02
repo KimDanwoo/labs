@@ -1,15 +1,14 @@
 import { loadLearnContent, loadQuestionContent } from '@entities/question/index.server';
+import { readLocalAiEnv, runClaude } from '@shared/lib/local-ai-server';
+import { isLocalRequest } from '@shared/lib/localRequest';
 
 import { buildHavrutaSystemPrompt, formatHavrutaTranscript } from '@features/havruta/lib/havrutaPrompt';
 import { parseHavrutaRequest } from '@features/havruta/lib/havrutaRequest';
-import { isLocalRequest } from '@features/havruta/lib/localRequest';
-import { readHavrutaEnv } from '@features/havruta/model/server/havrutaEnv';
-import { runClaude } from '@features/havruta/model/server/runClaude';
 
 const NOT_FOUND = () => new Response(null, { status: 404 });
 
 function canServe(request: Request): boolean {
-  return readHavrutaEnv().isEnabled && isLocalRequest(request);
+  return readLocalAiEnv().isEnabled && isLocalRequest(request);
 }
 
 async function readJson(request: Request): Promise<unknown> {
@@ -37,7 +36,7 @@ export async function handleHavrutaReply(request: Request): Promise<Response> {
   if (!hasMaterial) return Response.json({ error: '학습 카드가 없는 질문입니다.' }, { status: 404 });
 
   const stream = runClaude({
-    claudeBin: readHavrutaEnv().claudeBin,
+    claudeBin: readLocalAiEnv().claudeBin,
     systemPrompt: buildHavrutaSystemPrompt(question, learn, body.mode),
     input: formatHavrutaTranscript(body.messages, body.mode),
     signal: request.signal,
