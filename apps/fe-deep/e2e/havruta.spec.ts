@@ -1,0 +1,81 @@
+import { expect, test, type Page } from '@playwright/test';
+import { CONTENT, LEARN_CONTENT, QUESTION } from './fixtures.mjs';
+
+const PARTNER_QUESTION = '자바스크립트가 **어디서** 실행되는지 설명해 볼래요?';
+const PARTNER_FOLLOW_UP = '그럼 `Node.js`에서는 무엇이 다른가요?';
+const SUMMARY = '실행 환경을 **잘** 구분했어요.\n\n판정: 충분';
+
+async function useLearnQuestion(page: Page) {
+  await page.route('**/api/questions', (route) => route.fulfill({ status: 200, json: CONTENT }));
+  await page.route('**/api/learn', (route) => route.fulfill({ status: 200, json: { question_ids: [QUESTION.id] } }));
+  await page.route(`**/api/learn/${QUESTION.id}`, (route) => route.fulfill({ status: 200, json: LEARN_CONTENT }));
+}
+
+async function useHavrutaPartner(page: Page) {
+  await page.route('**/api/havruta', async (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') return route.fulfill({ status: 200, json: { enabled: true } });
+    const body = request.postDataJSON() as { mode: string; messages: unknown[] };
+    const isWrapUp = body.mode === 'wrap-up';
+    const reply = body.messages.length === 0 ? PARTNER_QUESTION : PARTNER_FOLLOW_UP;
+    return route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: isWrapUp ? SUMMARY : reply });
+  });
+}
+
+async function openGuessStage(page: Page) {
+  await page.goto('/learn');
+  await page.getByRole('button', { name: '학습 시작', exact: true }).click();
+  await expect(page.getByText(LEARN_CONTENT.guess)).toBeVisible();
+}
+
+test('havruta talks with the partner, wraps up and leads to the known check', async ({ page }) => {
+  await useLearnQuestion(page);
+  await useHavrutaPartner(page);
+  await openGuessStage(page);
+
+  await page.getByRole('button', { name: '하브루타로 학습하기' }).click();
+  const conversation = page.getByRole('region', { name: '하브루타 대화' });
+  await expect(conversation.getByText('어디서')).toBeVisible();
+  const composer = page.getByLabel('짝에게 답하기');
+  await expect(composer).toBeFocused();
+
+  await composer.fill('브라우저 안에서');
+  await composer.press('Shift+Enter');
+  await composer.pressSequentially('실행돼요');
+  await composer.press('Enter');
+  await expect(conversation.getByText(/브라우저 안에서\s+실행돼요/)).toBeVisible();
+  await expect(conversation.getByText('Node.js')).toBeVisible();
+  await expect(composer).toHaveValue('');
+
+  await page.getByRole('button', { name: '정리하기' }).click();
+  const summary = page.getByRole('region', { name: '하브루타 정리' });
+  await expect(summary.getByText('설명이 충분해요')).toBeVisible();
+  await expect(summary.getByText('판정:')).toHaveCount(0);
+  await expect(composer).toHaveCount(0);
+
+  await summary.getByRole('button', { name: '알았어요 체크하고 답 보기' }).click();
+  await expect(page.getByText('모범 답변')).toBeVisible();
+  await expect(page.getByRole('button', { name: '알았어요' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('havruta can leave for the learn card at any time', async ({ page }) => {
+  await useLearnQuestion(page);
+  await useHavrutaPartner(page);
+  await openGuessStage(page);
+
+  await page.getByRole('button', { name: '하브루타로 학습하기' }).click();
+  await expect(page.getByRole('region', { name: '하브루타 대화' }).getByText('어디서')).toBeVisible();
+  await page.getByRole('button', { name: '배우러 가기' }).click();
+  await expect(page.getByText(LEARN_CONTENT.summary)).toBeVisible();
+});
+
+test('the havruta button stays hidden when the local partner is off', async ({ page }) => {
+  await useLearnQuestion(page);
+  await page.route('**/api/havruta', (route) => route.fulfill({ status: 404, body: '' }));
+  const availability = page.waitForResponse('**/api/havruta');
+  await openGuessStage(page);
+  await availability;
+
+  await expect(page.getByRole('button', { name: '배우러 가기' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '하브루타로 학습하기' })).toHaveCount(0);
+});
