@@ -1,9 +1,11 @@
-import { Havruta } from '@features/havruta';
+import { Havruta, useHavrutaConversation } from '@features/havruta';
 
 import { LearnHavrutaLeave } from '@views/learn/ui/session/learn/LearnHavrutaLeave';
 import { LearnHavrutaNext } from '@views/learn/ui/session/learn/LearnHavrutaNext';
 
 export function LearnHavrutaStage() {
+  useHavrutaConversation();
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <Havruta.Guide />

@@ -41,3 +41,5 @@ export const PROMPT_LINE_ICON_CLASS: Record<PromptLineState, string> = {
   collapsed: '',
   expanded: 'rotate-180',
 };
+
+export const SESSION_HEADER_ACTION_CLASS = 'gap-1 text-muted-foreground h-7 px-2';

@@ -36,6 +36,7 @@ export function LearnPage() {
   return (
     <StudySession.Root session={flow.session}>
       <StudySession.Header>
+        <StudySession.HavrutaExit />
         <LearnExitButton onExit={flow.backToSetup} />
       </StudySession.Header>
       <StudySession.Card>

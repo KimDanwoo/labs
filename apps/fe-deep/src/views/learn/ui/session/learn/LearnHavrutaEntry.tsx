@@ -2,7 +2,7 @@
 
 import { MessagesSquare } from 'lucide-react';
 
-import { useHavrutaAvailability, useHavrutaContext } from '@features/havruta';
+import { useHavrutaAvailability } from '@features/havruta';
 import { Button } from '@shared/ui/Button';
 
 import { LEARN_STAGE } from '@views/learn/model/constants/study';
@@ -10,15 +10,11 @@ import { useStudySessionContext } from '@views/learn/model/hooks/useStudySession
 
 export function LearnHavrutaEntry() {
   const isAvailable = useHavrutaAvailability();
-  const { start } = useHavrutaContext();
   const { goToLearnStage } = useStudySessionContext();
 
   if (!isAvailable) return null;
 
-  const handleStart = () => {
-    start();
-    goToLearnStage(LEARN_STAGE.havruta);
-  };
+  const handleStart = () => goToLearnStage(LEARN_STAGE.havruta);
 
   return (
     <Button variant="outline" onClick={handleStart} className="gap-2">
