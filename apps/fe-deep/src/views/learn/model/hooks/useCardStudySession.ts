@@ -17,6 +17,7 @@ interface UseCardStudySessionOptions {
 }
 
 export interface CardStudySession {
+  questions: Question[];
   currentIndex: number;
   totalCount: number;
   currentQuestion: Question | undefined;
@@ -41,6 +42,7 @@ export interface CardStudySession {
   handleFlip: () => void;
   handleNext: () => void;
   handlePrev: () => void;
+  handleJump: (index: number) => void;
   handleSkip: () => void;
   handleRetry: () => void;
   resetStudy: () => void;
@@ -118,12 +120,17 @@ export function useCardStudySession({
     advance();
   }, [currentQuestion, advance]);
 
-  const handlePrev = useCallback(() => {
-    const previousQuestion = questions[currentIndex - 1];
-    if (!previousQuestion) return;
-    if (isAdvancingRef.current) return;
-    goToQuestion(currentIndex - 1, getQuestionRecord(previousQuestion.id)?.is_known ?? false);
-  }, [questions, currentIndex, goToQuestion]);
+  const handleJump = useCallback(
+    (index: number) => {
+      const target = questions[index];
+      if (!target) return;
+      if (isAdvancingRef.current) return;
+      goToQuestion(index, getQuestionRecord(target.id)?.is_known ?? false);
+    },
+    [questions, goToQuestion],
+  );
+
+  const handlePrev = useCallback(() => handleJump(currentIndex - 1), [handleJump, currentIndex]);
 
   const handleFlip = useCallback(() => setIsFlipped(true), []);
 
@@ -140,6 +147,7 @@ export function useCardStudySession({
   const { isNewCard, isRecheckCard } = useCardRecord(currentQuestion?.id, isStudying);
 
   return {
+    questions,
     currentIndex,
     totalCount: questions.length,
     currentQuestion,
@@ -164,6 +172,7 @@ export function useCardStudySession({
     handleFlip,
     handleNext,
     handlePrev,
+    handleJump,
     handleSkip,
     handleRetry,
     resetStudy,
