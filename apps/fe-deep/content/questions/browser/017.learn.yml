@@ -32,3 +32,16 @@ sources:
   - https://developer.chrome.com/blog/inside-browser-part3
   - https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count
   - https://developer.mozilla.org/en-US/docs/Web/CSS/will-change
+viz:
+  type: flow
+  steps:
+    - label: Style
+      caption: '.card:hover에서 transform: translateY(-4px)가 적용돼요. 어떤 스타일이 바뀌었는지 다시 계산해요.'
+    - label: Layout
+      skip: true
+      caption: transform은 레이아웃 결과를 바꾸지 않아요. 크기·위치 계산을 건너뛰고 주변 요소도 그대로예요.
+    - label: Paint
+      skip: true
+      caption: 카드는 이미 자기 레이어에 그려져 있어요. 다시 칠하지 않아요.
+    - label: Composite
+      caption: 컴포지터 스레드가 카드 레이어만 4px 위로 옮겨 다시 겹쳐요. 메인 스레드가 바빠도 부드럽게 움직여요.
