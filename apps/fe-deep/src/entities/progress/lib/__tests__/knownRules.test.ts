@@ -1,13 +1,12 @@
-import { isStudyTarget, knownState, reviewRecord } from '@entities/progress/lib/knownRules';
+import { knownState, reviewRecord } from '@entities/progress/lib/knownRules';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
 const DAY_ONE = new Date(2026, 11, 1, 9);
 const atDay = (day: number) => new Date(2026, 11, day, 9);
 
-test('a question nobody has studied is unseen and comes up for study', () => {
+test('a question nobody has studied is unseen', () => {
   assert.equal(knownState(undefined, '2026-12-01'), 'unseen');
-  assert.equal(isStudyTarget(undefined, '2026-12-01'), true);
 });
 
 test('checking "알았어요" hides the question for 7 days, then brings it back for a recheck', () => {
@@ -17,9 +16,7 @@ test('checking "알았어요" hides the question for 7 days, then brings it back
     { question_id: 'q-1', is_known: true, recheck_count: 0, next_check: '2026-12-08', last_reviewed: '' },
   );
   assert.equal(knownState(known, '2026-12-07'), 'known');
-  assert.equal(isStudyTarget(known, '2026-12-07'), false);
   assert.equal(knownState(known, '2026-12-08'), 'recheck');
-  assert.equal(isStudyTarget(known, '2026-12-08'), true);
 });
 
 test('confirming at a recheck moves the next check 30 days out, and keeps doing so', () => {

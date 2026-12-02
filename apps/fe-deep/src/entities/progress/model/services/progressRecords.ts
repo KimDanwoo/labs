@@ -1,6 +1,6 @@
 'use client';
 
-import { isStudyTarget, knownState, reviewRecord } from '@entities/progress/lib/knownRules';
+import { knownState, reviewRecord } from '@entities/progress/lib/knownRules';
 import { localDateKey } from '@entities/progress/lib/progressDates';
 import { KNOWN_STATE, STREAK_LOOKBACK_DAYS } from '@entities/progress/model/constants/constants';
 import { getProgressStore, saveProgressStore } from '@entities/progress/model/services/progressStorage';
@@ -62,10 +62,14 @@ export function recordReview(questionId: string, isKnown: boolean, now: Date = n
   return record;
 }
 
-export function filterStudyTargets<T extends { id: string }>(questions: T[], now: Date = new Date()): T[] {
+export function filterByKnownStates<T extends { id: string }>(
+  questions: T[],
+  states: readonly KnownState[],
+  now: Date = new Date(),
+): T[] {
   const records = getLocalProgress();
   const today = localDateKey(now);
-  return questions.filter((question) => isStudyTarget(records[question.id], today));
+  return questions.filter((question) => states.includes(knownState(records[question.id], today)));
 }
 
 export function getKnownState(record: QuestionRecord | undefined, now: Date = new Date()): KnownState {

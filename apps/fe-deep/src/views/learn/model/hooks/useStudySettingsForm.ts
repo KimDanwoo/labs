@@ -1,7 +1,9 @@
 import { useState } from 'react';
 
+import type { KnownState } from '@entities/progress';
 import type { Difficulty } from '@entities/question';
 
+import { toggledKnownStates } from '@views/learn/lib/toggledKnownStates';
 import type { StudySettings } from '@views/learn/model/constants/study';
 
 export function useStudySettingsForm(initialSettings: StudySettings) {
@@ -18,5 +20,8 @@ export function useStudySettingsForm(initialSettings: StudySettings) {
     });
   };
 
-  return { settings, changeSettings, toggleDifficulty };
+  const toggleKnownState = (value: KnownState) =>
+    changeSettings({ knownStates: toggledKnownStates(settings.knownStates, value) });
+
+  return { settings, changeSettings, toggleDifficulty, toggleKnownState };
 }

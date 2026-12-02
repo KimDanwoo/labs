@@ -3,6 +3,7 @@ import { StudySetupCustomSets } from '@views/learn/ui/setup/StudySetupCustomSets
 import { StudySetupDifficulty } from '@views/learn/ui/setup/StudySetupDifficulty';
 import { StudySetupForm } from '@views/learn/ui/setup/StudySetupForm';
 import { StudySetupIntro } from '@views/learn/ui/setup/StudySetupIntro';
+import { StudySetupKnownState } from '@views/learn/ui/setup/StudySetupKnownState';
 import { StudySetupOrder } from '@views/learn/ui/setup/StudySetupOrder';
 import { StudySetupRoot } from '@views/learn/ui/setup/StudySetupRoot';
 import { StudySetupScope } from '@views/learn/ui/setup/StudySetupScope';
@@ -15,6 +16,7 @@ export const StudySetup = {
   Form: StudySetupForm,
   Category: StudySetupCategory,
   Scope: StudySetupScope,
+  KnownState: StudySetupKnownState,
   CustomSets: StudySetupCustomSets,
   Order: StudySetupOrder,
   Difficulty: StudySetupDifficulty,

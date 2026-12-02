@@ -14,10 +14,6 @@ export function knownState(record: QuestionRecord | undefined, today: string): K
   return isRecheckDue(record, today) ? KNOWN_STATE.recheck : KNOWN_STATE.known;
 }
 
-export function isStudyTarget(record: QuestionRecord | undefined, today: string): boolean {
-  return knownState(record, today) !== KNOWN_STATE.known;
-}
-
 function knownSchedule(
   existing: QuestionRecord | undefined,
   today: string,
