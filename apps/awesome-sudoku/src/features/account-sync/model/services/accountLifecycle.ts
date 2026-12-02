@@ -2,7 +2,13 @@
 
 import { deleteGameData } from '@features/account-sync/api/gameSaveApi';
 import { SIGN_OUT_FLUSH_TIMEOUT_MS } from '@features/account-sync/config/sync';
-import { announceReset, clearLocalSlot, removeMeta, writeMeta } from '@features/account-sync/model/services/slotStore';
+import {
+  announceReset,
+  clearLocalSlot,
+  removeMeta,
+  removeResetMark,
+  writeMeta,
+} from '@features/account-sync/model/services/slotStore';
 import { countUnsentSlots, flushAccount, withSyncLock } from '@features/account-sync/model/services/syncEngine';
 import { listSlotCodecs } from '@features/account-sync/model/store/slotCodecs';
 import { activeOwnerId, markedOwnerId, setVerifiedOwner } from '@shared/lib/accountScope';
@@ -10,6 +16,7 @@ import { activeOwnerId, markedOwnerId, setVerifiedOwner } from '@shared/lib/acco
 function clearOwnerCache(owner: string): void {
   listSlotCodecs().forEach((codec) => clearLocalSlot(owner, codec));
   removeMeta(owner);
+  removeResetMark(owner);
 }
 
 export function forgetAccount(): void {
