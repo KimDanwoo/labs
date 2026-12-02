@@ -26,20 +26,28 @@ export function HavrutaSummaryResult({ summary, verdict, children }: HavrutaSumm
       tabIndex={-1}
       aria-labelledby={HAVRUTA_SUMMARY_TITLE_ID}
       className={cn(
-        'scroll-mt-20 space-y-4 rounded-xl border border-border/60 bg-muted/30 p-4 outline-none',
+        'flex min-h-0 flex-1 flex-col gap-3 rounded-xl border border-border/60 bg-muted/30 p-4 outline-none',
         HAVRUTA_ENTER_CLASS,
       )}
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
         <h3 id={HAVRUTA_SUMMARY_TITLE_ID} className="text-sm font-semibold">
           하브루타 정리
         </h3>
         <HavrutaVerdictBadge verdict={verdict} />
       </div>
-      <div className={styles.markdown}>
+      <div
+        role="region"
+        tabIndex={0}
+        aria-label="정리 내용"
+        className={cn(
+          'min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+          styles.markdown,
+        )}
+      >
         <MarkdownRenderer content={summary} />
       </div>
-      {children}
+      <div className="shrink-0">{children}</div>
     </section>
   );
 }

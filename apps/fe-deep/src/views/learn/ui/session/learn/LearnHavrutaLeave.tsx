@@ -18,7 +18,7 @@ export function LearnHavrutaLeave() {
   };
 
   return (
-    <Button variant="ghost" onClick={handleLeave} className="ml-auto">
+    <Button variant="ghost" size="sm" onClick={handleLeave} className="ml-auto px-2">
       배우러 가기
     </Button>
   );

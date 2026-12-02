@@ -6,7 +6,7 @@ export const HAVRUTA_STEPS = ['설명하기', '반문', '역할 바꾸기', '정
 export const HAVRUTA_COMPOSER_ID = 'havruta-composer';
 export const HAVRUTA_COMPOSER_HINT_ID = 'havruta-composer-hint';
 export const HAVRUTA_SUMMARY_TITLE_ID = 'havruta-summary-title';
-export const HAVRUTA_COMPOSER_ROWS = 3;
+export const HAVRUTA_COMPOSER_ROWS = 2;
 export const HAVRUTA_NEAR_BOTTOM_PX = 48;
 
 export type HavrutaVerdictTone = 'success' | 'warning' | 'secondary';

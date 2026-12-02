@@ -15,7 +15,10 @@ export function StudySessionActions() {
     handlePrev,
     handleRetry,
     handleSkip,
+    isHavrutaStage,
   } = useStudySessionContext();
+
+  if (isHavrutaStage) return null;
 
   return (
     <div className="mt-5 flex flex-wrap items-center gap-2.5">

@@ -1,3 +1,5 @@
+import { cn } from '@shared/lib/cn';
+
 import { HAVRUTA_MESSAGE_MAX_LENGTH } from '@features/havruta/config/havruta';
 import { HAVRUTA_LENGTH_WARNING } from '@features/havruta/config/havrutaUi';
 
@@ -13,7 +15,7 @@ export function HavrutaComposerHint({ id, length, isFull }: HavrutaComposerHintP
 
   return (
     <>
-      <p id={id} className="min-w-0 flex-1 text-[11px] text-muted-foreground">
+      <p id={id} className={cn('min-w-0 flex-1 text-[11px] text-muted-foreground', isFull ? '' : 'max-sm:sr-only')}>
         {hint}
       </p>
       <span

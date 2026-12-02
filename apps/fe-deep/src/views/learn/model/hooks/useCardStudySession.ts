@@ -36,6 +36,7 @@ export interface CardStudySession {
   toggleKnown: () => void;
   learnStage: LearnStage;
   isLearning: boolean;
+  isHavrutaStage: boolean;
   goToLearnStage: (stage: LearnStage) => void;
   handleFlip: () => void;
   handleNext: () => void;
@@ -64,7 +65,10 @@ export function useCardStudySession({
   const currentFollowUp = stepIndex > 0 ? followUps[stepIndex - 1] : undefined;
   const progressPercent = questions.length > 0 ? (currentIndex / questions.length) * 100 : 0;
   const hasLearn = stepIndex === 0 && learnQuestionIds.has(currentQuestion?.id ?? '');
-  const { learnStage, isLearning, goToLearnStage } = useLearnStage(`${currentIndex}-${stepIndex}`, hasLearn);
+  const { learnStage, isLearning, isHavrutaStage, goToLearnStage } = useLearnStage(
+    `${currentIndex}-${stepIndex}`,
+    hasLearn,
+  );
 
   const goToQuestion = useCallback((index: number, isKnown: boolean) => {
     setCurrentIndex(index);
@@ -155,6 +159,7 @@ export function useCardStudySession({
     toggleKnown,
     learnStage,
     isLearning,
+    isHavrutaStage,
     goToLearnStage,
     handleFlip,
     handleNext,

@@ -35,7 +35,7 @@ export function HavrutaAgain() {
     );
   }
   return (
-    <Button variant="ghost" onClick={handleAsk} className="gap-2">
+    <Button variant="ghost" size="sm" onClick={handleAsk} className="gap-1.5 px-2">
       <RotateCcw />
       다시 하기
     </Button>

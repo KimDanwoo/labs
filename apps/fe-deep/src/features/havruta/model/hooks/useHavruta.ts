@@ -18,6 +18,7 @@ export interface HavrutaModel {
   isStreaming: boolean;
   isWrappingUp: boolean;
   isFinished: boolean;
+  hasSummary: boolean;
   start: () => void;
   restart: () => void;
   retry: () => void;
@@ -132,6 +133,7 @@ export function useHavruta(questionId: string): HavrutaModel {
     isStreaming,
     isWrappingUp: isStreaming && lastRequest?.mode === 'wrap-up',
     isFinished: status === 'done',
+    hasSummary: status === 'done' && visibleSummary !== null,
     start,
     restart,
     retry,
