@@ -1,6 +1,6 @@
 import { HAVRUTA_WRAP_UP_TURNS } from '@features/havruta/config/havruta';
-import { appendPartnerText, withoutEmptyMessages } from '@features/havruta/lib/havrutaMessages';
 import { formatHavrutaTranscript } from '@features/havruta/lib/havrutaPrompt';
+import { appendPartnerText, withoutEmptyMessages } from '@shared/lib/chatMessages';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 

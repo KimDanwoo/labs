@@ -1,4 +1,4 @@
-import { isLocalRequest } from '@features/havruta/lib/localRequest';
+import { isLocalRequest } from '@shared/lib/localRequest';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 

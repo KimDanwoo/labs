@@ -1,4 +1,4 @@
-import { isErrorResult, readTextDelta, splitLines } from '@features/havruta/lib/claudeStream';
+import { isErrorResult, readTextDelta, splitLines } from '@shared/lib/claudeStream';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 

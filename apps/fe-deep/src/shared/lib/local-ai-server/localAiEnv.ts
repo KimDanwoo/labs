@@ -1,22 +1,22 @@
 import { z } from 'zod';
 
-import { HAVRUTA_DEFAULT_BIN } from '@features/havruta/config/havruta';
+import { LOCAL_AI_DEFAULT_BIN } from '@shared/config/localAi';
 
-const havrutaEnvSchema = z.object({
+const localAiEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   HAVRUTA_ENABLED: z.enum(['true', 'false']).default('false'),
-  CLAUDE_BIN: z.string().min(1).default(HAVRUTA_DEFAULT_BIN),
+  CLAUDE_BIN: z.string().min(1).default(LOCAL_AI_DEFAULT_BIN),
 });
 
-export interface HavrutaEnv {
+export interface LocalAiEnv {
   isEnabled: boolean;
   claudeBin: string;
 }
 
-const DISABLED_ENV: HavrutaEnv = { isEnabled: false, claudeBin: HAVRUTA_DEFAULT_BIN };
+const DISABLED_ENV: LocalAiEnv = { isEnabled: false, claudeBin: LOCAL_AI_DEFAULT_BIN };
 
-export function readHavrutaEnv(): HavrutaEnv {
-  const parsed = havrutaEnvSchema.safeParse({
+export function readLocalAiEnv(): LocalAiEnv {
+  const parsed = localAiEnvSchema.safeParse({
     NODE_ENV: process.env.NODE_ENV,
     HAVRUTA_ENABLED: process.env.HAVRUTA_ENABLED,
     CLAUDE_BIN: process.env.CLAUDE_BIN,

@@ -1,8 +1,8 @@
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 
-import { HAVRUTA_MODEL, HAVRUTA_TIMEOUT_MS } from '@features/havruta/config/havruta';
-import { isErrorResult, readTextDelta, splitLines } from '@features/havruta/lib/claudeStream';
+import { LOCAL_AI_MODEL, LOCAL_AI_TIMEOUT_MS } from '@shared/config/localAi';
+import { isErrorResult, readTextDelta, splitLines } from '@shared/lib/claudeStream';
 
 interface RunClaudeOptions {
   claudeBin: string;
@@ -11,13 +11,13 @@ interface RunClaudeOptions {
   signal: AbortSignal;
 }
 
-const FAILURE_TEXT = '\n\n(짝이 답하지 못했어요. 잠시 뒤 다시 보내 주세요.)';
+const FAILURE_TEXT = '\n\n(답을 받지 못했어요. 잠시 뒤 다시 보내 주세요.)';
 
 function claudeArgs(systemPrompt: string): string[] {
   return [
     '-p',
     '--model',
-    HAVRUTA_MODEL,
+    LOCAL_AI_MODEL,
     '--tools',
     '',
     '--setting-sources',
@@ -38,7 +38,7 @@ export function runClaude({ claudeBin, systemPrompt, input, signal }: RunClaudeO
   const child = spawn(claudeBin, claudeArgs(systemPrompt), {
     cwd: tmpdir(),
     stdio: ['pipe', 'pipe', 'ignore'],
-    signal: AbortSignal.any([signal, AbortSignal.timeout(HAVRUTA_TIMEOUT_MS)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(LOCAL_AI_TIMEOUT_MS)]),
   });
   child.stdin.end(input);
 

@@ -2,13 +2,14 @@
 
 import type { ReactNode } from 'react';
 
+import { CHAT_ENTER_CLASS } from '@shared/config/chat';
 import { cn } from '@shared/lib/cn';
+import { chatMarkdownStyles } from '@shared/ui/chat';
 import { MarkdownRenderer } from '@shared/ui/markdown-renderer';
 
-import { HAVRUTA_ENTER_CLASS, HAVRUTA_SUMMARY_TITLE_ID } from '@features/havruta/config/havrutaUi';
+import { HAVRUTA_SUMMARY_TITLE_ID } from '@features/havruta/config/havrutaUi';
 import { useFocusOnMount } from '@features/havruta/model/hooks/useFocusOnMount';
 import type { HavrutaVerdict } from '@features/havruta/model/types/havruta';
-import styles from '@features/havruta/styles/havrutaMarkdown.module.css';
 import { HavrutaVerdictBadge } from '@features/havruta/ui/HavrutaVerdictBadge';
 
 interface HavrutaSummaryResultProps {
@@ -27,7 +28,7 @@ export function HavrutaSummaryResult({ summary, verdict, children }: HavrutaSumm
       aria-labelledby={HAVRUTA_SUMMARY_TITLE_ID}
       className={cn(
         'flex min-h-0 flex-1 flex-col gap-3 rounded-xl border border-border/60 bg-muted/30 p-4 outline-none',
-        HAVRUTA_ENTER_CLASS,
+        CHAT_ENTER_CLASS,
       )}
     >
       <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -42,7 +43,7 @@ export function HavrutaSummaryResult({ summary, verdict, children }: HavrutaSumm
         aria-label="정리 내용"
         className={cn(
           'min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-          styles.markdown,
+          chatMarkdownStyles.markdown,
         )}
       >
         <MarkdownRenderer content={summary} />
