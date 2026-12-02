@@ -69,6 +69,41 @@ test('havruta can leave for the learn card at any time', async ({ page }) => {
   await expect(page.getByText(LEARN_CONTENT.summary)).toBeVisible();
 });
 
+test('havruta restarts from the first question after confirming mid-conversation and after wrap-up', async ({
+  page,
+}) => {
+  await useLearnQuestion(page);
+  await useHavrutaPartner(page);
+  await openGuessStage(page);
+
+  await page.getByRole('button', { name: '하브루타로 학습하기' }).click();
+  const conversation = page.getByRole('region', { name: '하브루타 대화' });
+  const composer = page.getByLabel('짝에게 답하기');
+  await expect(composer).toBeFocused();
+  await composer.fill('브라우저에서요');
+  await composer.press('Enter');
+  await expect(conversation.getByText('Node.js')).toBeVisible();
+
+  await page.getByRole('button', { name: '다시 하기' }).click();
+  await page.getByRole('button', { name: '취소' }).click();
+  await expect(conversation.getByText('브라우저에서요')).toBeVisible();
+
+  await page.getByRole('button', { name: '다시 하기' }).click();
+  await page.getByRole('button', { name: '처음부터' }).click();
+  await expect(conversation.getByText('브라우저에서요')).toHaveCount(0);
+  await expect(conversation.getByText('어디서')).toBeVisible();
+
+  await composer.fill('브라우저에서요');
+  await composer.press('Enter');
+  await expect(conversation.getByText('Node.js')).toBeVisible();
+  await page.getByRole('button', { name: '정리하기' }).click();
+  await expect(page.getByRole('region', { name: '하브루타 정리' })).toBeVisible();
+  await page.getByRole('button', { name: '다시 하기' }).click();
+  await expect(page.getByRole('region', { name: '하브루타 정리' })).toHaveCount(0);
+  await expect(conversation.getByText('어디서')).toBeVisible();
+  await expect(composer).toBeVisible();
+});
+
 test('the havruta button stays hidden when the local partner is off', async ({ page }) => {
   await useLearnQuestion(page);
   await page.route('**/api/havruta', (route) => route.fulfill({ status: 404, body: '' }));

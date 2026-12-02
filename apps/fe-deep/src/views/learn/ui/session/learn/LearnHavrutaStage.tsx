@@ -13,6 +13,7 @@ export function LearnHavrutaStage() {
       <Havruta.Composer />
       <div className="flex flex-wrap items-center gap-2 empty:hidden">
         <Havruta.WrapUp />
+        <Havruta.Again />
         <LearnHavrutaLeave />
       </div>
       <Havruta.Summary>
