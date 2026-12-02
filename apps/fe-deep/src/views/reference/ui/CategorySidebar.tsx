@@ -15,7 +15,7 @@ export function CategorySidebar({ categories }: CategorySidebarProps) {
   const pathname = usePathname();
 
   return (
-    <ScrollArea type="scroll" className="max-h-[calc(100dvh-13rem)]">
+    <ScrollArea type="scroll" className="max-h-[calc(100dvh-14rem)]">
       <nav className="flex flex-col gap-1 p-2">
         {categories.map((category) => {
           const href = categoryHref(category.slug);

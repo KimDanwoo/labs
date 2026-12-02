@@ -14,7 +14,7 @@ export function GuestImportBanner() {
     <aside
       role="dialog"
       aria-label="로그인 전 학습 기록 합치기"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-xl border border-border/60 bg-background p-4 shadow-lg motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200"
+      className="fixed inset-x-4 bottom-[calc(var(--footer-height,0px)+1rem)] z-50 mx-auto max-w-md rounded-xl border border-border/60 bg-background p-4 shadow-lg motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200"
     >
       <p className="text-sm">
         이 브라우저에 로그인 전 학습 기록이 있어요(체크 {summary.records}개 · 북마크 {summary.bookmarks}개 · 세트{' '}

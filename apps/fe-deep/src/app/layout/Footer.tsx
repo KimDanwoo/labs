@@ -1,10 +1,16 @@
+'use client';
+
 import Link from 'next/link';
 
 import { FOOTER_NAV_LINKS, LEGAL_LINKS, SITE_NAME } from '@app/config/navigation';
+import { observeFooterHeight } from '@app/lib/observeFooterHeight';
 
 export function Footer() {
   return (
-    <footer className="border-t border-border/50 bg-muted/30">
+    <footer
+      ref={observeFooterHeight}
+      className="sticky bottom-0 z-40 border-t border-border/50 bg-[color-mix(in_oklab,var(--color-muted)_30%,var(--color-background))]"
+    >
       <div className="container mx-auto max-w-7xl px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <span className="text-sm font-semibold tracking-tight">{SITE_NAME}</span>
         <nav className="flex gap-6 text-sm text-muted-foreground" aria-label="푸터 네비게이션">
