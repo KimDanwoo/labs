@@ -104,6 +104,52 @@ test('havruta restarts from the first question after confirming mid-conversation
   await expect(composer).toBeVisible();
 });
 
+async function expectOneScreen(page: Page) {
+  const layout = await page.evaluate(() => ({
+    scrollHeight: document.scrollingElement?.scrollHeight ?? Number.POSITIVE_INFINITY,
+    innerHeight: window.innerHeight,
+    scrollY: window.scrollY,
+  }));
+  expect(layout.scrollHeight).toBeLessThanOrEqual(layout.innerHeight);
+  expect(layout.scrollY).toBe(0);
+  await expect(page.locator('footer')).toBeHidden();
+}
+
+test('havruta fits one small phone screen while talking and after wrap-up', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 553 });
+  await useLearnQuestion(page);
+  await useHavrutaPartner(page);
+  await openGuessStage(page);
+
+  await page.getByRole('button', { name: '하브루타로 학습하기' }).click();
+  const conversation = page.getByRole('region', { name: '하브루타 대화' });
+  const composer = page.getByLabel('짝에게 답하기');
+  await expect(composer).toBeFocused();
+  for (const answer of ['브라우저에서요', '서버에서도요', '둘 다 엔진이 있어요']) {
+    await composer.fill(answer);
+    await composer.press('Enter');
+    await expect(conversation.getByText(answer)).toBeVisible();
+    await expect(page.getByRole('button', { name: '보내기' })).toBeVisible();
+  }
+
+  await expectOneScreen(page);
+  await expect(composer).toBeInViewport({ ratio: 1 });
+  for (const name of ['정리하기', '다시 하기', '배우러 가기']) {
+    await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+  }
+
+  await page.getByRole('button', { name: '정리하기' }).click();
+  const summary = page.getByRole('region', { name: '하브루타 정리' });
+  await expect(summary.getByText('설명이 충분해요')).toBeVisible();
+  await expectOneScreen(page);
+  await expect(summary.getByRole('button', { name: '알았어요 체크하고 답 보기' })).toBeInViewport({ ratio: 1 });
+
+  await page.getByRole('button', { name: '다시 하기' }).click();
+  await expect(conversation.getByText('어디서')).toBeVisible();
+  await page.getByRole('button', { name: '배우러 가기' }).click();
+  await expect(page.locator('footer')).toBeVisible();
+});
+
 test('the havruta button stays hidden when the local partner is off', async ({ page }) => {
   await useLearnQuestion(page);
   await page.route('**/api/havruta', (route) => route.fulfill({ status: 404, body: '' }));
