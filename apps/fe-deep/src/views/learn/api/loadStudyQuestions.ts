@@ -1,5 +1,5 @@
 import { getCustomSets } from '@entities/custom-set';
-import { filterStudyTargets } from '@entities/progress';
+import { filterByKnownStates } from '@entities/progress';
 import {
   getAllQuestions,
   getQuestionsByCategorySlug,
@@ -17,12 +17,12 @@ async function loadCustomSetQuestions(customSetId: string | null): Promise<Quest
   return set ? getQuestionsByIds(set.question_ids) : [];
 }
 
-async function loadFilteredQuestions({ categorySlug, scope, difficulties }: StudySettings): Promise<Question[]> {
+async function loadFilteredQuestions({ categorySlug, knownStates, difficulties }: StudySettings): Promise<Question[]> {
   const loaded =
     categorySlug === ALL_CATEGORIES ? await getAllQuestions() : await getQuestionsByCategorySlug(categorySlug);
   const matchingDifficulty =
     difficulties.length > 0 ? loaded.filter((question) => difficulties.includes(question.difficulty)) : loaded;
-  return scope === STUDY_SCOPE.unknown ? filterStudyTargets(matchingDifficulty) : matchingDifficulty;
+  return filterByKnownStates(matchingDifficulty, knownStates);
 }
 
 export async function loadStudyQuestions(settings: StudySettings, categories: Category[]): Promise<Question[]> {

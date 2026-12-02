@@ -1,6 +1,6 @@
 import { addDays, localDateKey } from '@entities/progress/lib/progressDates';
 import {
-  filterStudyTargets,
+  filterByKnownStates,
   getCurrentStreak,
   getLocalProgress,
   getStudyHeatmap,
@@ -8,6 +8,7 @@ import {
   summarizeKnown,
 } from '@entities/progress/model/services/progressRecords';
 import { getProgressStore } from '@entities/progress/model/services/progressStorage';
+import type { KnownState } from '@entities/progress/model/types/types';
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 
@@ -63,18 +64,28 @@ test('the streak counts consecutive study days back from today, allowing today t
   assert.equal(getCurrentStreak({ [dayKey(0)]: 1, [dayKey(1)]: 1 }), 2);
 });
 
-test('"모르는 것만" leaves out known questions until their recheck day', (t) => {
+const idsAt = (day: number, states: readonly KnownState[]) =>
+  filterByKnownStates(QUESTIONS, states, atDay(day)).map((question) => question.id);
+
+test('filtering by known state leaves out known questions until their recheck day', (t) => {
   useMemoryStorage(t);
   recordReview('q-1', true, DAY_ONE);
   recordReview('q-2', false, DAY_ONE);
-  assert.deepEqual(
-    filterStudyTargets(QUESTIONS, atDay(7)).map((question) => question.id),
-    ['q-2', 'q-3'],
-  );
-  assert.deepEqual(
-    filterStudyTargets(QUESTIONS, atDay(8)).map((question) => question.id),
-    ['q-1', 'q-2', 'q-3'],
-  );
+  const notKnown = ['unseen', 'unknown', 'recheck'] as const;
+
+  assert.deepEqual(idsAt(7, notKnown), ['q-2', 'q-3']);
+  assert.deepEqual(idsAt(8, notKnown), ['q-1', 'q-2', 'q-3']);
+});
+
+test('each known state can be picked on its own', (t) => {
+  useMemoryStorage(t);
+  recordReview('q-1', true, DAY_ONE);
+  recordReview('q-2', false, DAY_ONE);
+
+  assert.deepEqual(idsAt(7, ['known']), ['q-1']);
+  assert.deepEqual(idsAt(7, ['unknown']), ['q-2']);
+  assert.deepEqual(idsAt(7, ['unseen']), ['q-3']);
+  assert.deepEqual(idsAt(8, ['recheck']), ['q-1']);
 });
 
 test('the summary splits questions into known, not yet known and unseen, and counts rechecks among the known', (t) => {

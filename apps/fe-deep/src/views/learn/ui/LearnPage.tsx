@@ -18,6 +18,7 @@ export function LearnPage() {
         <StudySetup.Intro />
         <StudySetup.Form>
           <StudySetup.Scope />
+          <StudySetup.KnownState />
           <StudySetup.CustomSets />
           <StudySetup.Category />
           <StudySetup.Order />

@@ -11,7 +11,7 @@ export function StudySetupScope() {
   return (
     <div>
       <FieldLabel>범위</FieldLabel>
-      <div role="group" aria-label="범위" className="grid grid-cols-3 gap-1.5">
+      <div role="group" aria-label="범위" className="grid grid-cols-2 gap-1.5">
         {STUDY_SCOPE_OPTIONS.map(({ value: option, label }) => (
           <Button
             key={option}

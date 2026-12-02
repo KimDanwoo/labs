@@ -24,7 +24,17 @@ async function answerAsKnown(page: Page) {
   await expect(page.getByRole('heading', { name: '학습 완료!' })).toBeVisible();
 }
 
-test('a question checked as known leaves "모르는 것만" but still shows up in "전체"', async ({ page }) => {
+async function answerFirstAsKnown(page: Page) {
+  await startStudy(page);
+  await page.getByRole('button', { name: '답변 확인' }).click();
+  await page.getByRole('button', { name: '알았어요' }).click();
+  await page.getByRole('button', { name: '다음', exact: true }).click();
+  await expect(page.getByText('2 / 2')).toBeVisible();
+}
+
+test('a question checked as known leaves the default states but comes back with "알았어요" picked', async ({
+  page,
+}) => {
   await page.clock.setFixedTime(STUDY_START);
   await useOneQuestion(page);
   await answerAsKnown(page);
@@ -32,8 +42,24 @@ test('a question checked as known leaves "모르는 것만" but still shows up i
   await startStudy(page);
   await expect(page.getByText('조건에 맞는 문제가 없습니다.')).toBeVisible();
 
-  await page.getByRole('group', { name: '범위' }).getByRole('button', { name: '전체', exact: true }).click();
+  await page.getByRole('group', { name: '상태' }).getByRole('button', { name: '알았어요', exact: true }).click();
   await page.getByRole('button', { name: '학습 시작', exact: true }).click();
+  await expect(page.getByText(QUESTION.question)).toBeVisible();
+});
+
+test('picking only "알았어요" studies just the known questions', async ({ page }) => {
+  await page.clock.setFixedTime(STUDY_START);
+  await page.route('**/api/questions', (route) => route.fulfill({ status: 200, json: TWO_QUESTION_CONTENT }));
+  await answerFirstAsKnown(page);
+
+  await page.goto('/learn');
+  const states = page.getByRole('group', { name: '상태' });
+  await expect(states.getByRole('button', { name: '알았어요', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await states.getByRole('button', { name: '알았어요', exact: true }).click();
+  for (const name of ['새 문제', '모름', '재확인']) await states.getByRole('button', { name, exact: true }).click();
+  await page.getByRole('button', { name: '학습 시작', exact: true }).click();
+
+  await expect(page.getByText('1 / 1')).toBeVisible();
   await expect(page.getByText(QUESTION.question)).toBeVisible();
 });
 
