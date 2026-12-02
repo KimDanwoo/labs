@@ -32,3 +32,56 @@ sources:
   - https://web.dev/articles/optimize-lcp
   - https://web.dev/articles/lcp
   - https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img#fetchpriority
+viz:
+  type: timeline
+  note: 가로축은 페이지 요청부터의 시간이에요. 100이 4초라고 생각하면 2.5초 목표는 약 62 지점이에요.
+  rows:
+    - name: 개선 전
+      segments:
+        - label: TTFB
+          start: 0
+          end: 20
+          kind: server
+        - label: 로드 지연
+          start: 20
+          end: 55
+          kind: js
+        - label: 로드 시간
+          start: 55
+          end: 80
+          kind: net
+        - label: 렌더 지연
+          start: 80
+          end: 100
+          kind: paint
+    - name: 개선 후
+      segments:
+        - label: TTFB
+          start: 0
+          end: 20
+          kind: server
+        - label: 로드 지연
+          start: 20
+          end: 24
+          kind: js
+        - label: 로드 시간
+          start: 24
+          end: 44
+          kind: net
+        - label: 렌더 지연
+          start: 44
+          end: 48
+          kind: paint
+  frames:
+    - at: 0
+      caption: 같은 페이지를 요청해요. 서버 응답 시간(TTFB)은 둘이 같아요.
+    - at: 20
+      caption: HTML이 도착했어요. 개선 전에는 히어로 이미지를 JS가 나중에 넣어서, 브라우저가 아직 이미지의 존재를 몰라요.
+    - at: 24
+      caption: 개선 후에는 img 태그가 HTML에 있고 fetchpriority="high"라서 바로 요청을 시작해요.
+    - at: 48
+      caption: 개선 후에는 AVIF로 줄인 이미지를 받고, 렌더링을 막는 CSS도 줄여서 곧바로 그려요. 2.5초 목표 안이에요.
+    - at: 55
+      caption: 개선 전에는 JS가 실행된 뒤에야 이미지 요청이 시작돼요. 로드 지연이 전체의 3분의 1이 넘어요.
+    - at: 100
+      caption: 개선 전은 무거운 JS가 끝나길 기다리느라 렌더 지연까지 쌓여 4초가 걸렸어요. 이미지 압축만으로는 못 줄였을 시간이에요.

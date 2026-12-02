@@ -29,3 +29,62 @@ sources:
   - https://developer.chrome.com/blog/inside-browser-part1
   - https://www.chromium.org/Home/chromium-security/site-isolation/
   - https://developer.mozilla.org/en-US/docs/Glossary/Site
+viz:
+  type: board
+  columns:
+    - id: browser
+      title: 브라우저 프로세스
+    - id: rendererA
+      title: 렌더러 (news.com)
+    - id: rendererB
+      title: 렌더러 (ads.net iframe)
+    - id: gpu
+      title: GPU 프로세스
+  frames:
+    - caption: news.com 탭 하나를 열었어요. 페이지 안에 ads.net 광고 iframe이 있어요.
+      columns:
+        browser:
+          - 주소창·탭 UI
+          - 네트워크·파일 접근
+        rendererA:
+          - text: news.com 문서
+            mark: new
+        rendererB:
+          - text: ads.net 문서
+            mark: new
+        gpu:
+          - 화면 그리기
+    - caption: 사이트가 달라서 같은 탭 안이라도 iframe은 다른 렌더러 프로세스에서 돌아요. 사이트 격리예요.
+      columns:
+        rendererA:
+          - text: news.com 문서
+            mark: hot
+          - 'news.com 쿠키·데이터'
+        rendererB:
+          - text: ads.net 문서
+            mark: hot
+    - caption: 광고 스크립트가 Spectre 같은 공격으로 자기 프로세스의 메모리를 훑어요. 그 안에는 news.com 데이터가 없어요.
+      columns:
+        rendererB:
+          - ads.net 문서
+          - text: 메모리 훑기 → news.com 데이터 없음
+            mark: bad
+    - caption: 광고 렌더러가 무한 루프로 멈춰도 news.com 렌더러와 브라우저 UI는 계속 동작해요.
+      columns:
+        rendererB:
+          - text: 응답 없음
+            mark: bad
+        rendererA:
+          - text: news.com 문서 (정상)
+            mark: new
+          - 'news.com 쿠키·데이터'
+    - caption: 렌더러가 파일이나 네트워크가 필요하면 직접 못 하고 브라우저 프로세스에 요청해요. 샌드박스예요.
+      columns:
+        rendererA:
+          - news.com 문서 (정상)
+          - text: fetch 요청 → 브라우저에 부탁
+            mark: hot
+        browser:
+          - 주소창·탭 UI
+          - text: 네트워크·파일 접근
+            mark: hot
