@@ -45,7 +45,7 @@ export interface CardStudySession {
   handleJump: (index: number) => void;
   handleSkip: () => void;
   handleRetry: () => void;
-  resetStudy: () => void;
+  resetStudy: (startIndex: number, isKnown: boolean) => void;
 }
 
 export function useCardStudySession({
@@ -84,10 +84,13 @@ export function useCardStudySession({
     [resetKnown],
   );
 
-  const resetStudy = useCallback(() => {
-    goToQuestion(0, false);
-    isAdvancingRef.current = false;
-  }, [goToQuestion]);
+  const resetStudy = useCallback(
+    (startIndex: number, isKnown: boolean) => {
+      goToQuestion(startIndex, isKnown);
+      isAdvancingRef.current = false;
+    },
+    [goToQuestion],
+  );
 
   const advance = useCallback(() => {
     if (currentIndex + 1 < questions.length) {

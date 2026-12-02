@@ -52,7 +52,7 @@ test('picking only "알았어요" studies just the known questions', async ({ pa
   await page.route('**/api/questions', (route) => route.fulfill({ status: 200, json: TWO_QUESTION_CONTENT }));
   await answerFirstAsKnown(page);
 
-  await page.goto('/learn');
+  await page.getByRole('button', { name: '종료' }).click();
   const states = page.getByRole('group', { name: '상태' });
   await expect(states.getByRole('button', { name: '알았어요', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await states.getByRole('button', { name: '알았어요', exact: true }).click();
