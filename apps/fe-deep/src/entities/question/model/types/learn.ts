@@ -40,6 +40,7 @@ export type QuickCheck = OrderCheck | OxCheck;
 export interface FlowStep {
   label: string;
   caption: string;
+  skip: boolean;
 }
 
 export interface FlowViz {
