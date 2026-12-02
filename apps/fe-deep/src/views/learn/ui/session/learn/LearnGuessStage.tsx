@@ -10,8 +10,12 @@ interface LearnGuessStageProps {
 }
 
 export function LearnGuessStage({ content }: LearnGuessStageProps) {
-  const { goToLearnStage } = useStudySessionContext();
+  const { goToLearnStage, handleFlip } = useStudySessionContext();
   const handleLearn = () => goToLearnStage(LEARN_STAGE.study);
+  const handleRevealAnswer = () => {
+    goToLearnStage(LEARN_STAGE.recall);
+    handleFlip();
+  };
 
   return (
     <div className="space-y-4">
@@ -27,8 +31,8 @@ export function LearnGuessStage({ content }: LearnGuessStageProps) {
       />
       <div className="flex flex-wrap gap-2">
         <Button onClick={handleLearn}>배우러 가기</Button>
-        <Button variant="ghost" onClick={handleLearn}>
-          모르겠어요
+        <Button variant="ghost" onClick={handleRevealAnswer}>
+          정답 바로 보기
         </Button>
       </div>
     </div>
