@@ -20,7 +20,7 @@ export function DifficultyFilterBar({ categorySlug, selected }: DifficultyFilter
         return (
           <Button
             key={label}
-            variant={isSelected ? 'default' : 'outline'}
+            variant={isSelected ? 'selected' : 'outline'}
             size="sm"
             asChild={!isSelected}
             className="shadow-sm"
