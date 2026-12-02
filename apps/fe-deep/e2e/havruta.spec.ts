@@ -69,6 +69,24 @@ test('havruta can leave for the learn card at any time', async ({ page }) => {
   await expect(page.getByText(LEARN_CONTENT.summary)).toBeVisible();
 });
 
+test('havruta can be started again from the learn card and the quick check', async ({ page }) => {
+  await useLearnQuestion(page);
+  await useHavrutaPartner(page);
+  await openGuessStage(page);
+  const entry = page.getByRole('button', { name: '하브루타로 학습하기' });
+  const conversation = page.getByRole('region', { name: '하브루타 대화' });
+
+  await page.getByRole('button', { name: '배우러 가기' }).click();
+  await expect(page.getByText(LEARN_CONTENT.summary)).toBeVisible();
+  await entry.click();
+  await expect(conversation.getByText('어디서')).toBeVisible();
+
+  await page.getByRole('button', { name: '배우러 가기' }).click();
+  await page.getByRole('button', { name: '확인 문제 풀기' }).click();
+  await entry.click();
+  await expect(conversation.getByText('어디서')).toBeVisible();
+});
+
 test('havruta restarts from the first question after confirming mid-conversation and after wrap-up', async ({
   page,
 }) => {

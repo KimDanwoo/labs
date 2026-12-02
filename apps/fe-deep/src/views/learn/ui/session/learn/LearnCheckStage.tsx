@@ -3,6 +3,7 @@ import { Button } from '@shared/ui/Button';
 
 import { LEARN_STAGE } from '@views/learn/model/constants/study';
 import { useStudySessionContext } from '@views/learn/model/hooks/useStudySessionContext';
+import { LearnHavrutaEntry } from '@views/learn/ui/session/learn/LearnHavrutaEntry';
 import { QuickCheckQuiz } from '@views/learn/ui/session/learn/QuickCheckQuiz';
 
 interface LearnCheckStageProps {
@@ -23,6 +24,7 @@ export function LearnCheckStage({ content }: LearnCheckStageProps) {
         <Button variant="ghost" onClick={() => goToLearnStage(LEARN_STAGE.study)}>
           배우기 다시 보기
         </Button>
+        <LearnHavrutaEntry />
       </div>
     </div>
   );
