@@ -1,5 +1,9 @@
+import { LayoutGroup } from 'framer-motion';
+import { useId } from 'react';
+
 import type { BoardViz } from '@entities/question';
 
+import { useBoardPlacement } from '@features/learn-content/model/hooks/useBoardPlacement';
 import { BoardCode } from '@features/learn-content/ui/viz/BoardCode';
 import { VizItemList } from '@features/learn-content/ui/viz/VizItemList';
 
@@ -9,23 +13,27 @@ interface BoardFrameViewProps {
 }
 
 export function BoardFrameView({ viz, index }: BoardFrameViewProps) {
+  const layoutGroupId = useId();
+  const { current, previous, shownIds } = useBoardPlacement(viz);
   const frame = viz.frames[index];
   if (!frame) return null;
-  const previous = viz.frames[index - 1];
 
   return (
     <div className="space-y-3">
       {viz.code && <BoardCode lines={viz.code} activeLine={frame.line} />}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2">
-        {viz.columns.map((column) => (
-          <VizItemList
-            key={column.id}
-            title={column.title}
-            items={frame.columns[column.id] ?? []}
-            previous={previous?.columns[column.id]}
-          />
-        ))}
-      </div>
+      <LayoutGroup id={layoutGroupId}>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))]">
+          {viz.columns.map((column) => (
+            <VizItemList
+              key={column.id}
+              title={column.title}
+              items={current[column.id] ?? []}
+              previous={previous?.[column.id]}
+              shownIds={shownIds}
+            />
+          ))}
+        </div>
+      </LayoutGroup>
     </div>
   );
 }

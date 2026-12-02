@@ -1,4 +1,4 @@
-import type { ConceptViz, FlowStep, TimelineMilestones, TimelineSegment, VizItem } from '@entities/question';
+import type { ConceptViz, FlowStep, TimelineMilestones, TimelineSegment } from '@entities/question';
 
 export type TimelineStatus = 'blank' | 'visible' | 'interactive';
 export type TimelineMilestoneKind = Exclude<TimelineStatus, 'blank'>;
@@ -54,9 +54,4 @@ export function currentSegment(segments: readonly TimelineSegment[], at: number)
 export function enteringMessageStart(messageCount: number, previousCount: number | null): number {
   if (previousCount === null) return messageCount;
   return Math.min(previousCount, messageCount);
-}
-
-export function isNewItem(text: string, previous: readonly (string | VizItem)[] | undefined): boolean {
-  if (!previous) return false;
-  return !previous.some((item) => (typeof item === 'string' ? item : item.text) === text);
 }

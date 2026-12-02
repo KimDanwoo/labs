@@ -64,8 +64,3 @@ export const FLOW_STRIKE_MOTION = {
   animate: { scaleX: 1 },
   transition: { duration: STRIKE_DURATION_S, ease: EASE_OUT_EXPO },
 } as const;
-
-export const MESSAGE_ENTER_CLASS: Record<SequenceDirection, string> = {
-  right: 'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-left-8 motion-safe:duration-500',
-  left: 'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-right-8 motion-safe:duration-500',
-};
