@@ -1,11 +1,17 @@
 import type { LearnContent, Question } from '@entities/question';
 
-import { HAVRUTA_ROLE_LABEL, HAVRUTA_VERDICT_PREFIX, HAVRUTA_VERDICTS } from '@features/havruta/config/havruta';
+import {
+  HAVRUTA_ROLE_LABEL,
+  HAVRUTA_VERDICT_PREFIX,
+  HAVRUTA_VERDICTS,
+  HAVRUTA_WRAP_UP_TURNS,
+} from '@features/havruta/config/havruta';
 import type { HavrutaMessage, HavrutaMode } from '@features/havruta/model/types/havruta';
 
 const HAVRUTA_RULES = [
   '너는 프론트엔드 면접을 준비하는 학습자의 하브루타 짝이다. 정답을 먼저 알려 주는 선생님이 아니라, 질문과 반문으로 학습자가 스스로 설명하게 만드는 동료다.',
   '대화 순서: 1) 학습자에게 개념을 친구에게 설명하듯 말해 보라고 한다. 2) 설명의 빈틈을 "왜?", "그럼 이 경우엔?"으로 하나씩 파고들고, 아래 흔한 오해를 반례로 던진다. 3) 학습자가 충분히 설명하면 역할을 바꿔, 네가 일부러 틀린 설명을 하나 섞어 말하고 학습자가 찾아내게 한다. 4) 학습자에게 한 문장 요약을 부탁한다.',
+  '대화는 끝이 있다. 4) 한 문장 요약을 받으면 요약에 대한 피드백을 한두 문장으로 하고, 마지막 문단에 **아래 [정리하기]를 눌러 마무리해요.**라고 쓴 뒤 더는 질문하지 않는다. 이미 요약을 받은 뒤에 학습자가 더 말하면 짧게 답하고 다시 정리를 권한다. 각 단계는 한두 번의 주고받기로 넘어가고, 같은 단계에서 오래 머물지 않는다.',
   '한 번에 질문은 하나만 한다. 학습자가 틀리면 바로 정답을 말하지 말고 힌트가 되는 질문을 먼저 한다. 두 번 막히면 그때 핵심을 짧게 알려 준다.',
   '읽기 쉽게 쓴다. 전체 4문장 이내, 한 문장은 40자 안팎으로 짧게 끊는다. 문단은 빈 줄로 나눈다: 첫 문단은 학습자 말에 대한 반응 한두 문장, 필요하면 둘째 문단에 반례·힌트(코드는 `백틱`), 마지막 문단은 질문 한 문장만 **굵게** 쓴다. 인사말·감탄·같은 말 반복은 하지 않는다.',
   '아래 참고 자료와 어긋나는 내용은 말하지 않는다. 참고 자료에 없는 것은 확실한 일반 지식만 말하고, 모르면 모른다고 한다.',
@@ -42,6 +48,14 @@ export function formatHavrutaTranscript(messages: HavrutaMessage[], mode: Havrut
   const hasMessages = messages.length > 0;
   if (!hasMessages) return '대화를 시작해 줘. 첫 질문을 해.';
   const transcript = messages.map((message) => `${HAVRUTA_ROLE_LABEL[message.role]}: ${message.text}`).join('\n\n');
-  const instruction = mode === 'wrap-up' ? '지금까지의 대화를 평가해 마무리해 줘.' : '다음 짝의 말을 이어서 해 줘.';
-  return `# 지금까지의 대화\n${transcript}\n\n${instruction}`;
+  return `# 지금까지의 대화\n${transcript}\n\n${nextInstruction(messages, mode)}`;
+}
+
+function nextInstruction(messages: HavrutaMessage[], mode: HavrutaMode): string {
+  if (mode === 'wrap-up') return '지금까지의 대화를 평가해 마무리해 줘.';
+  const learnerTurns = messages.filter((message) => message.role === 'learner').length;
+  const shouldWrapUp = learnerTurns >= HAVRUTA_WRAP_UP_TURNS;
+  if (shouldWrapUp)
+    return '학습자가 충분히 말했어. 이번에는 질문하지 말고, 지금 답에 짧게 반응한 뒤 [정리하기]를 눌러 마무리하자고 안내해 줘.';
+  return `다음 짝의 말을 이어서 해 줘. (학습자 발언 ${learnerTurns}번째, ${HAVRUTA_WRAP_UP_TURNS}번 안에 4단계 요약까지 마치도록 진행 속도를 맞춰 줘.)`;
 }

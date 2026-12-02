@@ -1,3 +1,4 @@
+import { HAVRUTA_WRAP_UP_TURNS } from '@features/havruta/config/havruta';
 import { appendPartnerText, withoutEmptyMessages } from '@features/havruta/lib/havrutaMessages';
 import { formatHavrutaTranscript } from '@features/havruta/lib/havrutaPrompt';
 import assert from 'node:assert/strict';
@@ -33,4 +34,10 @@ test('formats the transcript with speaker labels and the next instruction', () =
   assert.match(transcript, /짝: 설명해 볼래요\?\n\n나: 네/);
   assert.match(transcript, /평가해 마무리/);
   assert.match(formatHavrutaTranscript([], 'chat'), /첫 질문/);
+});
+
+test('asks the partner to stop questioning once the learner has spoken enough', () => {
+  const turns = Array.from({ length: HAVRUTA_WRAP_UP_TURNS }, () => ({ role: 'learner' as const, text: '설명' }));
+  assert.match(formatHavrutaTranscript(turns, 'chat'), /질문하지 말고/);
+  assert.match(formatHavrutaTranscript(turns.slice(1), 'chat'), /학습자 발언 \d+번째/);
 });
