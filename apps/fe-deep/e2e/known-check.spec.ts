@@ -110,14 +110,20 @@ test('going back to the previous question keeps its known check', async ({ page 
   await expect(page.getByRole('button', { name: '알았어요' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('the header badge tells whether the card is new or already known', async ({ page }) => {
+test('the header badge follows the known check right away and stays after coming back', async ({ page }) => {
   await page.route('**/api/questions', (route) => route.fulfill({ status: 200, json: TWO_QUESTION_CONTENT }));
   await startStudy(page);
   const stateBadge = (label: string) => page.locator('[data-slot="badge"]', { hasText: new RegExp(`^${label}$`) });
 
   await expect(stateBadge('NEW')).toBeVisible();
   await page.getByRole('button', { name: '답변 확인' }).click();
-  await page.getByRole('button', { name: '알았어요' }).click();
+  const known = page.getByRole('button', { name: '알았어요' });
+  await known.click();
+  await expect(stateBadge('알았어요')).toBeVisible();
+  await known.click();
+  await expect(stateBadge('모름')).toBeVisible();
+  await known.click();
+  await expect(stateBadge('알았어요')).toBeVisible();
   await page.getByRole('button', { name: '다음', exact: true }).click();
   await expect(page.getByText('2 / 2')).toBeVisible();
 

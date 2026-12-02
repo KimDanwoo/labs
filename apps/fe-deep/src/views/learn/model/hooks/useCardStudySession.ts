@@ -5,7 +5,7 @@ import type { FollowUp, Question } from '@entities/question';
 import { getStepContent, type StepContent } from '@views/learn/lib/stepContent';
 import { PHASE, type LearnStage, type StudyPhase } from '@views/learn/model/constants/study';
 import { useAdvanceKeys } from '@views/learn/model/hooks/useAdvanceKeys';
-import { useCardKnownState } from '@views/learn/model/hooks/useCardKnownState';
+import { useKnownCheck } from '@views/learn/model/hooks/useKnownCheck';
 import { useLearnStage } from '@views/learn/model/hooks/useLearnStage';
 import { useCallback, useRef, useState } from 'react';
 
@@ -31,7 +31,8 @@ export interface CardStudySession {
   recallInput: string;
   setRecallInput: (v: string) => void;
   progressPercent: number;
-  knownState: KnownState;
+  storedKnownState: KnownState;
+  cardKnownState: KnownState;
   isKnownChecked: boolean;
   toggleKnown: () => void;
   learnStage: LearnStage;
@@ -57,10 +58,14 @@ export function useCardStudySession({
   const [stepIndex, setStepIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [recallInput, setRecallInput] = useState('');
-  const [isKnownChecked, setIsKnownChecked] = useState(false);
   const isAdvancingRef = useRef(false);
 
   const currentQuestion = questions[currentIndex];
+  const isStudying = phase === PHASE.study;
+  const { isKnownChecked, toggleKnown, resetKnown, storedKnownState, cardKnownState } = useKnownCheck(
+    currentQuestion?.id,
+    isStudying,
+  );
   const followUps = currentQuestion?.follow_ups ?? [];
   const stepCount = 1 + followUps.length;
   const currentFollowUp = stepIndex > 0 ? followUps[stepIndex - 1] : undefined;
@@ -71,13 +76,16 @@ export function useCardStudySession({
     hasLearn,
   );
 
-  const goToQuestion = useCallback((index: number, isKnown: boolean) => {
-    setCurrentIndex(index);
-    setStepIndex(0);
-    setIsFlipped(false);
-    setRecallInput('');
-    setIsKnownChecked(isKnown);
-  }, []);
+  const goToQuestion = useCallback(
+    (index: number, isKnown: boolean) => {
+      setCurrentIndex(index);
+      setStepIndex(0);
+      setIsFlipped(false);
+      setRecallInput('');
+      resetKnown(isKnown);
+    },
+    [resetKnown],
+  );
 
   const resetStudy = useCallback(() => {
     goToQuestion(0, false);
@@ -133,17 +141,13 @@ export function useCardStudySession({
 
   const handleFlip = useCallback(() => setIsFlipped(true), []);
 
-  const toggleKnown = useCallback(() => setIsKnownChecked((checked) => !checked), []);
-
   const handleRetry = useCallback(() => {
     setIsFlipped(false);
     setRecallInput('');
-    setIsKnownChecked(false);
-  }, []);
+    resetKnown(false);
+  }, [resetKnown]);
 
-  const isStudying = phase === PHASE.study;
   useAdvanceKeys({ isActive: isStudying && !isLearning, isFlipped, onFlip: handleFlip, onNext: handleNext });
-  const knownState = useCardKnownState(currentQuestion?.id, isStudying);
 
   return {
     questions,
@@ -160,7 +164,8 @@ export function useCardStudySession({
     recallInput,
     setRecallInput,
     progressPercent,
-    knownState,
+    storedKnownState,
+    cardKnownState,
     isKnownChecked,
     toggleKnown,
     learnStage,

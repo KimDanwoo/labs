@@ -7,11 +7,14 @@ import { cardJumpRows } from '@views/learn/lib/cardJumpRows';
 import { useStudySessionContext } from '@views/learn/model/hooks/useStudySessionContext';
 
 export function useCardJump() {
-  const { questions, currentIndex, handleJump } = useStudySessionContext();
+  const { questions, currentIndex, cardKnownState, handleJump } = useStudySessionContext();
   const [isOpen, setIsOpen] = useState(false);
   const [records, setRecords] = useState<Record<string, QuestionRecord>>({});
 
-  const rows = useMemo(() => cardJumpRows(questions, records, currentIndex), [questions, records, currentIndex]);
+  const rows = useMemo(
+    () => cardJumpRows(questions, records, { index: currentIndex, state: cardKnownState }),
+    [questions, records, currentIndex, cardKnownState],
+  );
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen) setRecords(getLocalProgress());

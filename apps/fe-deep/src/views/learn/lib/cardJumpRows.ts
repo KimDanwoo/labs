@@ -9,17 +9,25 @@ export interface CardJumpRow {
   isCurrent: boolean;
 }
 
+interface CurrentCard {
+  index: number;
+  state: KnownState;
+}
+
 export function cardJumpRows(
   questions: readonly Question[],
   records: Readonly<Record<string, QuestionRecord>>,
-  currentIndex: number,
+  current: CurrentCard,
   now: Date = new Date(),
 ): CardJumpRow[] {
-  return questions.map((question, index) => ({
-    id: question.id,
-    index,
-    prompt: question.question,
-    state: getKnownState(records[question.id], now),
-    isCurrent: index === currentIndex,
-  }));
+  return questions.map((question, index) => {
+    const isCurrent = index === current.index;
+    return {
+      id: question.id,
+      index,
+      prompt: question.question,
+      state: isCurrent ? current.state : getKnownState(records[question.id], now),
+      isCurrent,
+    };
+  });
 }
