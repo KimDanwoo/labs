@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { categoryHref, type Category } from '@entities/question';
+import { SELECTED_SURFACE } from '@shared/config/primaryVariant';
 import { cn } from '@shared/lib/cn';
 import { ScrollArea } from '@shared/ui/ScrollArea';
 
@@ -26,7 +27,7 @@ export function CategorySidebar({ categories }: CategorySidebarProps) {
               className={cn(
                 'flex items-center gap-3 rounded-xl px-3 py-2.5 mx-1 text-sm transition-all duration-200',
                 pathname === href
-                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  ? cn(SELECTED_SURFACE, 'shadow-sm')
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
               )}
             >

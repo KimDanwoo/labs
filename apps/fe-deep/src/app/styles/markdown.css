@@ -62,7 +62,7 @@
 }
 
 .dark .markdown-body pre {
-  background: oklch(0.16 0 0) !important;
+  background: oklch(0.24 0 0) !important;
 }
 
 .markdown-body pre code {
