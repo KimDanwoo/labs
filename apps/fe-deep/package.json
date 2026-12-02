@@ -28,7 +28,8 @@
     "rehype-highlight": "catalog:",
     "remark-gfm": "catalog:",
     "tailwind-merge": "catalog:",
-    "yaml": "catalog:"
+    "yaml": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@config/tsconfig": "workspace:*",
