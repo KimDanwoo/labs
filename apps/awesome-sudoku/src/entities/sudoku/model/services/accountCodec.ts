@@ -95,8 +95,10 @@ function isValidEntry(key: string, values: SlotValues): boolean {
 }
 
 function sanitize(values: SlotValues): SlotValues | null {
-  const entries = SUDOKU_ACCOUNT_KEYS.filter((key) => isValidEntry(key, values)).map((key) => [key, values[key]]);
-  return entries.length > 0 ? Object.fromEntries(entries) : null;
+  const presentKeys = SUDOKU_ACCOUNT_KEYS.filter((key) => key in values);
+  const hasBrokenKey = presentKeys.some((key) => !isValidEntry(key, values));
+  if (hasBrokenKey) return null;
+  return presentKeys.length > 0 ? Object.fromEntries(presentKeys.map((key) => [key, values[key]])) : null;
 }
 
 export const sudokuAccountCodec: SlotCodec = {

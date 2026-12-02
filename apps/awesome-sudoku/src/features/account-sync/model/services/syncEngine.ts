@@ -1,7 +1,7 @@
 'use client';
 
 import { fetchSaveList, putSave } from '@features/account-sync/api/gameSaveApi';
-import { MAX_CONFLICT_ROUNDS, MAX_DOC_LENGTH, SYNC_ERROR, SYNC_LOCK_PREFIX } from '@features/account-sync/config/sync';
+import { MAX_CONFLICT_ROUNDS, MAX_DOC_BYTES, SYNC_ERROR, SYNC_LOCK_PREFIX } from '@features/account-sync/config/sync';
 import { parsePutResult, parseSaveList } from '@features/account-sync/lib/parseServer';
 import {
   clearLocalSlot,
@@ -17,13 +17,18 @@ import {
 import { listSlotCodecs } from '@features/account-sync/model/store/slotCodecs';
 import type { LocalSlot, PutResult, SaveList, ServerSave, SlotMeta } from '@features/account-sync/model/types/sync';
 import { activeOwnerId } from '@shared/lib/accountScope';
-import type { SlotCodec, SlotWinner } from '@shared/lib/accountSlot';
-import { isSlotInUse } from '@shared/lib/slotUse';
+import type { GameSlot, SlotCodec, SlotWinner } from '@shared/lib/accountSlot';
+import { readBusySlots } from '@shared/lib/slotUse';
 
 export type PushOutcome = 'done' | 'pending' | 'reset';
 export type PullOutcome = 'done' | 'failed' | 'reset';
 
+export interface PushOptions {
+  isLocalChosen?: boolean;
+}
+
 let inTabQueue: Promise<unknown> = Promise.resolve();
+const unreadableSlots = new Set<GameSlot>();
 
 export async function withSyncLock<T>(owner: string, task: () => Promise<T>): Promise<T> {
   const hasWebLocks = typeof navigator !== 'undefined' && 'locks' in navigator;
@@ -48,19 +53,24 @@ export function pickWinner(owner: string, codec: SlotCodec, local: LocalSlot, sa
   return codec.prefer(localSnapshot, { values: save.values, editedAt: save.savedAt });
 }
 
-export function applyServerSave(owner: string, codec: SlotCodec, save: ServerSave, expectedHash: string): boolean {
-  const isBlocked = !isCurrentOwner(owner) || isSlotInUse(codec.slot);
+async function isSlotBusy(slot: GameSlot): Promise<boolean> {
+  return (await readBusySlots([slot])).has(slot);
+}
+
+export async function applyServerSave(owner: string, codec: SlotCodec, save: ServerSave, expectedHash: string) {
+  const isBusy = await isSlotBusy(codec.slot);
+  const isBlocked = isBusy || !isCurrentOwner(owner);
   if (isBlocked) return false;
   const isUnchanged = readLocalSlot(owner, codec).hash === expectedHash;
   if (!isUnchanged) return false;
-  writeLocalSlot(owner, codec, save.values);
+  if (!writeLocalSlot(owner, codec, save.values)) return false;
   markEdited(owner, codec.slot, save.savedAt ?? new Date().toISOString());
   writeSlotMeta(owner, codec.slot, { version: save.version, syncedHash: readLocalSlot(owner, codec).hash });
   return true;
 }
 
 function isTooLarge(local: LocalSlot): boolean {
-  return JSON.stringify(local.values).length > MAX_DOC_LENGTH;
+  return new TextEncoder().encode(JSON.stringify(local.values)).length > MAX_DOC_BYTES;
 }
 
 type PutAttempt = { outcome: PushOutcome } | { result: PutResult };
@@ -80,33 +90,53 @@ async function sendSlot(owner: string, generation: number, codec: SlotCodec, loc
   return isUsable ? { result } : { outcome: 'pending' };
 }
 
-function settleConflict(owner: string, codec: SlotCodec, local: LocalSlot, result: PutResult): PushOutcome | 'retry' {
+function keepLocalOver(owner: string, codec: SlotCodec, version: number): 'retry' {
+  const { syncedHash } = readSlotMeta(owner, codec.slot);
+  writeSlotMeta(owner, codec.slot, { version, syncedHash });
+  return 'retry';
+}
+
+async function settleConflict(
+  owner: string,
+  codec: SlotCodec,
+  local: LocalSlot,
+  result: PutResult,
+  options: PushOptions,
+): Promise<PushOutcome | 'retry'> {
   const save = result.isSaved ? null : result.save;
-  if (pickWinner(owner, codec, local, save) === 'local') {
-    const { syncedHash } = readSlotMeta(owner, codec.slot);
-    writeSlotMeta(owner, codec.slot, { version: result.version, syncedHash });
-    return 'retry';
+  const isUnreadable = save === null && result.version > 0;
+  if (isUnreadable) {
+    unreadableSlots.add(codec.slot);
+    return 'pending';
   }
-  const isApplied = save ? applyServerSave(owner, codec, save, local.hash) : false;
+  const isLocalWinner = options.isLocalChosen || pickWinner(owner, codec, local, save) === 'local';
+  if (isLocalWinner) return keepLocalOver(owner, codec, result.version);
+  const isApplied = save ? await applyServerSave(owner, codec, save, local.hash) : false;
   return isApplied ? 'done' : 'pending';
 }
 
-async function pushOnce(owner: string, generation: number, codec: SlotCodec): Promise<PushOutcome | 'retry'> {
+async function pushOnce(
+  owner: string,
+  generation: number,
+  codec: SlotCodec,
+  options: PushOptions,
+): Promise<PushOutcome | 'retry'> {
   const local = readLocalSlot(owner, codec);
   if (!isDirty(local, readSlotMeta(owner, codec.slot))) return 'done';
-  if (isTooLarge(local)) return 'pending';
+  const isBlocked = isTooLarge(local) || unreadableSlots.has(codec.slot);
+  if (isBlocked) return 'pending';
   const attempt = await sendSlot(owner, generation, codec, local);
   if ('outcome' in attempt) return attempt.outcome;
-  if (!attempt.result.isSaved) return settleConflict(owner, codec, local, attempt.result);
+  if (!attempt.result.isSaved) return settleConflict(owner, codec, local, attempt.result, options);
   writeSlotMeta(owner, codec.slot, { version: attempt.result.version, syncedHash: local.hash });
   return 'done';
 }
 
-export async function pushSlot(owner: string, codec: SlotCodec): Promise<PushOutcome> {
+export async function pushSlot(owner: string, codec: SlotCodec, options: PushOptions = {}): Promise<PushOutcome> {
   const generation = readMeta(owner).generation;
   if (generation === null) return 'pending';
   for (let round = 0; round < MAX_CONFLICT_ROUNDS; round += 1) {
-    const outcome = await pushOnce(owner, generation, codec);
+    const outcome = await pushOnce(owner, generation, codec, options);
     if (outcome !== 'retry') return outcome;
   }
   return 'pending';
@@ -116,17 +146,21 @@ export async function fetchOwnSaves(owner: string): Promise<SaveList | null> {
   const { data, error } = await fetchSaveList(owner);
   if (error) return null;
   const list = parseSaveList(data, listSlotCodecs());
-  const isUsable = list !== null && list.owner === owner && isCurrentOwner(owner);
-  return isUsable ? list : null;
+  const isOwnList = list?.owner === owner && isCurrentOwner(owner);
+  if (!list) return null;
+  if (!isOwnList) return null;
+  unreadableSlots.clear();
+  list.unreadable.forEach((slot) => unreadableSlots.add(slot));
+  return list;
 }
 
-function mergeServerSave(owner: string, codec: SlotCodec, save: ServerSave): void {
+async function mergeServerSave(owner: string, codec: SlotCodec, save: ServerSave): Promise<void> {
   const slotMeta = readSlotMeta(owner, codec.slot);
   if (save.version <= slotMeta.version) return;
   const local = readLocalSlot(owner, codec);
   const shouldTakeServer = !isDirty(local, slotMeta) || pickWinner(owner, codec, local, save) === 'server';
   if (shouldTakeServer) {
-    applyServerSave(owner, codec, save, local.hash);
+    await applyServerSave(owner, codec, save, local.hash);
     return;
   }
   writeSlotMeta(owner, codec.slot, { version: save.version, syncedHash: slotMeta.syncedHash });
@@ -141,10 +175,10 @@ export async function pullSaves(owner: string): Promise<PullOutcome> {
   const isStale = meta.generation !== null && list.generation < meta.generation;
   if (isStale) return 'failed';
   if (meta.generation === null) writeMeta(owner, { ...meta, generation: list.generation });
-  listSlotCodecs().forEach((codec) => {
+  for (const codec of listSlotCodecs()) {
     const save = list.saves.find((item) => item.slot === codec.slot);
-    if (save) mergeServerSave(owner, codec, save);
-  });
+    if (save) await mergeServerSave(owner, codec, save);
+  }
   return 'done';
 }
 
@@ -178,6 +212,6 @@ export function flushAccount(owner: string): Promise<void> {
 }
 
 export function countUnsentSlots(owner: string): number {
-  return listSlotCodecs().filter((codec) => isDirty(readLocalSlot(owner, codec), readSlotMeta(owner, codec.slot)))
-    .length;
+  const isUnsent = (codec: SlotCodec) => isDirty(readLocalSlot(owner, codec), readSlotMeta(owner, codec.slot));
+  return listSlotCodecs().filter(isUnsent).length;
 }

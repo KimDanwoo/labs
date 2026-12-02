@@ -1,4 +1,4 @@
-import { SYNC_EDITED_PREFIX, SYNC_META_PREFIX } from '@features/account-sync/config/sync';
+import { SYNC_EDITED_PREFIX, SYNC_META_PREFIX, SYNC_RESET_PREFIX } from '@features/account-sync/config/sync';
 import { hashText } from '@features/account-sync/lib/hashText';
 import type { AccountMeta, LocalSlot, SlotMeta } from '@features/account-sync/model/types/sync';
 import { ownerScopedKey } from '@shared/lib/accountScope';
@@ -44,12 +44,27 @@ export function readLocalSlot(owner: string | null, codec: SlotCodec): LocalSlot
   return { values, hash: hashText(canonical), isEmpty: entries.length === 0 };
 }
 
-export function writeLocalSlot(owner: string | null, codec: SlotCodec, values: SlotValues): void {
-  codec.keys.forEach((key) => {
-    const hasValue = key in values;
-    if (hasValue) writeText(ownerScopedKey(key, owner), JSON.stringify(values[key]));
-    else removeText(ownerScopedKey(key, owner));
+function restoreTexts(backup: readonly (readonly [string, string | null])[]): void {
+  backup.forEach(([key, text]) => {
+    if (text === null) removeText(key);
+    else writeText(key, text);
   });
+}
+
+export function writeLocalSlot(owner: string | null, codec: SlotCodec, values: SlotValues): boolean {
+  const keys = codec.keys.map((key) => ownerScopedKey(key, owner));
+  const backup = keys.map((key) => [key, readText(key)] as const);
+  try {
+    codec.keys.forEach((key, index) => {
+      const target = keys[index] ?? key;
+      if (key in values) writeText(target, JSON.stringify(values[key]));
+      else removeText(target);
+    });
+    return true;
+  } catch {
+    restoreTexts(backup);
+    return false;
+  }
 }
 
 export function clearLocalSlot(owner: string | null, codec: SlotCodec): void {
@@ -102,4 +117,16 @@ export function markEdited(owner: string | null, slot: GameSlot, at: string): vo
   } catch {
     return;
   }
+}
+
+export function announceReset(owner: string): void {
+  try {
+    writeText(`${SYNC_RESET_PREFIX}:${owner}`, new Date().toISOString());
+  } catch {
+    return;
+  }
+}
+
+export function isResetKey(key: string | null): boolean {
+  return key?.startsWith(`${SYNC_RESET_PREFIX}:`) ?? false;
 }

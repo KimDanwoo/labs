@@ -25,7 +25,8 @@ export function GuestChoiceDialog() {
           어느 기록으로 이어서 할까요?
         </h2>
         <p className="text-sm text-text-secondary">
-          이 기기에 로그인 전 게임 기록이 있고, 계정에도 기록이 있어요. 고르지 않은 쪽 기록은 지워져요.
+          이 기기에 로그인 전 게임 기록이 있고, 계정에도 기록이 있어요. 두 곳에 모두 있는 게임은 고른 쪽 기록으로
+          이어지고 다른 쪽 기록은 지워져요. 한쪽에만 있는 게임 기록은 그대로 옮겨져요.
         </p>
         {choice.isError && (
           <p role="alert" className="text-sm text-error">

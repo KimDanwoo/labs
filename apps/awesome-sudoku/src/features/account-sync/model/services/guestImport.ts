@@ -27,45 +27,48 @@ function findSave(list: SaveList, codec: SlotCodec): ServerSave | undefined {
   return list.saves.find((save) => save.slot === codec.slot);
 }
 
-function copyGuestSlot(owner: string, codec: SlotCodec, baseVersion: number): string {
+function copyGuestSlot(owner: string, codec: SlotCodec, baseVersion: number): string | null {
   const guest = readLocalSlot(null, codec);
-  writeLocalSlot(owner, codec, guest.values);
+  if (!writeLocalSlot(owner, codec, guest.values)) return null;
   markEdited(owner, codec.slot, readEditedAt(null, codec.slot) ?? new Date().toISOString());
   writeSlotMeta(owner, codec.slot, { version: baseVersion, syncedHash: null });
   return guest.hash;
 }
 
-async function pushAndClearGuest(owner: string, codec: SlotCodec, guestHash: string): Promise<void> {
-  const outcome = await pushSlot(owner, codec);
+async function moveGuestSlot(owner: string, codec: SlotCodec, baseVersion: number, isChosen: boolean): Promise<void> {
+  const guestHash = copyGuestSlot(owner, codec, baseVersion);
+  if (guestHash === null) return;
+  const outcome = await pushSlot(owner, codec, { isLocalChosen: isChosen });
   const isGuestUnchanged = readLocalSlot(null, codec).hash === guestHash;
   const canClearGuest = outcome === 'done' && isGuestUnchanged;
   if (canClearGuest) clearLocalSlot(null, codec);
-}
-
-function takeServer(owner: string, codec: SlotCodec, save: ServerSave): void {
-  applyServerSave(owner, codec, save, readLocalSlot(owner, codec).hash);
-}
-
-function markInitialized(owner: string, generation: number): void {
-  writeMeta(owner, { ...readMeta(owner), generation, isInitialized: true });
 }
 
 function hasGuestSlot(codec: SlotCodec): boolean {
   return !readLocalSlot(null, codec).isEmpty;
 }
 
-async function moveGuestSlots(owner: string, list: SaveList, choice: GuestChoice): Promise<void> {
-  for (const codec of listSlotCodecs()) {
-    const save = findSave(list, codec);
-    const shouldUseGuest = hasGuestSlot(codec) && (choice === GUEST_CHOICE.DEVICE || !save);
-    if (shouldUseGuest) {
-      const guestHash = copyGuestSlot(owner, codec, save?.version ?? 0);
-      await pushAndClearGuest(owner, codec, guestHash);
-      continue;
-    }
-    if (save) takeServer(owner, codec, save);
-    clearLocalSlot(null, codec);
+async function takeAccountSlot(owner: string, codec: SlotCodec, save: ServerSave | undefined): Promise<void> {
+  const isApplied = save ? await applyServerSave(owner, codec, save, readLocalSlot(owner, codec).hash) : true;
+  if (isApplied) clearLocalSlot(null, codec);
+}
+
+async function settleSlot(owner: string, list: SaveList, codec: SlotCodec, choice: GuestChoice): Promise<void> {
+  if (list.unreadable.includes(codec.slot)) return;
+  const save = findSave(list, codec);
+  const isDeviceChosen = choice === GUEST_CHOICE.DEVICE;
+  const shouldUseGuest = hasGuestSlot(codec) && (isDeviceChosen || !save);
+  if (shouldUseGuest) {
+    await moveGuestSlot(owner, codec, save?.version ?? 0, isDeviceChosen);
+    return;
   }
+  await takeAccountSlot(owner, codec, save);
+}
+
+async function settleGuestSlots(owner: string, list: SaveList, choice: GuestChoice): Promise<void> {
+  writeMeta(owner, { ...readMeta(owner), generation: list.generation });
+  for (const codec of listSlotCodecs()) await settleSlot(owner, list, codec, choice);
+  writeMeta(owner, { ...readMeta(owner), isInitialized: true });
 }
 
 export function runInitialSync(owner: string): Promise<InitialSyncResult> {
@@ -73,10 +76,10 @@ export function runInitialSync(owner: string): Promise<InitialSyncResult> {
     const list = await fetchOwnSaves(owner);
     if (!list) return 'failed';
     const hasGuest = listSlotCodecs().some(hasGuestSlot);
-    const shouldAskChoice = hasGuest && list.saves.length > 0;
+    const hasAccountRecords = list.saves.length + list.unreadable.length > 0;
+    const shouldAskChoice = hasGuest && hasAccountRecords;
     if (shouldAskChoice) return 'choose';
-    markInitialized(owner, list.generation);
-    await moveGuestSlots(owner, list, GUEST_CHOICE.DEVICE);
+    await settleGuestSlots(owner, list, GUEST_CHOICE.DEVICE);
     return 'ready';
   });
 }
@@ -85,8 +88,7 @@ export function resolveGuestChoice(owner: string, choice: GuestChoice): Promise<
   return withSyncLock(owner, async () => {
     const list = await fetchOwnSaves(owner);
     if (!list) return false;
-    markInitialized(owner, list.generation);
-    await moveGuestSlots(owner, list, choice);
+    await settleGuestSlots(owner, list, choice);
     return true;
   });
 }

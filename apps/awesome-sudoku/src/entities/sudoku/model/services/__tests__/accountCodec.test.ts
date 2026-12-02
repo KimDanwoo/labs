@@ -6,16 +6,18 @@ const board = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => em
 const solution = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => 1));
 
 describe('sudokuAccountCodec', () => {
-  it('keeps valid keys and drops broken ones', () => {
+  it('keeps the known keys and ignores unknown ones', () => {
     const values = sudokuAccountCodec.sanitize({
       'sudoku:board': board,
       'sudoku:solution': solution,
-      'sudoku:currentTime': -5,
-      'sudoku:gameMode': 'chess',
       'sudoku:unknown': 1,
     });
 
     expect(Object.keys(values ?? {}).sort()).toEqual(['sudoku:board', 'sudoku:solution']);
+  });
+
+  it('rejects the whole document when one key is broken', () => {
+    expect(sudokuAccountCodec.sanitize({ 'sudoku:board': board, 'sudoku:currentTime': -5 })).toBeNull();
   });
 
   it('rejects a board with the wrong size', () => {

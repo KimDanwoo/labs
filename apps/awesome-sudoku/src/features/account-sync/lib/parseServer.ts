@@ -1,3 +1,4 @@
+import { DOC_SCHEMA } from '@features/account-sync/config/sync';
 import type { PutResult, SaveList, ServerSave } from '@features/account-sync/model/types/sync';
 import type { SlotCodec } from '@shared/lib/accountSlot';
 
@@ -9,6 +10,7 @@ const isVersion = (value: unknown): value is number =>
 
 function readKeys(data: unknown): Record<string, unknown> | null {
   if (!isRecord(data)) return null;
+  if (data.schema !== DOC_SCHEMA) return null;
   return isRecord(data.keys) ? data.keys : null;
 }
 
@@ -31,10 +33,14 @@ export function parseSaveList(raw: unknown, codecs: readonly SlotCodec[]): SaveL
   const hasShape =
     isRecord(raw) && typeof raw.owner === 'string' && isVersion(raw.generation) && Array.isArray(raw.saves);
   if (!hasShape) return null;
-  const saves = (raw.saves as unknown[])
-    .map((item) => parseSave(item, codecs))
-    .filter((item): item is ServerSave => item !== null);
-  return { owner: String(raw.owner), generation: Number(raw.generation), saves };
+  const items = raw.saves as unknown[];
+  const saves = items.map((item) => parseSave(item, codecs)).filter((item): item is ServerSave => item !== null);
+  const knownSlots = codecs.map((codec) => codec.slot);
+  const listedSlots = items.map((item) => (isRecord(item) ? item.slot : null));
+  const unreadable = knownSlots.filter(
+    (slot) => listedSlots.includes(slot) && !saves.some((save) => save.slot === slot),
+  );
+  return { owner: String(raw.owner), generation: Number(raw.generation), saves, unreadable };
 }
 
 export function parsePutResult(raw: unknown, codec: SlotCodec): PutResult | null {
