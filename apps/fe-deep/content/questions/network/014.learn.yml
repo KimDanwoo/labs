@@ -1,0 +1,34 @@
+guess: 처음 가는 사이트 주소를 입력했어요. 브라우저는 그 서버의 IP 주소를 어디서 알아낼까요?
+summary: DNS 조회는 가까운 캐시부터 확인하고, 없으면 리졸버가 루트 → TLD → 권한 있는 네임서버 순으로 물어 IP를 찾아 TTL 동안 캐시해요.
+why: 전 세계 도메인을 서버 한 대가 다 알 수는 없어서, 이름을 점(.) 단위 계층으로 나누고 각 계층이 다음에 물어볼 곳만 알려 줘요. 같은 질문이 반복되니 각 단계가 답을 캐시해 대부분의 조회는 몇 단계 안에 끝나요.
+steps:
+  - title: 캐시 확인
+    description: 브라우저 캐시와 OS 캐시(hosts 파일 포함)에 답이 있으면 네트워크를 타지 않아요.
+  - title: 재귀 리졸버
+    description: ISP나 공용 DNS 같은 리졸버에 최종 답을 달라고 물어요. 리졸버에 캐시가 있으면 바로 답해요.
+  - title: 루트와 TLD 네임서버
+    description: 루트는 .com을 맡은 TLD 서버를, TLD 서버는 example.com을 맡은 권한 있는 네임서버를 알려 줘요.
+  - title: 권한 있는 네임서버
+    description: A·AAAA·CNAME 같은 실제 레코드를 돌려주고, 리졸버는 그 답을 TTL 동안 캐시해요.
+analogy: 도서관에서 책 찾기와 같아요. 먼저 내 책상(캐시)을 보고, 없으면 사서(리졸버)가 층 안내판(루트) → 서가 번호(TLD) → 해당 서가(권한 서버) 순으로 찾아다 줘요.
+myths:
+  - wrong: DNS 레코드를 바꾸면 모든 사용자에게 즉시 반영된다
+    right: 각 리졸버와 브라우저가 TTL 동안 예전 답을 캐시해서, 만료되기 전까지는 예전 IP로 가는 사용자가 있어요.
+  - wrong: 브라우저가 루트 서버부터 직접 차례로 물어본다
+    right: 브라우저는 리졸버에 한 번 물어보고(재귀 질의), 루트·TLD·권한 서버를 차례로 도는 일은 리졸버가 해요(반복 질의).
+checks:
+  - type: order
+    prompt: 캐시가 모두 비어 있을 때 리졸버가 묻는 순서대로 고르세요.
+    items:
+      - 루트 네임서버
+      - TLD 네임서버
+      - 권한 있는 네임서버
+  - type: ox
+    text: preconnect는 DNS 조회뿐 아니라 TCP·TLS 연결까지 미리 맺는다.
+    answer: true
+    why: dns-prefetch는 DNS 조회만, preconnect는 DNS 조회와 TCP·TLS 연결까지 미리 해 둬요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Glossary/DNS
+  - https://www.cloudflare.com/learning/dns/what-is-dns/
+  - https://www.rfc-editor.org/rfc/rfc1034
+  - https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel/preconnect

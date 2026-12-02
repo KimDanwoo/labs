@@ -1,0 +1,32 @@
+guess: 내 노트북에서 Lighthouse 점수는 95점인데, PageSpeed Insights 상단의 실사용자 LCP는 '개선 필요'예요. 둘 중 무엇을 믿어야 할까요?
+summary: 실험실 데이터는 정해진 조건에서 재현한 한 번의 측정이고, 필드 데이터는 실제 사용자 방문의 분포예요. 필드로 문제를 찾고 실험실로 원인을 재현해요.
+why: 실험실은 같은 조건을 반복할 수 있어 디버깅에 좋지만, 실제 사용자의 기기·네트워크·캐시·화면 상태를 다 담지 못해요. 검색 순위와 사용자 경험은 실제 방문 기준이라 최종 판단은 필드 데이터로 해요.
+steps:
+  - title: 필드에서 문제 발견
+    description: CrUX나 직접 수집한 RUM에서 75번째 백분위수 기준으로 나쁜 지표와 페이지를 찾아요.
+  - title: 실험실에서 재현
+    description: Lighthouse나 DevTools로 비슷한 조건을 만들어 원인을 찾아요. Lighthouse 모바일 기본값은 느린 4G와 CPU 4배 감속이에요.
+  - title: 고치고 실험실로 확인
+    description: 수정 효과를 실험실에서 바로 확인해요. INP처럼 상호작용 지표는 TBT를 대리 지표로 참고해요.
+  - title: 필드에서 최종 확인
+    description: CrUX는 28일 기간 데이터라 개선이 반영되기까지 시간이 걸려요. 직접 RUM을 수집하면 더 빨리 볼 수 있어요.
+analogy: 자동차 연비와 같아요. 공인 연비(실험실)는 정해진 조건에서 재서 비교하기 좋지만, 내가 실제로 타는 연비(필드)는 길과 운전 습관에 따라 달라요.
+myths:
+  - wrong: Lighthouse 점수가 높으면 실제 사용자 경험도 좋다
+    right: 한 가지 조건에서 한 번 잰 결과일 뿐이에요. 실제 사용자는 더 느린 기기나 다른 화면 상태로 볼 수 있어요.
+  - wrong: TBT를 줄이면 INP 문제도 다 해결된다
+    right: TBT는 INP의 합리적인 대리 지표지만 대체재는 아니에요. 실제 상호작용에서 생기는 지연은 필드 데이터로 확인해야 해요.
+checks:
+  - type: ox
+    text: CrUX 데이터는 배포 직후 바로 개선 결과가 반영된다.
+    answer: false
+    why: 28일 기간의 실측을 모으기 때문에 개선이 반영되기까지 시간이 걸려요.
+  - type: ox
+    text: Core Web Vitals는 보통 필드 데이터의 75번째 백분위수로 평가한다.
+    answer: true
+    why: 대부분의 방문이 좋은 경험을 하는지 보려고 75번째 백분위수 값을 기준으로 삼아요.
+sources:
+  - https://web.dev/articles/lab-and-field-data-differences
+  - https://developer.chrome.com/docs/crux/about
+  - https://web.dev/articles/inp
+  - https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md

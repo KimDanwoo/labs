@@ -1,0 +1,31 @@
+guess: 탭 하나에서 무한 루프가 돌아 멈췄어요. 다른 탭도 같이 멈출까요?
+summary: 크롬은 브라우저 UI·페이지·GPU 같은 역할을 다른 프로세스로 나누고, 사이트마다 렌더러 프로세스를 따로 써서 한 페이지의 고장이나 공격이 다른 곳으로 번지지 않게 해요.
+why: 한 프로세스에 모든 탭을 넣으면 한 페이지가 죽을 때 브라우저 전체가 죽고, 악성 페이지가 같은 메모리에 있는 다른 사이트의 데이터를 읽을 수도 있어요. 프로세스는 메모리를 공유하지 않으니 경계가 곧 방어선이 돼요.
+steps:
+  - title: 브라우저 프로세스
+    description: 주소창·탭·뒤로 가기 같은 바깥 UI를 그리고 다른 프로세스를 관리해요. 파일과 네트워크 같은 권한 있는 일은 여기를 거쳐요.
+  - title: 렌더러 프로세스
+    description: 페이지의 HTML·CSS·JS를 처리해요. 샌드박스 안에서 돌아 운영체제 자원에 직접 손대지 못해요.
+  - title: GPU·유틸리티 프로세스
+    description: 그리기 요청은 GPU 프로세스가 모아 처리하고, 네트워크 요청은 렌더러가 아니라 브라우저 쪽이 대신 보내요.
+  - title: 사이트 격리
+    description: 다른 사이트의 문서는 iframe으로 끼워 넣어도 다른 렌더러 프로세스에서 돌려요. 같은 사이트는 스킴과 eTLD+1이 같은 경우예요.
+analogy: 아파트 세대와 같아요. 한 집에 불이 나도 방화벽 덕분에 옆집으로 번지지 않고, 남의 집 금고는 벽 너머라 손이 닿지 않아요.
+myths:
+  - wrong: 크롬은 탭 하나에 항상 프로세스 하나를 쓴다
+    right: 탭이 아니라 사이트가 기준이에요. 한 탭 안의 다른 사이트 iframe은 별도 프로세스가 되고, 메모리가 부족하면 같은 사이트 탭들을 한 프로세스로 합치기도 해요.
+  - wrong: 프로세스를 나누는 건 속도를 위해서다
+    right: 핵심은 안정성과 보안이에요. 오히려 프로세스마다 메모리를 따로 써서 비용이 더 들어요.
+checks:
+  - type: ox
+    text: https://a.example.com과 https://b.example.com은 사이트 격리 기준으로 같은 사이트다.
+    answer: true
+    why: 사이트는 스킴과 등록 가능한 도메인(eTLD+1)으로 정해서, 서브도메인이 달라도 example.com으로 같아요.
+  - type: ox
+    text: 렌더러 프로세스는 디스크 파일을 직접 읽을 수 있다.
+    answer: false
+    why: 렌더러는 샌드박스 안에서 돌아서 권한 있는 작업은 브라우저 프로세스에 요청해야 해요.
+sources:
+  - https://developer.chrome.com/blog/inside-browser-part1
+  - https://www.chromium.org/Home/chromium-security/site-isolation/
+  - https://developer.mozilla.org/en-US/docs/Glossary/Site
