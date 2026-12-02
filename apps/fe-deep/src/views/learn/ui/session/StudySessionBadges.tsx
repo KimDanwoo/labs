@@ -1,3 +1,4 @@
+import { KNOWN_STATE } from '@entities/progress';
 import { DifficultyBadge } from '@entities/question';
 import { cn } from '@shared/lib/cn';
 import { Badge } from '@shared/ui/Badge';
@@ -9,7 +10,8 @@ import { useSessionLayout } from '@views/learn/model/hooks/useSessionLayout';
 import { useStudySessionContext } from '@views/learn/model/hooks/useStudySessionContext';
 
 export function StudySessionBadges() {
-  const { currentQuestion, currentFollowUp, stepIndex, stepCount, isRecheckCard } = useStudySessionContext();
+  const { currentQuestion, currentFollowUp, stepIndex, stepCount, knownState } = useStudySessionContext();
+  const isRecheckCard = knownState === KNOWN_STATE.recheck;
   const layout = useSessionLayout();
 
   return (
