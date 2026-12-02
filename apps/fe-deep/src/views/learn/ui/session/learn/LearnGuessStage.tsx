@@ -4,6 +4,7 @@ import { Button } from '@shared/ui/Button';
 import { GUESS_INPUT_ID, RECALL_INPUT_ROWS } from '@views/learn/config/studyCard';
 import { LEARN_STAGE } from '@views/learn/model/constants/study';
 import { useStudySessionContext } from '@views/learn/model/hooks/useStudySessionContext';
+import { LearnHavrutaEntry } from '@views/learn/ui/session/learn/LearnHavrutaEntry';
 
 interface LearnGuessStageProps {
   content: LearnContent;
@@ -34,6 +35,7 @@ export function LearnGuessStage({ content }: LearnGuessStageProps) {
         <Button variant="ghost" onClick={handleRevealAnswer}>
           정답 바로 보기
         </Button>
+        <LearnHavrutaEntry />
       </div>
     </div>
   );

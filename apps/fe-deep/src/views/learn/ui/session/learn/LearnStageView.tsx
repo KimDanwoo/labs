@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 
+import { Havruta } from '@features/havruta';
 import { useLearnContent } from '@features/learn-content';
 import { Button } from '@shared/ui/Button';
 
@@ -31,8 +32,10 @@ export function LearnStageView({ questionId }: LearnStageViewProps) {
   }
 
   return (
-    <motion.div key={learnStage} {...ANSWER_REVEAL_MOTION}>
-      <LearnStageContent stage={learnStage} content={learn.data} />
-    </motion.div>
+    <Havruta.Root questionId={questionId}>
+      <motion.div key={learnStage} {...ANSWER_REVEAL_MOTION}>
+        <LearnStageContent stage={learnStage} content={learn.data} />
+      </motion.div>
+    </Havruta.Root>
   );
 }
