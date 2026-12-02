@@ -9,7 +9,7 @@ interface HavrutaBubbleTextProps {
 
 export function HavrutaBubbleText({ message }: HavrutaBubbleTextProps) {
   if (message.role === 'learner') {
-    return <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.text}</p>;
+    return <p className="whitespace-pre-wrap break-keep text-[15px] leading-7">{message.text}</p>;
   }
   return (
     <div className={styles.markdown}>
