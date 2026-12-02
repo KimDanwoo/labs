@@ -26,6 +26,7 @@ export interface SaveList {
   owner: string;
   generation: number;
   saves: ServerSave[];
+  unreadable: GameSlot[];
 }
 
 export type PutResult =

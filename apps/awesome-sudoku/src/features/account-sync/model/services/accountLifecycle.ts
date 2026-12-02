@@ -2,7 +2,7 @@
 
 import { deleteGameData } from '@features/account-sync/api/gameSaveApi';
 import { SIGN_OUT_FLUSH_TIMEOUT_MS } from '@features/account-sync/config/sync';
-import { clearLocalSlot, removeMeta, writeMeta } from '@features/account-sync/model/services/slotStore';
+import { announceReset, clearLocalSlot, removeMeta, writeMeta } from '@features/account-sync/model/services/slotStore';
 import { countUnsentSlots, flushAccount, withSyncLock } from '@features/account-sync/model/services/syncEngine';
 import { listSlotCodecs } from '@features/account-sync/model/store/slotCodecs';
 import { activeOwnerId, markedOwnerId, setVerifiedOwner } from '@shared/lib/accountScope';
@@ -20,8 +20,8 @@ export function forgetAccount(): void {
 
 export function adoptOwner(owner: string | null): void {
   const previous = markedOwnerId();
-  const isSwitching = previous !== null && previous !== owner;
-  if (isSwitching) clearOwnerCache(previous);
+  const isOtherAccount = previous !== null && owner !== null && previous !== owner;
+  if (isOtherAccount) clearOwnerCache(previous);
   setVerifiedOwner(owner);
 }
 
@@ -45,5 +45,6 @@ export function deleteAllGameData(): Promise<void> {
     listSlotCodecs().forEach((codec) => clearLocalSlot(owner, codec));
     const generation = typeof data === 'number' ? data : null;
     writeMeta(owner, { generation, isInitialized: true, slots: {} });
+    announceReset(owner);
   });
 }

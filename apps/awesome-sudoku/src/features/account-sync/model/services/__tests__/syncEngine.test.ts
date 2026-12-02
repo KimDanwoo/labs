@@ -133,6 +133,30 @@ describe('pushSlot', () => {
   });
 });
 
+describe('unreadable server documents', () => {
+  it('does not overwrite a server document this version cannot read', async () => {
+    writeAccount(9);
+    listMock.mockReturnValueOnce(
+      listOf(0, [{ slot: 'gostop', version: 2, data: { schema: 2, keys: {} }, saved_at: null }]),
+    );
+
+    await pullSaves(OWNER);
+
+    expect(await pushSlot(OWNER, codec)).toBe('pending');
+    expect(putMock).not.toHaveBeenCalled();
+  });
+
+  it('holds the upload when a conflict returns an unreadable document', async () => {
+    listMock.mockReturnValueOnce(listOf(0, []));
+    await pullSaves(OWNER);
+    writeAccount(9);
+    putMock.mockReturnValueOnce(respond({ ok: false, version: 4, data: { schema: 2, keys: {} }, saved_at: null }));
+
+    expect(await pushSlot(OWNER, codec)).toBe('pending');
+    expect(putMock).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('pullSaves', () => {
   it('replaces a clean slot with a newer server version', async () => {
     listMock.mockReturnValueOnce(listOf(0, [save(4, 7)]));
@@ -187,6 +211,28 @@ describe('first sign-in', () => {
     expect(putMock.mock.calls[0]?.[0].expectedVersion).toBe(3);
     expect(readAccount()).toEqual({ played: 2 });
     expect(readLocalSlot(null, codec).isEmpty).toBe(true);
+  });
+
+  it('keeps this device when chosen even if a conflict would pick the server', async () => {
+    window.localStorage.setItem(KEY, JSON.stringify({ played: 2 }));
+    listMock.mockReturnValueOnce(listOf(0, [save(3, 8)]));
+    putMock
+      .mockReturnValueOnce(respond({ ok: false, ...save(4, 9) }))
+      .mockReturnValueOnce(respond({ ok: true, version: 5 }));
+
+    await resolveGuestChoice(OWNER, 'device');
+
+    expect(putMock.mock.calls[1]?.[0].expectedVersion).toBe(4);
+    expect(readAccount()).toEqual({ played: 2 });
+  });
+
+  it('asks again later when a guest record exists but the account document is unreadable', async () => {
+    window.localStorage.setItem(KEY, JSON.stringify({ played: 2 }));
+    listMock.mockReturnValueOnce(
+      listOf(0, [{ slot: 'gostop', version: 2, data: { schema: 2, keys: {} }, saved_at: null }]),
+    );
+
+    expect(await runInitialSync(OWNER)).toBe('choose');
   });
 
   it('keeps the account records and drops the guest copy when chosen', async () => {

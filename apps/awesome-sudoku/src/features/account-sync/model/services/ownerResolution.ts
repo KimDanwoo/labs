@@ -2,29 +2,41 @@
 
 import { INITIAL_SYNC_TIMEOUT_MS, SYNC_PHASE } from '@features/account-sync/config/sync';
 import { adoptOwner } from '@features/account-sync/model/services/accountLifecycle';
-import { runInitialSync } from '@features/account-sync/model/services/guestImport';
+import { runInitialSync, type InitialSyncResult } from '@features/account-sync/model/services/guestImport';
 import { readMeta } from '@features/account-sync/model/services/slotStore';
 import { syncAccount } from '@features/account-sync/model/services/syncEngine';
 import { readSyncPhase, setSyncPhase } from '@features/account-sync/model/store/syncStatus';
+import { activeOwnerId } from '@shared/lib/accountScope';
 
 const UNRESOLVED = Symbol('unresolved');
 
 let resolvedOwner: string | null | typeof UNRESOLVED = UNRESOLVED;
 
-function finishInitialSync(result: string): void {
-  const isStillChecking = readSyncPhase() === SYNC_PHASE.CHECKING;
-  if (!isStillChecking) return;
-  setSyncPhase(result === 'choose' ? SYNC_PHASE.CHOOSING : SYNC_PHASE.READY);
+const RESULT_PHASE = {
+  choose: SYNC_PHASE.CHOOSING,
+  ready: SYNC_PHASE.READY,
+  failed: SYNC_PHASE.FAILED,
+} as const;
+
+function finishInitialSync(result: InitialSyncResult): void {
+  const isWaiting = readSyncPhase() !== SYNC_PHASE.READY;
+  if (isWaiting) setSyncPhase(RESULT_PHASE[result]);
 }
 
 function startInitialSync(owner: string): void {
-  const timer = setTimeout(() => setSyncPhase(SYNC_PHASE.READY), INITIAL_SYNC_TIMEOUT_MS);
+  setSyncPhase(SYNC_PHASE.CHECKING);
+  const timer = setTimeout(() => setSyncPhase(SYNC_PHASE.FAILED), INITIAL_SYNC_TIMEOUT_MS);
   runInitialSync(owner)
-    .catch(() => 'failed')
+    .catch((): InitialSyncResult => 'failed')
     .then((result) => {
       clearTimeout(timer);
       finishInitialSync(result);
     });
+}
+
+export function retryInitialSync(): void {
+  const owner = activeOwnerId();
+  if (owner) startInitialSync(owner);
 }
 
 function resolveFirstOwner(owner: string | null): void {
