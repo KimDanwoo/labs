@@ -31,7 +31,7 @@ const record = (id: string, isKnown: boolean, nextCheck: string | null): Questio
 const QUESTIONS = [question('q-1', '클로저란?'), question('q-2', '이벤트 루프란?'), question('q-3', '호이스팅이란?')];
 
 test('each row keeps the question order and marks only the current card', () => {
-  const rows = cardJumpRows(QUESTIONS, {}, 1, NOW);
+  const rows = cardJumpRows(QUESTIONS, {}, { index: 1, state: 'unseen' }, NOW);
 
   assert.deepEqual(
     rows.map((row) => [row.index, row.prompt, row.isCurrent]),
@@ -46,10 +46,18 @@ test('each row keeps the question order and marks only the current card', () => 
 test('each row carries the known state of its own record', () => {
   const records = { 'q-1': record('q-1', true, '2026-12-30'), 'q-2': record('q-2', false, null) };
 
-  const rows = cardJumpRows(QUESTIONS, records, 0, NOW);
+  const rows = cardJumpRows(QUESTIONS, records, { index: 2, state: 'unseen' }, NOW);
 
   assert.deepEqual(
     rows.map((row) => row.state),
     ['known', 'unknown', 'unseen'],
   );
+});
+
+test('the current row shows the state the card has on screen, not the stored one', () => {
+  const records = { 'q-1': record('q-1', false, null) };
+
+  const rows = cardJumpRows(QUESTIONS, records, { index: 0, state: 'known' }, NOW);
+
+  assert.equal(rows[0]?.state, 'known');
 });

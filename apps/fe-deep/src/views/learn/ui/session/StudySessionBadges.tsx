@@ -10,8 +10,8 @@ import { useSessionLayout } from '@views/learn/model/hooks/useSessionLayout';
 import { useStudySessionContext } from '@views/learn/model/hooks/useStudySessionContext';
 
 export function StudySessionBadges() {
-  const { currentQuestion, currentFollowUp, stepIndex, stepCount, knownState } = useStudySessionContext();
-  const isRecheckCard = knownState === KNOWN_STATE.recheck;
+  const { currentQuestion, currentFollowUp, stepIndex, stepCount, storedKnownState } = useStudySessionContext();
+  const isRecheckCard = storedKnownState === KNOWN_STATE.recheck;
   const layout = useSessionLayout();
 
   return (

@@ -13,7 +13,7 @@ interface StudySessionHeaderProps {
 }
 
 export function StudySessionHeader({ children }: StudySessionHeaderProps) {
-  const { knownState, isFlipped, isLearning, progressPercent } = useStudySessionContext();
+  const { cardKnownState, isFlipped, isLearning, progressPercent } = useStudySessionContext();
   const layout = useSessionLayout();
   const keyboardHint = isFlipped ? 'Space/Enter로 다음' : 'Space 또는 ⌘/Ctrl+Enter';
 
@@ -22,7 +22,7 @@ export function StudySessionHeader({ children }: StudySessionHeaderProps) {
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <StudySessionCounter />
-          <KnownStateBadge state={knownState} />
+          <KnownStateBadge state={cardKnownState} />
         </div>
         <div className="flex items-center gap-2">
           {!isLearning && <span className="text-xs text-muted-foreground/70">{keyboardHint}</span>}
