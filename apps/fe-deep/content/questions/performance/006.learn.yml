@@ -1,0 +1,80 @@
+guess: 버튼을 눌렀는데 0.5초 뒤에야 화면이 바뀌어요. 핸들러 코드는 1ms면 끝나요. 나머지 시간은 어디서 쓰였을까요?
+summary: INP는 페이지에서 일어난 클릭·탭·키 입력 중 거의 가장 느린 상호작용이 다음 화면을 그리기까지 걸린 시간이에요. 입력 지연, 처리 시간, 표시 지연 세 구간으로 이뤄져요.
+why: 사용자가 느끼는 반응 속도는 핸들러 실행 시간만이 아니에요. 메인 스레드가 다른 긴 작업으로 바쁘면 핸들러가 시작도 못 하고(입력 지연), 핸들러 뒤 렌더링이 무거우면 화면이 늦게 바뀌어요(표시 지연). 그래서 세 구간을 나눠 봐야 해요.
+steps:
+  - title: 입력 지연
+    description: 입력이 일어난 뒤 핸들러가 시작되기까지예요. 메인 스레드를 차지한 긴 작업이 원인이에요.
+  - title: 처리 시간
+    description: 이벤트 핸들러가 실행되는 시간이에요. 무거운 계산이나 큰 상태 업데이트가 원인이에요.
+  - title: 표시 지연
+    description: 핸들러가 끝난 뒤 스타일·레이아웃·페인트로 다음 화면이 그려지기까지예요. 큰 DOM 변경이 원인이에요.
+  - title: 기준과 개선
+    description: 75번째 백분위수 기준 200ms 이하가 좋음, 500ms 초과가 나쁨이에요. 긴 작업을 쪼개 양보하고, 핸들러에서는 화면 반응만 먼저 하고 나머지는 미뤄요.
+analogy: 엘리베이터 버튼과 같아요. 버튼을 누른 뒤 문이 열릴 때까지의 시간에는, 다른 층에 들렀다 오는 시간(입력 지연)과 문 여는 동작(처리), 문이 다 열리는 시간(표시)이 모두 들어가요.
+myths:
+  - wrong: INP는 첫 번째 입력만 측정한다
+    right: 첫 입력만 보던 것은 FID예요. INP는 방문 내내 일어난 상호작용을 보고, 그중 거의 가장 느린 것을 대표값으로 써요.
+  - wrong: 핸들러 코드만 빠르면 INP는 좋다
+    right: 입력 지연과 표시 지연도 포함돼요. 다른 긴 작업이나 무거운 렌더링이 있으면 핸들러가 빨라도 INP가 나빠요.
+checks:
+  - type: order
+    prompt: INP를 이루는 구간을 시간 순서대로 고르세요.
+    items:
+      - 입력 지연
+      - 처리 시간
+      - 표시 지연
+  - type: ox
+    text: 2024년 3월부터 INP가 FID를 대신해 Core Web Vitals에 포함됐다.
+    answer: true
+    why: 2024년 3월 12일에 INP가 FID를 대체했어요.
+sources:
+  - https://web.dev/articles/inp
+  - https://web.dev/articles/optimize-inp
+  - https://web.dev/blog/inp-cwv-march-12
+viz:
+  type: timeline
+  note: 가로축은 클릭한 순간부터 다음 화면이 그려질 때까지의 시간이에요. 길이는 이해를 돕기 위한 비율이에요.
+  rows:
+    - name: 개선 전
+      segments:
+        - label: 입력 지연 (다른 긴 작업)
+          start: 0
+          end: 45
+          kind: js
+        - label: 핸들러
+          start: 45
+          end: 75
+          kind: js
+        - label: 렌더·페인트
+          start: 75
+          end: 92
+          kind: paint
+    - name: 개선 후
+      segments:
+        - label: 입력 지연
+          start: 0
+          end: 6
+          kind: js
+        - label: 핸들러
+          start: 6
+          end: 18
+          kind: js
+        - label: 렌더·페인트
+          start: 18
+          end: 28
+          kind: paint
+        - label: 미룬 작업
+          start: 28
+          end: 60
+          kind: js
+  frames:
+    - at: 0
+      caption: 두 경우 모두 같은 순간에 버튼을 눌렀어요.
+    - at: 6
+      caption: 개선 후에는 긴 작업을 잘게 쪼개 양보해 둬서, 핸들러가 거의 바로 시작해요.
+    - at: 28
+      caption: 개선 후에는 화면 반응(버튼 상태 등)만 먼저 하고 다음 화면을 그렸어요. 무거운 작업은 그 뒤로 미뤘어요.
+    - at: 45
+      caption: 개선 전에는 다른 긴 작업이 메인 스레드를 차지해 이제야 핸들러가 시작돼요.
+    - at: 92
+      caption: 개선 전에는 핸들러와 렌더링까지 끝나서야 화면이 바뀌어요. 이 전체 시간이 INP에 잡혀요.
