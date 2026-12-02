@@ -32,3 +32,54 @@ sources:
   - https://www.cloudflare.com/learning/dns/what-is-dns/
   - https://www.rfc-editor.org/rfc/rfc1034
   - https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel/preconnect
+viz:
+  type: sequence
+  actors:
+    - 재귀 리졸버
+    - 네임서버들
+  fact_labels:
+    - 리졸버가 알게 된 것
+    - 질문 받은 서버
+  messages:
+    - direction: right
+      label: example.com의 IP는?
+      detail: 루트 네임서버에게
+    - direction: left
+      label: .com은 저기 물어봐
+      detail: TLD 서버 주소 안내
+    - direction: right
+      label: example.com의 IP는?
+      detail: .com TLD 서버에게
+    - direction: left
+      label: example.com은 저기 물어봐
+      detail: 권한 있는 네임서버 주소 안내
+    - direction: right
+      label: example.com의 IP는?
+      detail: 권한 있는 네임서버에게
+    - direction: left
+      label: 'A 93.184.215.14 (예시)'
+      detail: 'TTL 3600초'
+  frames:
+    - message_count: 0
+      caption: 브라우저와 OS 캐시에 답이 없어 리졸버에게 물었어요. 리졸버 캐시에도 없어서 루트부터 차례로 물어요.
+      facts:
+        - - 아직 없음
+        - - 없음
+    - message_count: 2
+      caption: 루트 서버는 IP를 모르지만 .com을 맡은 TLD 서버를 알려 줘요.
+      facts:
+        - - .com TLD 서버 위치
+        - - 루트
+    - message_count: 4
+      caption: TLD 서버는 example.com을 맡은 권한 있는 네임서버를 알려 줘요.
+      facts:
+        - - .com TLD 서버 위치
+          - example.com 네임서버 위치
+        - - .com TLD
+    - message_count: 6
+      caption: 권한 있는 네임서버가 실제 A 레코드를 돌려줘요. 리졸버는 이 답을 TTL 동안 캐시하고 브라우저에 전달해요.
+      facts:
+        - - .com TLD 서버 위치
+          - example.com 네임서버 위치
+          - 'IP 93.184.215.14 (1시간 캐시)'
+        - - 권한 있는 네임서버

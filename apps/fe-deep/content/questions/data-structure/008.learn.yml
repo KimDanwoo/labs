@@ -28,3 +28,77 @@ checks:
 sources:
   - https://en.wikipedia.org/wiki/Binary_heap
   - https://github.com/facebook/react/blob/main/packages/scheduler/src/SchedulerMinHeap.js
+viz:
+  type: board
+  columns:
+    - id: arr
+      title: 배열 (인덱스 0이 루트)
+    - id: op
+      title: 하는 일
+    - id: out
+      title: 꺼낸 값
+  frames:
+    - caption: 최소 힙이에요. 부모는 항상 자식보다 작아요. 루트인 0번이 최솟값이에요.
+      columns:
+        arr:
+          - '[0] 3'
+          - '[1] 5'
+          - '[2] 8'
+          - '[3] 9'
+        op:
+          - text: 최솟값 보기 = heap[0] → O(1)
+            mark: hot
+        out: []
+    - caption: 2를 넣어요. 일단 맨 끝인 4번에 붙여요.
+      columns:
+        arr:
+          - '[0] 3'
+          - '[1] 5'
+          - '[2] 8'
+          - '[3] 9'
+          - text: '[4] 2'
+            mark: new
+        op:
+          - text: 'push 2 → 맨 끝에 추가'
+            mark: hot
+    - caption: 4번의 부모는 (4-1)/2를 내림한 1번이에요. 5보다 작으니 자리를 바꿔요.
+      columns:
+        arr:
+          - '[0] 3'
+          - text: '[1] 2'
+            mark: changed
+          - '[2] 8'
+          - '[3] 9'
+          - text: '[4] 5'
+            mark: changed
+        op:
+          - text: '부모(1번)와 비교 → 교환'
+            mark: hot
+    - caption: 이제 부모는 0번의 3이에요. 2가 더 작으니 한 번 더 바꿔 루트가 돼요. 트리 높이만큼만 올라가서 O(log n)이에요.
+      columns:
+        arr:
+          - text: '[0] 2'
+            mark: changed
+          - text: '[1] 3'
+            mark: changed
+          - '[2] 8'
+          - '[3] 9'
+          - '[4] 5'
+        op:
+          - text: '부모(0번)와 비교 → 교환, 끝'
+            mark: hot
+    - caption: 최솟값을 꺼내요. 루트 2를 빼고 마지막 원소 5를 루트로 옮긴 뒤, 더 작은 자식과 바꾸며 내려가요.
+      columns:
+        arr:
+          - text: '[0] 3'
+            mark: changed
+          - text: '[1] 5'
+            mark: changed
+          - '[2] 8'
+          - '[3] 9'
+        op:
+          - text: 'pop → 루트 꺼내고 아래로 내리기 O(log n)'
+            mark: hot
+        out:
+          - text: '2'
+            mark: new
