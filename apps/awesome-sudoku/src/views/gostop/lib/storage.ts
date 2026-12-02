@@ -1,3 +1,6 @@
+import { readAccountText, writeAccountText } from '@shared/lib/accountStorage';
+import { ACCOUNT_KEYS } from '@views/gostop/config/storage';
+
 type Listener = () => void;
 
 const listeners = new Set<Listener>();
@@ -5,7 +8,10 @@ const listeners = new Set<Listener>();
 export const isPlainObject = (raw: unknown): raw is Record<string, unknown> =>
   typeof raw === 'object' && raw !== null && !Array.isArray(raw);
 
+const isAccountKey = (key: string): boolean => ACCOUNT_KEYS.includes(key);
+
 export function readStoredText(key: string): string | null {
+  if (isAccountKey(key)) return readAccountText(key);
   try {
     return window.localStorage.getItem(key);
   } catch {
@@ -24,12 +30,20 @@ export function parseStoredText(text: string | null): unknown {
 
 export const readStored = (key: string): unknown => parseStoredText(readStoredText(key));
 
-export function writeStored(key: string, value: unknown): void {
+function writeText(key: string, text: string): void {
+  if (isAccountKey(key)) {
+    writeAccountText(key, text);
+    return;
+  }
   try {
-    window.localStorage.setItem(key, JSON.stringify(value));
+    window.localStorage.setItem(key, text);
   } catch {
     return;
   }
+}
+
+export function writeStored(key: string, value: unknown): void {
+  writeText(key, JSON.stringify(value));
   listeners.forEach((listener) => listener());
 }
 
