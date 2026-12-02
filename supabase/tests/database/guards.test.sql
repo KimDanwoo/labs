@@ -20,7 +20,7 @@ select is(
     select coalesce(array_agg(p.oid::regprocedure::text order by p.proname), '{}')
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname in ('public', 'fedeep')
+    where n.nspname in ('public', 'fedeep', 'game')
       and has_function_privilege('anon', p.oid, 'execute')
       and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
   ),
