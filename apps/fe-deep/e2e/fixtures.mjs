@@ -23,6 +23,12 @@ export const QUESTION = {
 };
 
 export const CONTENT = { categories: [CATEGORY], questions: [QUESTION] };
+
+export const SECOND_QUESTION = { ...QUESTION, id: 'q-2', question: '클로저는 무엇인가요?', order_num: 2 };
+export const TWO_QUESTION_CONTENT = {
+  categories: [{ ...CATEGORY, question_count: 2 }],
+  questions: [QUESTION, SECOND_QUESTION],
+};
 export const EMPTY_CONTENT = { categories: [{ ...CATEGORY, question_count: 0 }], questions: [] };
 
 export const LEARN_CONTENT = {

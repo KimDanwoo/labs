@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { CONTENT, QUESTION } from './fixtures.mjs';
+import { CONTENT, QUESTION, TWO_QUESTION_CONTENT } from './fixtures.mjs';
 
 const DAY = 24 * 60 * 60 * 1000;
 const STUDY_START = new Date(2026, 11, 1, 9);
@@ -65,4 +65,21 @@ test('legacy progress moves over as not yet known and the old key is kept', asyn
   const migrated = JSON.parse(stored.known ?? '{}');
   expect(migrated.questions[QUESTION.id].is_known).toBe(false);
   expect(Object.values(migrated.activity).flat()).toContain(QUESTION.id);
+});
+
+test('going back to the previous question keeps its known check', async ({ page }) => {
+  await page.route('**/api/questions', (route) => route.fulfill({ status: 200, json: TWO_QUESTION_CONTENT }));
+  await startStudy(page);
+
+  const previous = page.getByRole('button', { name: '이전', exact: true });
+  await expect(previous).toBeDisabled();
+  await page.getByRole('button', { name: '답변 확인' }).click();
+  await page.getByRole('button', { name: '알았어요' }).click();
+  await page.getByRole('button', { name: '다음', exact: true }).click();
+
+  await expect(page.getByText('2 / 2')).toBeVisible();
+  await previous.click();
+  await expect(page.getByText('1 / 2')).toBeVisible();
+  await page.getByRole('button', { name: '답변 확인' }).click();
+  await expect(page.getByRole('button', { name: '알았어요' })).toHaveAttribute('aria-pressed', 'true');
 });
