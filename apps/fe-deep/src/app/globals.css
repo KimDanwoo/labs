@@ -27,3 +27,9 @@ html {
 html[data-scrolling] {
   scrollbar-color: var(--color-border) transparent;
 }
+
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
