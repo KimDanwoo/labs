@@ -8,6 +8,7 @@ export {
 } from '@entities/question/api/questionApi';
 export { categoryHref } from '@entities/question/lib/categoryHref';
 export { DIFFICULTY_CONFIG, DIFFICULTY_VALUES } from '@entities/question/model/constants/constants';
+export { QUESTION_GUIDES, questionGuideHref } from '@entities/question/model/constants/guides';
 export { findCategoryBySlug, questionsInCategory } from '@entities/question/model/services/questionQueries';
 export type {
   BoardFrame,
