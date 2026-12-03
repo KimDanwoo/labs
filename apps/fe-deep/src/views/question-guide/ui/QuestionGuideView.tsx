@@ -21,7 +21,7 @@ export async function QuestionGuideView({ params }: GuidePageProps) {
         </header>
         <MarkdownRenderer content={question.answer} />
         <p className="border-t pt-5">
-          <Link href="/learn" className="font-medium text-primary underline underline-offset-4">
+          <Link href="/learn" className="font-semibold text-primary underline underline-offset-4">
             프론트엔드 면접 질문 직접 연습하기
           </Link>
         </p>
