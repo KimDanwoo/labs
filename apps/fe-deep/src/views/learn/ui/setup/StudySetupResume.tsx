@@ -7,6 +7,7 @@ import { Button } from '@shared/ui/Button';
 import { clearLearnProgress } from '@views/learn/api/learnProgressStorage';
 import { useLearnProgressSnapshot } from '@views/learn/model/hooks/useLearnProgressSnapshot';
 import { useStudySetupContext } from '@views/learn/model/hooks/useStudySetupContext';
+import { LearnCallout } from '@views/learn/ui/LearnCallout';
 
 export function StudySetupResume() {
   const progress = useLearnProgressSnapshot();
@@ -17,10 +18,7 @@ export function StudySetupResume() {
   const handleResume = () => onResume(progress);
 
   return (
-    <section
-      aria-labelledby="learn-resume-title"
-      className="mb-6 flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary-subtle px-4 py-3 sm:flex-row sm:items-center"
-    >
+    <LearnCallout titleId="learn-resume-title">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <History aria-hidden className="size-5 shrink-0 text-primary" />
         <div className="min-w-0 break-keep">
@@ -40,6 +38,6 @@ export function StudySetupResume() {
           이어서 하기
         </Button>
       </div>
-    </section>
+    </LearnCallout>
   );
 }

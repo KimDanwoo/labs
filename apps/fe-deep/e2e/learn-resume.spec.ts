@@ -20,8 +20,10 @@ async function useQuestions(page: Page, content: unknown) {
 async function studyUntilThirdCard(page: Page) {
   await page.goto('/learn');
   await page.getByRole('button', { name: '학습 시작', exact: true }).click();
-  await page.getByRole('button', { name: '건너뛰기' }).click();
-  await page.getByRole('button', { name: '건너뛰기' }).click();
+  for (const nextCard of [2, 3]) {
+    await page.getByRole('button', { name: '건너뛰기' }).click();
+    await expect(page).toHaveURL(new RegExp(`/learn/q-${nextCard}$`));
+  }
   await expect(page.getByRole('button', { name: /3 \/ 12/ })).toBeVisible();
 }
 

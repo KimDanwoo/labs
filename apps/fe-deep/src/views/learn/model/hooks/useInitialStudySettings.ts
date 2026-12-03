@@ -7,10 +7,10 @@ import { CUSTOM_SET_QUERY_PARAM } from '@entities/custom-set';
 
 import { DEFAULT_SETTINGS, STUDY_SCOPE, type StudySettings } from '@views/learn/model/constants/study';
 
-export function useInitialStudySettings(): StudySettings {
+export function useInitialStudySettings(fallback: StudySettings | null): StudySettings {
   const setId = useSearchParams().get(CUSTOM_SET_QUERY_PARAM);
-  return useMemo(
-    () => (setId ? { ...DEFAULT_SETTINGS, scope: STUDY_SCOPE.custom, customSetId: setId } : DEFAULT_SETTINGS),
-    [setId],
-  );
+  return useMemo(() => {
+    if (setId) return { ...DEFAULT_SETTINGS, scope: STUDY_SCOPE.custom, customSetId: setId };
+    return fallback ?? DEFAULT_SETTINGS;
+  }, [setId, fallback]);
 }

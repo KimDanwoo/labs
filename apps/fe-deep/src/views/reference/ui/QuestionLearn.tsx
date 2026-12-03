@@ -13,7 +13,7 @@ interface QuestionLearnProps {
 }
 
 export function QuestionLearn({ questionId }: QuestionLearnProps) {
-  const learnQuestionIds = useLearnQuestionIds();
+  const { ids: learnQuestionIds } = useLearnQuestionIds();
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
 

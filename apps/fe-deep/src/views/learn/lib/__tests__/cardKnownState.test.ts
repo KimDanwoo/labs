@@ -1,4 +1,4 @@
-import { cardKnownState } from '@views/learn/lib/cardKnownState';
+import { cardKnownState, isStoredKnown } from '@views/learn/lib/cardKnownState';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -12,4 +12,11 @@ test('once the check is touched the card shows what the next step will record', 
   assert.equal(cardKnownState('unseen', true, true), 'known');
   assert.equal(cardKnownState('known', false, true), 'unknown');
   assert.equal(cardKnownState('recheck', true, true), 'known');
+});
+
+test('a card counts as known before any check when its record says so, recheck included', () => {
+  assert.equal(isStoredKnown('known'), true);
+  assert.equal(isStoredKnown('recheck'), true);
+  assert.equal(isStoredKnown('unknown'), false);
+  assert.equal(isStoredKnown('unseen'), false);
 });
