@@ -1,33 +1,31 @@
-import { findCategoryBySlug, QUESTION_GUIDES, questionGuideHref, questionsInCategory } from '@entities/question';
+import { findQuestionGuide, listQuestionGuides, questionGuideHref, relatedQuestionGuides } from '@entities/question';
 import { loadQuestionContent } from '@entities/question/index.server';
 import { pageMetadata } from '@shared/config/seo';
 import { notFound } from 'next/navigation';
+
+import { RELATED_GUIDE_LIMIT } from '@views/question-guide/config/guidePage';
 
 export interface GuidePageProps {
   params: Promise<{ topic: string }>;
 }
 
-export function generateStaticParams() {
-  return QUESTION_GUIDES.map(({ slug }) => ({ topic: slug }));
+export async function generateStaticParams() {
+  return listQuestionGuides(await loadQuestionContent()).map(({ guide }) => ({ topic: guide.slug }));
 }
 
-function findGuide(topic: string) {
-  const guide = QUESTION_GUIDES.find(({ slug }) => slug === topic);
-  if (!guide) notFound();
-  return guide;
+async function findGuideEntry(topic: string) {
+  const content = await loadQuestionContent();
+  const entry = findQuestionGuide(content, topic);
+  if (!entry) notFound();
+  return { content, entry };
 }
 
 export async function generateMetadata({ params }: GuidePageProps) {
-  const guide = findGuide((await params).topic);
-  return pageMetadata(questionGuideHref(guide.slug), guide.title, guide.description);
+  const { entry } = await findGuideEntry((await params).topic);
+  return pageMetadata(questionGuideHref(entry.guide.slug), entry.guide.title, entry.guide.description);
 }
 
 export async function loadQuestionGuide(topic: string) {
-  const guide = findGuide(topic);
-  const content = await loadQuestionContent();
-  const category = findCategoryBySlug(content, guide.categorySlug);
-  const question = category && questionsInCategory(content, category.id).find(({ id }) => id === guide.questionId);
-  const isSourceMissing = !category || !question;
-  if (isSourceMissing) throw new Error(`가이드 ${topic}의 원본 질문을 찾을 수 없습니다.`);
-  return { guide, category, question };
+  const { content, entry } = await findGuideEntry(topic);
+  return { ...entry, related: relatedQuestionGuides(content, entry, RELATED_GUIDE_LIMIT) };
 }

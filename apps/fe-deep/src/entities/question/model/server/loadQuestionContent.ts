@@ -71,6 +71,10 @@ export const loadQuestionContent = cache(async (): Promise<QuestionContent> => {
     questions.map((question) => question.id),
     '질문 id',
   );
+  assertUnique(
+    questions.flatMap(({ guide }) => (guide ? [guide.slug] : [])),
+    '가이드 slug',
+  );
 
   const categories = entries.map((entry, index) => ({
     ...entry,
