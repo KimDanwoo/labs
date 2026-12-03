@@ -1,18 +1,24 @@
 'use client';
 
-import { getQuestionRecord, type KnownState } from '@entities/progress';
+import type { KnownState } from '@entities/progress';
 import type { FollowUp, Question } from '@entities/question';
 import { getStepContent, type StepContent } from '@views/learn/lib/stepContent';
-import { PHASE, type LearnStage, type StudyPhase } from '@views/learn/model/constants/study';
+import type { LearnStage } from '@views/learn/model/constants/study';
 import { useAdvanceKeys } from '@views/learn/model/hooks/useAdvanceKeys';
 import { useKnownCheck } from '@views/learn/model/hooks/useKnownCheck';
 import { useLearnStage } from '@views/learn/model/hooks/useLearnStage';
+import { useSaveOnLeave } from '@views/learn/model/hooks/useSaveOnLeave';
 import { useCallback, useRef, useState } from 'react';
 
 interface UseCardStudySessionOptions {
   questions: Question[];
-  phase: StudyPhase;
+  currentIndex: number;
+  isReady: boolean;
+  isSolo: boolean;
+  startsUnchecked: boolean;
   learnQuestionIds: ReadonlySet<string>;
+  onAdvance: (questionId: string) => void;
+  onJump: (questionId: string) => void;
   onComplete: () => void;
 }
 
@@ -25,6 +31,8 @@ export interface CardStudySession {
   content: StepContent;
   stepIndex: number;
   stepCount: number;
+  isReady: boolean;
+  isSolo: boolean;
   isLastStep: boolean;
   isFirstQuestion: boolean;
   isFlipped: boolean;
@@ -45,68 +53,53 @@ export interface CardStudySession {
   handleJump: (index: number) => void;
   handleSkip: () => void;
   handleRetry: () => void;
-  resetStudy: (startIndex: number, isKnown: boolean) => void;
 }
 
 export function useCardStudySession({
   questions,
-  phase,
+  currentIndex,
+  isReady,
+  isSolo,
+  startsUnchecked,
   learnQuestionIds,
+  onAdvance,
+  onJump,
   onComplete,
 }: UseCardStudySessionOptions): CardStudySession {
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [stepIndex, setStepIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [recallInput, setRecallInput] = useState('');
-  const isAdvancingRef = useRef(false);
+  const hasLeftRef = useRef(false);
 
   const currentQuestion = questions[currentIndex];
-  const isStudying = phase === PHASE.study;
-  const { resetKnown, saveCheck, saveTouchedCheck, ...knownView } = useKnownCheck(currentQuestion?.id, isStudying);
+  const { resetKnown, saveCheck, saveTouchedCheck, ...knownView } = useKnownCheck({
+    questionId: currentQuestion?.id,
+    isReady,
+    startsUnchecked,
+  });
+  useSaveOnLeave(saveTouchedCheck, hasLeftRef);
   const followUps = currentQuestion?.follow_ups ?? [];
   const stepCount = 1 + followUps.length;
   const currentFollowUp = stepIndex > 0 ? followUps[stepIndex - 1] : undefined;
   const progressPercent = questions.length > 0 ? (currentIndex / questions.length) * 100 : 0;
   const hasLearn = stepIndex === 0 && learnQuestionIds.has(currentQuestion?.id ?? '');
-  const { learnStage, isLearning, isHavrutaStage, goToLearnStage } = useLearnStage(
-    `${currentIndex}-${stepIndex}`,
-    hasLearn,
-  );
+  const { learnStage, isLearning, isHavrutaStage, goToLearnStage } = useLearnStage(`${stepIndex}`, hasLearn);
 
-  const goToQuestion = useCallback(
-    (index: number, isKnown: boolean) => {
-      setCurrentIndex(index);
-      setStepIndex(0);
-      setIsFlipped(false);
-      setRecallInput('');
-      resetKnown(isKnown);
-    },
-    [resetKnown],
-  );
-
-  const resetStudy = useCallback(
-    (startIndex: number, isKnown: boolean) => {
-      goToQuestion(startIndex, isKnown);
-      isAdvancingRef.current = false;
-    },
-    [goToQuestion],
-  );
+  const leave = useCallback((saveBeforeLeaving: () => void, move: () => void) => {
+    if (hasLeftRef.current) return;
+    hasLeftRef.current = true;
+    saveBeforeLeaving();
+    move();
+  }, []);
 
   const advance = useCallback(() => {
-    if (currentIndex + 1 < questions.length) {
-      goToQuestion(currentIndex + 1, false);
-      requestAnimationFrame(() => {
-        isAdvancingRef.current = false;
-      });
-    } else {
-      isAdvancingRef.current = false;
-      onComplete();
-    }
-  }, [currentIndex, questions.length, onComplete, goToQuestion]);
+    const next = questions[currentIndex + 1];
+    if (next) onAdvance(next.id);
+    else onComplete();
+  }, [questions, currentIndex, onAdvance, onComplete]);
 
   const handleNext = useCallback(() => {
     if (!currentQuestion) return;
-    if (isAdvancingRef.current) return;
 
     if (stepIndex + 1 < stepCount) {
       setStepIndex((i) => i + 1);
@@ -115,18 +108,13 @@ export function useCardStudySession({
       return;
     }
 
-    saveCheck();
-    isAdvancingRef.current = true;
-    advance();
-  }, [currentQuestion, stepIndex, stepCount, saveCheck, advance]);
+    leave(saveCheck, advance);
+  }, [currentQuestion, stepIndex, stepCount, leave, saveCheck, advance]);
 
   const handleSkip = useCallback(() => {
     if (!currentQuestion) return;
-    if (isAdvancingRef.current) return;
-    saveTouchedCheck();
-    isAdvancingRef.current = true;
-    advance();
-  }, [currentQuestion, saveTouchedCheck, advance]);
+    leave(saveTouchedCheck, advance);
+  }, [currentQuestion, leave, saveTouchedCheck, advance]);
 
   const handleJump = useCallback(
     (index: number) => {
@@ -134,11 +122,9 @@ export function useCardStudySession({
       const isSameCard = index === currentIndex;
       if (!target) return;
       if (isSameCard) return;
-      if (isAdvancingRef.current) return;
-      saveTouchedCheck();
-      goToQuestion(index, getQuestionRecord(target.id)?.is_known ?? false);
+      leave(saveTouchedCheck, () => onJump(target.id));
     },
-    [questions, currentIndex, saveTouchedCheck, goToQuestion],
+    [questions, currentIndex, leave, saveTouchedCheck, onJump],
   );
 
   const handlePrev = useCallback(() => handleJump(currentIndex - 1), [handleJump, currentIndex]);
@@ -148,10 +134,10 @@ export function useCardStudySession({
   const handleRetry = useCallback(() => {
     setIsFlipped(false);
     setRecallInput('');
-    resetKnown(false);
+    resetKnown();
   }, [resetKnown]);
 
-  useAdvanceKeys({ isActive: isStudying && !isLearning, isFlipped, onFlip: handleFlip, onNext: handleNext });
+  useAdvanceKeys({ isActive: isReady && !isLearning, isFlipped, onFlip: handleFlip, onNext: handleNext });
 
   return {
     questions,
@@ -162,6 +148,8 @@ export function useCardStudySession({
     content: getStepContent(currentQuestion, currentFollowUp),
     stepIndex,
     stepCount,
+    isReady,
+    isSolo,
     isLastStep: stepIndex + 1 >= stepCount,
     isFirstQuestion: currentIndex === 0,
     isFlipped,
@@ -179,6 +167,5 @@ export function useCardStudySession({
     handleJump,
     handleSkip,
     handleRetry,
-    resetStudy,
   };
 }

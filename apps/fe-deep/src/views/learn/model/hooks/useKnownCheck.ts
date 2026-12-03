@@ -1,21 +1,28 @@
 import { recordReview } from '@entities/progress';
 import { useCallback, useState } from 'react';
 
-import { cardKnownState } from '@views/learn/lib/cardKnownState';
+import { cardKnownState, isStoredKnown } from '@views/learn/lib/cardKnownState';
 import { useCardKnownState } from '@views/learn/model/hooks/useCardKnownState';
 
-export function useKnownCheck(questionId: string | undefined, isStudying: boolean) {
-  const [isKnownChecked, setIsKnownChecked] = useState(false);
+interface KnownCheckOptions {
+  questionId: string | undefined;
+  isReady: boolean;
+  startsUnchecked: boolean;
+}
+
+export function useKnownCheck({ questionId, isReady, startsUnchecked }: KnownCheckOptions) {
+  const [checked, setChecked] = useState<boolean | null>(null);
   const [isKnownTouched, setIsKnownTouched] = useState(false);
-  const storedKnownState = useCardKnownState(questionId, isStudying);
+  const storedKnownState = useCardKnownState(questionId, isReady);
+  const isKnownChecked = checked ?? (!startsUnchecked && isStoredKnown(storedKnownState));
 
   const toggleKnown = useCallback(() => {
-    setIsKnownChecked((checked) => !checked);
+    setChecked(!isKnownChecked);
     setIsKnownTouched(true);
-  }, []);
+  }, [isKnownChecked]);
 
-  const resetKnown = useCallback((isKnown: boolean) => {
-    setIsKnownChecked(isKnown);
+  const resetKnown = useCallback(() => {
+    setChecked(false);
     setIsKnownTouched(false);
   }, []);
 

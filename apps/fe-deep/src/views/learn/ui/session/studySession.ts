@@ -12,6 +12,7 @@ import { StudySessionLearn } from '@views/learn/ui/session/StudySessionLearn';
 import { StudySessionPrompt } from '@views/learn/ui/session/StudySessionPrompt';
 import { StudySessionResponse } from '@views/learn/ui/session/StudySessionResponse';
 import { StudySessionRoot } from '@views/learn/ui/session/StudySessionRoot';
+import { StudySessionSoloStart } from '@views/learn/ui/session/StudySessionSoloStart';
 import { StudySessionStudy } from '@views/learn/ui/session/StudySessionStudy';
 
 export const StudySession = {
@@ -30,4 +31,5 @@ export const StudySession = {
   Study: StudySessionStudy,
   Ask: StudySessionAsk,
   AskEntry: StudySessionAskEntry,
+  SoloStart: StudySessionSoloStart,
 };
