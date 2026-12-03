@@ -66,3 +66,28 @@ test('categories keep their listed fields and reject missing ones', () => {
   assert.throws(() => parseCategories('- id: cat-1\n  slug: html\n', 'categories.yml'), /categories\.yml\[0\]/);
   assert.throws(() => parseCategories('id: cat-1\n', 'categories.yml'), /목록/);
 });
+
+test('a guide in the frontmatter becomes the question guide', () => {
+  const withGuide = VALID_FILE.replace(
+    '---\n\n**함수**',
+    'guide:\n  slug: javascript-closure\n  title: 클로저 가이드\n  description: 클로저를 공부하세요.\n---\n\n**함수**',
+  );
+  assert.deepEqual(parseQuestionFile(withGuide, META).guide, {
+    slug: 'javascript-closure',
+    title: '클로저 가이드',
+    description: '클로저를 공부하세요.',
+  });
+  assert.equal('guide' in parseQuestionFile(VALID_FILE, META), false);
+});
+
+test('a guide with a bad slug or missing field fails with the file path', () => {
+  const broken = [
+    'guide:\n  slug: Closure Guide\n  title: 제목\n  description: 설명\n',
+    'guide:\n  slug: closure\n  title: 제목\n',
+    'guide: closure\n',
+  ];
+  for (const guide of broken) {
+    const raw = VALID_FILE.replace('---\n\n**함수**', `${guide}---\n\n**함수**`);
+    assert.throws(() => parseQuestionFile(raw, META), /react\/007\.md guide/);
+  }
+});
