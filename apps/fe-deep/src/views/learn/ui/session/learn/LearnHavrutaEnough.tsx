@@ -8,12 +8,11 @@ import { LEARN_STAGE } from '@views/learn/model/constants/study';
 import { useStudySessionContext } from '@views/learn/model/hooks/useStudySessionContext';
 
 export function LearnHavrutaEnough() {
-  const { isKnownChecked, toggleKnown, goToLearnStage, handleFlip } = useStudySessionContext();
+  const { isKnownChecked, toggleKnown, goToLearnStage, revealAnswer } = useStudySessionContext();
 
   const handleKnownReveal = () => {
     if (!isKnownChecked) toggleKnown();
-    goToLearnStage(LEARN_STAGE.recall);
-    handleFlip();
+    revealAnswer();
   };
 
   return (

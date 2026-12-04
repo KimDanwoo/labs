@@ -47,3 +47,35 @@ test('moving through a study changes the address and the browser back button ret
   await expect(page.getByRole('button', { name: /1 \/ 3/ })).toBeVisible();
   await expect(page.getByText('1번째 질문은 무엇인가요?')).toBeVisible();
 });
+
+test('the back button walks back through the steps inside a card before leaving it', async ({ page }) => {
+  await page.goto('/learn');
+  await page.goto('/learn/q-246');
+
+  await page.getByRole('button', { name: '배우러 가기' }).click();
+  await expect(page).toHaveURL(/\/learn\/q-246\?stage=study$/);
+  await page.getByRole('button', { name: '확인 문제 풀기' }).click();
+  await expect(page).toHaveURL(/\/learn\/q-246\?stage=check$/);
+
+  await page.goBack();
+  await expect(page.getByRole('button', { name: '확인 문제 풀기' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('button', { name: '배우러 가기' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/learn$/);
+});
+
+test('revealing the answer and following up each take one step of history', async ({ page }) => {
+  await page.goto('/learn/q-207');
+
+  await page.getByRole('button', { name: '정답 바로 보기' }).click();
+  await expect(page).toHaveURL(/\/learn\/q-207\?stage=recall&flip=1$/);
+  await page.getByRole('button', { name: '꼬꼬무' }).click();
+  await expect(page).toHaveURL(/\/learn\/q-207\?step=1$/);
+  await expect(page.getByText('CSR, SSR, SSG는 각각 HTML을 언제 어디서 만드나요?')).toBeVisible();
+
+  await page.goBack();
+  await expect(page.getByRole('button', { name: '다시 풀기' })).toBeEnabled();
+  await page.goBack();
+  await expect(page.getByRole('button', { name: '정답 바로 보기' })).toBeVisible();
+});
