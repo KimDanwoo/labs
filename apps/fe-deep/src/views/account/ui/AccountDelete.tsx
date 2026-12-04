@@ -16,7 +16,7 @@ export function AccountDelete() {
     <Card className="border-error/40">
       <h2 className="font-semibold">계정 삭제</h2>
       <p className="text-sm text-muted-foreground">
-        프딥과 Danwoo Lab 게임의 기록, 그리고 계정이 함께 지워져요. 되돌릴 수 없어요.
+        프딥과 미니게임의 기록, 그리고 계정이 함께 지워져요. 되돌릴 수 없어요.
       </p>
       <form action={AUTH_PATHS.deleteAccount} method="post" onSubmit={forgetAccount} className="flex flex-col gap-3">
         <label className="flex items-center gap-2 text-sm">

@@ -12,9 +12,7 @@ export function AccountSignedOut() {
   if (auth.status !== 'signed-out') return null;
   return (
     <Card>
-      <p className="text-sm text-muted-foreground">
-        카카오 계정으로 로그인하면 프딥과 Danwoo Lab 게임에서 같은 계정을 써요.
-      </p>
+      <p className="text-sm text-muted-foreground">카카오 계정으로 로그인하면 프딥과 미니게임에서 같은 계정을 써요.</p>
       <Button asChild className="gap-2">
         <a href={href}>
           <LogIn />
