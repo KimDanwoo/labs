@@ -24,6 +24,7 @@ checks:
     answer: true
     why: 본문보다 더 정확하다고 판단할 때 써요.
 sources:
+  - 'https://developers.google.com/search/docs/fundamentals/seo-starter-guide'
   - 'https://developers.google.com/search/docs/appearance/title-link'
   - 'https://developers.google.com/search/docs/appearance/snippet'
   - 'https://developers.google.com/search/docs/appearance/core-web-vitals'
