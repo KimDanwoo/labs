@@ -1,0 +1,31 @@
+guess: 웹 앱과 관리자 앱이 같은 버튼 컴포넌트를 써요. 저장소를 따로 두면 버튼을 고칠 때마다 무엇을 해야 할까요?
+summary: 모노레포는 여러 앱과 패키지를 하나의 저장소에 두고 관리하는 방식이에요. 앱마다 저장소를 따로 두는 방식은 멀티레포라고 해요.
+why: 공유 코드를 npm에 배포하지 않고 같은 저장소에서 바로 가져다 쓰고, 여러 곳에 걸친 변경을 한 번에 반영할 수 있어요. 대신 바뀐 것만 실행하는 장치가 없으면 CI가 커져요.
+steps:
+- title: 하나의 저장소
+  description: apps에는 서비스 앱, packages에는 공용 코드를 두는 식으로 한 저장소에 모아요.
+- title: workspace로 연결
+  description: 패키지 매니저의 workspace 기능이 내부 패키지를 서로 연결해 줘요.
+- title: 태스크 러너
+  description: Turborepo 같은 도구가 workspace 위에서 빌드를 의존 순서대로 실행하고 캐시해요.
+- title: 상황에 맞게 선택
+  description: 공유 코드가 많고 함께 바뀐다면 모노레포가, 팀과 배포 주기가 완전히 따로라면 멀티레포가 단순해요.
+analogy: 여러 동아리가 한 건물을 같이 쓰는 것과 같아요. 공용 회의실(공유 패키지)을 같이 쓰면 편하지만, 건물 규칙은 모두가 지켜야 해요.
+myths:
+- wrong: 모노레포는 모든 코드를 하나의 앱으로 합치는 방식이다
+  right: 앱과 패키지는 따로 있고 한 저장소에서 관리할 뿐이에요. 각 앱은 독립적으로 빌드할 수 있어요.
+- wrong: Turborepo가 있으면 패키지 매니저의 workspace 설정이 필요 없다
+  right: Turborepo는 패키지 매니저의 workspace 기능 위에서 동작해요.
+checks:
+- type: ox
+  text: 모노레포의 내부 패키지는 npm에 배포하지 않아도 workspace 프로토콜로 연결해 쓸 수 있다.
+  answer: true
+  why: workspace:* 같은 표기로 저장소 안의 패키지를 가리켜요.
+- type: ox
+  text: Turborepo는 package manager workspace 없이 동작한다.
+  answer: false
+  why: Turborepo는 workspace 위에 만들어진 태스크 러너예요.
+sources:
+- https://turborepo.com/docs/crafting-your-repository/structuring-a-repository
+- https://turborepo.com/docs/crafting-your-repository/managing-dependencies
+- https://pnpm.io/workspaces

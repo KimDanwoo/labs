@@ -1,0 +1,33 @@
+guess: 브라우저가 이미 import로 모듈을 직접 불러올 수 있는데, 수백 개 파일을 그대로 내려 주면 안 될까요? 개발 서버는 번들 없이 잘 돌아가는데 프로덕션은 왜 묶을까요?
+summary: 번들러는 모듈 사이의 의존성 그래프를 분석해 필요한 코드만 소수의 파일로 묶어 주는 도구예요. 개발 서버는 번들 없이 서빙할 수 있어도, 프로덕션은 요청 횟수와 최적화 때문에 여전히 번들이 필요해요.
+why: 모듈이 서로 import하는 연쇄가 깊으면 네트워크 왕복이 늘어나요. 번들러는 이를 줄이고 쓰지 않는 코드 제거, 필요할 때만 불러오기 같은 최적화도 함께 해 줘요.
+steps:
+- title: 의존성 그래프 만들기
+  description: 진입점에서 시작해 직접 간접으로 import하는 모듈을 모두 찾아 그래프를 만들어요.
+- title: 트리 셰이킹
+  description: ES2015 import와 export의 정적인 구조를 이용해 쓰지 않는 코드를 제거해요.
+- title: 코드 스플리팅
+  description: 동적 import 같은 지점에서 코드를 나눠, 필요한 시점에 필요한 조각만 받게 해요.
+- title: 해시 파일명
+  description: 파일 이름에 내용 해시를 붙여 내용이 같으면 캐시를 오래 쓰게 해요.
+analogy: 이사할 때 책을 한 권씩 낱개로 옮기는 대신 박스에 담아 옮기는 것과 같아요. 박스는 왕복 횟수를 줄이고, 안 읽는 책은 아예 빼 둘 수도 있어요.
+myths:
+- wrong: 브라우저가 ESM을 지원하니 프로덕션에서도 번들이 필요 없다
+  right: Vite 문서는 번들 없는 ESM을 프로덕션에 그대로 쓰면 중첩된 import 때문에 네트워크 왕복이 늘어나 비효율적이라서 프로덕션 번들이 여전히 필요하다고 설명해요.
+- wrong: Vite는 개발할 때도 프로덕션과 똑같이 전부 번들한 뒤 서빙한다
+  right: 개발 중에는 소스를 요청이 올 때마다 네이티브 ESM으로 서빙하고, 프로덕션 빌드에서 번들해요.
+checks:
+- type: ox
+  text: sideEffects를 false로 선언하면 webpack이 쓰지 않는 모듈 파일 전체를 건너뛸 수 있다.
+  answer: true
+  why: webpack 문서는 sideEffects가 usedExports보다 효과적이며 파일과 하위 트리를 통째로 건너뛰게 한다고 설명해요.
+- type: ox
+  text: CSS 파일을 부수 효과용으로 import해도 sideEffects가 false이면 항상 안전하게 번들에 남는다.
+  answer: false
+  why: 부수 효과만 있는 CSS는 sideEffects 배열에 적어야 프로덕션에서 지워지지 않아요.
+sources:
+- https://vite.dev/guide/why
+- https://webpack.js.org/concepts/
+- https://webpack.js.org/guides/tree-shaking/
+- https://webpack.js.org/guides/code-splitting/
+- https://webpack.js.org/guides/caching/

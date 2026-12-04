@@ -1,0 +1,31 @@
+guess: apps/web은 React 18, apps/admin은 React 19를 쓰고 있어요. 공용 UI 패키지는 어느 React를 써야 할까요?
+summary: 패키지가 많아지면 같은 라이브러리를 서로 다른 버전으로 쓰기 쉬워요. pnpm catalog는 버전을 pnpm-workspace.yaml 한 곳에 적고 각 패키지에서 catalog:로 참조해 이를 막아요.
+why: 버전이 갈라지면 같은 라이브러리가 두 벌 번들되거나 타입이 맞지 않는 문제가 생겨요. 한 곳에서 정하면 올릴 때 한 줄만 바꾸면 돼요.
+steps:
+- title: catalog에 버전 적기
+  description: 'pnpm-workspace.yaml의 catalog에 react: ^19.0.0 같은 버전 범위를 적어요.'
+- title: catalog:로 참조
+  description: '각 package.json의 dependencies에는 react: "catalog:"처럼 적어요.'
+- title: 이름 붙은 catalog
+  description: catalogs로 react17, react18 같은 묶음을 여러 개 만들고 catalog:react18로 골라 쓸 수 있어요.
+- title: '내부 패키지는 workspace:'
+  description: '저장소 안의 패키지는 workspace:*로 가리켜요. 배포할 때 catalog:와 workspace: 표기는 실제 버전으로 바뀌어요.'
+analogy: 학교 급식 식단표와 같아요. 반마다 따로 메뉴를 정하지 않고 한 곳에서 정한 식단표를 모두가 따라요.
+myths:
+- wrong: catalog에 버전을 적어 두면 모든 package.json이 자동으로 따라간다
+  right: 각 package.json에서 catalog:로 참조해야 catalog의 버전을 써요. 직접 적은 버전은 그대로 남아요.
+- wrong: catalog:는 패키지를 배포한 뒤에도 package.json에 그대로 남는다
+  right: 'pnpm publish나 pack을 하면 catalog: 프로토콜은 실제 버전 범위로 바뀌어요.'
+checks:
+- type: ox
+  text: 'catalog: 표기를 이름 없이 쓰면 default 카탈로그를 가리킨다.'
+  answer: true
+  why: catalog:는 catalog:default의 줄임 표기예요.
+- type: ox
+  text: 이름 붙은 catalogs를 써서 버전 묶음을 여러 개 만들 수 있다.
+  answer: true
+  why: 예를 들어 react17과 react18 카탈로그를 따로 두고 catalog:react18처럼 골라 써요.
+sources:
+- https://pnpm.io/catalogs
+- https://pnpm.io/workspaces
+- https://turborepo.com/docs/crafting-your-repository/managing-dependencies
