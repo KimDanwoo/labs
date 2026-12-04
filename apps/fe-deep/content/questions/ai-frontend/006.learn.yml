@@ -1,0 +1,38 @@
+guess: "사진을 AI에게 보여줄 때, 브라우저에서 사진을 글자(Base64)로 바꿔서 바로 보내는 게 좋을까요, 파일 그대로 우리 서버에 올리는 게 좋을까요?"
+summary: "구간을 나눠서 생각해요. 브라우저에서 내 서버로는 파일 그대로(멀티파트), 내 서버에서 AI로는 API가 받는 방식(Base64나 URL)을 써요."
+why: "Base64는 파일을 글자로 바꾸는 방식이라 크기가 커지고 처리 비용이 들어요. 어느 구간에 어떤 방식이 맞는지 알면 불필요한 변환과 전송을 줄여요."
+steps:
+  - title: "브라우저에서 내 서버로"
+    description: "FormData에 파일을 담아 멀티파트로 보내요. 원본 크기 그대로 전송되고, 서버가 리사이즈나 검증을 할 수 있어요."
+  - title: "서버에서 검사하고 줄이기"
+    description: "파일 종류와 크기를 확인하고 필요하면 이미지를 줄여요. API 키도 서버에만 있어요."
+  - title: "서버에서 AI로"
+    description: "AI API는 이미지를 Base64, URL, 파일 ID 같은 방식으로 받아요. 어떤 방식이 되는지는 제공사 문서로 확인해요."
+  - title: "큰 이미지나 재사용 이미지"
+    description: "미리 업로드해 두고 URL이나 파일 ID만 보내면 같은 이미지를 매번 다시 보내지 않아도 돼요."
+analogy: "택배 보내기와 비슷해요. 집에서 우체국까지는 상자째로 가져가고, 우체국에서 받는 곳까지는 그 회사가 정한 포장 규격에 맞춰 다시 포장해요. 구간마다 맞는 방식이 달라요."
+myths:
+  - wrong: "이미지를 AI에게 보내려면 무조건 브라우저에서 Base64로 바꿔야 한다"
+    right: "AI API가 Base64를 요구하는 건 서버에서 AI로 보내는 구간이에요. 브라우저에서 내 서버로는 멀티파트로 보낼 수 있어요."
+  - wrong: "Base64로 보내도 크기는 달라지지 않는다"
+    right: "Base64는 바이너리를 글자로 바꾸는 방식이라 용량이 늘어요. 대화에 이미지가 쌓이면 매 요청에 다시 실리는 점도 문제예요."
+checks:
+  - type: order
+    prompt: "이미지가 AI에게 전달되는 구간 순서대로 고르세요."
+    items:
+      - "브라우저가 파일을 멀티파트로 업로드"
+      - "서버가 파일을 검사하고 필요하면 줄임"
+      - "서버가 AI가 받는 방식으로 이미지를 전달"
+  - type: ox
+    text: "Anthropic Messages API에서 이미지는 Base64 외에 URL이나 Files API의 file_id로도 줄 수 있다."
+    answer: true
+    why: "Anthropic 문서는 Base64, URL, Files API file_id 세 가지 방식을 소개해요. 다만 플랫폼에 따라 Base64만 되는 곳도 있어요."
+  - type: ox
+    text: "이미지를 Base64로 넣으면 대화가 길어져도 요청 크기는 변하지 않는다."
+    answer: false
+    why: "Anthropic 문서는 Base64 이미지는 매 턴마다 전체 바이트가 요청에 포함돼서 요청 크기와 지연이 커질 수 있다고 설명해요."
+sources:
+  - https://docs.anthropic.com/en/docs/build-with-claude/vision
+  - https://platform.openai.com/docs/guides/images-vision
+  - https://developer.mozilla.org/en-US/docs/Web/API/FormData
+  - https://developer.mozilla.org/en-US/docs/Web/API/FileReader/readAsDataURL
