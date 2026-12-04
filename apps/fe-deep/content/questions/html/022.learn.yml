@@ -1,0 +1,29 @@
+guess: h2 다음에 곧바로 h4를 쓰면 스크린 리더로 헤딩만 훑는 사람은 어떤 일을 겪을까요?
+summary: h1~h6은 여섯 단계의 제목 요소예요. h1이 가장 높고 h6이 가장 낮아요.
+why: 스크린 리더 사용자는 헤딩에서 헤딩으로 건너뛰며 페이지 내용을 파악해요. 레벨을 건너뛰면 혼란스러울 수 있어요.
+steps:
+  - title: h1에서 시작
+    description: h1부터 시작해서 h2, h3 순서로 내려가요.
+  - title: 레벨 건너뛰지 않기
+    description: 한 단계를 건너뛰는 일을 피해요.
+  - title: h1은 보통 하나
+    description: HTML 표준상 여러 h1이 가능하지만 모범 사례로는 페이지당 하나가 권장돼요.
+analogy: 책의 목차와 같아요. 1장 다음에 갑자기 1.1.1절이 나오면 독자가 길을 잃어요.
+myths:
+  - wrong: 섹션마다 h1을 써도 브라우저가 알아서 레벨을 계산한다
+    right: 중첩된 섹셔닝 요소 안의 h1 허용은 옛 표준에서 있었지만 모범 사례가 아니었고 지금은 부적합이에요.
+  - wrong: 헤딩은 글자를 키우려고 쓴다
+    right: 헤딩은 문서 구조를 나타내요. 크기는 CSS로 조절해요.
+checks:
+  - type: order
+    prompt: 올바른 헤딩 순서를 고르세요.
+    items:
+      - h1
+      - h2
+      - h3
+  - type: ox
+    text: 한 페이지에 h1을 여러 개 쓰는 것이 모범 사례다.
+    answer: false
+    why: HTML 표준이 허용하더라도 모범 사례로는 페이지당 하나가 권장돼요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/Heading_Elements'

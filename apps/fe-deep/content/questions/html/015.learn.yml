@@ -1,0 +1,27 @@
+guess: <div>를 버튼처럼 쓰려고 role="button"을 붙였어요. 진짜 <button>이 있다면 어느 쪽을 쓰는 게 좋을까요?
+summary: ARIA는 역할(role)과 상태·속성(attribute)을 덧붙여 접근성 정보를 보완하는 표준이에요. 네이티브 HTML 요소가 있으면 그걸 먼저 써요.
+why: 네이티브 요소는 키보드 접근성 같은 동작을 이미 갖고 있어요. 의미 없는 요소에 ARIA를 덧붙이면 그 동작을 직접 다시 만들어야 해요.
+steps:
+  - title: 네이티브 확인
+    description: 원하는 의미와 동작을 가진 HTML 요소가 있는지 먼저 봐요.
+  - title: 없을 때만 ARIA
+    description: 없으면 role과 상태·속성을 추가해 의미를 알려요.
+  - title: 중복 금지
+    description: main, header, nav 같은 랜드마크 요소에는 암묵적 ARIA role이 이미 있어서 같은 role을 덧붙일 필요가 없어요.
+analogy: ARIA는 번역 자막이에요. 원어(네이티브 HTML)로 이해되면 자막을 안 붙여도 돼요.
+myths:
+  - wrong: ARIA를 쓰면 항상 접근성이 좋아진다
+    right: ARIA의 첫 번째 규칙은 네이티브 요소로 해결될 땐 ARIA를 쓰지 않는 거예요.
+  - wrong: ARIA를 붙이면 키보드 동작도 저절로 생긴다
+    right: role은 의미를 알려 줄 뿐이에요. 키보드 동작이 필요하면 따로 만들어야 하니 네이티브 요소가 더 간단해요.
+checks:
+  - type: ox
+    text: <progress>처럼 알맞은 네이티브 요소가 있어도 div에 role="progressbar"를 쓰는 게 더 좋다.
+    answer: false
+    why: MDN은 네이티브 <progress>가 훨씬 간단하다고 안내해요.
+  - type: ox
+    text: <main>, <nav> 같은 랜드마크 요소에는 암묵적 ARIA role이 이미 있다.
+    answer: true
+    why: 그래서 같은 role을 중복해서 쓸 필요가 없어요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA'

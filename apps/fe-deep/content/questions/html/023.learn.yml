@@ -1,0 +1,27 @@
+guess: HTML에 부등호 <를 글자로 그대로 보여 주려면 그냥 <라고 써도 될까요?
+summary: HTML 엔티티(문자 참조)는 HTML에서 특별한 뜻을 가진 문자 등을 화면에 글자로 나타내는 이스케이프 표기예요.
+why: <와 >는 태그를 여는 기호로, "와 '는 속성값 구분에 쓰여서 그냥 쓰면 파서가 오해해요.
+steps:
+  - title: 이름
+    description: '&lt;처럼 이름으로 쓰는 방식이에요. 예: &copy;는 ©.'
+  - title: 10진수
+    description: '&#60;처럼 10진 코드 포인트로 써요.'
+  - title: 16진수
+    description: '&#x3C;처럼 16진 코드 포인트로 써요.'
+analogy: 규칙 때문에 그대로 못 쓰는 글자에 쓰는 대체 암호예요. 읽는 쪽이 원래 글자로 풀어서 보여 줘요.
+myths:
+  - wrong: 문자 참조는 이름 방식 하나뿐이다
+    right: 이름, 10진수, 16진수 세 종류가 있어요.
+  - wrong: <는 화면에서 그냥 써도 글자로 보인다
+    right: <는 태그 시작으로 해석될 수 있어서 &lt;로 쓰는 게 안전해요.
+checks:
+  - type: ox
+    text: '&lt;는 < 문자를 화면에 나타내는 문자 참조다.'
+    answer: true
+    why: MDN이 대표 예시로 소개해요.
+  - type: ox
+    text: 문자 참조에는 10진수와 16진수 방식이 있다.
+    answer: true
+    why: '&#60;와 &#x3C;는 둘 다 <를 나타내요.'
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Glossary/Character_reference'

@@ -1,0 +1,29 @@
+guess: '<span>과 <div>에 똑같이 width: 200px을 주면, 어느 쪽에서 너비가 실제로 적용될까요? (display는 기본값이에요)'
+summary: block 요소는 앞뒤로 줄바꿈이 생기고 한 줄을 다 차지해요. inline 요소는 줄바꿈 없이 같은 줄에 이어서 놓여요.
+why: 둘의 배치 방식이 달라서 같은 CSS도 다르게 먹혀요. 어떤 요소가 어느 쪽인지 알아야 간격과 크기가 왜 안 먹는지 바로 알아요.
+steps:
+  - title: block
+    description: 줄바꿈이 앞뒤로 생기고, 포함 박스의 안쪽 방향 공간을 기본으로 다 차지해요. 아래로 차곡차곡 쌓여요.
+  - title: inline
+    description: 줄바꿈 없이 옆으로 이어져요. 다음 요소는 자리가 있으면 같은 줄에 와요.
+  - title: display로 바꾸기
+    description: 'display: block이나 display: inline으로 요소가 만드는 박스 종류를 바꿀 수 있어요.'
+analogy: block은 한 줄을 통째로 쓰는 문단이고, inline은 문장 속에 끼워 넣은 단어예요.
+myths:
+  - wrong: img는 inline이니까 width를 줄 수 없다
+    right: img는 대체 요소(replaced element)라서 CSS로 크기와 위치를 정할 수 있어요.
+  - wrong: block과 inline은 한 요소가 동시에 될 수 있다
+    right: 한 박스는 block이거나 inline이에요. 둘 다는 아니에요.
+checks:
+  - type: ox
+    text: 'display: block인 요소는 앞뒤로 줄바꿈이 생긴다.'
+    answer: true
+    why: block 박스는 일반 흐름에서 앞뒤로 줄바꿈을 만들어요.
+  - type: ox
+    text: inline 박스는 같은 줄에 자리가 있어도 항상 다음 줄에서 시작한다.
+    answer: false
+    why: inline 박스는 줄바꿈을 만들지 않아서 자리가 있으면 같은 줄에 와요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_display/Block_and_inline_layout_in_normal_flow'
+  - 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/display'
+  - 'https://developer.mozilla.org/en-US/docs/Web/CSS/Replaced_element'

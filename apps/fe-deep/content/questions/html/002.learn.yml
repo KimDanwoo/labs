@@ -1,0 +1,27 @@
+guess: 화면에서는 똑같이 큰 제목처럼 보여요. <h1>과 font-size를 키운 <span> 중에서 스크린 리더가 최상위 제목으로 알려 주는 쪽은 어디일까요?
+summary: 시맨틱 HTML은 모양이 아니라 요소의 역할과 의미를 태그 이름으로 알려 주는 마크업이에요.
+why: 태그가 의미를 가지면 스크린 리더가 페이지를 훑는 이정표로 쓰고, 검색 엔진은 내용을 중요한 키워드로 볼 수 있어요. 개발자도 의미 없는 div 더미보다 블록을 훨씬 쉽게 찾아요.
+steps:
+  - title: 역할 먼저 정하기
+    description: 이 내용이 제목인지, 내비게이션인지, 본문인지 먼저 정해요.
+  - title: 역할에 맞는 태그
+    description: 제목이면 h1, 내비게이션이면 nav처럼 의미가 맞는 요소를 골라요.
+  - title: 모양은 CSS로
+    description: 크기와 색은 CSS가 맡아요. 모양 때문에 태그를 고르지 않아요.
+analogy: 이삿짐 상자에 "주방", "침실"이라고 적어 두는 것과 같아요. 상자 겉모양이 같아도 라벨이 있으면 어디로 옮길지 바로 알아요.
+myths:
+  - wrong: 화면에서 똑같이 보이면 어떤 태그를 써도 같다
+    right: span을 크게 키워 제목처럼 보이게 해도 제목이라는 의미는 없어서, 의미가 주는 이점을 받지 못해요.
+  - wrong: h1은 글자를 크게 만드는 태그다
+    right: 기본 스타일이 크게 보일 뿐이에요. 모양은 CSS의 몫이고, h1은 최상위 제목이라는 역할을 알려 줘요.
+checks:
+  - type: ox
+    text: 스크린 리더는 시맨틱 요소를 페이지 이동의 이정표로 쓸 수 있다.
+    answer: true
+    why: 올바른 요소를 쓰면 스크린 리더 사용자가 페이지를 탐색할 단서를 얻어요.
+  - type: ox
+    text: font-size를 키운 <span>은 <h1>과 같은 의미를 가진다.
+    answer: false
+    why: 화면에는 비슷하게 보여도 span에는 제목이라는 의미가 없어요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Glossary/Semantics'

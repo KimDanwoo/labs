@@ -1,0 +1,28 @@
+guess: 문서 맨 위에 문자 인코딩을 알려 주는 meta를 안 쓰면, 브라우저는 파일을 어떻게 읽을까요? 정답을 알고 있을까요, 추측할까요?
+summary: meta 태그는 문서에 대한 정보(메타데이터)를 담아요. charset은 문자 인코딩을, name=description은 페이지 설명을 알려 줘요.
+why: 브라우저가 글자를 올바르게 읽고, 검색 결과 같은 곳에 쓸 설명을 얻도록 문서가 스스로를 설명해 줘야 해요.
+steps:
+  - title: charset
+    description: 문서의 문자 인코딩을 선언해요. HTML5에서 유효한 값은 utf-8뿐이에요.
+  - title: description
+    description: 페이지 설명을 담아요. 구글은 본문보다 더 정확하다고 판단할 때 이 설명을 검색 결과 스니펫에 쓰기도 해요.
+  - title: http-equiv
+    description: HTTP 헤더가 주는 지시를 흉내 내는 용도로 써요.
+analogy: 책 표지 안쪽에 적힌 도서 정보와 같아요. 본문은 아니지만 책을 어떻게 읽고 소개할지 알려 줘요.
+myths:
+  - wrong: meta description을 쓰면 검색 결과에 항상 그 문장이 나온다
+    right: 구글은 meta description이 더 정확하다고 판단할 때 가끔 쓰고, 아니면 본문에서 만든 스니펫을 보여 줘요.
+  - wrong: charset은 EUC-KR 같은 값도 자유롭게 고른다
+    right: meta charset의 값은 utf-8만 유효해요.
+checks:
+  - type: ox
+    text: HTML5 문서의 meta charset 값은 utf-8만 유효하다.
+    answer: true
+    why: MDN은 UTF-8이 HTML5 문서에서 유일하게 유효한 인코딩이라고 설명해요.
+  - type: ox
+    text: meta description은 구글 검색 결과 설명으로 반드시 그대로 쓰인다.
+    answer: false
+    why: 구글이 더 알맞다고 판단하면 본문 내용에서 스니펫을 만들어요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta'
+  - 'https://developers.google.com/search/docs/appearance/snippet'

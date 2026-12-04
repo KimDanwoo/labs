@@ -1,0 +1,28 @@
+guess: HTML로 "버튼을 누르면 숫자를 더하는" 계산을 짤 수 있을까요? HTML은 어떤 일을 하는 언어일까요?
+summary: HTML(HyperText Markup Language)은 웹 콘텐츠의 의미와 구조를 정하는 마크업 언어예요. 모양은 CSS, 동작은 자바스크립트가 맡아요.
+why: 문서에 구조와 의미를 먼저 줘야 브라우저가 알맞게 보여 주고 링크로 서로 연결돼요.
+steps:
+  - title: Hypertext
+    description: 링크가 있는 텍스트예요. 링크로 웹 페이지가 서로 연결돼요.
+  - title: Markup
+    description: 텍스트, 이미지 같은 내용에 요소를 감싸 역할을 표시해요.
+  - title: 분업
+    description: HTML은 의미와 구조, CSS는 모양, 자바스크립트는 동작을 맡아요.
+analogy: 집의 뼈대와 같아요. 벽지와 인테리어는 CSS, 전기와 수도 같은 동작은 자바스크립트가 맡아요.
+myths:
+  - wrong: HTML은 프로그래밍 언어다
+    right: HTML은 마크업 언어예요. 내용에 요소로 표시를 해서 구조와 의미를 정해요.
+  - wrong: HTML로 화면 모양을 정한다
+    right: 모양과 표현은 보통 CSS가 맡아요. HTML은 의미와 구조를 정해요.
+checks:
+  - type: ox
+    text: HTML은 웹 콘텐츠의 의미와 구조를 정의한다.
+    answer: true
+    why: MDN은 HTML을 웹의 가장 기본적인 구성 요소로 소개해요.
+  - type: ox
+    text: 웹 페이지의 모양과 표현은 보통 CSS가 맡는다.
+    answer: true
+    why: HTML과 다른 기술이 역할을 나눠 맡아요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML'
+  - 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax'

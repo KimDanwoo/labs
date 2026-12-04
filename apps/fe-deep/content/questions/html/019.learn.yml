@@ -1,0 +1,29 @@
+guess: <br></br>처럼 종료 태그까지 쓰면 올바른 HTML일까요?
+summary: void 요소(br, img, input 등)는 자식을 가질 수 없어서 시작 태그만 있고 종료 태그를 쓰면 안 돼요. 일부 요소는 종료 태그를 생략할 수 있어요.
+why: 어떤 요소에 종료 태그가 필요한지 알아야 의도하지 않게 내용이 엉뚱한 요소 안으로 들어가는 일을 피해요.
+steps:
+  - title: void 요소
+    description: 자식을 가질 수 없어요. 시작 태그만 있고 종료 태그는 쓰면 안 돼요.
+  - title: 생략 가능한 종료 태그
+    description: p, li, td 등 일부 요소는 사양이 정한 조건에서 종료 태그를 생략할 수 있어요.
+  - title: 나머지
+    description: 그 밖의 요소는 종료 태그를 써야 해요.
+analogy: 문장 끝의 마침표와 같아요. 어떤 문장은 마침표를 빼도 읽히지만, 따옴표처럼 꼭 닫아야 뜻이 이어지는 경우도 있어요.
+myths:
+  - wrong: HTML에도 <br />처럼 자기 자신을 닫는 태그가 있다
+    right: HTML에는 자기 닫는 태그가 없어요. 시작 태그의 끝 슬래시는 파서가 무시해요.
+  - wrong: <input></input>도 올바른 HTML이다
+    right: void 요소에는 종료 태그를 쓸 수 없어서 유효하지 않아요.
+checks:
+  - type: ox
+    text: <input type="text"></input>은 유효한 HTML이다.
+    answer: false
+    why: void 요소에는 종료 태그를 쓸 수 없어요.
+  - type: ox
+    text: HTML에서 시작 태그 끝의 슬래시(/)는 파서가 무시한다.
+    answer: true
+    why: 그래서 <br />와 <br>는 HTML에서 같은 요소예요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Glossary/Void_element'
+  - 'https://html.spec.whatwg.org/multipage/syntax.html'
+  - 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax'
