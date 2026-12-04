@@ -2,7 +2,7 @@ import type { LegalDocumentContent } from '@shared/ui/legal-document';
 
 export const TERMS_DOCUMENT: LegalDocumentContent = {
   title: '이용약관',
-  effectiveDate: '시행일: 2026년 11월 18일 (이전 약관 시행일: 2026년 4월 27일)',
+  effectiveDate: '시행일: 2026년 12월 4일 (이전 약관 시행일: 2026년 11월 18일)',
   sections: [
     {
       title: '제1조 (목적)',
@@ -14,6 +14,7 @@ export const TERMS_DOCUMENT: LegalDocumentContent = {
       items: [
         '"서비스"란 프딥이 제공하는 프론트엔드 면접 학습 플랫폼을 말합니다.',
         '"이용자"란 본 약관에 따라 서비스를 이용하는 자를 말합니다.',
+        '"계정"이란 이용자가 카카오 로그인으로 만든 Danwoo Lab 공용 계정을 말합니다.',
       ],
     },
     {
@@ -21,7 +22,7 @@ export const TERMS_DOCUMENT: LegalDocumentContent = {
       items: [
         '본 약관은 서비스 내 공지함으로써 효력이 발생합니다.',
         '서비스 제공자는 필요한 경우 약관을 변경할 수 있으며, 변경 시 본 페이지를 통해 공지합니다.',
-        '변경된 약관에 동의하지 않는 이용자는 서비스 이용을 중단할 수 있습니다.',
+        '변경된 약관에 동의하지 않는 이용자는 서비스 이용을 중단하고 계정을 삭제할 수 있습니다.',
       ],
     },
     {
@@ -32,6 +33,7 @@ export const TERMS_DOCUMENT: LegalDocumentContent = {
         '카드 기반 인출 학습',
         '데일리 학습 및 진도 관리',
         '북마크 및 검색 기능',
+        '카카오 로그인과 여러 기기에서 학습 기록 이어 보기',
       ],
     },
     {
@@ -43,7 +45,16 @@ export const TERMS_DOCUMENT: LegalDocumentContent = {
       ],
     },
     {
-      title: '제6조 (이용자의 의무)',
+      title: '제6조 (계정)',
+      items: [
+        '계정은 카카오 로그인으로 만들어지며, 같은 계정을 Danwoo Lab 게임(game.danwoo.dev)에서도 함께 씁니다.',
+        '이용자는 내 계정 화면에서 언제든지 프딥 기록만 삭제하거나 계정을 삭제(탈퇴)할 수 있습니다.',
+        '계정을 삭제하면 계정과 프딥·게임 기록이 즉시 삭제되며 복구할 수 없습니다.',
+        '계정 정보의 수집과 처리는 개인정보 처리방침을 따릅니다.',
+      ],
+    },
+    {
+      title: '제7조 (이용자의 의무)',
       items: [
         '이용자는 서비스를 정상적인 목적으로만 이용해야 합니다.',
         '서비스 콘텐츠의 무단 복제, 배포, 상업적 이용을 금지합니다.',
@@ -51,7 +62,7 @@ export const TERMS_DOCUMENT: LegalDocumentContent = {
       ],
     },
     {
-      title: '제7조 (면책 조항)',
+      title: '제8조 (면책 조항)',
       items: [
         '서비스 제공자는 천재지변, 시스템 장애 등 불가항력으로 인한 서비스 중단에 대해 책임을 지지 않습니다.',
         '이용자가 서비스를 통해 얻은 정보에 대한 최종 판단과 책임은 이용자에게 있습니다.',
@@ -59,7 +70,7 @@ export const TERMS_DOCUMENT: LegalDocumentContent = {
       ],
     },
     {
-      title: '제8조 (분쟁 해결)',
+      title: '제9조 (분쟁 해결)',
       paragraph:
         '서비스 이용과 관련하여 분쟁이 발생한 경우, 서비스 제공자와 이용자 간의 합의에 의해 해결하는 것을 원칙으로 합니다.',
     },
