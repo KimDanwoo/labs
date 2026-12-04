@@ -1,0 +1,31 @@
+guess: React로 만든 앱에 라우팅, 서버 렌더링, 이미지 최적화, API까지 필요해졌어요. 이걸 하나씩 직접 골라 붙일까요, 이미 묶어 둔 도구를 쓸까요?
+summary: Next.js는 React로 풀스택 웹 앱을 만들 수 있게 해 주는 프레임워크예요. 파일 기반 라우팅, 서버 컴포넌트, 렌더링 방식 선택, 이미지 최적화, API 같은 기능이 하나로 묶여 있어요.
+why: 처음 정할 것이 줄어들고, 서버에서 일부를 미리 그려 보내거나 서버 코드와 화면을 한 프로젝트에서 다룰 수 있어요. 대신 서버가 필요한 기능은 배포 환경을 같이 고려해야 해요.
+steps:
+- title: 두 가지 라우터
+  description: 새로운 App Router와 원래의 Pages Router가 있어요. App Router는 Server Component 같은 새 React 기능을 지원해요.
+- title: 서버와 클라이언트 나눠 쓰기
+  description: 기본은 서버에서 실행하고 상호작용이 필요한 곳만 Client Component로 만들어요.
+- title: 배포 방식 선택
+  description: Node.js 서버나 Docker는 모든 기능을 지원하고, 정적 export는 서버가 필요 없는 대신 기능이 제한돼요.
+- title: 서비스 성격으로 판단
+  description: 서버 기능이 필요 없는 화면이 많다면 정적으로, 요청마다 달라지는 화면이 많다면 서버로 배포하는 식으로 정해요.
+analogy: 가구를 하나씩 사서 맞추는 것과 풀옵션 원룸의 차이와 같아요. 풀옵션은 바로 살 수 있지만 정해진 구조에 맞춰 써야 하고, 필요 없는 옵션도 같이 와요.
+myths:
+- wrong: Next.js는 서버가 꼭 있어야만 배포할 수 있다
+  right: 정적 export로 서버 없이 정적 호스팅에도 배포할 수 있어요. 다만 서버가 필요한 기능은 쓸 수 없어요.
+- wrong: App Router를 쓰려면 Pages Router는 버려야 한다
+  right: 두 라우터는 함께 쓸 수 있고 Pages Router도 계속 지원돼요. 공식 문서는 둘 다 쓰는 점진적 이동을 안내해요.
+checks:
+- type: ox
+  text: Next.js 앱은 정적 export로 일반 웹 서버에 올릴 수 있다.
+  answer: true
+  why: S3나 Nginx 같은 정적 호스팅에 올릴 수 있어요.
+- type: ox
+  text: 정적 export는 Node.js 서버 배포와 똑같이 모든 Next.js 기능을 지원한다.
+  answer: false
+  why: Node.js 서버와 Docker는 모든 기능을 지원하지만 정적 export는 제한적이에요.
+sources:
+- https://nextjs.org/docs
+- https://nextjs.org/docs/app/getting-started/deploying
+- https://nextjs.org/docs/app/getting-started/server-and-client-components

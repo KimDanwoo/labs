@@ -1,0 +1,29 @@
+guess: 로그인하지 않은 사람이 /dashboard에 들어오면 로그인 페이지로 보내고 싶어요. 페이지마다 검사 코드를 넣어야 할까요, 한 곳에서 처리할 수 있을까요?
+summary: Middleware는 요청이 페이지에 닿기 전에 실행되는 코드예요. 요청을 보고 리다이렉트하거나 rewrite하거나 헤더를 고칠 수 있어요. 최신 Next.js에서는 이 파일 규칙 이름이 proxy로 바뀌었어요.
+why: 경로 단위 규칙을 한 곳에서 처리하면 페이지마다 같은 코드를 반복하지 않아도 돼요. 다만 모든 요청 앞에 서 있어서 무거운 일을 넣으면 전체가 느려져요.
+steps:
+- title: 요청이 들어옴
+  description: 브라우저가 주소를 요청하면 라우트를 렌더하기 전에 Proxy가 먼저 실행돼요.
+- title: matcher로 대상 고르기
+  description: config의 matcher로 실행할 경로를 정해요. matcher가 없으면 정적 파일과 이미지 최적화 요청을 포함한 모든 요청에서 실행돼요.
+- title: 요청을 보고 결정
+  description: 쿠키와 헤더, 주소를 읽고 리다이렉트, rewrite, 헤더 추가, 바로 응답 중 하나를 해요.
+- title: 통과하면 라우트 렌더
+  description: 막지 않은 요청은 그대로 라우트로 넘어가 페이지가 렌더돼요.
+analogy: 건물 입구의 경비실과 같아요. 방(페이지)에 들어가기 전에 출입증(쿠키)을 확인하고, 없으면 접수처(로그인)로 안내해요.
+myths:
+- wrong: matcher를 안 적어도 페이지 요청에만 실행된다
+  right: matcher가 없으면 _next/static, 이미지 최적화, public 파일 요청에도 실행돼요. 제외할 경로를 패턴으로 적는 게 좋아요.
+- wrong: Proxy에서 인증을 걸었으니 Server Function 안에서는 따로 검증하지 않아도 된다
+  right: Server Function은 사용하는 경로로 가는 POST 요청이라, matcher에서 제외된 경로에서는 Proxy를 건너뛸 수 있어요. 문서도 각 Server Function 안에서 인증과 권한을 직접 확인하라고 해요.
+checks:
+- type: ox
+  text: Proxy는 라우트가 렌더되기 전에 실행된다.
+  answer: true
+  why: 요청을 받아 리다이렉트나 헤더 수정 등을 한 뒤에 라우트로 넘겨요.
+- type: ox
+  text: matcher에서 제외한 경로로 오는 Server Function 호출도 Proxy를 건너뛴다.
+  answer: true
+  why: Server Function은 사용된 경로로 가는 POST 요청이라 같은 matcher 규칙을 따라요.
+sources:
+- https://nextjs.org/docs/app/api-reference/file-conventions/proxy

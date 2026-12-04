@@ -1,0 +1,32 @@
+guess: 개발 서버에서는 잘 되던 Next.js 앱을 서버에 올리려 해요. 내가 쓴 기능이 SSR이나 이미지 최적화처럼 서버가 필요한 것이라면, 어떤 배포 방식을 골라야 할까요?
+summary: Next.js는 Node.js 서버, Docker 컨테이너, 정적 export, 플랫폼 어댑터로 배포할 수 있어요. Node.js 서버와 Docker는 모든 기능을 지원하고 정적 export는 제한적이라, 쓰는 기능에 맞춰 방식을 고르는 게 먼저예요.
+why: 배포 방식에 따라 쓸 수 있는 기능이 달라요. 나중에 SSR이 필요해졌는데 정적 export로 배포해서 다시 바꾸는 일을 막으려면, 필요한 기능부터 정해야 해요.
+steps:
+- title: Node.js 서버
+  description: build와 start 스크립트로 서버를 돌려요. 모든 Next.js 기능을 지원해요.
+- title: Docker와 standalone
+  description: output을 standalone으로 하면 node_modules 없이 배포할 수 있는 폴더가 만들어져 Docker 이미지를 작게 만들 수 있어요.
+- title: 정적 export
+  description: 서버 없이 HTML과 JS 파일만 내보내요. 서버가 있어야 하는 기능은 쓸 수 없어요.
+- title: 환경 변수 확인
+  description: NEXT_PUBLIC_ 접두사가 붙은 값은 빌드 때 JS 번들에 박혀요. 배포 뒤에는 바꿀 수 없고, 비밀 값에는 쓰면 안 돼요.
+analogy: 이사할 집을 고르는 것과 같아요. 마당과 지하실(서버 기능)이 필요한 짐이면 단독주택(서버)이, 짐이 가볍고 단순하면 원룸(정적 호스팅)이 알맞아요.
+myths:
+- wrong: NEXT_PUBLIC_ 환경 변수는 배포한 뒤 값을 바꾸면 바로 반영된다
+  right: 빌드할 때 JS 번들에 값이 박혀서 배포 후에는 바뀌지 않아요. 값이 바뀌면 다시 빌드해야 해요.
+- wrong: Next.js는 어떤 방식으로 배포해도 기능이 똑같다
+  right: Node.js 서버와 Docker는 모든 기능을 지원하지만, 정적 export는 서버가 필요한 기능을 쓸 수 없어요.
+checks:
+- type: ox
+  text: NEXT_PUBLIC_ 접두사가 붙은 환경 변수는 빌드 때 클라이언트 번들에 들어간다.
+  answer: true
+  why: 브라우저에서 읽을 수 있으므로 공개해도 되는 값에만 써요.
+- type: ox
+  text: standalone 출력은 node_modules를 따로 설치하지 않고도 배포할 수 있는 폴더를 만든다.
+  answer: true
+  why: 필요한 파일만 복사한 .next/standalone 폴더를 그대로 배포할 수 있어요.
+sources:
+- https://nextjs.org/docs/app/getting-started/deploying
+- https://nextjs.org/docs/app/api-reference/config/next-config-js/output
+- https://nextjs.org/docs/app/guides/static-exports
+- https://nextjs.org/docs/app/guides/environment-variables
