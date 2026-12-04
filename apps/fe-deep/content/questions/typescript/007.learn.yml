@@ -1,0 +1,29 @@
+guess: "타입이 맞는지 검사하면서, 동시에 각 속성의 구체적인 타입도 그대로 유지할 수 있을까요?"
+summary: "satisfies는 표현식이 어떤 타입에 맞는지 검증하면서 그 표현식의 추론된 타입은 바꾸지 않아요. TypeScript 4.9에서 생겼어요."
+why: "타입 표기를 붙이면 구체적인 타입 정보가 넓어져서 string 전용 메서드를 못 쓰는 일이 생겨요. satisfies는 오타는 잡아내고 구체적인 타입은 그대로 둬요."
+steps:
+  - title: "타입 표기의 한계"
+    description: "변수에 Record<Colors, string | RGB> 같은 타입을 붙이면 모든 값이 string | RGB로 보여서 toUpperCase()를 못 써요."
+  - title: "satisfies로 검증"
+    description: "값 뒤에 satisfies 타입을 붙이면 그 타입에 맞는지 검사해요."
+  - title: "추론은 그대로"
+    description: "검사만 하고 표현식의 타입은 바꾸지 않아서 green이 문자열이라는 정보가 남아요."
+  - title: "오타도 잡기"
+    description: "키 이름 오타나 잘못된 값 타입을 컴파일 에러로 알려줘요."
+analogy: "시험 채점과 같아요. 답안지를 그대로 두고 맞는지만 확인해 주는 채점이지, 답안을 정답으로 덮어쓰는 게 아니에요."
+myths:
+  - wrong: "satisfies는 as처럼 타입을 바꾼다"
+    right: "satisfies는 검증만 해요. 표현식의 타입은 바뀌지 않아요."
+  - wrong: "satisfies가 타입 표기보다 항상 낫다"
+    right: "표기는 변수의 타입을 정하고, satisfies는 검증만 해서 구체적인 타입이 남아요. 원하는 결과에 따라 골라요."
+checks:
+  - type: ox
+    text: "satisfies Record<Colors, string | RGB>를 쓰면 palette.green.toUpperCase()를 그대로 쓸 수 있다."
+    answer: true
+    why: "satisfies는 추론된 타입을 유지해서 green이 string이라는 정보가 남아요."
+  - type: ox
+    text: "satisfies는 값의 타입을 더 넓은 타입으로 바꿔 버린다."
+    answer: false
+    why: "검증만 하고 표현식의 타입은 그대로 둬요."
+sources:
+  - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html

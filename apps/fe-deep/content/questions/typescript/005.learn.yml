@@ -1,0 +1,29 @@
+guess: "enum을 쓰면 컴파일된 JavaScript에도 그대로 남을까요?"
+summary: "enum은 컴파일 후에도 객체로 남고, const enum은 컴파일할 때 값으로 바뀌어 사라져요. as const 객체는 TypeScript 전용 문법 없이 값을 리터럴 타입으로 고정해요."
+why: "상수 묶음을 어떻게 만드느냐에 따라 번들에 남는 코드와 호환성이 달라져요. 선택 기준을 알아야 팀의 규칙을 정할 수 있어요."
+steps:
+  - title: "enum"
+    description: "런타임에 실제 객체로 존재해요. 그래서 함수에 값으로 넘길 수도 있어요."
+  - title: "const enum"
+    description: "컴파일하면 사라지고, 쓰이던 자리에 값이 그대로 박혀요."
+  - title: "as const 객체"
+    description: "일반 객체에 as const를 붙여 속성을 읽기 전용 리터럴 타입으로 만들어요."
+  - title: "타입 뽑기"
+    description: "typeof 객체[keyof typeof 객체]로 값들의 유니온 타입을 만들어요."
+analogy: "enum은 책장에 실제로 꽂아 둔 책이고, const enum은 필요한 쪽을 복사해서 본문에 끼워 넣고 책은 치워 버리는 것과 같아요."
+myths:
+  - wrong: "enum은 타입일 뿐이라 컴파일하면 사라진다"
+    right: "enum은 JavaScript에도 남는 실제 객체예요. 사라지는 건 const enum이에요."
+  - wrong: "const enum은 항상 enum보다 낫다"
+    right: "컴파일 때 값을 박아 넣는 방식이라 주의할 점이 있어요. 공식 문서에도 const enum의 함정이 따로 설명돼 있어요."
+checks:
+  - type: ox
+    text: "일반 enum은 컴파일 후에도 JavaScript 객체로 남는다."
+    answer: true
+    why: "enum은 런타임에 존재하는 실제 객체예요."
+  - type: ox
+    text: "const enum 멤버는 사용하는 자리에 값으로 바뀐다."
+    answer: true
+    why: "const enum은 컴파일 중에 지워지고, 쓰던 자리에 값이 인라인돼요."
+sources:
+  - https://www.typescriptlang.org/docs/handbook/enums.html

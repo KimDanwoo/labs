@@ -1,0 +1,30 @@
+guess: "Dog 타입을 받는 함수 자리에 Animal을 받는 함수를 넣어도 될까요, 반대는 어떨까요?"
+summary: "공변성은 서브타입 관계가 그대로 이어지는 것, 반공변성은 거꾸로 뒤집히는 것이에요. 함수 반환값은 공변적이고, 함수 매개변수는 strictFunctionTypes를 켜면 반공변적으로 검사돼요."
+why: "함수를 다른 함수 타입에 대입할 때 매개변수가 어떻게 검사되는지 알면 이벤트 핸들러 같은 콜백에서 생기는 타입 에러의 이유를 알 수 있어요."
+steps:
+  - title: "서브타입 관계"
+    description: "Dog은 Animal의 서브타입이에요. Dog이 Animal보다 더 구체적이에요."
+  - title: "반환값은 공변"
+    description: "Dog을 돌려주는 함수를 Animal을 돌려주는 함수 자리에 쓸 수 있어요."
+  - title: "매개변수는 반공변"
+    description: "Animal을 받는 함수를 Dog을 받는 함수 자리에 쓸 수 있어요. 방향이 뒤집혀요."
+  - title: "strictFunctionTypes"
+    description: "이 옵션을 켜면 매개변수 검사가 더 엄격해져서, 안전하지 않은 대입을 에러로 알려줘요."
+analogy: "동물을 다룰 줄 아는 수의사는 개 진료도 할 수 있지만, 개만 진료하는 수의사에게 고양이를 맡길 수는 없어요."
+myths:
+  - wrong: "함수 매개변수도 반환값처럼 서브타입 방향 그대로 호환된다"
+    right: "매개변수는 방향이 뒤집혀요. 더 넓은 타입을 받는 함수를 더 좁은 타입을 받는 자리에 넣을 수 있어요."
+  - wrong: "TypeScript는 옵션과 상관없이 매개변수를 항상 엄격하게 본다"
+    right: "공식 문서는 기본적으로 매개변수 비교가 양방향으로 허용돼서(이변성) 불완전하다고 설명하고, strictFunctionTypes로 오류를 낼 수 있다고 해요."
+checks:
+  - type: ox
+    text: "Dog을 돌려주는 함수는 Animal을 돌려주는 함수 타입의 자리에 대입할 수 있다."
+    answer: true
+    why: "반환 타입은 공변적이라서 더 구체적인 타입을 돌려주는 함수가 허용돼요."
+  - type: ox
+    text: "(dog: Dog) => void를 (animal: Animal) => void 자리에 strictFunctionTypes를 켠 상태로 대입할 수 있다."
+    answer: false
+    why: "매개변수는 반공변적이라서 Animal을 받는 함수를 Dog 자리에 넣을 수 있어요. 반대로는 안전하지 않아서 에러가 나요."
+sources:
+  - https://www.typescriptlang.org/docs/handbook/type-compatibility.html
+  - https://www.typescriptlang.org/tsconfig/strictFunctionTypes.html
