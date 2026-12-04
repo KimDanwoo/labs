@@ -18,7 +18,7 @@ myths:
   right: 원래 객체는 그대로 두고 handler에서 동작만 덧붙여요.
 checks:
 - type: ox
-  text: handler가 비어 있는 Proxy는 원래 객체와 똑같이 동작한다.
+  text: handler가 비어 있는 Proxy로 일반 객체를 감싸면 원래 객체와 똑같이 동작한다.
   answer: true
   why: 가로챌 동작을 정하지 않으면 모든 동작이 target으로 그대로 전달돼요.
 - type: ox
