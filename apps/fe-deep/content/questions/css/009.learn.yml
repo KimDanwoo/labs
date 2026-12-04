@@ -1,0 +1,30 @@
+guess: 부모 A는 z-index 1이고 그 안의 자식은 z-index 9999예요. 옆의 부모 B는 z-index 2예요. 맨 위에 보이는 건 어느 쪽일까요?
+summary: 쌓임 맥락은 독립된 쌓임 순서 그룹이에요. 자식의 z-index는 자기가 속한 부모 쌓임 맥락 안에서만 의미가 있고, 쌓임 맥락 하나는 부모 맥락에서 한 덩어리로 취급돼요.
+why: z-index 숫자를 아무리 키워도 부모의 쌓임 맥락이 낮으면 이길 수 없어요. 이 규칙을 알아야 z-index가 안 먹히는 이유를 찾을 수 있어요.
+steps:
+  - title: 맥락이 만들어진다
+    description: 문서 최상위 요소는 쌓임 맥락이에요. 일부 요소는 새로운 쌓임 맥락을 추가로 만들어요. 예를 들어 position fixed는 항상 만들어요.
+  - title: 맥락 안에서 비교
+    description: 같은 쌓임 맥락 안의 형제끼리 z-index로 순서를 정해요.
+  - title: 맥락은 한 덩어리
+    description: 쌓임 맥락 하나는 내용이 쌓인 뒤 부모 맥락에서 하나의 단위로 취급돼요.
+  - title: 부모끼리 비교
+    description: 서로 다른 부모 맥락에 속한 자식끼리는 각 자식의 숫자가 아니라 부모 맥락의 순서로 결정돼요.
+analogy: 서류철 안의 서류들이에요. 서류철 안에서는 번호순으로 정렬하지만 서류철끼리는 서류철 번호로만 비교해요. 안의 서류 번호가 아무리 커도 서류철 순서는 못 바꿔요.
+myths:
+  - wrong: z-index 숫자가 크면 어디서든 항상 위에 보인다
+    right: 자식 쌓임 맥락의 z-index는 부모 쌓임 맥락 안에서만 의미가 있어요. 다른 부모 맥락에 속한 요소와는 비교되지 않아요.
+  - wrong: 쌓임 맥락은 z-index를 쓸 때만 만들어진다
+    right: MDN이 나열하는 여러 조건으로 만들어져요. 예를 들어 position fixed 요소는 항상 새 쌓임 맥락을 만들어요.
+checks:
+  - type: ox
+    text: 부모 A의 쌓임 맥락 안에서 z-index 9999인 자식은 z-index가 더 높은 다른 부모 B의 요소를 항상 이긴다.
+    answer: false
+    why: 자식의 z-index는 부모 A의 쌓임 맥락 안에서만 의미가 있어요. A 맥락이 B 맥락보다 아래면 자식도 B 아래에 있어요.
+  - type: ox
+    text: 쌓임 맥락은 다른 쌓임 맥락 안에 포함될 수 있다.
+    answer: true
+    why: 쌓임 맥락은 서로 포함되어 계층 구조를 이루고, 문서 루트가 가장 바깥 맥락이에요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Positioned_layout/Stacking_context
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position

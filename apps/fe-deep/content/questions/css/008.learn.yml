@@ -1,0 +1,30 @@
+guess: 같은 카드 컴포넌트를 넓은 본문 영역과 좁은 사이드바에 모두 넣었어요. 브라우저 창 크기는 그대로인데, 카드가 각자 자기 영역 폭에 맞춰 모양을 바꿀 수 있을까요?
+summary: Container Query는 화면(뷰포트) 폭이 아니라 가장 가까운 컨테이너 조상의 크기를 기준으로 스타일을 바꿔요. 부모에 container-type을 주고 @container로 조건을 적어요.
+why: 같은 컴포넌트가 여러 곳에 놓일 때 화면 폭만 보는 미디어 쿼리로는 각 자리의 실제 폭에 맞출 수 없어요. 컨테이너 쿼리는 컴포넌트가 놓인 자리 크기에 반응해요.
+steps:
+  - title: 컨테이너 지정
+    description: 부모 요소에 container-type을 줘서 크기를 기준으로 삼을 컨테이너로 만들어요. inline-size는 가로 크기 기준이에요.
+  - title: 이름 붙이기(선택)
+    description: container-name으로 이름을 붙이면 @container 뒤에 그 이름을 적어 특정 컨테이너만 가리킬 수 있어요.
+  - title: 조건 쓰기
+    description: '@container sidebar (width > 700px) 같은 형태로 컨테이너 크기 조건을 적어요.'
+  - title: 가까운 컨테이너가 기준
+    description: 이름이 없으면 가장 가까운 조상 컨테이너의 크기를 기준으로 판단해요.
+analogy: 미디어 쿼리가 건물 전체 크기를 보고 가구를 배치하는 것이라면, 컨테이너 쿼리는 가구가 놓이는 방 크기를 보고 배치하는 거예요.
+myths:
+  - wrong: 컨테이너 쿼리를 쓰면 부모에 아무 설정도 하지 않아도 된다
+    right: 크기를 기준으로 삼을 조상 요소에 container-type을 먼저 지정해야 해요.
+  - wrong: 컨테이너 쿼리는 미디어 쿼리를 완전히 대체한다
+    right: 미디어 쿼리는 화면 크기를, 컨테이너 쿼리는 컨테이너 크기를 기준으로 해서 다루는 대상이 달라요.
+checks:
+  - type: ox
+    text: '@container 조건은 브라우저 뷰포트 폭을 기준으로 평가된다.'
+    answer: false
+    why: 컨테이너 쿼리는 가장 가까운 컨테이너 조상(또는 이름으로 지정한 컨테이너)의 크기를 기준으로 평가돼요.
+  - type: ox
+    text: container-name으로 이름을 붙이면 @container 뒤에 그 이름을 적어 특정 컨테이너를 가리킬 수 있다.
+    answer: true
+    why: 이름을 붙인 컨테이너를 @container 이름 (조건) 형태로 지정할 수 있어요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design
