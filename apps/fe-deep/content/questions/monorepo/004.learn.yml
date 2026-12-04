@@ -1,0 +1,32 @@
+guess: packages/ui의 TypeScript 소스를 apps/web이 가져다 쓰려고 해요. ui를 먼저 빌드해서 dist를 만들어야 할까요, 아니면 소스 그대로 줘도 될까요?
+summary: Turborepo 문서는 내부 패키지를 만드는 방식을 Just-in-Time, Compiled, Publishable 세 가지로 나눠요. 설정이 적은 순서이고, exports로 밖에 보일 경로를 정해요.
+why: 어느 방식을 쓰느냐에 따라 설정량, 빌드 캐시, 사용할 수 있는 환경이 달라져요. 쓰는 앱이 TypeScript를 변환할 수 있으면 간단하게, 그렇지 않거나 빌드 캐시가 필요하면 컴파일해서 써요.
+steps:
+- title: Just-in-Time
+  description: 빌드 없이 TypeScript 소스를 그대로 내보내고, 쓰는 앱의 번들러가 변환해요. 설정이 가장 적어요.
+- title: Compiled
+  description: 패키지가 tsc나 번들러로 직접 빌드해 dist를 내보내요. outputs에 적으면 Turborepo가 빌드 결과를 캐시해요.
+- title: Publishable
+  description: 컴파일한 뒤 npm 같은 레지스트리에 배포할 준비까지 해요. 설정이 가장 많아요.
+- title: exports로 공개 경로 정하기
+  description: exports에 적은 경로만 밖에서 가져올 수 있고, 적지 않은 하위 경로는 ERR_PACKAGE_PATH_NOT_EXPORTED 오류가 나요.
+analogy: 가구 배송 방식과 같아요. 조립 전 부품을 받아 현장에서 조립하는 방식(JIT), 완성품을 배송하는 방식(Compiled), 매장에 정식 상품으로 등록해 파는 방식(Publishable)이에요.
+myths:
+- wrong: Just-in-Time 패키지도 Turborepo가 빌드 결과를 캐시해 준다
+  right: JIT 패키지는 자체 빌드 단계가 없어서 Turborepo가 그 빌드를 캐시할 수 없어요.
+- wrong: exports에 적지 않은 내부 파일도 경로를 알면 import할 수 있다
+  right: exports를 정의하면 정의되지 않은 하위 경로는 캡슐화되어 가져올 수 없어요.
+checks:
+- type: order
+  prompt: 설정이 적은 순서대로 내부 패키지 방식을 고르세요.
+  items:
+  - Just-in-Time
+  - Compiled
+  - Publishable
+- type: ox
+  text: Just-in-Time 패키지는 쓰는 쪽의 번들러가 TypeScript를 변환해 줄 수 있을 때 쓸 수 있다.
+  answer: true
+  why: 소비하는 도구가 변환을 맡기 때문에 그런 번들러가 있어야 해요.
+sources:
+- https://turborepo.com/docs/core-concepts/internal-packages
+- https://nodejs.org/api/packages.html
