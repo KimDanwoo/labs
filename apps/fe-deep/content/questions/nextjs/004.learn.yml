@@ -3,7 +3,7 @@ summary: App Router의 fetch는 기본이 캐시하지 않아요. 캐시하려�
 why: 데이터가 얼마나 자주 바뀌는지에 따라 알맞은 보관 방식이 달라요. 오래 둬도 되는 데이터는 캐시로 빠르게, 자주 바뀌는 데이터는 캐시 없이 매번 새로 가져와야 하니 직접 고를 수 있어야 해요.
 steps:
 - title: 기본은 캐시하지 않음
-  description: fetch에 아무 옵션이 없으면 결과를 저장해 두지 않아요. 요청이 시작될 때까지 페이지 렌더가 기다려요.
+  description: fetch에 아무 옵션이 없으면 결과를 저장해 두지 않아요. 요청마다 새로 가져오고, 응답이 올 때까지 해당 렌더가 기다려요.
 - title: force-cache로 캐시
   description: cache 옵션을 force-cache로 하면 응답을 저장해 두고 다시 써요.
 - title: 시간으로 갱신

@@ -13,7 +13,7 @@ myths:
   - wrong: img는 inline이니까 width를 줄 수 없다
     right: img는 대체 요소(replaced element)라서 CSS로 크기와 위치를 정할 수 있어요.
   - wrong: block과 inline은 한 요소가 동시에 될 수 있다
-    right: 한 박스는 block이거나 inline이에요. 둘 다는 아니에요.
+    right: 한 박스의 바깥 동작은 block이거나 inline이에요. inline-block은 바깥은 inline, 안쪽은 block처럼 동작하는 별도 값이에요.
 checks:
   - type: ox
     text: 'display: block인 요소는 앞뒤로 줄바꿈이 생긴다.'

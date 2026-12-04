@@ -69,10 +69,10 @@ viz:
         other:
           - text: count에 접근 불가
             mark: bad
-    - caption: 두 스레드가 동시에 count를 읽고 1씩 올려 쓰면 2가 아니라 1이 될 수 있어요. 공유의 대가인 경쟁 상태라서 락 같은 동기화가 필요해요.
+    - caption: 두 스레드가 동시에 count를 읽고 1씩 올려 쓰면 3이 아니라 2가 될 수 있어요. 공유의 대가인 경쟁 상태라서 락 같은 동기화가 필요해요.
       columns:
         shared:
-          - text: 'count = 1 (기대값 2)'
+          - text: 'count = 2 (기대값 3)'
             mark: bad
         t1:
           - text: 'read 1 → write 2?'
