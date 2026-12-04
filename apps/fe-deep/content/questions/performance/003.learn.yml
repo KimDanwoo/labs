@@ -1,0 +1,31 @@
+guess: 모바일 화면에서 1200px짜리 큰 이미지를 그대로 받아야 할까요?
+summary: 이미지 최적화는 화면에 맞는 크기와 가벼운 포맷을 고르고, 안 보이는 이미지는 나중에 받게 하는 작업이에요.
+why: web.dev에 따르면 이미지는 대부분의 사이트에서 가장 많이 요청되는 자원이고 대역폭도 가장 많이 써요. 이미지를 줄이면 로딩이 눈에 띄게 빨라져요.
+steps:
+  - title: 크기 맞춰 내려주기
+    description: srcset과 sizes로 여러 해상도 파일을 알려 주면, 브라우저가 화면에 맞는 것을 골라 받아요.
+  - title: 가벼운 포맷 쓰기
+    description: AVIF와 WebP는 JPEG나 PNG보다 압축이 좋아요. AVIF는 지원이 좁을 수 있어서 picture로 대체 포맷을 함께 둬요.
+  - title: 보이지 않는 이미지는 나중에
+    description: img에 loading="lazy"를 주면 브라우저가 화면에 가까워질 때 받아요.
+  - title: 크기 미리 적기
+    description: width와 height를 적어 두면 이미지가 로드되기 전에 자리가 잡혀서 화면이 밀리지 않아요.
+analogy: 택배 상자 크기와 같아요. 작은 물건에 큰 상자를 쓰면 배송비만 늘어요. 물건에 맞는 크기로 보내고, 당장 안 쓸 물건은 나중에 받아도 돼요.
+myths:
+  - wrong: 이미지는 큰 원본 하나만 있으면 브라우저가 알아서 줄여 보여 준다
+    right: 브라우저가 화면에서 크기만 줄여 보여 줄 뿐, 받는 용량은 그대로예요. srcset으로 해상도별 파일을 따로 주면 필요한 크기만 받아요.
+  - wrong: AVIF나 WebP만 쓰면 모든 브라우저에서 문제없다
+    right: MDN은 AVIF를 쓸 때 지원이 더 넓은 포맷을 대체로 함께 두라고 안내해요. picture 요소로 대체 포맷을 줄 수 있어요.
+checks:
+  - type: ox
+    text: srcset은 같은 그림의 여러 해상도 파일을 알려 줘서 브라우저가 화면에 맞는 것을 고르게 한다.
+    answer: true
+    why: MDN은 이를 해상도 전환 문제의 해법이라고 설명해요.
+  - type: ox
+    text: loading="lazy"를 쓰려면 별도의 자바스크립트 라이브러리가 꼭 필요하다.
+    answer: false
+    why: web.dev에 따르면 loading 속성만으로 브라우저가 지연 로딩을 처리해서 따로 라이브러리가 필요 없어요.
+sources:
+  - https://web.dev/articles/browser-level-image-lazy-loading
+  - https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images
+  - https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types
