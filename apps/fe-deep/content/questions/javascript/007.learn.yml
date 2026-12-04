@@ -1,0 +1,33 @@
+guess: 숫자 배열 [1, 2, 3, 4, 5]에서 3보다 큰 수만 골라 10배 한 뒤 모두 더하고 싶어요. 어떤 메서드를 어떤 순서로 이어 쓰면 될까요?
+summary: map은 각 요소를 바꾼 새 배열, filter는 조건에 맞는 요소만 모은 새 배열, reduce는 배열을 하나의 값으로 줄여요.
+why: 반복문을 직접 쓰지 않고 데이터를 변환하는 과정을 이름 있는 단계로 쓸 수 있어요. 원본을 건드리지 않아 예측하기 쉬워요.
+steps:
+- title: map
+  description: 배열의 모든 요소에 함수를 적용한 결과로 같은 길이의 새 배열을 만들어요.
+- title: filter
+  description: 함수가 참을 돌려준 요소만 골라 새 배열을 만들어요. 아무것도 통과하지 못하면 빈 배열이에요.
+- title: reduce
+  description: 앞 계산의 결과를 다음 요소로 넘기며 하나의 값으로 줄여요. 초기값을 주면 그 값으로 시작해요.
+- title: 이어 쓰기
+  description: map과 filter는 배열을 돌려주기 때문에 이어 쓸 수 있고, reduce는 마지막에 하나의 값을 만들어요.
+analogy: 과일 공장과 같아요. 상한 것을 걸러내고(filter), 껍질을 깎고(map), 마지막에 한 상자로 담아요(reduce).
+myths:
+- wrong: map이나 filter를 쓰면 원래 배열이 바뀌어요
+  right: 둘 다 새 배열을 돌려주고 원본은 그대로예요.
+- wrong: reduce는 합계를 구할 때만 써요
+  right: 배열을 객체나 문자열 같은 어떤 하나의 값으로도 줄일 수 있어요.
+checks:
+- type: order
+  prompt: '[1, 2, 3, 4, 5].filter(n => n > 2).map(n => n * 10).reduce((a, b) => a + b, 0)의 중간 결과를 순서대로 고르세요.'
+  items:
+  - '[3, 4, 5]'
+  - '[30, 40, 50]'
+  - '120'
+- type: ox
+  text: reduce에 초기값을 주지 않으면 배열의 첫 번째 요소가 초기값 역할을 한다.
+  answer: true
+  why: 초기값이 없으면 인덱스 0의 요소가 초기값이 되고 인덱스 1부터 순회해요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce

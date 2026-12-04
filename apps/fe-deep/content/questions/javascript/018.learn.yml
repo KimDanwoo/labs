@@ -1,0 +1,32 @@
+guess: typeof null을 찍으면 무엇이 나올까요? null이니까 "null"이라고 나올까요?
+summary: 자바스크립트의 값은 원시 타입과 객체로 나뉘어요. 원시 타입에는 number, string, boolean, undefined, null, symbol, bigint가 있어요.
+why: 타입에 따라 비교·복사·연산 방식이 달라서, 어떤 타입인지 정확히 구분해야 예상치 못한 결과를 피할 수 있어요.
+steps:
+- title: 원시 타입
+  description: 객체를 뺀 모든 타입은 값이 바뀌지 않는 원시 타입이에요. 값 자체가 직접 담겨요.
+- title: number
+  description: 64비트 부동소수점 숫자 하나뿐이에요. 안전하게 다룰 수 있는 가장 큰 정수는 2의 53제곱에서 1을 뺀 값이에요.
+- title: bigint
+  description: Number보다 큰 정수는 bigint로 다뤄요. Number와 섞어서 연산할 수는 없어요.
+- title: null 확인
+  description: typeof null은 "object"를 돌려줘요. null인지는 === null로 확인해요.
+analogy: 서랍장과 같아요. 원시 타입은 물건이 서랍 안에 그대로 들어 있고, 객체는 서랍에는 보관함 위치 쪽지만 들어 있어요.
+myths:
+- wrong: typeof null은 "null"이에요
+  right: '"object"가 나와요. 그래서 null은 === null로 확인해요.'
+- wrong: number에는 정수 타입과 실수 타입이 따로 있어요
+  right: Number는 64비트 부동소수점 하나뿐이고, 큰 정수용으로 bigint가 따로 있어요.
+checks:
+- type: ox
+  text: typeof null은 "object"를 돌려주므로 null 여부는 === null로 확인하는 것이 좋다.
+  answer: true
+  why: MDN도 typeof null이 "object"이므로 null은 === null로 확인하라고 설명해요.
+- type: ox
+  text: BigInt와 Number는 섞어서 그대로 연산할 수 있다.
+  answer: false
+  why: BigInt는 Number와 섞어 연산할 수 없고 같은 타입으로 바꿔야 해요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt

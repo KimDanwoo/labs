@@ -1,0 +1,86 @@
+guess: 함수 a 안에서 함수 b를 불렀어요. b가 끝났을 때 실행은 어디로 돌아가고, 그 사이 a는 어디에 있었을까요?
+summary: 실행 컨텍스트는 지금 실행 중인 코드의 환경 정보를 추적하는 장치예요. 함수를 부를 때마다 하나가 쌓이고, 가장 위의 것이 지금 실행 중이에요.
+why: 콜 스택이 쌓이고 빠지는 순서와, 변수를 찾을 때 쓰는 환경이 어떻게 연결되는지 이해하는 바탕이 돼요.
+steps:
+- title: 쌓이는 순서
+  description: 다른 실행 코드로 넘어갈 때마다 새 실행 컨텍스트가 스택에 쌓이고, 가장 위가 지금 실행 중인 컨텍스트예요.
+- title: 끝나면 빠져요
+  description: 함수가 끝나면 그 컨텍스트가 스택에서 빠지고 바로 아래 컨텍스트가 이어서 실행돼요.
+- title: 환경 정보
+  description: 각 컨텍스트는 변수를 찾는 데 쓰는 LexicalEnvironment와 VariableEnvironment 같은 구성 요소를 가져요.
+- title: 직접 볼 수 없어요
+  description: 명세는 실행 컨텍스트를 설명을 위한 장치라고 말해요. 코드에서 직접 꺼내 보거나 만질 수 없어요.
+analogy: 책상 위 서류 더미와 같아요. 새 일이 들어오면 위에 올려 처리하고, 끝나면 치우고 아래의 일을 이어서 해요.
+myths:
+- wrong: 실행 컨텍스트는 코드에서 꺼내서 볼 수 있는 객체예요
+  right: 명세 설명용 장치라서 코드에서 직접 접근하거나 관찰할 수 없어요.
+- wrong: 함수가 불릴 때마다 새 스택이 따로 생겨요
+  right: 스택은 하나이고, 새 실행 컨텍스트가 그 위에 쌓여요.
+checks:
+- type: order
+  prompt: function a() { b(); } function b() {} a(); 를 실행할 때 일어나는 일을 순서대로 고르세요.
+  items:
+  - 전역 코드가 실행 중이에요
+  - a()를 불러 a의 컨텍스트가 쌓여요
+  - a 안에서 b()를 불러 b의 컨텍스트가 쌓여요
+  - b가 끝나 b의 컨텍스트가 빠져요
+  - a가 끝나 a의 컨텍스트가 빠져요
+- type: ox
+  text: 실행 컨텍스트는 코드에서 직접 접근하거나 관찰할 수 있다.
+  answer: false
+  why: ECMAScript 명세는 실행 컨텍스트가 순수한 명세용 장치이며 코드에서 직접 접근할 수 없다고 밝혀요.
+sources:
+- https://tc39.es/ecma262/multipage/executable-code-and-execution-contexts.html
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Event_loop
+viz:
+  type: board
+  code:
+  - function a() { b(); }
+  - function b() { console.log('b'); }
+  - a();
+  columns:
+  - id: stack
+    title: 콜 스택 (아래가 먼저)
+  - id: out
+    title: 콘솔
+  frames:
+  - caption: 전역 코드가 실행 중이라 전역 컨텍스트만 있어요.
+    line: 2
+    columns:
+      stack:
+      - 전역
+      out: []
+  - caption: a()를 부르면 a의 컨텍스트가 위에 쌓여요. 지금 실행 중인 건 맨 위의 a예요.
+    line: 0
+    columns:
+      stack:
+      - 전역
+      - text: a
+        mark: hot
+  - caption: a 안에서 b()를 불러 b의 컨텍스트가 쌓여요. a는 b가 끝나길 기다려요.
+    line: 1
+    columns:
+      stack:
+      - 전역
+      - text: a
+        mark: dim
+      - text: b
+        mark: hot
+  - caption: console.log가 b를 찍어요.
+    line: 1
+    columns:
+      out:
+      - text: b
+        mark: new
+  - caption: b가 끝나 스택에서 빠져요. 다시 a가 실행돼요.
+    line: 0
+    columns:
+      stack:
+      - 전역
+      - text: a
+        mark: hot
+  - caption: a도 끝나서 빠지고, 전역만 남아요.
+    line: 2
+    columns:
+      stack:
+      - 전역

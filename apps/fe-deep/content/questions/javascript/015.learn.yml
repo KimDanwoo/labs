@@ -1,0 +1,29 @@
+guess: 화면에서 상자를 부드럽게 움직이려고 해요. setTimeout으로 16ms마다 옮기는 것과 requestAnimationFrame으로 옮기는 것 중 어느 쪽이 화면 갱신에 더 잘 맞을까요?
+summary: requestAnimationFrame은 브라우저가 다음 화면을 그리기 직전에 내가 넣은 함수를 실행해 주는 API예요.
+why: 화면이 갱신되는 박자에 맞춰 그리면 끊김이 줄고, 안 보이는 탭에서는 불필요한 계산을 하지 않아요.
+steps:
+- title: 요청하기
+  description: requestAnimationFrame(callback)으로 다음 그리기 전에 실행할 함수를 등록해요.
+- title: 그리기 직전에 실행
+  description: 브라우저는 보통 화면 주사율에 맞춰 그 함수를 불러요. 60Hz 화면이면 1초에 60번쯤이에요.
+- title: 시간 받기
+  description: 콜백은 인자로 timestamp를 받아서 얼마나 시간이 지났는지 계산할 수 있어요.
+- title: 계속하려면
+  description: 한 번만 실행돼요. 애니메이션을 이어가려면 콜백 안에서 다시 requestAnimationFrame을 불러야 해요.
+analogy: 버스 시간표와 같아요. 내가 원할 때마다 출발하는 게 아니라, 버스(화면 갱신)가 오는 시간에 맞춰 타요.
+myths:
+- wrong: requestAnimationFrame은 한 번 부르면 계속 반복돼요
+  right: 한 번만 실행돼요. 반복하려면 콜백 안에서 다시 불러야 해요.
+- wrong: 백그라운드 탭에서도 똑같은 속도로 돌아요
+  right: 대부분의 브라우저는 백그라운드 탭이나 숨겨진 iframe에서는 호출을 멈춰요.
+checks:
+- type: ox
+  text: requestAnimationFrame의 콜백을 계속 반복하려면 콜백 안에서 다시 requestAnimationFrame을 불러야 한다.
+  answer: true
+  why: MDN에 따르면 다음 프레임에도 애니메이션을 갱신하려면 콜백이 다시 호출해야 해요.
+- type: ox
+  text: 대부분의 브라우저는 백그라운드 탭에서도 requestAnimationFrame을 그대로 실행한다.
+  answer: false
+  why: 대부분의 브라우저는 백그라운드 탭에서 호출을 일시 중지해요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame

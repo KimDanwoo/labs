@@ -1,0 +1,32 @@
+guess: 파일 위쪽에서 import로 가져온 값을 가져온 쪽에서 새 값으로 바꿔 쓰면 어떻게 될까요? require로 가져온 값과 똑같이 될까요?
+summary: ES 모듈(import/export)은 언어 표준 모듈 방식이고, CommonJS(require)는 Node.js가 먼저 쓰던 방식이에요. 로딩 방식과 쓸 수 있는 것이 달라요.
+why: 요즘 도구와 브라우저는 ES 모듈 중심이에요. 두 방식이 섞이는 Node.js 환경에서는 차이를 알아야 에러를 피할 수 있어요.
+steps:
+- title: ES 모듈
+  description: import와 export를 쓰고 항상 strict 모드예요. import는 모듈 안에서 쓸 수 있고, 브라우저에서는 script type="module"로 불러요.
+- title: 라이브 바인딩
+  description: import한 값은 읽기 전용이에요. 내보낸 모듈이 값을 바꾸면 가져온 쪽에서도 바뀐 값이 보여요.
+- title: import 끌어올림
+  description: import 선언은 호이스팅돼서 모듈의 다른 코드보다 먼저 가져오기가 이루어져요.
+- title: CommonJS
+  description: require와 module.exports를 써요. 순환해서 require하면 아직 다 실행되지 않은 모듈을 받을 수도 있어요.
+analogy: 도서관에서 책을 빌리는 방식 차이와 같아요. ES 모듈은 원본 책을 함께 보는 것이고, CommonJS는 가져올 때의 내용을 들고 와요.
+myths:
+- wrong: Node.js의 ES 모듈 파일에서도 require를 그대로 쓸 수 있어요
+  right: ES 모듈에는 require, exports, module.exports가 없어요. 필요하면 createRequire로 만들어 써요.
+- wrong: import 한 변수는 내 파일에서 마음대로 바꿀 수 있어요
+  right: 가져온 쪽에서는 다시 대입할 수 없어요. 읽기 전용이에요.
+checks:
+- type: ox
+  text: ES 모듈에서 import한 값은 가져온 쪽에서 다시 대입할 수 없다.
+  answer: true
+  why: import된 바인딩은 읽기 전용이라 가져온 쪽에서는 바꿀 수 없어요.
+- type: ox
+  text: Node.js의 ES 모듈 파일에서는 __filename과 __dirname을 그대로 쓸 수 있다.
+  answer: false
+  why: ES 모듈에는 없고 import.meta.filename, import.meta.dirname으로 대신해요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import
+- https://nodejs.org/api/esm.html
+- https://nodejs.org/api/modules.html

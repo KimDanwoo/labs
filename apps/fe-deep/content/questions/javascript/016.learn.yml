@@ -1,0 +1,31 @@
+guess: Symbol('id')를 두 번 만들어서 서로 비교하면 같을까요, 다를까요? 이름이 똑같은데요.
+summary: Symbol은 만들 때마다 서로 다른 유일한 값이에요. 객체 속성 이름이 다른 코드와 겹치지 않게 하고 싶을 때 써요.
+why: 문자열 키는 다른 코드와 이름이 같으면 덮어써질 수 있어요. 심볼 키는 만든 쪽만 접근할 수 있어서 충돌을 피해요.
+steps:
+- title: 만들기
+  description: Symbol('설명')으로 만들어요. 설명은 이름표일 뿐, 같은 설명으로 만들어도 매번 새로운 값이에요.
+- title: 속성 이름으로
+  description: 객체의 키로 쓰면 다른 코드가 넣은 키와 부딪히지 않아요. Object.keys는 문자열 키만 돌려줘서 심볼 키는 보이지 않아요.
+- title: 공유하기
+  description: Symbol.for('키')는 같은 키로 부르면 항상 같은 심볼을 돌려줘요. 파일이나 영역을 넘어 공유할 때 써요.
+- title: 내장 심볼
+  description: Symbol.iterator처럼 언어가 정해 둔 심볼은 for...of 같은 동작을 직접 정의할 때 써요.
+analogy: 번호표와 같아요. 이름을 같게 써도 뽑을 때마다 새 번호표가 나와서 서로 겹치지 않아요.
+myths:
+- wrong: 설명이 같은 Symbol은 같은 값이에요
+  right: Symbol() 호출은 매번 유일한 값을 만들어요. 같은 값이 필요하면 Symbol.for를 써요.
+- wrong: Symbol도 new Symbol()로 만들어요
+  right: new를 붙이면 TypeError가 나요. 그냥 Symbol()로 불러야 해요.
+checks:
+- type: ox
+  text: Symbol('a') === Symbol('a')는 true다.
+  answer: false
+  why: Symbol()을 부를 때마다 유일한 값이 만들어져서 서로 달라요.
+- type: ox
+  text: Symbol.for('a')를 두 번 부르면 같은 심볼이 돌아온다.
+  answer: true
+  why: 전역 심볼 레지스트리에서 같은 키로 찾아서 같은 심볼을 돌려줘요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols

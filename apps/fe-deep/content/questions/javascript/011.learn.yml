@@ -1,0 +1,30 @@
+guess: 객체의 age 속성에 음수를 넣으면 막고 싶어요. 객체를 직접 고치지 않고 값을 넣는 순간을 가로챌 수 있을까요?
+summary: Proxy는 객체의 읽기·쓰기 같은 기본 동작을 가로채 원하는 동작으로 바꿔요. Reflect는 가로챈 동작을 원래대로 이어 주는 도구예요.
+why: 값을 검사하거나 읽기·쓰기를 기록하는 일을 객체를 바꾸지 않고 덧붙일 수 있어요. 변화를 감지하는 라이브러리들이 이 기능을 써요.
+steps:
+- title: Proxy 만들기
+  description: new Proxy(target, handler)로 만들어요. target은 감쌀 원래 객체, handler는 가로챌 동작을 적은 객체예요.
+- title: 트랩
+  description: handler에 get이나 set 같은 함수를 적으면 그 동작이 일어날 때 대신 실행돼요.
+- title: 빈 handler
+  description: handler가 비어 있으면 Proxy는 원래 객체와 똑같이 동작해요.
+- title: Reflect
+  description: 트랩과 이름이 같은 정적 메서드들이 있어서 가로챈 동작을 원래대로 전달하는 데 써요.
+analogy: 건물 경비실과 같아요. 방문객(동작)이 들어올 때마다 경비(handler)가 확인하고 통과시키거나 막아요.
+myths:
+- wrong: Reflect도 Proxy처럼 new로 만들어서 써요
+  right: Reflect는 생성자가 아니라 정적 메서드만 모아 둔 객체예요.
+- wrong: Proxy를 쓰려면 원래 객체의 코드를 고쳐야 해요
+  right: 원래 객체는 그대로 두고 handler에서 동작만 덧붙여요.
+checks:
+- type: ox
+  text: handler가 비어 있는 Proxy는 원래 객체와 똑같이 동작한다.
+  answer: true
+  why: 가로챌 동작을 정하지 않으면 모든 동작이 target으로 그대로 전달돼요.
+- type: ox
+  text: Reflect는 new로 만들어서 쓰는 생성자다.
+  answer: false
+  why: Reflect는 생성자가 아니라 정적 메서드만 가진 객체예요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect
