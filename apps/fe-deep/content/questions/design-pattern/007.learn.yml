@@ -1,0 +1,40 @@
+guess: "화면, 데이터, 그리고 둘을 이어 주는 코드가 한 파일에 섞여 있으면 어떤 점이 불편할까요?"
+summary: "MVC, MVP, MVVM은 모두 화면(View)과 데이터·규칙(Model)을 나누고, 그 사이를 이어 주는 역할을 어떻게 두느냐가 다른 설계예요."
+why: "화면 코드와 데이터 규칙이 섞이면 테스트하기 어렵고 화면을 바꿀 때 규칙까지 건드려요. 역할을 나누는 방식을 알면 구조를 고를 기준이 생겨요."
+steps:
+  - title: "MVC"
+    description: "Model은 데이터와 규칙, View는 표시, Controller는 사용자 입력을 받아 처리해요. Model의 변화를 View가 알 수 있게 하는 구조가 대표적이에요."
+  - title: "MVP"
+    description: "Presenter가 View를 직접 갱신해요. Martin Fowler의 Passive View처럼 화면의 동작을 최소로 줄이면 테스트가 쉬워져요."
+  - title: "MVVM"
+    description: "ViewModel이 화면의 상태와 동작을 맡고, View는 그것을 바라봐요. Fowler가 Presentation Model로 소개한 구조와 같은 계열이에요."
+  - title: "React는 어디에 가까울까"
+    description: "React는 이 중 하나를 강제하지 않아요. React 문서는 데이터가 부모에서 자식으로 한 방향으로 흐른다고 설명해요."
+analogy: "연극에 비유할 수 있어요. 배우(View)가 연기하고 대본(Model)이 있고, 그 사이에서 지시하는 사람(Controller, Presenter, ViewModel)의 역할을 어떻게 나누느냐가 패턴마다 달라요."
+myths:
+  - wrong: "MVC, MVP, MVVM은 서로 완전히 다른 별개의 설계다"
+    right: "MDN과 Fowler는 MVP와 MVVM이 MVC에서 갈라진 계열이라고 설명해요. 이름은 달라도 화면과 데이터를 분리한다는 생각을 공유해요."
+  - wrong: "MVC는 이름이 같으면 구조도 항상 같다"
+    right: "Fowler는 MVC가 가장 널리 인용되면서 가장 잘못 인용되는 패턴이라고 지적해요. 같은 이름이라도 구현이 크게 다를 수 있어요."
+checks:
+  - type: order
+    prompt: "MVC에서 사용자가 입력했을 때의 일반적인 흐름 순서대로 고르세요."
+    items:
+      - "사용자가 화면에서 입력"
+      - "Controller가 입력을 받아 처리"
+      - "Model의 데이터가 바뀜"
+      - "View가 바뀐 데이터를 보여줌"
+  - type: ox
+    text: "MVVM은 ViewModel이 화면의 상태와 동작을 맡는 구조로, Fowler의 Presentation Model과 같은 계열이다."
+    answer: true
+    why: "Fowler의 Presentation Model 글은 이 패턴의 다른 이름으로 MVVM을 적어 두었어요."
+  - type: ox
+    text: "React는 MVC, MVP, MVVM 중 하나를 반드시 따르도록 강제한다."
+    answer: false
+    why: "React는 특정 패턴을 강제하지 않아요. 문서는 데이터가 위에서 아래로 한 방향으로 흐르는 구조를 설명해요."
+sources:
+  - https://developer.mozilla.org/en-US/docs/Glossary/MVC
+  - https://martinfowler.com/eaaDev/uiArchs.html
+  - https://martinfowler.com/eaaDev/PassiveScreen.html
+  - https://martinfowler.com/eaaDev/PresentationModel.html
+  - https://react.dev/learn/thinking-in-react
