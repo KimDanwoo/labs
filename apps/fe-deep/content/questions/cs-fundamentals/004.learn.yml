@@ -1,0 +1,77 @@
+guess: 함수 a가 b를 부르고 b가 c를 부르면, 컴퓨터는 지금 어느 함수를 실행 중이고 끝나면 어디로 돌아갈지 어떻게 기억할까요?
+summary: 콜 스택은 지금 실행 중인 함수들을 쌓아 두고 맨 위부터 끝내며 되돌아갈 곳을 기억하는 구조예요. 힙은 객체처럼 크기가 정해지지 않은 데이터를 담는 넓은 메모리 영역이에요.
+why: 자바스크립트 엔진이 함수 호출과 객체를 어떻게 다루는지 알면, 무한 재귀로 생기는 스택 오버플로와 객체가 쌓여서 생기는 메모리 문제를 구분해 생각할 수 있어요.
+steps:
+  - title: 함수를 부르면 스택에 쌓여요
+    description: 호출된 함수의 실행 정보가 콜 스택 맨 위에 쌓여요.
+  - title: 끝나면 맨 위부터 빠져요
+    description: 가장 위에 있는 함수가 끝나면 스택에서 빠지고, 그 아래에서 호출했던 함수가 이어서 실행돼요.
+  - title: 객체는 힙에 만들어져요
+    description: 객체를 만들 때마다 힙이라는 크기가 정해지지 않은 큰 메모리 영역에 채워져요.
+  - title: 스택이 넘치면 오류가 나요
+    description: 스택이 할당된 크기를 넘으면 스택 오버플로 오류가 나요. 끝나지 않는 재귀가 대표적인 원인이에요.
+analogy: 콜 스택은 접시를 쌓아 두고 맨 위 접시부터 쓰는 것과 같고, 힙은 물건을 아무 순서 없이 넣어 두는 큰 창고와 같아요.
+myths:
+  - wrong: 콜 스택에는 객체가 통째로 저장된다
+    right: 스택은 실행 중인 함수를 쌓아 두는 곳이고, 객체는 힙에 만들어져요. 변수는 힙의 객체를 가리킬 수 있어요.
+  - wrong: 스택 오버플로와 메모리 누수는 같은 문제다
+    right: 스택 오버플로는 함수 호출이 너무 많이 쌓여 스택이 한계를 넘을 때 나고, 메모리 누수는 쓰지 않는 객체가 계속 참조되어 힙에 남을 때 생겨요.
+checks:
+  - type: order
+    prompt: a가 b를, b가 c를 호출할 때 콜 스택에서 일어나는 순서대로 골라 보세요.
+    items:
+      - a가 스택에 쌓인다
+      - b가 위에 쌓인다
+      - c가 위에 쌓이고 끝나서 빠진다
+      - b가 끝나서 빠진다
+      - a가 끝나서 빠진다
+  - type: ox
+    text: 끝나지 않는 재귀 호출은 콜 스택이 한계를 넘어 오류를 낼 수 있다.
+    answer: true
+    why: 호출마다 스택에 쌓이는데 끝나지 않으면 스택이 할당된 크기를 넘어 스택 오버플로가 나요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Glossary/Call_stack
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Event_loop
+viz:
+  type: board
+  columns:
+    - id: stack
+      title: 콜 스택 (위가 끝)
+    - id: log
+      title: 출력
+  frames:
+    - caption: 코드 a()를 실행해요. 스택이 비어 있어요.
+      columns:
+        stack: []
+        log: []
+    - caption: a가 실행돼 스택에 쌓여요.
+      columns:
+        stack:
+          - text: a
+            mark: new
+    - caption: a가 b를 불러요. b가 a 위에 쌓여요.
+      columns:
+        stack:
+          - a
+          - text: b
+            mark: new
+    - caption: b가 c를 불러요. c가 맨 위에 쌓여요.
+      columns:
+        stack:
+          - a
+          - b
+          - text: c
+            mark: new
+    - caption: c가 hello를 출력하고 끝나서 스택에서 빠져요.
+      columns:
+        stack:
+          - a
+          - b
+        log:
+          - text: hello
+            mark: hot
+    - caption: b가 끝나서 빠지고, 이어서 a도 끝나서 스택이 비어요.
+      columns:
+        stack: []
+        log:
+          - hello

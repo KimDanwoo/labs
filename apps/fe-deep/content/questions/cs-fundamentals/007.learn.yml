@@ -1,0 +1,69 @@
+guess: 두 사람이 좁은 복도 양쪽에서 서로 지나가려고 상대가 비켜 주기를 기다리고 있어요. 이 상황은 언제 끝날까요?
+summary: 데드락은 둘 이상의 프로세스가 서로 상대가 가진 자원을 기다리며 영원히 멈추는 상태예요. 네 가지 조건이 모두 맞을 때만 생겨요.
+why: 데드락은 한번 생기면 스스로 풀리지 않아서, 조건을 알면 어떤 조건을 깨뜨려 예방할지 생각할 수 있어요. 프론트엔드의 순환 의존성처럼 서로가 서로를 필요로 하는 구조를 보는 눈도 길러져요.
+steps:
+  - title: 상호 배제
+    description: 자원 하나는 한 번에 한 프로세스만 쓸 수 있어요.
+  - title: 점유 대기
+    description: 자원을 가진 채로 다른 자원을 더 요청하며 기다려요.
+  - title: 비선점
+    description: 자원은 가진 프로세스가 스스로 내놓을 때만 풀려요. 강제로 뺏을 수 없어요.
+  - title: 순환 대기
+    description: P1은 P2를, P2는 P3을, 마지막은 다시 P1을 기다리는 식으로 대기가 원처럼 이어져요.
+analogy: 좁은 외길에서 마주 선 두 자동차예요. 서로 상대가 비켜 주기를 기다리며 아무도 움직이지 못해요.
+myths:
+  - wrong: 자원을 쓰는 프로세스가 둘 이상이면 데드락이 생긴다
+    right: 상호 배제, 점유 대기, 비선점, 순환 대기 네 조건이 모두 동시에 맞아야 해요. 하나라도 깨지면 생기지 않아요.
+  - wrong: useEffect에서 상태를 계속 바꿔 무한 렌더링이 나는 것도 데드락이다
+    right: 무한 루프는 멈추지 않고 계속 도는 것이고, 데드락은 서로 기다리느라 멈추는 것이라 달라요. 서로 얽힌 구조라는 점에서 비슷하게 말할 뿐이에요.
+checks:
+  - type: order
+    prompt: 두 프로세스 A, B가 데드락에 빠지는 순서대로 골라 보세요.
+    items:
+      - A가 자원 1을, B가 자원 2를 가진다
+      - A가 자원 2를 요청해 기다린다
+      - B가 자원 1을 요청해 기다린다
+      - 둘 다 영원히 기다린다
+  - type: ox
+    text: 데드락은 상호 배제, 점유 대기, 비선점, 순환 대기 중 하나만 맞아도 생긴다.
+    answer: false
+    why: 네 조건이 모두 동시에 맞을 때만 생길 수 있어요.
+  - type: ox
+    text: 순환 의존성이 있는 모듈은 한쪽이 아직 평가를 마치지 않아 값이 초기화되기 전일 수 있다.
+    answer: true
+    why: MDN은 순환 import에서는 가져온 모듈이 아직 평가를 끝내지 못해 바인딩이 초기화되지 않았을 수 있다고 설명해요.
+sources:
+  - https://en.wikipedia.org/wiki/Deadlock_(computer_science)
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import
+viz:
+  type: board
+  columns:
+    - id: a
+      title: 프로세스 A
+    - id: b
+      title: 프로세스 B
+  frames:
+    - caption: 자원은 R1, R2 두 개이고 한 번에 한 프로세스만 쓸 수 있어요.
+      columns:
+        a: []
+        b: []
+    - caption: A는 R1을, B는 R2를 가져요.
+      columns:
+        a:
+          - text: 'R1 보유'
+            mark: new
+        b:
+          - text: 'R2 보유'
+            mark: new
+    - caption: A는 R1을 가진 채로 R2를 요청해요. R2는 B가 가지고 있어서 기다려요.
+      columns:
+        a:
+          - 'R1 보유'
+          - text: 'R2 요청 (대기)'
+            mark: hot
+    - caption: B도 R2를 가진 채로 R1을 요청해요. 서로 상대가 놓기를 기다리며 영원히 멈춰요.
+      columns:
+        b:
+          - 'R2 보유'
+          - text: 'R1 요청 (대기)'
+            mark: bad
