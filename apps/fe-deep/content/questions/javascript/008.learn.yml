@@ -1,0 +1,32 @@
+guess: const copy = { ...original }로 복사한 뒤 copy.nested.b를 바꿨어요. original.nested.b도 바뀔까요, 그대로일까요?
+summary: 얕은 복사는 바깥 한 겹만 새로 만들고 안쪽 객체는 같은 것을 가리켜요. 깊은 복사는 안쪽까지 모두 새로 만들어요.
+why: 복사했다고 생각했는데 원본이 같이 바뀌는 버그가 흔해요. 상태를 복사해서 고칠 때 어디까지 새로 만들어야 하는지 정해 줘요.
+steps:
+- title: 얕은 복사
+  description: 바깥 객체는 새로 만들지만 속성 값이 객체라면 같은 참조를 공유해요. 값이 원시값이면 그냥 복사돼요.
+- title: 스프레드의 한계
+  description: 스프레드나 Object.assign은 한 단계만 복사해요. 깊은 복사를 해 주는 내장 연산은 아니에요.
+- title: 깊은 복사
+  description: 안쪽 객체까지 새로 만들어서 원본과 복사본이 서로 영향을 주지 않아요.
+- title: structuredClone
+  description: 내장 함수로 값을 깊게 복사해요. 자기 자신을 가리키는 순환 참조도 보존해요.
+analogy: 책을 복사할 때 목차만 복사해 두면 쪽 내용은 같은 책을 가리키지만(얕은 복사), 책 전체를 복사하면 서로 독립이에요(깊은 복사).
+myths:
+- wrong: 스프레드로 복사하면 완전히 독립된 복사본이에요
+  right: 한 단계만 복사해서 중첩 객체는 같은 참조예요.
+- wrong: 깊은 복사는 JSON을 거쳐야만 할 수 있어요
+  right: structuredClone이라는 내장 함수가 있어요.
+checks:
+- type: ox
+  text: 스프레드로 복사한 객체의 중첩 객체를 바꾸면 원본도 바뀐다.
+  answer: true
+  why: 스프레드는 한 단계만 복사해서 중첩 객체의 참조를 같이 써요.
+- type: ox
+  text: structuredClone은 순환 참조를 처리할 수 있다.
+  answer: true
+  why: MDN 예제에서 순환 참조가 복사본에서도 그대로 보존돼요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Glossary/Shallow_copy
+- https://developer.mozilla.org/en-US/docs/Glossary/Deep_copy
+- https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax

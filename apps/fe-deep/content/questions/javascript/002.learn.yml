@@ -1,0 +1,31 @@
+guess: fetch를 부르는 줄 아래에 console.log를 썼어요. 응답이 오기 전에 console.log가 먼저 실행될까요, 아니면 응답을 기다렸다가 실행될까요?
+summary: Promise는 앞으로 끝날 비동기 작업의 결과를 담는 객체예요. async/await는 Promise를 동기 코드처럼 읽히게 쓰는 문법이에요.
+why: 비동기 결과를 콜백 중첩 없이 이어 쓰고, 성공과 실패를 한곳에서 다룰 수 있어요. 여러 작업을 함께 기다릴 때도 Promise를 써요.
+steps:
+- title: Promise의 세 상태
+  description: 처음엔 대기(pending)예요. 끝나면 이행(fulfilled)이나 거절(rejected) 중 하나가 되고, 그 뒤로는 바뀌지 않아요.
+- title: then과 catch로 잇기
+  description: then은 성공했을 때, catch는 실패했을 때 실행할 함수를 붙여요. 각각 새 Promise를 돌려줘서 이어 쓸 수 있어요.
+- title: async 함수
+  description: async 함수는 항상 Promise를 돌려줘요. 값을 return하면 그 값으로 이행되고, 잡히지 않은 에러가 나면 거절돼요.
+- title: await
+  description: await는 그 async 함수의 실행을 Promise가 끝날 때까지 멈췄다가 이어가요. 실패하면 try/catch로 잡을 수 있어요.
+analogy: 식당에서 받는 진동벨과 같아요. 벨(Promise)을 받아 두면 음식이 나올 때까지 다른 일을 하다가, 울리면 받아 가요.
+myths:
+- wrong: async 함수는 값을 바로 돌려줘요
+  right: 항상 Promise를 돌려줘요. 값은 await나 then으로 꺼내야 해요.
+- wrong: await는 프로그램 전체를 멈춰요
+  right: await가 있는 async 함수의 실행만 멈췄다가 이어져요. 나머지 코드는 계속 돌아가요.
+checks:
+- type: ox
+  text: Promise.all에 넣은 Promise 중 하나라도 거절되면 전체 결과도 거절된다.
+  answer: true
+  why: Promise.all은 하나라도 거절되면 첫 번째 거절 이유로 바로 거절돼요. 전부 끝날 때까지 기다리고 싶으면 allSettled를 써요.
+- type: ox
+  text: await가 하나도 없는 async 함수의 본문은 동기적으로 실행된다.
+  answer: true
+  why: MDN에 따르면 await가 없는 async 함수는 동기적으로 실행돼요. 그래도 반환값은 Promise예요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all

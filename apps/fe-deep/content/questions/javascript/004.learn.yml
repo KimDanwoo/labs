@@ -1,0 +1,31 @@
+guess: if 블록 안에서 var로 선언한 변수와 let으로 선언한 변수가 있어요. 블록 밖에서 읽으면 어느 쪽이 값을 읽을 수 있을까요?
+summary: var는 함수 단위, let과 const는 블록 단위 스코프예요. const는 다시 대입할 수 없고, let은 다시 대입할 수 있어요.
+why: 변수가 어디까지 보이는지, 선언 전에 써도 되는지를 알아야 예상 못 한 버그를 피할 수 있어요.
+steps:
+- title: var
+  description: 블록은 무시하고 함수(또는 전역) 단위로 보여요. 선언 전에 읽으면 undefined고, 같은 이름을 다시 선언해도 돼요.
+- title: let
+  description: 블록 단위로 보여요. 선언 줄에 닿기 전에 읽으면 에러(일시적 사각지대)가 나고, 같은 스코프에서 다시 선언할 수 없어요.
+- title: const
+  description: let처럼 블록 단위고 선언할 때 값을 꼭 줘야 해요. 다시 대입할 수 없어요.
+- title: const와 객체
+  description: const는 변수를 다시 못 가리키게 할 뿐이에요. 객체라면 안의 속성은 바꿀 수 있어요.
+analogy: 사무실 칸막이와 같아요. let과 const는 칸막이 안에서만 보이고, var는 칸막이를 무시하고 층 전체에서 보여요.
+myths:
+- wrong: const로 만든 값은 절대 바뀌지 않아요
+  right: 변수에 다시 대입하지 못할 뿐이에요. 객체라면 속성을 더하고 바꾸고 지울 수 있어요.
+- wrong: let은 호이스팅이 없어서 선언 전에 undefined예요
+  right: 선언 전에 읽으면 undefined가 아니라 ReferenceError가 나요.
+checks:
+- type: ox
+  text: const로 선언한 객체의 속성은 나중에 바꿀 수 있다.
+  answer: true
+  why: const는 변수를 다시 대입하지 못하게 할 뿐 값 자체를 굳히지 않아요.
+- type: ox
+  text: var로 블록 안에서 선언한 변수는 블록 밖에서도 쓸 수 있다.
+  answer: true
+  why: var는 블록 스코프를 만들지 않아서 블록 밖에서도 보여요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/var
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const

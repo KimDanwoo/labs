@@ -1,0 +1,30 @@
+guess: 1 == '1'과 1 === '1'을 각각 실행하면 결과가 같을까요, 다를까요?
+summary: ===는 타입이 다르면 바로 false예요. ==는 타입이 다르면 같은 타입으로 바꾼 뒤 비교해요. 보통은 ===를 써요.
+why: ==는 바꾸는 규칙이 복잡해서 놓치기 쉬워요. 어떤 비교가 일어나는지 알아야 버그를 줄여요.
+steps:
+- title: ===
+  description: 타입이 다르면 같지 않아요. 같은 타입이면 값이 같은지 봐요.
+- title: ==
+  description: 타입이 다르면 변환을 해서 비교해요. 문자열과 숫자를 비교하면 문자열을 숫자로 바꿔요. 불리언은 숫자로 바꿔요.
+- title: null과 undefined
+  description: ==에서는 null과 undefined가 서로에게만 같아요. 다른 값과는 같지 않아요.
+- title: Object.is
+  description: ===와 거의 같지만 NaN은 NaN과 같다고 보고, +0과 -0은 다르다고 봐요.
+analogy: 해외 쇼핑몰 가격 비교와 같아요. ===는 같은 통화일 때만 비교하고, ==는 환율로 바꿔서 비교해요.
+myths:
+- wrong: ===로 비교하면 객체도 내용이 같으면 true예요
+  right: 객체는 같은 객체를 가리킬 때만 같아요. 내용이 같아도 따로 만든 객체면 false예요.
+- wrong: NaN === NaN은 true예요
+  right: NaN은 자기 자신과도 같지 않아요. Object.is(NaN, NaN)은 true예요.
+checks:
+- type: ox
+  text: null == undefined는 true다.
+  answer: true
+  why: ==에서 null과 undefined는 서로에게만 같아요.
+- type: ox
+  text: NaN === NaN은 true다.
+  answer: false
+  why: NaN은 === 와 == 모두에서 자기 자신과 같지 않아요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Equality_comparisons_and_sameness
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Equality
