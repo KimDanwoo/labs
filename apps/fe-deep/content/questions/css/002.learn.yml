@@ -1,0 +1,30 @@
+guess: 카드 다섯 개를 flex와 wrap으로 늘어놨더니 둘째 줄 카드가 첫째 줄과 열이 안 맞아요. 왜 그럴까요?
+summary: Flexbox는 행 또는 열 한 방향을 위한 1차원 레이아웃이고, Grid는 행과 열을 동시에 다루는 2차원 레이아웃이에요.
+why: 한 줄 안에서 아이템을 나누는 일과 행과 열이 함께 맞아야 하는 격자를 짜는 일은 필요한 도구가 달라요. 도구를 잘못 고르면 억지 계산과 꼼수가 늘어요.
+steps:
+  - title: Flexbox는 한 방향
+    description: 한 줄(또는 한 열) 안에서 아이템이 공간을 어떻게 나눠 가질지 정해요.
+  - title: 줄바꿈하면 줄마다 독립
+    description: flex-wrap으로 아이템이 다음 줄로 넘어가면 각 줄이 독립된 flex line이라 위아래 줄의 열이 맞지 않아요.
+  - title: Grid는 행과 열을 함께
+    description: 행과 열을 동시에 정의해서 아이템을 같은 격자선에 맞춰 정렬해요.
+  - title: 용도로 고르기
+    description: 한 방향 흐름은 Flexbox, 줄과 열을 같이 맞춰야 하면 Grid를 골라요.
+analogy: Flexbox는 한 줄로 늘어선 책장 칸이고, Grid는 가로세로 칸이 모두 있는 서랍장이에요.
+myths:
+  - wrong: Grid가 있으니 Flexbox는 필요 없다
+    right: 둘은 설계 목적이 달라요. 한 방향 배치인지, 행과 열을 동시에 맞추는 배치인지에 따라 골라요.
+  - wrong: flex-wrap을 쓰면 둘째 줄도 첫째 줄 열에 맞춰진다
+    right: 줄바꿈된 각 줄은 독립된 flex line이라 남는 공간을 줄별로 나눠요. 열을 맞추려면 Grid가 필요해요.
+checks:
+  - type: ox
+    text: flex-wrap으로 줄바꿈된 아이템은 위 줄의 열에 자동으로 맞춰진다.
+    answer: false
+    why: 줄바꿈된 각 줄은 독립된 flex line이에요. 열을 맞추고 싶을 때가 2차원 레이아웃인 Grid를 쓸 때예요.
+  - type: ox
+    text: Flexbox는 행 또는 열 한 방향을 위해 설계되었고, Grid는 행과 열을 동시에 다루도록 설계되었다.
+    answer: true
+    why: MDN은 두 방식의 기본 차이를 1차원과 2차원 레이아웃으로 설명해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Relationship_with_other_layout_methods
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Flexible_box_layout/Basic_concepts

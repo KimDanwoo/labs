@@ -1,0 +1,27 @@
+guess: 특징 글(featured 클래스)을 포함한 section에만 파란 테두리를 주고 싶어요. 자식 기준으로 부모를 고르는 일을 CSS만으로 할 수 있을까요?
+summary: :has()는 안에 조건에 맞는 요소를 가진 요소를 고르는 선택자예요. 그래서 부모 선택자 역할을 해요. section:has(.featured)는 featured 클래스를 가진 자식이 있는 section을 골라요.
+why: 예전에는 자식의 상태에 따라 부모 모양을 바꾸려면 자바스크립트로 클래스를 붙여야 했어요. :has()를 쓰면 CSS만으로 할 수 있어요.
+steps:
+  - title: 부모 기준으로 쓰기
+    description: 고르고 싶은 부모를 앞에 쓰고 :has() 안에 자식 조건을 적어요. 예 section:has(.featured)
+  - title: 직계 자식만
+    description: parent:has(> child)처럼 꺾쇠를 쓰면 바로 아래 자식만 조건으로 봐요.
+  - title: 스타일 적용
+    description: 조건에 맞는 부모에 테두리나 배경 같은 스타일을 줘요.
+analogy: 방문을 열어 안에 특정 물건이 있는지 보고, 있으면 그 방에 표시를 붙이는 것과 같아요.
+myths:
+  - wrong: CSS로는 자식을 보고 부모를 고를 수 없다
+    right: :has()를 쓰면 parent:has(child)로 자식 조건에 맞는 부모를 고를 수 있어요.
+  - wrong: :has()는 직계 자식만 볼 수 있다
+    right: parent:has(child)는 자손 전체를 보고, parent:has(> child)처럼 꺾쇠를 붙여야 직계 자식만 봐요.
+checks:
+  - type: ox
+    text: section:has(.featured)는 featured 클래스를 가진 요소를 자식으로 둔 section을 고른다.
+    answer: true
+    why: :has()는 안에 조건에 맞는 요소를 가진 요소를 골라요.
+  - type: ox
+    text: parent:has(> child)와 parent:has(child)는 항상 같은 요소를 고른다.
+    answer: false
+    why: 꺾쇠(>)가 있으면 직계 자식만 보고, 없으면 더 깊은 자손까지 봐요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has

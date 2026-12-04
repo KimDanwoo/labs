@@ -1,0 +1,33 @@
+guess: 같은 링크에 `#header .nav a`는 파랑, `.nav .link a`는 빨강을 줬어요. 나중에 쓴 빨강이 이길까요?
+summary: 명시도는 같은 요소를 겨냥하는 선택자들이 부딪칠 때 누가 이길지 정하는 점수예요. ID, 클래스·속성·가상 클래스, 요소·가상 요소를 각 칸으로 세고 왼쪽 칸부터 비교해요.
+why: 규칙이 여러 개 겹칠 때 결과를 예측할 수 있어야 스타일이 왜 안 먹는지 풀 수 있어요.
+steps:
+  - title: 칸으로 세기
+    description: 선택자 안의 ID 개수, 클래스·속성·가상 클래스 개수, 요소·가상 요소 개수를 각각 세어 ID-클래스-요소 순서로 적어요.
+  - title: 왼쪽 칸부터 비교
+    description: 왼쪽 칸부터 칸 단위로 비교해서 더 큰 쪽이 이겨요.
+  - title: 점수가 같으면 순서
+    description: 명시도와 다른 조건이 모두 같으면 나중에 선언된 규칙이 이겨요.
+  - title: 점수 밖의 규칙
+    description: important 표시는 같은 레이어와 출처 안에서 다른 선언을 이겨요. :where()는 명시도가 항상 0이에요.
+analogy: 달리기에서 금메달 개수를 먼저 보고, 같으면 은메달, 그래도 같으면 동메달 순으로 순위를 가리는 것과 같아요.
+myths:
+  - wrong: 나중에 쓴 규칙이 항상 이긴다
+    right: 명시도가 다르면 순서와 상관없이 점수가 높은 쪽이 이겨요. 순서는 점수가 같을 때 마지막으로 따져요.
+  - wrong: 명시도 점수는 어떤 스타일끼리도 곧바로 비교된다
+    right: 명시도는 같은 출처와 같은 캐스케이드 레이어 안에서 비교해요. 출처나 레이어가 다르면 캐스케이드가 먼저 승자를 정해요.
+checks:
+  - type: order
+    prompt: 선택자 명시도를 비교하는 순서대로 고르세요.
+    items:
+      - ID 개수
+      - 클래스·속성·가상 클래스 개수
+      - 요소·가상 요소 개수
+      - 선언 순서
+  - type: ox
+    text: :where() 안에 넣은 선택자는 명시도를 높이지 않는다.
+    answer: true
+    why: :where()의 명시도는 항상 0이에요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Introduction

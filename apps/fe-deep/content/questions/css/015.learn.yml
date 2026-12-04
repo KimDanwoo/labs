@@ -1,0 +1,48 @@
+guess: 같은 li에 브라우저 기본 스타일, 내 스타일시트의 li 규칙, 사용자가 설정한 더 구체적인 클래스 규칙이 모두 margin-left를 지정했어요. 구체적인 클래스 규칙이 이길까요?
+summary: CSS는 여러 스타일이 같은 요소에 부딪칠 때 캐스케이드 알고리즘으로 승자를 골라요. 관련성, 출처와 중요도(레이어 포함), 명시도, 범위 근접도, 선언 순서의 다섯 단계를 차례로 거쳐요.
+why: 명시도만 알면 어떤 스타일이 왜 이기는지 설명하지 못하는 경우가 많아요. 순서를 알아야 스타일이 안 먹는 이유를 찾을 수 있어요.
+steps:
+  - title: 관련성
+    description: 지금 환경에 적용되지 않는 선언(예 인쇄용 규칙)은 후보에서 빠져요.
+  - title: 출처와 중요도
+    description: 사용자 에이전트, 사용자, 작성자 스타일 중 어디서 왔는지와 important 여부로 먼저 가려요. 레이어 순서도 이 단계에서 영향을 줘요.
+  - title: 명시도
+    description: 남은 선언들의 선택자 명시도를 비교해요.
+  - title: 범위 근접도와 선언 순서
+    description: 그래도 같으면 범위 근접도를 보고, 마지막으로 나중에 선언된 것이 이겨요.
+analogy: 오디션 심사처럼 한 번에 한 기준씩 탈락시켜요. 앞 기준에서 가려지면 뒤 기준은 보지 않아요.
+myths:
+  - wrong: 명시도가 가장 먼저 비교되는 기준이다
+    right: 브라우저는 출처와 중요도를 먼저 보고, 명시도는 그다음에 따져요. 출처 단계에서 탈락한 선언은 명시도가 높아도 소용없어요.
+  - wrong: 캐스케이드 레이어 안의 일반 선언은 레이어 밖의 일반 선언과 같은 순위다
+    right: 같은 출처에서 레이어 안의 일반 선언은 레이어 밖의 일반 선언보다 낮은 우선순위예요.
+checks:
+  - type: order
+    prompt: 캐스케이드 알고리즘이 선언을 가리는 순서대로 고르세요.
+    items:
+      - 관련성
+      - 출처와 중요도
+      - 명시도
+      - 범위 근접도
+      - 선언 순서
+  - type: ox
+    text: 사용자 스타일시트의 일반 선언은 명시도가 높아도 작성자 스타일시트의 일반 선언을 이기지 못한다.
+    answer: true
+    why: 출처와 중요도 단계에서 먼저 가려지고, 이때 일반 선언은 작성자 스타일이 사용자 스타일보다 우선이에요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Introduction
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity
+viz:
+  type: flow
+  steps:
+    - label: 관련성
+      caption: 인쇄용 1px 규칙처럼 지금 미디어 타입에 맞지 않는 선언은 후보에서 빠져요.
+    - label: 출처와 중요도
+      caption: 사용자와 브라우저 기본 선언은 일반 선언끼리 작성자 스타일에 밀려요. 레이어 안의 5px 선언도 레이어 밖 선언에게 밀려요.
+    - label: 명시도
+      caption: li 규칙 두 개는 선택자가 같아 점수가 같아요.
+    - label: 범위 근접도
+      skip: true
+      caption: 이 예시에는 범위 블록이 없어서 이 단계는 결과에 영향이 없어요.
+    - label: 선언 순서
+      caption: 점수가 같은 두 선언 중 나중에 나온 margin-left 3px가 이겨요.

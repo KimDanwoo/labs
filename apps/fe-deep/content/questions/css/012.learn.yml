@@ -1,0 +1,27 @@
+guess: bg-sky-500, hover:bg-sky-700 같은 이름을 HTML에 직접 적어서 버튼을 꾸미는 방식과, JS 안에 스타일을 적는 방식 중 새로 CSS 파일을 만들지 않아도 되는 쪽은 어디일까요?
+summary: Tailwind 같은 유틸리티 우선 CSS는 작은 클래스 여러 개를 HTML에 조합해 스타일을 만들어요. 클래스 하나는 한 가지 일만 하고, hover 같은 상태는 접두사로 붙여요. CSS-in-JS는 스타일을 자바스크립트 코드 안에서 정의하는 방식이에요.
+why: 스타일을 어디에 쓰고 어떻게 재사용하는지에 따라 개발 방식과 코드 모양이 달라져요. 두 방식의 생각을 이해해야 프로젝트에 맞게 고를 수 있어요.
+steps:
+  - title: 유틸리티 클래스
+    description: Tailwind에서는 클래스 하나가 속성 하나 정도의 일을 해요. 예 bg-sky-500
+  - title: 상태는 접두사로
+    description: hover 같은 접두사를 붙이면 그 조건일 때만 스타일이 적용돼요. 예 hover:bg-sky-700
+  - title: 조합해서 완성
+    description: 여러 유틸리티 클래스를 한 요소에 나란히 적어 모양을 완성해요.
+analogy: 유틸리티 우선 방식은 레고 블록을 조합하는 거예요. 한 종류의 큰 부품 하나로 완성하는 방식과 다르게 작은 블록을 조합해요.
+myths:
+  - wrong: Tailwind의 hover 클래스는 항상 스타일을 적용한다
+    right: hover:bg-sky-700 같은 클래스는 요소에 마우스를 올렸을 때만 스타일이 적용돼요.
+  - wrong: 유틸리티 클래스는 하나가 여러 상태의 스타일을 한꺼번에 담는다
+    right: Tailwind에서는 클래스 하나가 한 가지 일만 해요. 전통 방식의 btn 클래스 하나가 여러 상태를 담는 것과 달라요.
+checks:
+  - type: ox
+    text: Tailwind에서 hover:bg-sky-700 클래스는 요소가 hover 상태일 때만 배경색을 바꾼다.
+    answer: true
+    why: 접두사가 붙은 유틸리티는 그 조건이 맞을 때만 스타일을 적용해요.
+  - type: ox
+    text: Tailwind의 유틸리티 클래스 하나는 보통 여러 상태의 스타일을 한꺼번에 담는다.
+    answer: false
+    why: 유틸리티 클래스 하나는 한 가지 일만 해요. 상태마다 접두사를 붙인 클래스를 따로 써요.
+sources:
+  - https://tailwindcss.com/docs/styling-with-utility-classes

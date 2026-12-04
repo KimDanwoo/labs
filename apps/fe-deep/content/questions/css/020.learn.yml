@@ -1,0 +1,30 @@
+guess: flex 컨테이너에서 아이템을 가로세로 한가운데 놓으려면 속성이 두 개 필요해요. 어떤 두 속성일까요?
+summary: Flexbox에서는 justify-content를 center로 하면 주축 방향 가운데, align-items를 center로 하면 교차축 방향 가운데에 놓여요. 둘을 함께 쓰면 가로세로 중앙이에요. 블록 하나를 가로로 가운데 두는 방법은 좌우 margin을 auto로 주는 거예요.
+why: 중앙 정렬은 가장 자주 하는 일인데, 요소 종류와 방향에 따라 방법이 달라서 원리를 알아야 헷갈리지 않아요.
+steps:
+  - title: 주축 가운데
+    description: justify-content를 center로 하면 아이템이 주축 방향의 가운데에 놓여요.
+  - title: 교차축 가운데
+    description: align-items를 center로 하면 아이템이 교차축 방향의 가운데에 놓여요.
+  - title: 둘을 함께
+    description: 컨테이너에 display flex와 두 속성을 함께 주면 아이템이 가로세로 한가운데로 와요.
+  - title: auto 마진
+    description: auto 마진은 남는 공간을 모두 차지해서, 좌우 마진을 auto로 주면 블록이 가운데로 밀려요.
+analogy: 방 한가운데 가구를 놓으려면 가로로 맞추고 세로로 맞추는 두 번의 작업이 필요해요. 두 속성이 각각 한 방향씩 맡아요.
+myths:
+  - wrong: justify-content center만 쓰면 항상 가로세로 모두 가운데로 간다
+    right: justify-content는 주축 방향만 맡아요. 교차축은 align-items가 맡아요.
+  - wrong: auto 마진은 flex가 아닌 일반 블록에서만 쓸 수 있다
+    right: auto 마진은 남는 공간을 차지해서 가운데로 밀어 주는 방식이고 flex 안에서도 쓸 수 있어요.
+checks:
+  - type: ox
+    text: align-items를 center로 하면 아이템이 교차축 방향 가운데에 놓인다.
+    answer: true
+    why: align-items는 교차축 방향 정렬을 맡아요.
+  - type: ox
+    text: 좌우 margin을 auto로 주면 남는 공간을 양쪽이 나눠 차지해서 블록이 가운데로 밀린다.
+    answer: true
+    why: auto 마진은 남는 공간을 모두 차지하려 해서 양쪽이 같은 공간을 나눠 가져요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Flexible_box_layout/Basic_concepts
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Box_alignment/In_flexbox

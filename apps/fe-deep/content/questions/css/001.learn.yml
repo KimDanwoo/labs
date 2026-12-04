@@ -1,0 +1,29 @@
+guess: 상자 세 개가 가로로 나란히 있어요. justify-content를 center로 바꾸면 상자들이 가로 중앙으로 갈까요, 세로 중앙으로 갈까요?
+summary: Flexbox는 가로 한 줄 또는 세로 한 줄처럼 한 방향으로 아이템을 배치하는 방식이에요. flex-direction이 정한 주축을 따라 justify-content가, 거기에 수직인 교차축을 따라 align-items가 정렬해요.
+why: 아이템을 한 줄로 늘어놓고 간격을 나누거나 가운데로 모을 때 float나 마진 계산 없이 몇 줄로 끝낼 수 있어요.
+steps:
+  - title: 컨테이너 만들기
+    description: 부모에 display flex를 주면 자식들이 flex 아이템이 돼요.
+  - title: 주축 정하기
+    description: flex-direction이 row면 주축은 가로, column이면 세로예요. 교차축은 항상 주축에 수직이에요.
+  - title: 정렬하기
+    description: justify-content는 주축 방향, align-items는 교차축 방향으로 아이템을 정렬해요.
+  - title: 줄바꿈하기
+    description: flex-wrap이 wrap이면 공간이 모자랄 때 아이템이 다음 줄로 넘어가요. 기본값 nowrap에서는 아이템이 줄어들어 한 줄에 들어가요.
+analogy: 한 줄로 서는 줄서기와 같아요. 줄이 가로로 서는지 세로로 서는지가 주축이고, 줄을 따라 사람 사이를 어떻게 띄울지와 줄 폭 안에서 어디에 설지를 따로 정해요.
+myths:
+  - wrong: justify-content는 항상 가로 정렬이고 align-items는 항상 세로 정렬이다
+    right: flex-direction이 column이면 주축이 세로가 돼서 두 속성의 방향이 서로 바뀌어요. 항상 주축과 교차축으로 생각해야 해요.
+  - wrong: flex-wrap을 안 쓰면 아이템이 컨테이너 밖으로 삐져나온다
+    right: flex-wrap의 기본값은 nowrap이고, 아이템은 기본값인 flex-shrink 1 덕분에 컨테이너에 맞게 줄어들어요.
+checks:
+  - type: ox
+    text: flex-direction이 column이면 justify-content는 세로 방향 정렬을 담당한다.
+    answer: true
+    why: justify-content는 주축을 따르고, column일 때 주축은 세로예요.
+  - type: ox
+    text: Flexbox는 행과 열을 동시에 제어하는 2차원 레이아웃 방식이다.
+    answer: false
+    why: Flexbox는 한 번에 행 또는 열 한 방향만 다루는 1차원 모델이에요. 행과 열을 함께 다루는 건 Grid예요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Flexible_box_layout/Basic_concepts

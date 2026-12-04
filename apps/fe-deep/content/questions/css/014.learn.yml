@@ -1,0 +1,28 @@
+guess: margin-left로 만든 여백을 아랍어처럼 오른쪽에서 왼쪽으로 읽는 페이지에서도 그대로 쓰면 어느 쪽에 여백이 생길까요?
+summary: 논리적 속성은 화면의 물리적 방향(top, left 같은 것) 대신 글 흐름을 기준으로 start와 end로 방향을 말하는 속성이에요. 예 margin-inline-start, inline-size.
+why: left, right로 쓰면 쓰기 방향이 달라지는 환경에서 의도와 다른 쪽에 여백이 생겨요. 흐름 기준으로 쓰면 같은 코드가 여러 쓰기 방향에서 자연스럽게 동작해요.
+steps:
+  - title: 물리적 표현
+    description: width, height, top, left, margin-left처럼 화면의 실제 방향을 기준으로 써요.
+  - title: 논리적 표현
+    description: left와 right 대신 start와 end, top과 bottom 대신 흐름 방향의 start와 end를 써요.
+  - title: 흐름에 따라 매핑
+    description: 논리적 속성은 글의 쓰기 방향에 따라 실제 방향에 대응돼요.
+analogy: 오른쪽, 왼쪽이라고 말하는 대신 앞쪽, 뒤쪽이라고 말하는 것과 같아요. 줄 서는 방향이 바뀌어도 앞과 뒤는 그대로 의미가 통해요.
+myths:
+  - wrong: 논리적 속성은 새로운 종류의 스타일 기능을 추가한다
+    right: 이미 있던 물리적 속성과 값을 글 흐름 기준(flow relative)의 이름으로 대응시킨 것이에요.
+  - wrong: 논리적 속성은 margin이나 padding 같은 속성에만 있다
+    right: position 문서에 나오는 inset-inline-end처럼 위치 지정에도 흐름 기준 속성이 있어요.
+checks:
+  - type: ox
+    text: 논리적 속성은 left와 right 대신 start와 end처럼 글 흐름 기준으로 방향을 나타낸다.
+    answer: true
+    why: 물리적 속성과 값을 흐름 기준(flow relative)으로 대응시킨 것이 논리적 속성이에요.
+  - type: ox
+    text: inset-inline-end는 위치가 지정된 요소의 최종 위치를 정하는 데 쓸 수 있는 논리적 속성이다.
+    answer: true
+    why: MDN의 position 문서는 inset-inline-end 같은 흐름 기준 속성으로 위치를 정할 수 있다고 설명해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values/Basic_concepts
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position

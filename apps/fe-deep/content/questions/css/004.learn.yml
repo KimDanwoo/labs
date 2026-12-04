@@ -1,0 +1,32 @@
+guess: width가 200px이고 padding이 20px, border가 2px인 상자예요. 화면에서 실제로 차지하는 가로 길이는 200px일까요, 더 클까요?
+summary: 모든 요소는 안쪽부터 content, padding, border, margin 네 영역으로 된 상자예요. box-sizing이 border-box면 width가 padding과 border까지 포함해요.
+why: 크기를 정할 때 width가 어디까지를 뜻하는지 모르면 레이아웃이 의도보다 커져서 넘치거나 줄바꿈돼요.
+steps:
+  - title: content
+    description: 글자나 이미지가 실제로 들어가는 안쪽 영역이에요.
+  - title: padding
+    description: content와 border 사이의 안쪽 여백이에요.
+  - title: border
+    description: padding을 둘러싼 테두리예요.
+  - title: margin
+    description: border 바깥의 여백으로 다른 요소와의 거리를 만들어요.
+analogy: 액자와 같아요. 사진이 content, 사진과 액자 틀 사이 여백이 padding, 액자 틀이 border, 액자와 벽의 거리가 margin이에요.
+myths:
+  - wrong: width 200px이면 padding과 border를 넣어도 상자는 항상 200px이다
+    right: 기본값인 content-box에서는 width가 content 크기만 정해서 padding과 border가 더해져요. border-box로 바꾸면 그 둘까지 width에 포함돼요.
+  - wrong: margin은 상자 안쪽 여백이다
+    right: padding이 안쪽 여백이고, margin은 border 바깥의 여백이에요.
+checks:
+  - type: order
+    prompt: 박스 모델의 영역을 안쪽부터 바깥쪽 순서로 고르세요.
+    items:
+      - content
+      - padding
+      - border
+      - margin
+  - type: ox
+    text: box-sizing이 border-box이면 width에 padding과 border가 포함된다.
+    answer: true
+    why: border-box는 width와 height가 padding과 border까지 포함한 크기를 뜻해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Box_model/Introduction

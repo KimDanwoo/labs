@@ -1,0 +1,29 @@
+guess: 새 선택자를 쓰는 규칙이 오래된 브라우저에서 아무 효과도 없는지 CSS 안에서 미리 확인할 수 있을까요?
+summary: '@supports는 브라우저가 특정 CSS 기능을 지원하는지 CSS 안에서 검사해서, 지원할 때만 그 블록의 스타일을 쓰는 조건부 규칙이에요. 속성: 값 형태나 selector() 같은 함수 형태로 조건을 적어요.'
+why: 새 기능을 지원하는 브라우저에는 새 레이아웃을, 아닌 곳에는 기존 스타일을 주고 싶을 때 자바스크립트 없이 CSS만으로 나눌 수 있어요.
+steps:
+  - title: 조건 적기
+    description: '@supports (property: value) 형태로 속성과 값을 적어요. 괄호로 묶어요.'
+  - title: 조건 조합
+    description: and, or, not으로 조건을 합칠 수 있고, 괄호로 연산 순서를 정해요.
+  - title: 함수 형태
+    description: selector(h2 > p)처럼 특정 선택자를 지원하는지, at-rule(@keyframes)처럼 특정 at-rule을 지원하는지 검사할 수 있어요.
+  - title: 지원하면 적용
+    description: 조건이 참이면 블록 안의 CSS가 적용돼요.
+analogy: 건물 입구의 안내문이에요. 휠체어 경사로가 있으면(지원하면) 이쪽 길로 안내하고, 없으면 기존 길로 안내해요.
+myths:
+  - wrong: '@supports는 속성 이름만 검사할 수 있다'
+    right: 속성과 값 쌍뿐 아니라 selector()나 at-rule() 같은 함수 형태로 선택자와 at-rule 지원도 검사할 수 있어요.
+  - wrong: '@supports는 아주 최근에 나온 기능이라 구형 브라우저에서 쓸 수 없다'
+    right: MDN은 이 기능이 2015년 9월부터 브라우저 전반에서 쓸 수 있었다고 해요.
+checks:
+  - type: ox
+    text: '@supports 조건은 and, or, not으로 조합할 수 있다.'
+    answer: true
+    why: 조건은 접속(and), 선택(or), 부정(not)으로 합칠 수 있고 괄호로 우선순위를 정해요.
+  - type: ox
+    text: '@supports selector(h2 > p)는 브라우저가 해당 선택자 문법을 지원하는지 검사한다.'
+    answer: true
+    why: selector() 함수는 브라우저가 그 선택자 문법을 지원하는지 평가해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@supports
