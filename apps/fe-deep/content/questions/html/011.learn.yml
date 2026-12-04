@@ -1,0 +1,30 @@
+guess: 검색 결과에 보이는 설명 문장은 개발자가 meta description에 쓴 그대로 항상 나올까요?
+summary: SEO를 위한 HTML 마크업은 페이지마다 알맞은 제목과 설명, 의미가 맞는 구조를 갖추는 것이에요. 검색 엔진이 최종 표시는 스스로 정해요.
+why: 구글은 title 요소를 비롯한 여러 정보를 보고 검색 결과 제목을 정해요. 마크업을 정확히 써 두면 의도한 대로 보일 가능성이 커져요.
+steps:
+  - title: title
+    description: 모든 페이지에 title 요소를 쓰고 내용을 알 수 있게 간결하게 써요. 페이지마다 달라야 해요.
+  - title: meta description
+    description: 페이지마다 고유한 설명을 써요. 구글이 본문보다 낫다고 판단하면 이 설명을 스니펫에 써요.
+  - title: 의미 있는 구조
+    description: 제목 요소를 레벨 순서대로 쓰고 시맨틱 요소를 써서 검색 엔진과 스크린 리더가 구조를 파악하게 해요.
+analogy: 책 표지의 제목과 뒷표지 소개글이에요. 서점이 그걸 참고하되 진열은 서점이 정해요.
+myths:
+  - wrong: meta description을 쓰면 검색 결과 설명이 고정된다
+    right: 구글은 더 알맞다고 판단하면 meta description 대신 본문에서 스니펫을 만들어요.
+  - wrong: Core Web Vitals를 맞추면 순위가 직접 오른다
+    right: 구글은 좋은 Core Web Vitals가 자사 핵심 랭킹 시스템이 보상하려는 방향과 맞는다고 설명해요. 순위를 직접 올린다고 말하지는 않아요.
+checks:
+  - type: ox
+    text: 모든 페이지의 title 요소는 비슷한 문구로 같게 쓰는 것이 좋다.
+    answer: false
+    why: 구글은 페이지마다 구별되는 title을 쓰라고 안내해요.
+  - type: ox
+    text: 구글은 meta description을 검색 스니펫에 쓰기도 한다.
+    answer: true
+    why: 본문보다 더 정확하다고 판단할 때 써요.
+sources:
+  - 'https://developers.google.com/search/docs/appearance/title-link'
+  - 'https://developers.google.com/search/docs/appearance/snippet'
+  - 'https://developers.google.com/search/docs/appearance/core-web-vitals'
+  - 'https://developer.mozilla.org/en-US/docs/Glossary/Semantics'

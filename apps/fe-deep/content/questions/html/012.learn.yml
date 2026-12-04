@@ -1,0 +1,27 @@
+guess: 모달 대화 상자가 열려 있을 때, 뒤쪽 페이지의 버튼을 눌러 볼 수 있을까요? show()와 showModal() 중 무엇으로 열었는지에 따라 다를까요?
+summary: <dialog>는 대화 상자를 만드는 네이티브 요소예요. showModal()로 열면 모달, show()로 열면 비모달이에요.
+why: 모달 대화 상자를 직접 만들면 뒤쪽을 막고, 배경을 깔고, 포커스를 관리하는 일이 많아요. dialog는 이 중 일부를 브라우저가 맡아요.
+steps:
+  - title: 열기
+    description: showModal()은 모달로, show()는 비모달로 열어요.
+  - title: 모달일 때
+    description: '나머지 페이지가 inert가 되어 뒤쪽과 상호작용할 수 없어요. ::backdrop으로 뒤 배경도 꾸밀 수 있어요.'
+  - title: 닫기
+    description: close()를 부르거나 안에 있는 form 제출 등으로 닫아요.
+analogy: 콘서트장의 VIP 무대 조명과 같아요. 모달을 켜면 객석 조명은 꺼지고, 무대에만 집중하게 돼요.
+myths:
+  - wrong: open 속성으로 열어도 모달이 된다
+    right: open 속성으로 열면 비모달이에요. show()나 showModal()로 여는 걸 권장해요.
+  - wrong: 비모달이면 뒤 페이지와 상호작용할 수 없다
+    right: 비모달은 나머지 페이지와 계속 상호작용할 수 있어요.
+checks:
+  - type: ox
+    text: showModal()로 연 dialog가 열려 있는 동안 나머지 페이지는 inert가 된다.
+    answer: true
+    why: 모달 대화 상자는 다른 UI와의 상호작용을 막아요.
+  - type: ox
+    text: '::backdrop은 show()로 연 비모달 dialog의 배경을 꾸미는 데 쓴다.'
+    answer: false
+    why: '::backdrop은 showModal()로 연 모달 dialog의 뒤 배경이에요.'
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog'
