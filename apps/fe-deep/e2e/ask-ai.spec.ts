@@ -71,6 +71,7 @@ test('moving to another card starts a fresh conversation', async ({ page }) => {
 
 test('the ask button stays hidden when the local AI is off', async ({ page }) => {
   await page.route('**/api/questions', (route) => route.fulfill({ status: 200, json: CONTENT }));
+  await page.route('**/api/learn', (route) => route.fulfill({ status: 200, json: { question_ids: [] } }));
   await page.route('**/api/ask', (route) => route.fulfill({ status: 404 }));
   await startStudy(page);
 
