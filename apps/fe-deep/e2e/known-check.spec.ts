@@ -4,6 +4,10 @@ import { CONTENT, QUESTION, TWO_QUESTION_CONTENT } from './fixtures.mjs';
 const DAY = 24 * 60 * 60 * 1000;
 const STUDY_START = new Date(2026, 11, 1, 9);
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/learn', (route) => route.fulfill({ status: 200, json: { question_ids: [] } }));
+});
+
 async function useOneQuestion(page: Page) {
   await page.route('**/api/questions', (route) => route.fulfill({ status: 200, json: CONTENT }));
 }
