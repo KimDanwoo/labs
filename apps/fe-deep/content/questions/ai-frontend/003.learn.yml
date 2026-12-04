@@ -25,7 +25,6 @@ checks:
       - "controller.abort() 호출"
       - "fetch가 AbortError로 끝남"
       - "화면에서는 오류 대신 중단됨 표시"
-      - "서버가 AI 호출도 취소"
   - type: ox
     text: "AbortController.abort()는 fetch 요청뿐 아니라 응답 본문 읽기와 스트림도 중단시킬 수 있다."
     answer: true
