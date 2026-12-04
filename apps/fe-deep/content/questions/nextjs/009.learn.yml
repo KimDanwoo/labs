@@ -1,0 +1,55 @@
+guess: 페이지 안에 아주 느린 추천 목록이 하나 있어요. 그 목록이 준비될 때까지 페이지 전체를 비워 둬야 할까요, 준비된 부분부터 먼저 보여줄 수 있을까요?
+summary: Streaming SSR은 HTML을 한 번에 보내지 않고 준비된 부분부터 나눠 보내는 방식이에요. React의 Suspense 경계가 그 나누는 단위가 되고, Next.js의 loading.tsx는 세그먼트에 Suspense 경계를 자동으로 만들어요.
+why: 가장 느린 데이터 하나 때문에 페이지 전체가 기다리지 않아도 돼요. 먼저 준비된 부분과 로딩 화면을 바로 보여주고, 느린 부분이 준비되면 그 자리만 채워요.
+steps:
+- title: Suspense로 느린 부분 감싸기
+  description: 느린 컴포넌트를 Suspense로 감싸고 fallback으로 스켈레톤을 지정해요.
+- title: 셸과 fallback 먼저 전송
+  description: 서버는 경계 바깥 내용과 fallback을 먼저 보내고, 브라우저가 바로 그리기 시작해요.
+- title: 준비된 HTML을 이어서 전송
+  description: 느린 데이터가 준비되면 그 경계의 HTML을 이어서 보내 fallback을 실제 내용으로 바꿔요.
+- title: 선택적 하이드레이션
+  description: React의 스트리밍 렌더링은 Suspense와 연결된 선택적 하이드레이션과 함께 동작해요.
+analogy: 코스 요리를 내는 식당과 같아요. 모든 음식이 다 될 때까지 기다리지 않고 만든 순서대로 내오고, 오래 걸리는 메인은 준비되면 그때 가져다줘요.
+myths:
+- wrong: 스트리밍은 서버에서 렌더되지 않아 SEO에 불리하다
+  right: 스트리밍도 서버에서 렌더되므로 SEO에 영향을 주지 않는다고 Next.js 문서가 설명해요.
+- wrong: loading.js는 같은 폴더의 layout.js까지 감싼다
+  right: loading.js는 page와 아래 레이아웃을 Suspense로 감싸지만, 같은 세그먼트의 layout.js와 template.js, error.js는 감싸지 않아요.
+checks:
+- type: order
+  prompt: Streaming SSR의 흐름을 순서대로 고르세요.
+  items:
+  - 서버가 셸과 fallback을 먼저 전송
+  - 브라우저가 받은 부분을 먼저 그림
+  - 느린 데이터가 준비됨
+  - 준비된 HTML을 이어서 전송해 fallback을 교체
+- type: ox
+  text: layout에서 쿠키 같은 요청 시점 데이터를 읽으면 같은 세그먼트의 loading.js가 그 대기를 대신 보여준다.
+  answer: false
+  why: loading.js는 layout을 감싸지 않아서 그 경우 layout이 끝날 때까지 이동이 막혀요. page로 옮기거나 Suspense로 따로 감싸야 해요.
+sources:
+- https://react.dev/reference/react/Suspense
+- https://nextjs.org/docs/app/api-reference/file-conventions/loading
+viz:
+  type: sequence
+  actors:
+  - 브라우저
+  - 서버
+  messages:
+  - direction: right
+    label: GET /dashboard
+    detail: 페이지 요청
+  - direction: left
+    label: 셸 + fallback HTML
+    detail: 느린 목록은 스켈레톤으로 먼저 보내요
+  - direction: left
+    label: 목록 HTML 조각
+    detail: 데이터가 준비되면 이어서 보내요
+  frames:
+  - message_count: 0
+    caption: 느린 추천 목록이 들어 있는 대시보드를 요청해요. 목록은 Suspense로 감싸 두었어요.
+  - message_count: 1
+    caption: 서버가 데이터를 기다리지 않고 Suspense 바깥 내용과 fallback을 먼저 보내요. 브라우저가 바로 그리기 시작해요.
+  - message_count: 2
+    caption: 느린 목록이 준비되자 그 HTML만 이어서 보내고, 브라우저가 스켈레톤을 실제 목록으로 바꿔요.

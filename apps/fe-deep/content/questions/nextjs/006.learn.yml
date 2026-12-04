@@ -1,0 +1,31 @@
+guess: 글쓰기 폼을 제출하면 DB에 저장해야 해요. 이를 위한 API 주소를 따로 만들어야 할까요, 폼에서 서버 함수를 바로 부를 수는 없을까요?
+summary: Server Action은 클라이언트에서 호출하지만 서버에서 실행되는 비동기 함수예요. use server 지시어로 만들고, form의 action에 넘기거나 이벤트 핸들러에서 불러서 데이터를 바꿔요.
+why: API 주소를 따로 만들고 요청 코드를 쓰는 과정 없이 폼 제출과 데이터 변경을 서버 함수 하나로 처리할 수 있어요. 대신 이 함수는 외부에서 직접 호출될 수도 있어서 함수 안에서 인증과 권한 확인이 꼭 필요해요.
+steps:
+- title: use server로 선언
+  description: 비동기 함수 맨 위나 파일 맨 위에 use server를 적어 Server Function으로 만들어요. 폼이나 변경 처리에 쓰면 Server Action이라고 불러요.
+- title: 폼 또는 핸들러에서 호출
+  description: form의 action에 넘기면 제출할 때 FormData가 서버 함수로 전달돼요. Client Component는 use server 파일에서 import해서 호출해요.
+- title: 서버에서 검증하고 변경
+  description: 함수 안에서 로그인과 소유권을 확인한 뒤 데이터를 바꿔요.
+- title: 캐시 갱신
+  description: 변경 후 revalidatePath 같은 함수로 관련 화면 캐시를 갱신해요.
+analogy: 음식점의 주문 벨과 같아요. 손님은 벨만 누르지만(호출), 주방(서버)은 누가 눌렀는지 확인하고 주문을 처리해야 해요.
+myths:
+- wrong: 내 컴포넌트에서만 부르니까 따로 인증하지 않아도 안전하다
+  right: Server Function은 UI를 거치지 않고 직접 POST 요청으로도 닿을 수 있어요. 모든 Server Function 안에서 인증과 권한을 확인해야 해요.
+- wrong: Client Component 파일 안에서 use server 함수를 바로 만들 수 있다
+  right: Client Component 안에서는 정의할 수 없어요. use server 파일에 만들고 import해서 호출해요.
+checks:
+- type: ox
+  text: Server Component에서 만든 폼이 호출하는 Server Action은 JavaScript가 아직 로드되지 않아도 제출된다.
+  answer: true
+  why: Server Component는 기본으로 progressive enhancement를 지원해요.
+- type: order
+  prompt: Server Action이 하는 일의 전형적인 순서를 고르세요.
+  items:
+  - 로그인과 권한 확인
+  - 데이터 변경
+  - 캐시 재검증
+sources:
+- https://nextjs.org/docs/app/getting-started/mutating-data

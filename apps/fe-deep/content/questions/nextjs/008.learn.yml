@@ -1,0 +1,29 @@
+guess: 외부 서비스가 우리 서버로 결제 완료 알림을 보내 주려면 호출할 주소가 필요해요. App Router에서는 이 주소를 어떻게 만들까요?
+summary: Route Handler는 app 폴더의 route.ts 파일에 GET, POST처럼 HTTP 메서드 이름의 함수를 내보내 API 주소를 만드는 방식이에요. Pages Router의 API Routes에 해당해요.
+why: 화면 없이 데이터나 응답을 주고받는 엔드포인트가 필요한 경우가 있어요. 표준 Request와 Response를 쓰고, 화면 파일과 같은 트리에 두어 관련된 코드를 가까이 둘 수 있어요.
+steps:
+- title: route.ts 만들기
+  description: app 안 폴더에 route.ts를 두면 그 주소가 엔드포인트가 돼요. 같은 세그먼트에 page 파일과 같이 둘 수는 없어요.
+- title: 메서드 이름으로 함수 내보내기
+  description: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS 중 필요한 메서드 이름으로 함수를 내보내요. 지원하지 않는 메서드는 405를 응답해요.
+- title: 표준 Request와 Response
+  description: 웹 표준 Request를 받고 Response를 돌려줘요. 필요하면 NextRequest와 NextResponse 같은 확장도 쓸 수 있어요.
+- title: 캐시는 선택
+  description: 기본은 캐시하지 않고, GET만 설정으로 캐시를 켤 수 있어요. 다른 메서드는 캐시되지 않아요.
+analogy: 가게의 택배 접수창구와 같아요. 창구(주소)마다 받는 일(GET, POST)이 정해져 있고, 지원하지 않는 요청은 돌려보내요.
+myths:
+- wrong: route.ts와 page.tsx를 같은 폴더에 같이 둘 수 있다
+  right: 같은 라우트 세그먼트에는 route 파일과 page 파일을 함께 둘 수 없어요.
+- wrong: GET Route Handler는 기본으로 캐시된다
+  right: 기본은 캐시하지 않아요. GET만 설정으로 캐시를 켜는 방식이에요.
+checks:
+- type: ox
+  text: Route Handler는 pages 디렉토리의 API Routes에 해당하는 App Router 기능이다.
+  answer: true
+  why: app 디렉토리 안에서 쓰며, 둘을 함께 쓸 필요는 없어요.
+- type: ox
+  text: GET이 캐시되도록 설정하면 같은 파일의 POST 핸들러도 함께 캐시된다.
+  answer: false
+  why: GET 외의 메서드는 같은 파일에 있어도 캐시되지 않아요.
+sources:
+- https://nextjs.org/docs/app/getting-started/route-handlers

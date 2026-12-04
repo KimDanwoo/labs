@@ -1,0 +1,31 @@
+guess: 상품 가격을 fetch로 가져오는 페이지예요. 가격을 고쳤는데 화면이 그대로라면, 같은 요청 결과를 어딘가에 저장해 두고 다시 쓰고 있는 걸까요?
+summary: App Router의 fetch는 기본이 캐시하지 않아요. 캐시하려면 옵션으로 켜고, 일정 시간마다 갱신하거나, 데이터가 바뀐 순간 revalidatePath나 revalidateTag로 직접 갱신해요.
+why: 데이터가 얼마나 자주 바뀌는지에 따라 알맞은 보관 방식이 달라요. 오래 둬도 되는 데이터는 캐시로 빠르게, 자주 바뀌는 데이터는 캐시 없이 매번 새로 가져와야 하니 직접 고를 수 있어야 해요.
+steps:
+- title: 기본은 캐시하지 않음
+  description: fetch에 아무 옵션이 없으면 결과를 저장해 두지 않아요. 요청이 시작될 때까지 페이지 렌더가 기다려요.
+- title: force-cache로 캐시
+  description: cache 옵션을 force-cache로 하면 응답을 저장해 두고 다시 써요.
+- title: 시간으로 갱신
+  description: next.revalidate에 초 단위를 주면 그 시간이 지난 뒤 다시 가져오는 방식으로 갱신해요.
+- title: 바뀐 순간 직접 갱신
+  description: Server Action이나 Route Handler에서 revalidatePath는 경로, revalidateTag는 태그 기준으로 캐시를 무효화해요.
+analogy: 냉장고에 반찬을 넣어 두는 것과 같아요. 넣어 두면 빠르게 꺼내 먹지만 오래되면 맛이 변해요. 그래서 날짜가 지나면 새로 만들거나, 새로 만든 날 바로 바꿔 넣어요.
+myths:
+- wrong: fetch 결과는 항상 자동으로 캐시된다
+  right: 지금 문서 기준 fetch는 기본이 캐시하지 않아요. 캐시하려면 force-cache 같은 옵션을 직접 켜야 해요.
+- wrong: 여러 컴포넌트가 같은 URL을 fetch하면 요청이 그만큼 나간다
+  right: 같은 렌더 트리 안의 동일한 fetch 요청은 기본으로 메모이제이션되어, 필요한 컴포넌트에서 바로 가져와도 돼요.
+checks:
+- type: ox
+  text: revalidateTag는 Server Action이나 Route Handler에서 호출한다.
+  answer: true
+  why: 데이터를 바꾸는 서버 쪽 코드에서 호출해 해당 태그의 캐시를 무효화해요.
+- type: ox
+  text: fetch의 next.revalidate 옵션은 지정한 시간마다 캐시를 다시 확인하게 하는 방식이다.
+  answer: true
+  why: 초 단위 시간이 지난 뒤 다시 가져오도록 하는 시간 기반 재검증이에요.
+sources:
+- https://nextjs.org/docs/app/guides/caching-without-cache-components
+- https://nextjs.org/docs/app/getting-started/fetching-data
+- https://nextjs.org/docs/app/getting-started/revalidating

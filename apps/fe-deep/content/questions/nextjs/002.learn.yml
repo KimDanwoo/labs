@@ -1,0 +1,29 @@
+guess: 상품 목록 페이지에서 DB를 읽는 코드와 좋아요 버튼의 onClick이 한 화면에 같이 있어요. 이 둘은 서버와 브라우저 중 어디서 실행돼야 할까요?
+summary: App Router의 컴포넌트는 기본이 Server Component라 서버에서 실행돼요. 상태나 클릭 같은 이벤트, 브라우저 기능이 필요한 곳에만 파일 맨 위에 use client를 적어 Client Component로 만들어요.
+why: 화면 전체를 Client Component로 만들면 그 파일과 안에서 가져오는 코드가 모두 브라우저로 내려가는 JS 번들에 들어가요. 기본을 서버로 두고 상호작용이 필요한 작은 조각만 클라이언트로 나누면 브라우저가 받는 JS를 줄일 수 있어요.
+steps:
+- title: 기본은 Server Component
+  description: 레이아웃과 페이지는 따로 표시하지 않으면 서버에서 실행돼요. 서버에서 데이터를 가져와 HTML로 그려서 보내요.
+- title: use client로 경계 만들기
+  description: 상태와 이벤트 핸들러가 필요한 파일 맨 위에 use client를 적으면 서버 트리와 클라이언트 트리를 나누는 경계가 생겨요.
+- title: 경계 안쪽은 번들에 포함
+  description: use client를 적은 파일과 그 파일이 import하거나 직접 그리는 컴포넌트는 클라이언트 번들에 들어가고, 하이드레이션으로 상호작용이 붙어요.
+- title: children으로 서버 조각 끼우기
+  description: Client Component가 children 자리를 비워 두면 서버에서 만든 Server Component를 그 안에 넣을 수 있어요.
+analogy: 식당의 주방과 홀 같아요. 재료 손질과 조리(데이터 조회)는 주방(서버)에서 끝내고, 손님이 직접 누르고 고르는 일(클릭, 입력)만 홀(브라우저)에서 해요.
+myths:
+- wrong: use client를 붙인 컴포넌트 안에 넣은 Server Component는 전부 클라이언트로 바뀐다
+  right: children이나 다른 props로 전달받은 Server Component는 Client Component가 import한 게 아니라서 클라이언트 번들에 들어가지 않아요.
+- wrong: 상호작용이 필요한 컴포넌트마다 일일이 use client를 붙여야 한다
+  right: 경계 파일 하나에만 적으면 그 파일이 가져오는 컴포넌트도 클라이언트 번들에 들어가요. 오히려 넓은 영역에 붙이면 번들이 커지니 필요한 파일에만 붙여요.
+checks:
+- type: ox
+  text: Server Component 안에서 useState와 onClick을 바로 쓸 수 있다.
+  answer: false
+  why: 상태와 이벤트 핸들러가 필요하면 Client Component를 써야 해요.
+- type: ox
+  text: Client Component 안에 children으로 끼워 넣은 Server Component는 클라이언트 번들로 import되지 않는다.
+  answer: true
+  why: children은 Client Component가 import한 모듈이 아니라서 서버에서 렌더된 결과로 전달돼요.
+sources:
+- https://nextjs.org/docs/app/getting-started/server-and-client-components
