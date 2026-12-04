@@ -1,0 +1,31 @@
+guess: 분석 도구 스크립트 한 줄을 내 페이지에 붙였을 뿐인데, 그 스크립트는 내 페이지에서 무엇을 할 수 있을까요?
+summary: 서드파티 스크립트는 내가 만들지 않았고 다른 서버에서 오는 스크립트예요. 내 페이지에서 실행되므로 성능과 보안 모두에 영향을 줘요.
+why: 광고, 분석, 채팅 같은 편한 기능을 얻는 대신 남이 만든 코드를 내 페이지 안에서 실행하게 돼요. 어떤 위험이 있는지 알아야 쓸 것인지 줄일 것인지 판단할 수 있어요.
+steps:
+  - title: 내 페이지의 권한으로 실행
+    description: 서드파티 스크립트는 내 페이지 안에서 돌아서 페이지 내용을 읽거나 바꿀 수 있어요. web.dev도 프라이버시, 보안, 페이지 동작에 영향을 준다고 설명해요.
+  - title: 성능 부담
+    description: 추가 네트워크 요청, 최적화되지 않은 이미지와 영상, 부족한 캐싱, 압축이 충분하지 않은 응답 등으로 페이지가 느려질 수 있어요.
+  - title: 변조 위험 줄이기
+    description: 외부에서 받는 스크립트에는 SRI로 내용이 바뀌지 않았는지 브라우저가 확인하게 할 수 있어요.
+  - title: 범위 제한
+    description: CSP로 어디서 오는 스크립트를 실행할지 제한해서 예상 못 한 출처의 코드를 막아요.
+analogy: 외주 업체 직원에게 집 열쇠를 주는 것과 같아요. 일은 편해지지만 직원이 하는 모든 일이 내 집 안에서 일어나요. 업체가 뚫리면 내 집도 위험해져요.
+myths:
+  - wrong: 서드파티 스크립트는 성능에만 영향을 주고 보안과는 상관없다
+    right: web.dev는 서드파티 스크립트가 성능뿐 아니라 프라이버시와 보안에도 영향을 준다고 설명해요.
+  - wrong: 한 줄 붙이는 작은 스크립트라서 부담이 거의 없다
+    right: 그 스크립트가 다시 다른 자원을 불러와 네트워크 요청과 용량이 크게 늘 수 있어요.
+checks:
+  - type: ox
+    text: 서드파티 스크립트는 내 사이트와 같은 페이지에서 실행되므로 페이지 내용에 접근할 수 있다.
+    answer: true
+    why: 내 페이지 안에서 돌기 때문에 DOM을 읽고 바꿀 수 있어요. 그래서 믿을 수 있는 출처인지 따져 봐야 해요.
+  - type: ox
+    text: SRI는 외부 스크립트의 내용이 예상과 다르면 브라우저가 쓰지 않게 해 준다.
+    answer: true
+    why: MDN은 SRI가 해시로 파일이 조작되지 않았는지 확인한다고 설명해요.
+sources:
+  - https://web.dev/articles/third-party-javascript
+  - https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP

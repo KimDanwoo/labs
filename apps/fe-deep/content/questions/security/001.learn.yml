@@ -1,0 +1,31 @@
+guess: 댓글에 <script> 태그를 써서 올리면, 그 댓글을 보는 다른 사람의 브라우저에서는 무슨 일이 일어날까요?
+summary: XSS는 공격자가 만든 코드가 내 사이트 페이지 안에서 실행되도록 만드는 공격이에요. 그 코드는 내 사이트의 코드와 같은 권한으로 움직여요.
+why: 공격 코드가 내 사이트 안에서 실행되면 같은 출처의 권한을 쓸 수 있어요. 페이지 내용을 읽고 바꾸고, 사용자의 인증 정보로 요청을 보낼 수 있어서 피해가 커요.
+steps:
+  - title: 위험한 입력 받기
+    description: URL 파라미터나 댓글처럼 공격자가 만들 수 있는 입력을 사이트가 받아요.
+  - title: 걸러내지 않고 페이지에 넣기
+    description: 그 입력을 실행되지 않도록 처리하지 않고 그대로 페이지에 넣어요. innerHTML이 흔한 통로예요.
+  - title: 브라우저가 실행
+    description: 브라우저는 그 코드를 사이트의 코드로 믿고 실행해요.
+  - title: 막는 방법
+    description: 입력은 출력할 곳에 맞게 인코딩하고, 평문이면 textContent를 써요. HTML을 받아야 하면 검증된 sanitizer를 쓰고, CSP와 HttpOnly 쿠키를 함께 써서 피해를 줄여요.
+analogy: 편지함에 가짜 편지를 넣는 것과 같아요. 가게 직원(사이트)이 내용을 확인하지 않고 손님에게 직접 읽어 주면, 편지에 적힌 지시를 직원 이름으로 해 버려요.
+myths:
+  - wrong: React를 쓰면 XSS는 신경 쓰지 않아도 된다
+    right: OWASP에 따르면 프레임워크는 기본 이스케이프로 도와주지만, dangerouslySetInnerHTML처럼 우회하는 기능을 쓰면 다시 취약해질 수 있어요. 정제 없이 HTML을 넣으면 안 돼요.
+  - wrong: XSS는 서버에 저장될 때만 위험하다
+    right: MDN이 설명하듯, URL 파라미터를 바로 innerHTML에 넣는 것처럼 저장 없이도 생길 수 있어요. 저장되는 경우(stored)도 있고 URL로 즉시 반사되는 경우도 있어요.
+checks:
+  - type: ox
+    text: 사용자 입력을 innerHTML에 그대로 넣으면 XSS 위험이 있다.
+    answer: true
+    why: MDN은 innerHTML이 정제되지 않은 사용자 문자열이 DOM에 들어가는 가장 흔한 통로라고 설명해요.
+  - type: ox
+    text: 입력이 평문 글자로만 필요하다면 textContent를 쓰는 것이 안전한 선택이다.
+    answer: true
+    why: MDN은 사용자 입력이 평문일 때 Node.textContent를 쓰라고 안내해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS
+  - https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML
+  - https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
