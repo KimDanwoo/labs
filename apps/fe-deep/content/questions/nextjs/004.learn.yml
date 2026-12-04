@@ -1,5 +1,5 @@
 guess: 상품 가격을 fetch로 가져오는 페이지예요. 가격을 고쳤는데 화면이 그대로라면, 같은 요청 결과를 어딘가에 저장해 두고 다시 쓰고 있는 걸까요?
-summary: App Router의 fetch는 기본이 캐시하지 않아요. 캐시하려면 옵션으로 켜고, 일정 시간마다 갱신하거나, 데이터가 바뀐 순간 revalidatePath나 revalidateTag로 직접 갱신해요.
+summary: App Router의 fetch는 기본이 캐시하지 않아요. 캐시하려면 옵션으로 켜고, 일정 시간마다 갱신하거나, 데이터가 바뀐 순간 revalidatePath나 revalidateTag로 직접 갱신해요. 새 프로젝트처럼 Cache Components를 켜면 'use cache'와 cacheLife가 같은 역할을 맡아요.
 why: 데이터가 얼마나 자주 바뀌는지에 따라 알맞은 보관 방식이 달라요. 오래 둬도 되는 데이터는 캐시로 빠르게, 자주 바뀌는 데이터는 캐시 없이 매번 새로 가져와야 하니 직접 고를 수 있어야 해요.
 steps:
 - title: 기본은 캐시하지 않음
