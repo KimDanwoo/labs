@@ -97,7 +97,7 @@ export const PRIVACY_DOCUMENT: LegalDocumentContent = {
     {
       title: '11. 개인정보 보호책임자와 문의처',
       paragraph: '개인정보 처리에 관한 문의, 불만, 피해 구제 요청은 아래 책임자에게 연락해 주세요.',
-      items: ['개인정보 보호책임자: 프딥 운영자', '이메일: support@fdeep.kr'],
+      items: ['개인정보 보호책임자: 프딥 운영자', '이메일: superstardanwoo@kakao.com'],
     },
     {
       title: '12. 권익침해 구제 방법',
