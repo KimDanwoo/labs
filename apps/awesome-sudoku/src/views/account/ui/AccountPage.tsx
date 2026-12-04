@@ -3,6 +3,7 @@
 import { AccountDataDelete } from '@views/account/ui/AccountDataDelete';
 import { AccountDelete } from '@views/account/ui/AccountDelete';
 import { AccountNotice } from '@views/account/ui/AccountNotice';
+import { AccountPrivacyLink } from '@views/account/ui/AccountPrivacyLink';
 import { AccountSignedIn } from '@views/account/ui/AccountSignedIn';
 import { AccountSignedOut } from '@views/account/ui/AccountSignedOut';
 import { AccountUnavailable } from '@views/account/ui/AccountUnavailable';
@@ -17,6 +18,7 @@ export function AccountPage() {
       <AccountSignedIn />
       <AccountDataDelete />
       <AccountDelete />
+      <AccountPrivacyLink />
     </main>
   );
 }
