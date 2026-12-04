@@ -1,0 +1,29 @@
+guess: 공격자가 내 페이지에 스크립트를 끼워 넣는 데 성공해도, 브라우저가 그 스크립트를 실행하지 않게 막을 수 있을까요?
+summary: CSP는 서버가 브라우저에게 어떤 출처의 리소스를 불러오고 실행해도 되는지 알려 주는 정책이에요. 주로 XSS를 막는 데 써요.
+why: 입력을 아무리 잘 막아도 빈틈이 생길 수 있어요. CSP를 걸어 두면 공격자의 코드가 끼어들어도 허용되지 않은 코드는 브라우저가 실행하지 않아요.
+steps:
+  - title: 정책 전달
+    description: 보통 Content-Security-Policy 응답 헤더로 보내요. 정적인 단일 페이지 앱처럼 서버를 못 쓸 때는 meta 태그도 쓸 수 있어요.
+  - title: 지시문으로 범위 정하기
+    description: default-src로 기본 범위를 정하고, script-src와 img-src처럼 더 구체적인 지시문으로 종류별 범위를 정해요.
+  - title: 허용 방식 고르기
+    description: 허용할 출처를 적거나, 요청마다 새로 만든 nonce를 맞춰 쓰는 방식이 있어요. MDN은 스크립트와 스타일에는 nonce를 권장해요.
+  - title: 브라우저가 차단
+    description: 정책에 맞지 않는 인라인 스크립트나 출처의 리소스는 실행되지 않아요.
+analogy: 방문자 명단과 같아요. 경비가 명단에 있는 사람만 들여보내서, 몰래 들어온 사람이 있어도 건물 안에서 일을 못 하게 막아요.
+myths:
+  - wrong: CSP에서 unsafe-inline을 허용해도 보안 효과는 그대로다
+    right: MDN은 unsafe-inline이 CSP의 목적을 상당 부분 무력화하니 피하라고 해요. nonce나 hash 표현이 같이 있으면 unsafe-inline은 무시돼요.
+  - wrong: nonce는 한 번 만들어 두고 계속 써도 된다
+    right: 공격자가 추측할 수 없게 응답마다 새로, 예측할 수 없는 값으로 만들어야 해요. 그래서 정적인 HTML에는 쓰기 어려워요.
+checks:
+  - type: ox
+    text: CSP의 nonce 값은 응답마다 새로 만들어야 한다.
+    answer: true
+    why: MDN은 nonce가 응답마다 다르고 예측할 수 없어야 한다고 설명해요.
+  - type: ox
+    text: default-src 'self'는 같은 출처의 리소스만 불러오게 하는 기본 정책이다.
+    answer: true
+    why: MDN은 default-src가 더 구체적인 지시문이 없는 리소스에 대한 기본 정책이라고 설명하고, 'self'는 같은 출처만 허용해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP
