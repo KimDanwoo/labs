@@ -28,7 +28,7 @@ checks:
 sources:
   - https://nextjs.org/docs/app/guides/incremental-static-regeneration
   - https://web.dev/articles/rendering-on-the-web
-  - https://nextjs.org/docs/app/getting-started/caching-and-revalidating
+  - https://nextjs.org/docs/app/guides/caching-without-cache-components
 viz:
   type: timeline
   note: 가로축은 요청부터의 시간 흐름이에요. 길이는 이해를 돕기 위한 비율이에요.
