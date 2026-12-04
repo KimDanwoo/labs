@@ -20,7 +20,7 @@ checks:
   - type: ox
     text: flex-wrap으로 줄바꿈된 아이템은 위 줄의 열에 자동으로 맞춰진다.
     answer: false
-    why: 줄바꿈된 각 줄은 독립된 flex line이에요. 열을 맞추고 싶을 때가 2차원 레이아웃인 Grid를 쓸 때예요.
+    why: 줄바꿈된 각 줄은 독립된 flex line이에요. 열까지 맞춰야 하는 2차원 배치는 Grid가 맡아요.
   - type: ox
     text: Flexbox는 행 또는 열 한 방향을 위해 설계되었고, Grid는 행과 열을 동시에 다루도록 설계되었다.
     answer: true

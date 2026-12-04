@@ -7,7 +7,7 @@ steps:
   - title: 조건 조합
     description: and, or, not으로 조건을 합칠 수 있고, 괄호로 연산 순서를 정해요.
   - title: 함수 형태
-    description: selector(h2 > p)처럼 특정 선택자를 지원하는지, at-rule(@keyframes)처럼 특정 at-rule을 지원하는지 검사할 수 있어요.
+    description: selector(h2 > p)처럼 특정 선택자를 지원하는지, 최신 브라우저에서는 at-rule(@keyframes)처럼 특정 at-rule을 지원하는지도 검사할 수 있어요.
   - title: 지원하면 적용
     description: 조건이 참이면 블록 안의 CSS가 적용돼요.
 analogy: 건물 입구의 안내문이에요. 휠체어 경사로가 있으면(지원하면) 이쪽 길로 안내하고, 없으면 기존 길로 안내해요.
