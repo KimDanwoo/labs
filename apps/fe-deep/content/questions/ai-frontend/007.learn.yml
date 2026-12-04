@@ -1,0 +1,39 @@
+guess: "스마트폰으로 찍은 4000픽셀 사진을 AI에게 그대로 보내면, 작게 줄여서 보낼 때보다 무엇이 달라질까요?"
+summary: "업로드 전에 브라우저에서 이미지를 적당한 크기로 줄여요. 전송 시간과 토큰이 줄고, 모델이 쓰지도 않을 픽셀을 보내는 낭비가 사라져요."
+why: "이미지도 토큰으로 계산돼 비용이 들고, 큰 파일은 업로드가 느려요. 필요한 만큼만 보내면 비용과 속도가 함께 좋아져요."
+steps:
+  - title: "크기 줄이기"
+    description: "모델이 받는 최대 크기를 확인하고 그보다 크면 줄여요. Anthropic은 한도보다 큰 이미지는 알아서 줄여서 처리한다고 안내해서, 미리 줄이면 전송량만 아낄 수 있어요."
+  - title: "작업은 Worker에서"
+    description: "createImageBitmap과 OffscreenCanvas로 리사이즈하고, OffscreenCanvas는 Web Worker에서도 쓸 수 있어서 화면이 멈추지 않아요."
+  - title: "필요한 부분만, 필요한 정밀도만"
+    description: "관련 영역만 잘라 보내면 정확도와 비용이 함께 좋아져요. OpenAI는 detail 옵션이 있고, 글자 읽기처럼 세밀한 작업에는 높은 detail이 필요하다고 안내해요."
+  - title: "중복과 개인정보 챙기기"
+    description: "같은 이미지를 다시 보내지 않고, 사진에 든 위치 같은 메타데이터를 제거해요."
+analogy: "해외로 사진을 보낼 때 원본 파일 대신 화면에서 보기 충분한 크기로 줄여 보내는 것과 같아요. 받는 쪽이 어차피 줄여 볼 크기라면 처음부터 줄여 보내는 게 이득이에요."
+myths:
+  - wrong: "해상도가 높을수록 AI가 항상 더 잘 이해한다"
+    right: "모델마다 처리하는 크기 한도가 있고, 넘는 부분은 줄여서 처리돼요. 고양이가 있는지 보는 정도라면 낮은 해상도로 충분해요."
+  - wrong: "이미지는 글자가 아니라서 토큰 비용이 들지 않는다"
+    right: "이미지도 토큰으로 계산돼요. OpenAI 문서는 이미지가 토큰으로 계산되어 요금이 부과된다고 설명하고, Anthropic은 이미지 크기로 토큰 수를 계산하는 식을 제시해요."
+checks:
+  - type: order
+    prompt: "업로드 전에 이미지를 준비하는 순서대로 고르세요."
+    items:
+      - "파일을 선택"
+      - "필요하면 관련 영역을 자름"
+      - "Worker에서 모델이 받는 크기로 리사이즈"
+      - "압축 포맷으로 인코딩해 업로드"
+  - type: ox
+    text: "OffscreenCanvas는 Web Worker에서도 사용할 수 있어서 이미지 처리가 화면을 멈추지 않게 도울 수 있다."
+    answer: true
+    why: "MDN은 OffscreenCanvas가 Web Worker에서 사용 가능하고, 무거운 렌더링을 별도 스레드에서 처리할 수 있다고 설명해요."
+  - type: ox
+    text: "글자를 정확히 읽어야 하는 문서 이미지도 항상 가장 낮은 detail로 보내는 게 좋다."
+    answer: false
+    why: "OpenAI 문서는 글자 인식(OCR)처럼 세밀한 작업에는 더 높은 detail을 쓰라고 안내해요. 낮은 detail은 대략적인 이해에 맞아요."
+sources:
+  - https://docs.anthropic.com/en/docs/build-with-claude/vision
+  - https://platform.openai.com/docs/guides/images-vision
+  - https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas
+  - https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap

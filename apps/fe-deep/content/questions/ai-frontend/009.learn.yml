@@ -1,0 +1,41 @@
+guess: "스트리밍으로 한글 답변을 받는데 가끔 글자가 깨져서 나온다면, 어디서 문제가 생긴 걸까요?"
+summary: "response.body.getReader()로 조각(청크)을 읽고, TextDecoder에 stream: true를 줘서 글자가 중간에 잘려도 이어 붙여요. 조각의 경계는 메시지의 경계와 달라서 버퍼에 모아 나눠야 해요."
+why: "네트워크는 데이터를 임의의 크기로 잘라 보내요. 한 글자가 두 조각에 걸치거나 한 조각에 메시지가 여러 개 들어올 수 있어서, 조각을 그대로 쓰면 글자가 깨지거나 해석이 틀어져요."
+steps:
+  - title: "응답 확인과 reader 만들기"
+    description: "res.ok부터 확인해요. fetch는 404나 500 같은 응답에서도 실패로 끝나지 않아서, 확인하지 않으면 에러 본문을 답변으로 그릴 수 있어요. 그다음 res.body.getReader()로 reader를 얻어요."
+  - title: "조각 읽기"
+    description: "reader.read()를 반복 호출해 도착한 조각(value)을 하나씩 받고, done이 true가 되면 끝내요."
+  - title: "글자로 바꾸기"
+    description: "TextDecoder의 decode(value, { stream: true })로 바꿔요. stream: true는 뒤에 데이터가 더 온다는 뜻이라 끊긴 글자를 다음 조각과 이어 줘요."
+  - title: "버퍼에 모아 나누기"
+    description: "받은 글자를 버퍼에 쌓고 구분자로 나눠요. 마지막 덜 온 조각은 버퍼에 남겨요."
+  - title: "정리하기"
+    description: "끝나면 finally에서 releaseLock으로 reader를 풀고, 화면 갱신은 requestAnimationFrame으로 묶어요."
+analogy: "긴 편지를 봉투 여러 개로 나눠 받는 것과 같아요. 봉투가 문장 중간에서 끊길 수 있어서, 봉투를 이어 붙여 문장이 끝난 것만 읽어야 해요."
+myths:
+  - wrong: "한 조각은 항상 완성된 메시지 하나다"
+    right: "조각은 아무 곳에서나 잘릴 수 있어요. 메시지 하나가 여러 조각에 나뉘거나, 조각 하나에 여러 메시지가 들어올 수 있어서 버퍼링이 필요해요."
+  - wrong: "같은 응답 본문을 reader 두 개로 동시에 읽을 수 있다"
+    right: "getReader()는 스트림을 잠가서 다른 reader가 읽을 수 없어요. 둘로 나눠 읽으려면 tee()로 복사본을 만들어요."
+checks:
+  - type: order
+    prompt: "스트림 응답을 읽어 화면에 반영하는 순서대로 고르세요."
+    items:
+      - "res.ok를 확인하고 getReader()로 reader를 얻음"
+      - "reader.read()로 조각을 받음"
+      - "decode(value, { stream: true })로 글자로 바꿈"
+      - "버퍼에서 완성된 메시지만 꺼내 화면에 반영"
+  - type: ox
+    text: "fetch는 서버가 404나 500을 응답하면 항상 오류로 reject된다."
+    answer: false
+    why: "MDN은 fetch가 네트워크 오류처럼 요청이 실패했을 때만 reject되고, 404나 504 같은 응답에서는 reject되지 않는다고 설명해요. 그래서 ok를 직접 확인해요."
+  - type: ox
+    text: "TextDecoder에 stream: true를 주면 여러 조각에 걸친 글자를 이어서 디코딩할 수 있다."
+    answer: true
+    why: "stream은 뒤에 데이터가 더 이어질 수 있다는 표시라서, 글자가 조각 경계에서 끊겨도 다음 조각과 합쳐 해석해요."
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/API/Streams_API/Using_readable_streams
+  - https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder/decode
+  - https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch
+  - https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame
