@@ -1,0 +1,39 @@
+guess: "자바스크립트는 한 번에 한 줄씩만 실행하니까 Race Condition은 생길 수 없을까요?"
+summary: "실행은 하나씩이어도 비동기 작업이 끝나는 순서는 정해져 있지 않아요. 늦게 도착한 옛 응답이 최신 결과를 덮으면 그게 Race Condition이에요."
+why: "검색어를 빠르게 바꾸거나 화면을 빨리 넘길 때 화면에 엉뚱한 데이터가 남는 버그가 바로 이거예요. 원인을 알아야 오래된 응답을 버리거나 요청을 취소하는 코드를 쓸 수 있어요."
+steps:
+  - title: "요청 A 시작"
+    description: "사용자가 \"re\"를 입력해 검색 요청 A를 보내요."
+  - title: "요청 B 시작"
+    description: "곧바로 \"react\"까지 입력해 요청 B를 보내요."
+  - title: "B가 먼저 도착"
+    description: "B의 응답이 먼저 와서 \"react\" 결과가 화면에 그려져요."
+  - title: "A가 늦게 도착"
+    description: "A의 응답이 뒤늦게 와서 \"re\" 결과로 화면을 덮어요. 입력창과 목록이 맞지 않게 돼요."
+  - title: "오래된 응답 버리기"
+    description: "새 요청을 보낼 때 이전 요청을 abort하거나 ignore 플래그로 결과를 무시하면 B의 결과만 남아요."
+analogy: "음식을 두 번 주문했다가 첫 주문을 취소하지 않은 것과 같아요. 두 번째 음식을 먹고 있는데 첫 음식이 늦게 와서 식탁을 차지해 버려요."
+myths:
+  - wrong: "싱글 스레드라서 Race Condition은 멀티 스레드 언어에서만 생긴다"
+    right: "기다리는 일은 브라우저가 동시에 처리하고, 끝나는 순서는 매번 달라요. 그래서 자바스크립트에서도 생겨요."
+  - wrong: "AbortController로 취소하면 서버에서도 처리가 취소된다"
+    right: "브라우저가 응답을 기다리지 않을 뿐, 이미 서버에 도착한 요청은 처리될 수 있어요. 결제처럼 중요한 요청은 멱등 키로 막아요."
+checks:
+  - type: order
+    prompt: "검색어를 빠르게 바꿀 때 Race Condition이 생기는 순서대로 고르세요."
+    items:
+      - "요청 A 전송"
+      - "요청 B 전송"
+      - "B 응답 도착"
+      - "A 응답이 늦게 도착해 화면을 덮음"
+  - type: ox
+    text: "effect 정리 함수에서 ignore 플래그를 true로 바꾸면 이전 요청의 결과가 화면에 반영되지 않는다."
+    answer: true
+    why: "의존성이 바뀌면 정리 함수가 먼저 실행돼요. 이전 요청의 then은 ignore가 true인 걸 보고 setState를 건너뛰어요."
+  - type: ox
+    text: "요청 중 버튼을 비활성화하면 서버의 중복 처리를 완전히 막을 수 있다."
+    answer: false
+    why: "네트워크 재시도나 여러 탭에서 오는 요청은 버튼으로 막을 수 없어요. 서버에서 멱등 키로 한 번 더 막아야 해요."
+sources:
+  - https://react.dev/learn/synchronizing-with-effects
+  - https://developer.mozilla.org/en-US/docs/Web/API/AbortController
