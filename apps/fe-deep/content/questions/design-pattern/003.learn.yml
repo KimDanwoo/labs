@@ -1,0 +1,36 @@
+guess: "로그인한 사용자만 볼 수 있는 화면이 열 개예요. 열 군데 모두에 같은 로그인 검사 코드를 붙여 넣어야 할까요?"
+summary: "HOC는 컴포넌트를 받아 기능이 덧붙은 새 컴포넌트를 돌려주는 함수이고, Render Props는 화면 그리는 방법을 함수로 받는 방식이에요. 둘 다 컴포넌트 사이에서 로직을 재사용하는 방법이에요."
+why: "인증 확인이나 마우스 위치 추적 같은 공통 로직을 컴포넌트마다 복사하면 고치기 어려워져요. 재사용하는 방법을 알면 중복을 줄여요."
+steps:
+  - title: "HOC: 컴포넌트를 감싸기"
+    description: "withAuth(Dashboard)처럼 컴포넌트를 받아 로그인 검사 같은 기능을 얹은 새 컴포넌트를 돌려줘요."
+  - title: "Render Props: 그리는 방법을 받기"
+    description: "로직을 가진 컴포넌트가 값을 계산하고, 화면에 그리는 일은 함수 prop을 호출해서 맡겨요."
+  - title: "Custom Hook: 지금의 기본 선택"
+    description: "React 문서는 커스텀 훅으로 컴포넌트 사이에서 로직을 공유하라고 안내해요. 감싸는 구조가 필요 없어 더 간결해요."
+analogy: "HOC는 휴대폰에 케이스를 씌우는 것과 같아요. 폰은 그대로인데 새 기능이 덧붙어요. Render Props는 사진관에서 사진을 찍어 주고 액자는 손님이 고르게 하는 것과 같아요."
+myths:
+  - wrong: "HOC와 Render Props는 이제 쓸 수 없는 낡은 패턴이다"
+    right: "React 옛 문서는 Render Props가 현대 React에서도 쓰이지만 흔하지는 않다고 설명해요. 새 코드에서는 보통 커스텀 훅을 먼저 고려해요."
+  - wrong: "HOC는 원래 컴포넌트를 직접 고쳐서 기능을 더한다"
+    right: "HOC는 원래 컴포넌트를 바꾸지 않고, 그것을 감싼 새 컴포넌트를 돌려줘요."
+checks:
+  - type: order
+    prompt: "withAuth(Dashboard)를 만들고 쓰는 순서대로 고르세요."
+    items:
+      - "withAuth가 Dashboard 컴포넌트를 받음"
+      - "로그인 여부를 확인하는 새 컴포넌트를 만들어 돌려줌"
+      - "새 컴포넌트가 화면에 렌더됨"
+      - "로그인했다면 Dashboard를 그림"
+  - type: ox
+    text: "HOC는 컴포넌트를 받아 새 컴포넌트를 돌려주는 함수다."
+    answer: true
+    why: "React 옛 문서는 고차 컴포넌트를 컴포넌트를 받아 새 컴포넌트를 반환하는 함수라고 정의해요."
+  - type: ox
+    text: "Render Props는 값이 함수인 prop으로 컴포넌트 사이에서 코드를 공유하는 기법이다."
+    answer: true
+    why: "React 옛 문서가 render prop을 값이 함수인 prop으로 코드를 공유하는 기법이라고 설명해요."
+sources:
+  - https://legacy.reactjs.org/docs/higher-order-components.html
+  - https://legacy.reactjs.org/docs/render-props.html
+  - https://react.dev/learn/reusing-logic-with-custom-hooks
