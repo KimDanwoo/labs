@@ -1,0 +1,29 @@
+guess: "이미 만든 User 타입에서 몇 개 속성만 고르거나 빼려면 새 타입을 처음부터 다시 써야 할까요?"
+summary: "유틸리티 타입은 기존 타입을 바꿔 새 타입을 만들어 주는 TypeScript 내장 도구예요. Partial, Required, Pick, Omit, Record가 대표적이에요."
+why: "타입을 복사해서 조금씩 고치면 원본이 바뀔 때 어긋나요. 유틸리티 타입으로 원본에서 파생하면 항상 일치해요."
+steps:
+  - title: "Partial와 Required"
+    description: "Partial<Type>은 모든 속성을 선택으로, Required<Type>은 모든 속성을 필수로 만들어요."
+  - title: "Pick으로 고르기"
+    description: "Pick<Type, 'id' | 'name'>은 지정한 속성만 남겨요."
+  - title: "Omit으로 빼기"
+    description: "Omit<Type, 'id'>는 지정한 속성만 빼고 나머지를 남겨요."
+  - title: "Record로 만들기"
+    description: "Record<Keys, Type>은 키가 Keys이고 값이 Type인 객체 타입을 만들어요."
+analogy: "원본 서류를 복사하지 않고 필요한 칸만 가려서 보여 주는 마스킹 필름 같아요. 원본이 바뀌면 필름으로 본 결과도 같이 바뀌어요."
+myths:
+  - wrong: "Omit과 Pick은 원본 타입을 직접 수정한다"
+    right: "원본은 그대로고 새 타입을 만들어 줘요."
+  - wrong: "Partial은 일부 속성만 선택으로 만든다"
+    right: "모든 속성을 선택으로 만들어요. 일부만 바꾸고 싶으면 Pick, Omit과 조합해요."
+checks:
+  - type: ox
+    text: "Partial<Type>은 Type의 모든 속성을 선택적으로 만든다."
+    answer: true
+    why: "모든 속성이 선택(optional)이 되어 Type의 부분집합을 나타내는 타입이 돼요."
+  - type: ox
+    text: "Omit<User, 'id'>는 User에서 id만 빼고 나머지 속성을 가진 타입이다."
+    answer: true
+    why: "Omit은 모든 속성을 고른 뒤 지정한 키를 제외해서 새 타입을 만들어요."
+sources:
+  - https://www.typescriptlang.org/docs/handbook/utility-types.html
