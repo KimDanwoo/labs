@@ -1,0 +1,72 @@
+guess: 줄 선 100명의 맨 앞에 새로 한 명을 끼워 넣어요. 배열과 연결 리스트 중 어느 쪽이 더 많은 사람을 움직여야 할까요?
+summary: 연결 리스트는 각 노드가 값과 다음 노드를 가리키는 링크를 가진 선형 자료구조예요. 노드를 연결해 두기 때문에 앞쪽 삽입이 빠르지만 번호로 바로 접근하지는 못해요.
+why: 배열은 요소가 붙어 있어서 앞에 끼워 넣으려면 나머지를 옮겨야 해요. 연결 리스트는 링크만 바꾸면 되므로 삽입과 삭제가 잦은 상황에 알맞고, 대신 찾으려면 앞에서부터 따라가야 해요.
+steps:
+  - title: 노드가 값과 링크를 가져요
+    description: 노드는 값 하나와 다음 노드를 가리키는 next를 가져요. 첫 노드를 head로 기억해요.
+  - title: 앞에 추가해요
+    description: 새 노드의 next를 기존 head로 두고 head를 새 노드로 바꿔요. 다른 노드를 옮기지 않아요.
+  - title: 끝에 추가하거나 찾아요
+    description: 노드를 앞에서부터 하나씩 따라가야 해요. 끝 노드를 따로 기억하지 않으면 끝에 추가할 때도 O(n)이에요.
+  - title: 삭제해요
+    description: 삭제할 노드 바로 앞 노드의 next를 건너뛰게 바꿔요. 앞 노드를 이미 알고 있다면 O(1)이에요.
+analogy: 보물찾기 쪽지예요. 쪽지 하나에는 보물과 함께 다음 쪽지가 있는 곳이 적혀 있어요. 열 번째 쪽지를 보려면 앞의 아홉 개를 차례로 따라가야 해요.
+myths:
+  - wrong: 연결 리스트가 배열보다 항상 빠르다
+    right: 삽입과 삭제는 유리하지만 인덱스로 바로 접근하지 못하고 앞에서부터 따라가야 해요. 배열은 요소가 붙어 있어서 캐시 지역성도 더 좋아요.
+  - wrong: 연결 리스트의 중간 삽입은 어디든 O(1)이다
+    right: 삽입할 위치의 노드를 이미 알고 있을 때만 O(1)이에요. 그 위치를 찾으려면 O(n)이 걸려요.
+checks:
+  - type: ox
+    text: 연결 리스트의 head 앞에 새 노드를 추가하는 것은 노드 수와 상관없이 일정한 시간이 걸린다.
+    answer: true
+    why: 새 노드의 next를 head로 두고 head만 바꾸면 되고 다른 노드는 건드리지 않아요.
+  - type: ox
+    text: 연결 리스트에서 인덱스로 바로 접근할 수 있다.
+    answer: false
+    why: 노드가 순서대로 이어져 있어서 임의 접근이 불가능하고 앞에서부터 따라가야 해요.
+  - type: order
+    prompt: head 앞에 새 노드를 추가하는 순서대로 골라 보세요.
+    items:
+      - 새 노드를 만든다
+      - 새 노드의 next를 기존 head로 둔다
+      - head를 새 노드로 바꾼다
+sources:
+  - https://en.wikipedia.org/wiki/Linked_list
+viz:
+  type: board
+  columns:
+    - id: list
+      title: 연결 리스트
+    - id: array
+      title: 배열
+  frames:
+    - caption: 둘 다 1, 2, 3을 담고 있어요. 맨 앞에 0을 넣어 볼게요.
+      columns:
+        list:
+          - '1'
+          - '2'
+          - '3'
+        array:
+          - '1'
+          - '2'
+          - '3'
+    - caption: 연결 리스트는 새 노드 0을 만들어 head로 이어요. 1, 2, 3은 그대로예요.
+      columns:
+        list:
+          - text: '0'
+            mark: new
+          - '1'
+          - '2'
+          - '3'
+    - caption: 배열은 앞에 자리를 만들기 위해 1, 2, 3을 모두 한 칸씩 뒤로 밀어야 해요.
+      columns:
+        array:
+          - text: '0'
+            mark: new
+          - text: '1'
+            mark: changed
+          - text: '2'
+            mark: changed
+          - text: '3'
+            mark: changed
