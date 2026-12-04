@@ -16,7 +16,7 @@ export function CapturedOpener({ side }: CapturedOpenerProps) {
       tabIndex={-1}
       aria-hidden="true"
       onClick={openCaptured}
-      className="absolute inset-0 z-10 cursor-zoom-in rounded-[18px] transition-colors duration-150 hover:bg-white/4"
+      className="absolute inset-0 z-10 cursor-zoom-in rounded-[18px] transition-colors duration-150 hover:bg-on-felt/4"
     />
   );
 }

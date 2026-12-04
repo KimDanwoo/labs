@@ -9,6 +9,12 @@
   --color-cell-selected: rgb(var(--rgb-cell-selected));
   --color-error-text: rgb(var(--rgb-error-text));
   --color-face: rgb(var(--rgb-face));
+  --color-felt: rgb(var(--rgb-felt));
+  --color-felt-accent: rgb(var(--rgb-felt-accent));
+  --color-felt-danger: rgb(var(--rgb-felt-danger));
+  --color-felt-pop: rgb(var(--rgb-felt-pop));
+  --color-felt-raised: rgb(var(--rgb-felt-raised));
+  --color-felt-well: var(--felt-well);
   --color-goban: rgb(var(--rgb-goban));
   --color-goban-line: rgb(var(--rgb-goban-line));
   --color-hint-text: rgb(var(--rgb-hint-text));
@@ -20,6 +26,7 @@
   --color-lemon-soft: rgb(var(--rgb-lemon-soft));
   --color-on-lemon-muted: rgb(var(--rgb-on-lemon-muted));
   --color-on-lemon-soft: rgb(var(--rgb-on-lemon-soft));
+  --color-on-felt: rgb(var(--rgb-on-felt));
   --color-on-primary: rgb(var(--rgb-on-primary));
   --color-on-weak: rgb(var(--rgb-on-weak));
   --color-stone-black: rgb(var(--rgb-stone-black));
@@ -111,6 +118,22 @@
   --rgb-hwatu-red: 214, 40, 57;
   --rgb-hwatu-blue: 36, 92, 214;
   --rgb-hwatu-gray: 112, 121, 133;
+
+  --rgb-felt: 243, 236, 219;
+  --rgb-felt-raised: 250, 246, 236;
+  --rgb-felt-pop: 255, 255, 255;
+  --rgb-on-felt: 10, 12, 16;
+  --rgb-felt-accent: 96, 66, 0;
+  --rgb-felt-danger: 168, 22, 38;
+  --felt-sheen: rgba(255, 255, 255, 0.45);
+  --felt-pool: rgba(112, 78, 0, 0.05);
+  --felt-depth: rgba(112, 78, 0, 0.07);
+  --felt-drop: rgba(60, 44, 16, 0.28);
+  --felt-lift: rgba(60, 44, 16, 0.18);
+  --felt-trim: rgba(var(--rgb-felt-accent), 0.3);
+  --felt-well: rgba(10, 12, 16, 0.06);
+  --felt-active: rgb(var(--rgb-felt-accent));
+  --felt-emboss: rgba(255, 255, 255, 0.7);
 }
 
 .dark {
@@ -176,4 +199,20 @@
   --rgb-hwatu-red: 226, 58, 74;
   --rgb-hwatu-blue: 64, 120, 238;
   --rgb-hwatu-gray: 128, 137, 150;
+
+  --rgb-felt: var(--rgb-ink);
+  --rgb-felt-raised: var(--rgb-ink);
+  --rgb-felt-pop: var(--rgb-ink);
+  --rgb-on-felt: 255, 255, 255;
+  --rgb-felt-accent: var(--rgb-lemon);
+  --rgb-felt-danger: 255, 160, 170;
+  --felt-sheen: rgba(255, 255, 255, 0.055);
+  --felt-pool: rgba(0, 0, 0, 0.3);
+  --felt-depth: rgba(0, 0, 0, 0.35);
+  --felt-drop: rgba(0, 0, 0, 0.55);
+  --felt-lift: rgba(0, 0, 0, 0.6);
+  --felt-trim: rgba(var(--rgb-lemon), 0.2);
+  --felt-well: rgba(0, 0, 0, 0.35);
+  --felt-active: rgba(var(--rgb-lemon), 0.55);
+  --felt-emboss: rgba(0, 0, 0, 0.6);
 }

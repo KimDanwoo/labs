@@ -94,7 +94,8 @@ export const HAND_CARD_BASE =
 
 export const HAND_CARD_STATE: Record<HandCardState, string> = {
   bonus: '-translate-y-2 hover:-translate-y-3',
-  match: '-translate-y-2 shadow-[0_0_0_3px_rgb(var(--rgb-lemon)),0_8px_16px_rgb(0_0_0/0.28)] hover:-translate-y-3',
+  match:
+    '-translate-y-2 shadow-[0_0_0_3px_rgb(var(--rgb-felt-accent)),0_8px_16px_rgb(0_0_0/0.28)] hover:-translate-y-3',
   open: 'hover:-translate-y-1',
   waiting: 'translate-y-1.5',
 };

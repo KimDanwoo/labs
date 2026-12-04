@@ -39,7 +39,7 @@ export const GO_STOP_DETAIL: Record<Side, string> = {
 };
 
 export const RISK_CHIP =
-  'inline-flex h-6 items-center rounded-full bg-hwatu-red/15 px-1.5 text-[12px] whitespace-nowrap lg:px-2 font-bold text-[rgb(255,160,170)] ring-1 ring-hwatu-red/60';
+  'inline-flex h-6 items-center rounded-full bg-hwatu-red/15 px-1.5 text-[12px] whitespace-nowrap lg:px-2 font-bold text-felt-danger ring-1 ring-hwatu-red/60';
 
 export const CUT_IN_TONE: Record<CutInTone, string> = {
   mine: 'bg-lemon text-ink shadow-[0_0_0_3px_rgb(var(--rgb-ink)),0_0_0_5px_rgb(var(--rgb-lemon)),0_18px_40px_rgb(0_0_0/0.5)]',
@@ -68,7 +68,7 @@ export const SHEET_ACTIONS = 'sticky -bottom-6 z-10 -mb-6 bg-surface-elevated pt
 
 export const STATUS_PILL = 'narrow-phone:px-2.5';
 
-export const SIDE_NAME_CLASS = 'text-[13px] font-bold text-white/85';
+export const SIDE_NAME_CLASS = 'text-[13px] font-bold text-on-felt/85';
 
 export const RECORD_FIELDS = ['played', 'wins', 'losses', 'draws', 'streak', 'bestPoints'] as const;
 
@@ -93,10 +93,10 @@ export type GukjinTone = 'table' | 'sheet';
 
 export const GUKJIN_SWITCH: Record<GukjinTone, { frame: string; track: string; label: string; preview: string }> = {
   table: {
-    frame: 'bg-black/35 text-white ring-white/20',
-    track: 'bg-white/12',
-    label: 'text-white/70',
-    preview: 'text-lemon',
+    frame: 'bg-felt-well text-on-felt ring-on-felt/20',
+    track: 'bg-on-felt/12',
+    label: 'text-on-felt/70',
+    preview: 'text-felt-accent',
   },
   sheet: {
     frame: 'bg-surface-elevated text-text-primary ring-border-light',
@@ -111,4 +111,4 @@ export const ASK_TAP_GUARD_MS = 500;
 export const PEEK_CROWD_LIMIT = 2;
 
 export const CAPTURED_PEEK =
-  'relative z-20 inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full bg-white/10 px-1.5 text-[12px] font-bold whitespace-nowrap text-lemon ring-1 ring-lemon/45 transition-colors duration-150 before:absolute before:-inset-2 hover:bg-white/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lemon data-[compact=false]:pr-2.5';
+  'relative z-20 inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full bg-on-felt/10 px-1.5 text-[12px] font-bold whitespace-nowrap text-felt-accent ring-1 ring-felt-accent/45 transition-colors duration-150 before:absolute before:-inset-2 hover:bg-on-felt/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-felt-accent data-[compact=false]:pr-2.5';

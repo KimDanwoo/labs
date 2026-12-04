@@ -24,13 +24,13 @@ export function GoChip({ side }: GoChipProps) {
   return (
     <>
       <dt className="sr-only">{BOARD_COPY.goBonus}</dt>
-      <dd className="inline-flex h-6 items-center gap-1 rounded-full bg-lemon/15 px-2 text-[12px] font-bold whitespace-nowrap text-lemon ring-1 ring-lemon/45">
+      <dd className="inline-flex h-6 items-center gap-1 rounded-full bg-felt-accent/15 px-2 text-[12px] font-bold whitespace-nowrap text-felt-accent ring-1 ring-felt-accent/45">
         {`${chip.count}${GOSTOP_COPY.goUnit}`}
         <span className={GO_STOP_DETAIL[side]}>
-          <span aria-hidden="true" className="text-lemon/60">
+          <span aria-hidden="true" className="text-felt-accent/60">
             {GO_CHIP_COPY.separator}
           </span>
-          <span className="font-semibold text-white/90">
+          <span className="font-semibold text-on-felt/90">
             {`${GO_CHIP_COPY.stopPrefix} ${chip.stopPoints}${GOSTOP_COPY.points}`}
           </span>
         </span>

@@ -28,19 +28,19 @@ export function GostopDeal() {
         styles.dealPanel,
       )}
     >
-      <p className="text-[22px] font-extrabold tracking-[-0.03em] text-white">{DEAL_COPY.title}</p>
+      <p className="text-[22px] font-extrabold tracking-[-0.03em] text-on-felt">{DEAL_COPY.title}</p>
       <div className="flex flex-wrap items-center justify-center gap-1.5 lg:justify-start">
-        <p className="flex h-7 items-center gap-2 rounded-full bg-white/10 px-3 text-[12px] font-semibold text-white/65">
+        <p className="flex h-7 items-center gap-2 rounded-full bg-on-felt/10 px-3 text-[12px] font-semibold text-on-felt/65">
           <span aria-hidden="true">{MONEY_COPY.myPurse}</span>
           <SidePurse side={SIDE.ME} />
         </p>
         <DealCarry />
       </div>
-      <Button size="l" onClick={handleDeal} className="lg:col-start-2 lg:row-span-3 lg:row-start-1">
+      <Button size="l" onClick={handleDeal} className="bg-lemon text-ink lg:col-start-2 lg:row-span-3 lg:row-start-1">
         <LuLayers aria-hidden="true" />
         {GOSTOP_COPY.deal}
       </Button>
-      <p className="text-[13px] text-white/70">{GOSTOP_COPY.dealHint}</p>
+      <p className="text-[13px] text-on-felt/70">{GOSTOP_COPY.dealHint}</p>
       <div className={cn('grid w-full justify-items-center lg:hidden', styles.dealExtra)}>
         <RecordStats />
       </div>

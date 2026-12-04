@@ -30,7 +30,7 @@ export function ShakeAskActions() {
           size="m"
           aria-describedby={plainNoteId}
           onClick={handlePlain}
-          className="h-11 bg-white/12 text-white hover:bg-white/20"
+          className="h-11 bg-on-felt/12 text-on-felt hover:bg-on-felt/20"
         >
           {SHAKE_ASK_COPY.plain}
         </Button>
@@ -38,7 +38,7 @@ export function ShakeAskActions() {
           {`${SHAKE_ASK_COPY.shake} ${SHAKE_COPY.times}${SHAKE_MULTIPLIER}`}
         </Button>
       </div>
-      <p id={plainNoteId} className="text-[12px] leading-snug font-semibold text-white/60 break-keep">
+      <p id={plainNoteId} className="text-[12px] leading-snug font-semibold text-on-felt/60 break-keep">
         {SHAKE_ASK_COPY.plainNote}
       </p>
     </div>
