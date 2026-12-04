@@ -11,7 +11,7 @@ steps:
 analogy: 집 안의 창문이에요. 다른 집의 풍경을 볼 수 있지만, 창문 틀이 없으면 바람이 들어와요.
 myths:
   - wrong: sandbox를 쓰면 어떤 경우에도 안전하다
-    right: sandbox도 공격자가 프레임 밖에서 콘텐츠를 보여 주면 소용이 없어요. 그런 콘텐츠는 별도 출처에서 제공해야 해요.
+    right: sandbox는 iframe 안에서만 적용돼요. 공격자가 같은 콘텐츠를 iframe 밖(예를 들어 새 탭)에서 열게 하면 제한이 사라지니, 신뢰할 수 없는 콘텐츠는 별도 출처에서 제공해야 해요.
   - wrong: title은 시각 효과용 속성이다
     right: title은 보조 기술 사용자가 iframe의 내용을 알아차리는 데 쓰여요.
 checks:
