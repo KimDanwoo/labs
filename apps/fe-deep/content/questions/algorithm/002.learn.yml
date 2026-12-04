@@ -1,0 +1,37 @@
+guess: '[10, 9, 1].sort()를 실행하면 어떤 순서가 나올까요? 오름차순으로 [1, 9, 10]이 될까요?'
+summary: 정렬 알고리즘은 평균·최악 시간, 추가 메모리, 같은 값의 순서를 지키는지(안정성)가 서로 달라요. 자바스크립트 sort는 비교 함수가 없으면 값을 문자열로 바꿔 비교해요.
+why: 데이터 크기와 상황에 맞는 정렬을 골라야 해요. 그리고 sort를 쓰는 개발자는 기본 동작이 숫자 정렬이 아니라는 점과 안정 정렬이라는 점을 알아야 버그를 피해요.
+steps:
+  - title: 삽입 정렬과 버블 정렬
+    description: 평균과 최악이 모두 O(n²)이라 큰 데이터에는 느려요. 추가 메모리는 거의 쓰지 않아요.
+  - title: 퀵 정렬
+    description: 평균은 O(n log n)이지만 운이 나쁜 경우 최악은 O(n²)이에요. 같은 값의 순서는 보장하지 않아요(불안정).
+  - title: 병합 정렬
+    description: 평균과 최악이 모두 O(n log n)이고 같은 값의 순서를 지켜요(안정). 배열을 합치려면 O(n)의 추가 공간이 필요해요.
+  - title: 자바스크립트 sort
+    description: 비교 함수가 없으면 요소를 문자열로 바꿔 유니코드 순서로 비교해요. 숫자는 (a, b) => a - b처럼 비교 함수를 넘겨요. 명세상 안정 정렬이고 V8은 Timsort를 써요.
+analogy: 도서관 책 정리에 비유할 수 있어요. 한 권씩 제자리를 찾아 끼워 넣는 건 삽입 정렬, 반으로 나눠 각자 정렬한 뒤 합치는 건 병합 정렬이에요.
+myths:
+  - wrong: sort()는 숫자 배열을 기본으로 오름차순 정렬한다
+    right: 비교 함수가 없으면 요소를 문자열로 바꿔 비교해요. [10, 9, 1]은 [1, 10, 9]가 돼요.
+  - wrong: 퀵 정렬은 항상 O(n log n)이다
+    right: 평균이 O(n log n)이고 최악은 O(n²)이에요. 그래서 최악까지 보장되는 병합 정렬을 쓰는 경우도 있어요.
+checks:
+  - type: ox
+    text: "[10, 9, 1].sort()의 결과는 [1, 9, 10]이다."
+    answer: false
+    why: 문자열로 바꿔 "1", "10", "9" 순으로 비교하니 결과는 [1, 10, 9]예요. 숫자 정렬은 비교 함수가 필요해요.
+  - type: ox
+    text: Array.prototype.sort는 명세상 안정 정렬이라 같은 값끼리 원래 순서를 유지한다.
+    answer: true
+    why: ECMAScript 2019부터 명세가 안정 정렬을 요구해요. 그래서 이름순으로 정렬해 둔 배열을 점수로 다시 정렬해도 동점자의 이름 순서가 유지돼요.
+  - type: ox
+    text: 병합 정렬은 최악의 경우에도 O(n log n)이다.
+    answer: true
+    why: 입력이 어떻게 생겼든 반으로 나눠 합치는 구조라 최악도 O(n log n)이에요. 대신 합칠 때 추가 공간이 필요해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
+  - https://v8.dev/blog/array-sort
+  - https://en.wikipedia.org/wiki/Quicksort
+  - https://en.wikipedia.org/wiki/Merge_sort
+  - https://en.wikipedia.org/wiki/Insertion_sort
