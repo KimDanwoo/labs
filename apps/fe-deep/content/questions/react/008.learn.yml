@@ -1,0 +1,30 @@
+guess: "검색창에 글자를 칠 때마다 무거운 목록이 그려져서 입력이 버벅인다면 어떻게 풀까요?"
+summary: "useTransition은 상태 업데이트를 급하지 않다고 표시하고, useDeferredValue는 값의 지연된 사본을 만들어요. 둘 다 급한 입력이 무거운 렌더링에 막히지 않게 해요."
+why: "입력창은 즉시 반응해야 하고 목록은 조금 늦어도 괜찮아요. 우선순위를 나누면 사용자는 끊김 없이 타이핑할 수 있어요."
+steps:
+  - title: "급한 것과 급하지 않은 것 나누기"
+    description: "입력값 반영은 급한 업데이트, 무거운 목록 갱신은 급하지 않은 업데이트로 봐요."
+  - title: "useTransition 고르기"
+    description: "상태를 바꾸는 코드를 직접 감쌀 수 있으면 startTransition으로 감싸요. isPending으로 지연 중인 걸 보여 줄 수 있어요."
+  - title: "useDeferredValue 고르기"
+    description: "props로 받은 값처럼 setter에 손댈 수 없으면 값의 지연된 사본을 만들어 써요."
+  - title: "입력이 오면 렌더링 양보"
+    description: "새 입력이 오면 진행 중이던 느린 렌더링보다 입력을 먼저 처리해요."
+analogy: "카페에서 주문을 받는 직원과 같아요. 새 손님이 오면 오래 걸리는 주문 준비를 잠깐 두고 먼저 주문부터 받아요."
+myths:
+  - wrong: "useTransition이나 useDeferredValue는 정해진 시간만큼 기다리는 debounce와 같다"
+    right: "정해진 지연 시간이 없어요. 여유가 있으면 바로 렌더링하고, 급한 업데이트가 오면 그때 양보해요."
+  - wrong: "useDeferredValue는 느린 목록의 렌더링 자체를 빠르게 만든다"
+    right: "렌더링이 빨라지는 건 아니에요. 입력을 막지 않도록 우선순위를 낮추는 것뿐이에요."
+checks:
+  - type: ox
+    text: "setter 코드를 직접 감쌀 수 있을 때는 useTransition, 값만 받을 수 있을 때는 useDeferredValue가 어울린다."
+    answer: true
+    why: "useTransition은 상태 업데이트를 감싸고, useDeferredValue는 값의 지연된 사본을 만들어요."
+  - type: ox
+    text: "useDeferredValue를 쓰면 느린 컴포넌트의 렌더링이 더 빨라진다."
+    answer: false
+    why: "렌더링 속도는 그대로예요. 우선순위를 낮춰서 입력을 막지 않게 할 뿐이에요."
+sources:
+  - https://react.dev/reference/react/useTransition
+  - https://react.dev/reference/react/useDeferredValue

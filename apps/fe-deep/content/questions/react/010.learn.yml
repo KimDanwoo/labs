@@ -1,0 +1,31 @@
+guess: "props가 하나도 안 바뀌었는데 부모가 리렌더링되면 자식은 어떻게 될까요?"
+summary: "React.memo는 props가 이전과 같으면 컴포넌트의 리렌더링을 건너뛰게 해요. props는 얕게 비교해요."
+why: "렌더링 비용이 큰 컴포넌트가 부모 때문에 계속 다시 그려지면 느려져요. memo로 props가 같을 때 이전 결과를 재사용하면 그 낭비를 줄일 수 있어요."
+steps:
+  - title: "memo로 감싸기"
+    description: "컴포넌트를 memo(컴포넌트)로 감싸요."
+  - title: "props 비교"
+    description: "부모가 리렌더링되면 이전 props와 새 props를 하나씩 Object.is로 비교해요."
+  - title: "같으면 건너뜀"
+    description: "모든 props가 같으면 이전 렌더링 결과를 재사용하고 건너뛰어요."
+  - title: "참조를 안정화"
+    description: "객체나 함수를 props로 내리면 매번 새 값이라 memo가 소용없어요. useMemo와 useCallback으로 참조를 유지해요."
+analogy: "같은 서류를 다시 낸 민원인과 같아요. 서류 내용이 그대로라면 다시 검토하지 않고 이전 결과를 내줘요. 다만 매번 새 서류 양식을 들고 오면 내용이 같아도 새것으로 봐요."
+myths:
+  - wrong: "memo로 감싸면 그 컴포넌트는 어떤 경우에도 다시 렌더링되지 않는다"
+    right: "memo는 부모에서 오는 props만 봐요. 자기 state가 바뀌거나 구독 중인 context가 바뀌면 다시 렌더링돼요."
+  - wrong: "렌더링이 빠른 컴포넌트도 memo로 감싸면 항상 이득이다"
+    right: "렌더링이 눈에 띄게 느리지 않으면 memo는 필요 없어요. 같은 props로 자주 다시 그려지고 렌더링 비용이 클 때 값어치가 있어요."
+checks:
+  - type: ox
+    text: "props로 렌더링마다 새로 만든 객체를 넘기면 memo가 효과를 못 낸다."
+    answer: true
+    why: "매번 다른 참조라서 비교가 항상 실패해요. useMemo로 참조를 유지해야 해요."
+  - type: ox
+    text: "memo로 감싼 컴포넌트는 자기 state가 바뀌어도 리렌더링되지 않는다."
+    answer: false
+    why: "memo는 props 경로만 막아요. 자기 state나 context가 바뀌면 다시 렌더링돼요."
+sources:
+  - https://react.dev/reference/react/memo
+  - https://react.dev/reference/react/useMemo
+  - https://react.dev/reference/react/useCallback
