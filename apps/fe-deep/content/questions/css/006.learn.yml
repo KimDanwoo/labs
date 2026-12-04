@@ -9,7 +9,7 @@ steps:
   - title: 점수가 같으면 순서
     description: 명시도와 다른 조건이 모두 같으면 나중에 선언된 규칙이 이겨요.
   - title: 점수 밖의 규칙
-    description: important 표시는 같은 레이어와 출처 안에서 다른 선언을 이겨요. :where()는 명시도가 항상 0이에요.
+    description: important 표시가 붙은 선언은 일반 선언보다 먼저 이겨요. important끼리 붙으면 그때 명시도로 가려요. :where()는 명시도가 항상 0이에요.
 analogy: 달리기에서 금메달 개수를 먼저 보고, 같으면 은메달, 그래도 같으면 동메달 순으로 순위를 가리는 것과 같아요.
 myths:
   - wrong: 나중에 쓴 규칙이 항상 이긴다
