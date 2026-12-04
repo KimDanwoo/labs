@@ -1,0 +1,32 @@
+guess: 내 API 호출이 실제로 몇 밀리초 걸리는지 console.time 말고 브라우저가 기록해 주는 방법으로 재려면 어떻게 할까요?
+summary: Performance API는 브라우저가 이미 재 둔 성능 기록을 읽고, 내가 원하는 구간에 표시를 남겨 시간을 재게 해 주는 API 모음이에요.
+why: 느리다는 느낌만으로는 어디를 고쳐야 할지 알 수 없어요. 정확한 숫자로 재야 병목을 찾고 개선 효과도 확인할 수 있어요.
+steps:
+  - title: 내장 기록 읽기
+    description: 페이지 이동 시간처럼 브라우저가 자동으로 기록한 항목을 getEntries 계열이나 PerformanceObserver로 읽어요.
+  - title: 직접 표시 남기기
+    description: performance.mark로 구간의 시작과 끝에 이름을 붙여요.
+  - title: 구간 재기
+    description: performance.measure로 두 표시 사이의 시간을 기록하고 duration으로 읽어요.
+  - title: 실시간으로 받기
+    description: PerformanceObserver로 LCP 같은 항목이 기록될 때마다 알림을 받아요.
+analogy: 달리기 기록과 같아요. 출발선과 결승선에 표시(mark)를 하고 둘 사이의 시간(measure)을 재면 구간 기록이 나와요. 공식 대회 기록(내장 항목)은 심판(브라우저)이 이미 적어 둬요.
+myths:
+  - wrong: 성능 측정은 개발자 도구를 열어야만 할 수 있다
+    right: Performance API로 페이지 코드에서 직접 성능 기록을 읽고, 내가 원하는 구간을 재서 남길 수 있어요.
+  - wrong: 내가 mark를 찍지 않으면 아무 기록도 없다
+    right: 대부분의 성능 항목은 브라우저가 자동으로 기록하고, getEntries나 PerformanceObserver로 읽을 수 있어요.
+checks:
+  - type: order
+    prompt: 내 API 호출 시간을 재는 순서대로 고르세요.
+    items:
+      - 시작 지점에 mark
+      - API 호출
+      - 끝 지점에 mark
+      - 두 mark로 measure 만들기
+  - type: ox
+    text: 대부분의 성능 항목은 개발자가 mark를 찍지 않아도 브라우저가 기록해 둔다.
+    answer: true
+    why: MDN은 대부분의 항목이 자동으로 기록되며 getEntries나 PerformanceObserver로 읽을 수 있다고 설명해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/API/Performance_API

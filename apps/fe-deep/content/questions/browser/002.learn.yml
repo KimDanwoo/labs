@@ -1,0 +1,46 @@
+guess: 목록의 li 100개를 각각 클릭할 수 있게 하려는데, 리스너를 100개 달아야 할까요 아니면 ul에 하나만 달아도 될까요?
+summary: 이벤트는 눌린 요소에서 끝나지 않고 부모를 타고 위로 올라가요(버블링). 이 성질을 이용해 부모 하나에 리스너를 달고 누가 눌렸는지 가려내는 방법이 이벤트 위임이에요.
+why: 요소마다 리스너를 달면 코드도 길어지고, 나중에 추가한 요소에는 따로 또 달아 줘야 해요. 부모에 하나만 달면 나중에 생긴 자식도 같은 리스너로 처리돼요.
+steps:
+  - title: 캡처링
+    description: 이벤트가 바깥(document)에서 안쪽으로 내려가요. capture 옵션을 켠 리스너는 이 단계에서 실행돼요.
+  - title: 타깃
+    description: 실제로 눌린 요소에 도착해요. event.target이 바로 이 요소예요.
+  - title: 버블링
+    description: 눌린 요소에서 부모, 그 위 부모 순서로 위로 올라가요. 보통의 리스너는 이 단계에서 실행돼요.
+  - title: 이벤트 위임
+    description: 부모에 리스너를 하나 달고 event.target으로 어떤 자식이 눌렸는지 확인해요. 지금 실행 중인 리스너가 달린 요소는 event.currentTarget이에요.
+analogy: 아파트 공동 현관 인터폰과 같아요. 집마다 벨을 따로 두는 대신 현관 하나에서 몇 호를 눌렀는지 확인해요. 새로 이사 온 집도 같은 인터폰으로 처리되죠.
+myths:
+  - wrong: 이벤트는 눌린 요소에서만 실행된다
+    right: 눌린 요소에서 부모 방향으로 계속 올라가서, 부모에 단 같은 종류의 리스너도 실행돼요.
+  - wrong: 자식에 리스너를 하나씩 달아야 동적으로 추가한 요소도 처리된다
+    right: 부모에 위임해 두면 나중에 추가된 자식의 이벤트도 버블링으로 올라와 처리돼요.
+checks:
+  - type: order
+    prompt: 버튼을 눌렀을 때 이벤트가 지나가는 순서대로 고르세요.
+    items:
+      - 바깥 요소에서 안쪽으로 내려감(캡처링)
+      - 눌린 버튼에 도착(타깃)
+      - 부모 요소로 올라감(버블링)
+  - type: ox
+    text: capture 옵션 없이 단 부모의 click 리스너는 자식을 눌러도 실행된다.
+    answer: true
+    why: 클릭이 버블링으로 부모까지 올라오기 때문이에요. 위임이 가능한 이유이기도 해요.
+  - type: ox
+    text: event.currentTarget은 실제로 눌린 요소를 가리킨다.
+    answer: false
+    why: 눌린 요소는 event.target이고, currentTarget은 지금 실행 중인 리스너가 달린 요소예요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling
+viz:
+  type: flow
+  steps:
+    - label: 캡처링
+      caption: 클릭이 document에서 안쪽으로 내려가요. capture 옵션을 켠 리스너만 여기서 실행돼요.
+    - label: 타깃
+      caption: 눌린 버튼에 도착해요. event.target이 이 버튼이에요.
+    - label: 버블링
+      caption: 버튼에서 부모 div, body 순서로 올라가며 일반 리스너가 차례로 실행돼요.
+    - label: 위임
+      caption: 부모에 단 리스너 하나가 event.target을 보고 어떤 자식이 눌렸는지 가려내요.
