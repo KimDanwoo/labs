@@ -1,0 +1,29 @@
+guess: "div에 onClick을 붙인 버튼과 진짜 button 요소는 키보드 사용자에게 같을까요?"
+summary: "웹 접근성은 스크린 리더나 키보드만 쓰는 사람을 포함해 모두가 쓸 수 있게 하는 거예요. 시맨틱 HTML을 먼저 쓰고, 필요한 곳에 포커스 관리와 ARIA를 더해요."
+why: "React 앱은 실행 중에 DOM을 계속 바꿔서 키보드 포커스를 잃거나 엉뚱한 곳으로 가기 쉬워요. 접근성을 챙기면 보조 기술이 화면을 제대로 해석해요."
+steps:
+  - title: "시맨틱 HTML 먼저"
+    description: "의미에 맞는 요소를 쓰면 접근성을 공짜로 얻는 경우가 많아요. 목록이나 표에서 div가 필요하면 Fragment로 묶어 구조를 지켜요."
+  - title: "폼에 이름 붙이기"
+    description: "input마다 label로 이름을 붙여요. JSX에서는 for 대신 htmlFor를 써요."
+  - title: "ARIA 속성 더하기"
+    description: "의미가 부족한 곳에는 aria-label 같은 aria-* 속성을 쓰고, JSX에서도 하이픈 형태 그대로 적어요."
+  - title: "포커스 직접 옮기기"
+    description: "모달을 닫으면 모달을 열었던 버튼으로 포커스를 돌려보내듯, 필요하면 ref로 포커스를 옮겨요."
+analogy: "건물의 계단과 엘리베이터, 점자 안내판 같아요. 처음부터 여러 이동 방법과 안내를 만들어 두면 모두가 이용해요."
+myths:
+  - wrong: "ARIA 속성만 붙이면 접근성은 해결된다"
+    right: "공식 문서는 시맨틱 HTML이 접근성의 기반이라고 해요. 먼저 의미에 맞는 HTML 요소를 쓰고, 부족한 부분에 ARIA를 더해요."
+  - wrong: "SPA는 화면이 바뀌면 포커스도 알아서 잘 따라온다"
+    right: "React 앱은 실행 중에 DOM을 계속 바꿔서 키보드 포커스가 사라지거나 엉뚱한 곳으로 갈 수 있어요. 필요하면 직접 포커스를 옮겨야 해요."
+checks:
+  - type: ox
+    text: "JSX에서 label과 input을 연결할 때는 for 대신 htmlFor를 쓴다."
+    answer: true
+    why: "JSX에서는 label의 for 속성을 htmlFor로 적어요."
+  - type: ox
+    text: "aria-* 속성은 JSX에서 camelCase로 적어야 한다."
+    answer: false
+    why: "aria-label처럼 HTML과 같은 하이픈 형태 그대로 써요."
+sources:
+  - https://legacy.reactjs.org/docs/accessibility.html
