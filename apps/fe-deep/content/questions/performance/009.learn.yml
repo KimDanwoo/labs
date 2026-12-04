@@ -1,0 +1,31 @@
+guess: 브라우저가 폰트 파일 주소를 CSS를 다 읽은 뒤에야 알게 된다면, 글자는 언제쯤 보일까요?
+summary: preload, prefetch, preconnect는 브라우저에게 미리 해 두면 좋은 일을 알려 주는 리소스 힌트예요. preload는 이번 페이지에 곧 필요한 파일을 먼저 받게 하고, prefetch는 앞으로의 이동을 위해 받아 두게 하고, preconnect는 다른 출처와 연결만 미리 맺어 둬요.
+why: 브라우저는 필요한 리소스를 HTML과 CSS를 읽다가 뒤늦게 발견할 때가 있어요. 미리 알려 주면 발견을 기다리지 않고 일찍 시작할 수 있어요.
+steps:
+  - title: preload
+    description: 이번 페이지에서 곧 필요한 리소스를 높은 우선순위로 받아 두라고 알려요. as 속성으로 리소스 종류를 적어요.
+  - title: prefetch
+    description: 앞으로 이동할 때 필요할 수 있는 리소스를 미리 받아 캐시에 두라고 알려요. 우선순위는 낮아요.
+  - title: preconnect
+    description: 다른 출처에 DNS 조회, TCP 연결, HTTPS라면 TLS까지 미리 해 두라고 알려요.
+  - title: 아껴서 쓰기
+    description: preconnect는 정말 중요한 연결에만 쓰고, 나머지는 DNS 조회만 하는 dns-prefetch를 써요.
+analogy: 식당 예약과 같아요. preload는 지금 먹을 요리를 미리 주방에 주문해 두는 것이고, prefetch는 다음에 먹을 요리의 재료를 미리 준비해 두는 것이고, preconnect는 단골 가게에 미리 전화로 연결해 두는 거예요.
+myths:
+  - wrong: preload는 리소스를 받아서 바로 실행해 준다
+    right: MDN에 따르면 preload는 받아서 캐시에 두기만 하고 실행하지는 않아요. 높은 우선순위로 받도록 예약할 뿐이에요.
+  - wrong: preconnect는 많이 걸수록 좋다
+    right: 여러 외부 도메인에 모두 걸면 오히려 역효과일 수 있어서, 가장 중요한 연결에만 쓰고 나머지는 dns-prefetch를 권해요.
+checks:
+  - type: ox
+    text: preconnect는 같은 출처의 요청도 빨라지게 한다.
+    answer: false
+    why: 같은 출처는 이미 연결이 열려 있어서 효과가 없어요. 다른 출처로 가는 요청에 도움이 돼요.
+  - type: ox
+    text: preload는 리소스를 높은 우선순위로 미리 받아 두지만 실행까지 해 주지는 않는다.
+    answer: true
+    why: MDN은 preload가 다운로드와 캐시만 높은 우선순위로 예약한다고 설명해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preload
+  - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/prefetch
+  - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preconnect

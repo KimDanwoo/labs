@@ -1,0 +1,32 @@
+guess: 첫 화면에서는 쓰지 않는 코드까지 한 파일로 받는다면 사용자는 무엇을 기다리게 될까요?
+summary: 코드 스플리팅은 번들을 여러 조각으로 나눠 처음에 필요한 것만 보내는 기법이고, 레이지 로딩은 나머지 조각을 필요한 때에 받아 오는 거예요.
+why: 모든 자바스크립트를 처음에 한꺼번에 보내면 시작이 느려져요. 첫 화면에 필요한 코드만 먼저 보내면 시작 시간이 줄어요.
+steps:
+  - title: 나눌 곳 찾기
+    description: 첫 화면에 바로 필요하지 않은 코드를 찾아요. 예를 들어 라우트별 화면이나 폼 제출 때만 쓰는 모듈이에요.
+  - title: 동적 import로 분리
+    description: import()로 불러오도록 바꾸면 번들러가 그 부분을 별도 조각으로 나눠요.
+  - title: 처음엔 필요한 조각만 전송
+    description: 사용자가 처음 만나는 화면에 필요한 조각만 보내요.
+  - title: 필요할 때 받기
+    description: 그 기능을 쓰는 순간에 해당 조각을 받아 와요.
+analogy: 이사 갈 때 지금 당장 쓸 짐만 먼저 풀고 나머지는 창고에 두었다가 필요할 때 꺼내 오는 거예요.
+myths:
+  - wrong: 코드 스플리팅을 하면 코드가 줄어든다
+    right: 코드 전체의 양이 아니라 처음에 보내는 양을 줄여요. 나머지는 필요할 때 받아요.
+  - wrong: 코드 스플리팅은 React에서만 쓸 수 있다
+    right: webpack, Parcel, Rollup 같은 번들러가 동적 import를 보고 조각을 나눠 주기 때문에 프레임워크와 상관없이 쓸 수 있어요.
+checks:
+  - type: order
+    prompt: 폼을 제출할 때만 쓰는 무거운 모듈을 레이지 로딩할 때의 순서대로 고르세요.
+    items:
+      - 첫 화면은 그 모듈 없이 로딩
+      - 사용자가 폼 제출
+      - 동적 import로 모듈 조각 요청
+      - 받은 모듈로 기능 실행
+  - type: ox
+    text: 동적 import로 불러오는 모듈은 초기 번들에 포함되지 않는다.
+    answer: true
+    why: 별도 조각으로 나뉘어 해당 기능을 쓸 때 받아 와요. web.dev가 이 방식을 레이지 로딩이라고 설명해요.
+sources:
+  - https://web.dev/articles/reduce-javascript-payloads-with-code-splitting
