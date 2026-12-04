@@ -14,9 +14,9 @@ export function SideScore({ side }: SideScoreProps) {
   return (
     <dl className="ml-auto flex items-center gap-1 tabular-nums lg:gap-1.5">
       <dt className="sr-only">{BOARD_COPY.score}</dt>
-      <dd className="text-[19px] leading-none font-black text-lemon lg:text-[22px]">
+      <dd className="text-[19px] leading-none font-black text-felt-accent lg:text-[22px]">
         {scores[side].total}
-        <span className="ml-0.5 text-[12px] font-bold text-lemon/80">{GOSTOP_COPY.points}</span>
+        <span className="ml-0.5 text-[12px] font-bold text-felt-accent/80">{GOSTOP_COPY.points}</span>
       </dd>
       <GoChip side={side} />
       <ShakeChip side={side} />

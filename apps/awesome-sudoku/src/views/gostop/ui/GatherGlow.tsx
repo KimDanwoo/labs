@@ -6,7 +6,7 @@ export function GatherGlow() {
     <span
       aria-hidden="true"
       className={cn(
-        'pointer-events-none absolute inset-0 rounded-[5px] shadow-[0_0_0_2px_rgb(var(--rgb-lemon)),0_0_18px_rgba(255,225,77,0.6)]',
+        'pointer-events-none absolute inset-0 rounded-[5px] shadow-[0_0_0_2px_rgb(var(--rgb-felt-accent)),0_0_18px_rgba(255,225,77,0.6)]',
         styles.gatherGlow,
       )}
     />

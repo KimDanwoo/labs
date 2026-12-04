@@ -21,7 +21,7 @@ export function SidePurse({ side }: SidePurseProps) {
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-[3px] text-[12px] leading-none font-bold whitespace-nowrap text-white/90 tabular-nums',
+        'inline-flex shrink-0 items-center gap-[3px] text-[12px] leading-none font-bold whitespace-nowrap text-on-felt/90 tabular-nums',
         sideBonus && styles.filling,
       )}
     >

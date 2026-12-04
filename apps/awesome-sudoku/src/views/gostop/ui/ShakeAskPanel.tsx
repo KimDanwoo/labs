@@ -40,17 +40,17 @@ export function ShakeAskPanel({ card }: ShakeAskPanelProps) {
       aria-describedby={noteId}
       onKeyDown={handleKeyDown}
       className={cn(
-        'absolute inset-x-1 bottom-full z-30 mb-1.5 grid gap-2 rounded-2xl bg-ink/95 p-2.5 text-white shadow-[0_10px_28px_rgb(0_0_0/0.5)] ring-1 ring-lemon/60 backdrop-blur-sm lg:inset-x-auto lg:left-1/2 lg:w-[360px] lg:-translate-x-1/2',
+        'absolute inset-x-1 bottom-full z-30 mb-1.5 grid gap-2 rounded-2xl bg-felt-pop/95 p-2.5 text-on-felt shadow-[0_10px_28px_rgb(0_0_0/0.5)] ring-1 ring-felt-accent/60 backdrop-blur-sm lg:inset-x-auto lg:left-1/2 lg:w-[360px] lg:-translate-x-1/2',
         styles.ask,
       )}
     >
       <div className="flex items-center gap-2.5">
         <ShakeAskCards card={card} />
         <div className="grid min-w-0 flex-1 gap-0.5">
-          <p id={titleId} className="text-[16px] leading-tight font-black tracking-[-0.02em] text-lemon">
+          <p id={titleId} className="text-[16px] leading-tight font-black tracking-[-0.02em] text-felt-accent">
             {`${monthOf(card)}${SHAKE_COPY.monthUnit} ${SHAKE_ASK_COPY.title}`}
           </p>
-          <p id={noteId} className="text-[12px] leading-snug font-semibold text-white/75 break-keep">
+          <p id={noteId} className="text-[12px] leading-snug font-semibold text-on-felt/75 break-keep">
             {SHAKE_ASK_COPY.note}
           </p>
         </div>
@@ -58,7 +58,7 @@ export function ShakeAskPanel({ card }: ShakeAskPanelProps) {
           size="l"
           aria-label={SHAKE_ASK_COPY.cancel}
           onClick={handleCancel}
-          className="-mt-1 -mr-1 self-start bg-white/10 text-white/75 hover:text-white"
+          className="-mt-1 -mr-1 self-start bg-on-felt/10 text-on-felt/75 hover:text-on-felt"
         >
           <LuX aria-hidden="true" />
         </CircleButton>

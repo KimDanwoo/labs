@@ -28,7 +28,7 @@ export function GostopTable({ children }: GostopTableProps) {
       <section
         ref={tableRef}
         aria-label={GOSTOP_COPY.tableLabel}
-        className={cn('dark relative mx-auto grid w-full max-w-[600px] lg:max-w-[720px]', styles.table)}
+        className={cn('relative mx-auto grid w-full max-w-[600px] lg:max-w-[720px]', styles.table)}
       >
         {children}
       </section>

@@ -15,7 +15,7 @@ export function ShakeChip({ side }: ShakeChipProps) {
   return (
     <>
       <dt className="sr-only">{SHAKE_COPY.label}</dt>
-      <dd className="inline-flex h-6 items-center rounded-full bg-hwatu-red/25 px-2 text-[12px] font-bold whitespace-nowrap text-white ring-1 ring-hwatu-red/70">
+      <dd className="inline-flex h-6 items-center rounded-full bg-hwatu-red/25 px-2 text-[12px] font-bold whitespace-nowrap text-on-felt ring-1 ring-hwatu-red/70">
         {tag.label}
       </dd>
     </>

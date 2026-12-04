@@ -12,7 +12,7 @@ export function RivalGukjin() {
   return (
     <span
       className={cn(
-        'inline-flex h-6 items-center rounded-full bg-black/35 px-2 text-[12px] font-bold whitespace-nowrap text-lemon ring-1 ring-lemon/50',
+        'inline-flex h-6 items-center rounded-full bg-felt-well px-2 text-[12px] font-bold whitespace-nowrap text-felt-accent ring-1 ring-felt-accent/50',
         styles.flip,
       )}
     >

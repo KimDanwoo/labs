@@ -14,7 +14,7 @@ export function RivalProfile() {
       <span className={cn(SIDE_NAME_CLASS, 'leading-none whitespace-nowrap')}>
         <StageChip />
         {rivalCopy.name}
-        <span className="font-semibold text-white/60"> · {LEVEL_LABEL[setup.level]}</span>
+        <span className="font-semibold text-on-felt/60"> · {LEVEL_LABEL[setup.level]}</span>
       </span>
       <SidePurse side={SIDE.COMPUTER} />
     </p>

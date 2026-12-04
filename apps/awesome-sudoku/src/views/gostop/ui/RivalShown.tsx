@@ -14,11 +14,11 @@ export function RivalShown() {
     <figure
       key={shownLead?.id}
       className={cn(
-        'pointer-events-none absolute top-full left-0 z-30 mt-12 grid lg:mt-1 gap-1 rounded-xl bg-ink/95 p-1.5 shadow-[0_8px_20px_rgb(0_0_0/0.45)] ring-1 ring-lemon/50',
+        'pointer-events-none absolute top-full left-0 z-30 mt-12 grid lg:mt-1 gap-1 rounded-xl bg-felt-pop/95 p-1.5 shadow-[0_8px_20px_rgb(0_0_0/0.45)] ring-1 ring-felt-accent/50',
         styles.fanIn,
       )}
     >
-      <figcaption className="text-[12px] leading-none font-black text-lemon">{SHAKE_COPY.label}</figcaption>
+      <figcaption className="text-[12px] leading-none font-black text-felt-accent">{SHAKE_COPY.label}</figcaption>
       <span className={cn('flex gap-1', styles.fan)}>
         {shownLead?.value.cards.map((id) => (
           <HwatuCard key={id} id={id} isMini className="w-[34px] lg:w-[44px]" />

@@ -33,7 +33,7 @@ export function GukjinSwitch({ tone, describedBy }: GukjinSwitchProps) {
       aria-describedby={describedBy}
       onClick={handleToggle}
       className={cn(
-        'relative z-20 inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full py-0.5 pr-0.5 pl-2 text-[12px] font-bold whitespace-nowrap ring-1 before:absolute before:-inset-y-2 before:inset-x-0 aria-disabled:cursor-default aria-disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lemon',
+        'relative z-20 inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full py-0.5 pr-0.5 pl-2 text-[12px] font-bold whitespace-nowrap ring-1 before:absolute before:-inset-y-2 before:inset-x-0 aria-disabled:cursor-default aria-disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-felt-accent',
         look.frame,
       )}
     >

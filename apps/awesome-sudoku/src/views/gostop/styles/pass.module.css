@@ -42,7 +42,7 @@
 
 .shownRing {
   border-radius: 6px;
-  box-shadow: 0 0 0 3px rgba(var(--rgb-lemon), 0.95);
+  box-shadow: 0 0 0 3px rgba(var(--rgb-felt-accent), 0.95);
 }
 
 .fanIn {

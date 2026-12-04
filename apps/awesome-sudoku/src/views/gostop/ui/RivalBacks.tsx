@@ -18,7 +18,7 @@ export function RivalBacks() {
         </span>
       ))}
       {hasCards && (
-        <span className="absolute -right-1.5 -bottom-1 rounded-full bg-ink px-1.5 text-[12px] leading-[18px] font-bold text-white tabular-nums ring-1 ring-white/25">
+        <span className="absolute -right-1.5 -bottom-1 rounded-full bg-felt-pop px-1.5 text-[12px] leading-[18px] font-bold text-on-felt tabular-nums ring-1 ring-on-felt/25">
           {rivalHandCount}
           <span className="sr-only">{GOSTOP_COPY.rivalHand}</span>
         </span>
