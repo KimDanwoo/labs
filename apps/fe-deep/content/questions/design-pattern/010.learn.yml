@@ -1,0 +1,37 @@
+guess: "되돌린 다음 새로 그림을 그리면, 그 전에 되돌렸던 작업을 다시 실행할 수 있을까요?"
+summary: "Undo는 작업을 쌓는 스택과 되돌린 작업을 쌓는 스택, 두 개로 만들어요. 되돌리면 한쪽에서 꺼내 다른 쪽으로 옮기고, 새 작업을 하면 다시 실행 스택은 비워요."
+why: "편집기에서 Ctrl+Z가 없으면 사용자는 실수를 무서워해요. 무엇을 기록하고 어떻게 되돌릴지 설계해야 큰 문서에서도 빠르고 정확하게 되돌릴 수 있어요."
+steps:
+  - title: "작업 실행"
+    description: "도형을 옮기면 '옮기기' 커맨드를 실행하고 Undo 스택에 넣어요. Redo 스택은 비워요."
+  - title: "실행 취소"
+    description: "Undo 스택에서 커맨드를 꺼내 undo()로 되돌리고 Redo 스택에 넣어요."
+  - title: "다시 실행"
+    description: "Redo 스택에서 꺼내 execute()로 다시 적용하고 Undo 스택으로 돌려놔요."
+  - title: "새 작업"
+    description: "되돌린 상태에서 새 작업을 하면 Redo 스택을 비워요. 갈라진 미래는 더 이상 이어지지 않아요."
+analogy: "책을 읽다가 앞 페이지로 돌아가는 것과 비슷해요. 그런데 돌아간 자리에서 내용을 새로 써 버리면, 원래 있던 뒷 페이지들은 더 이상 이어지지 않으니 버려야 해요."
+myths:
+  - wrong: "Undo를 하려면 매번 문서 전체를 복사해 두어야 한다"
+    right: "커맨드 방식은 작업과 되돌리는 방법만 저장하고, 불변 데이터는 바뀐 부분만 새로 만들어요. 전체를 복사하지 않아도 돼요."
+  - wrong: "드래그하는 동안 일어난 모든 이동을 하나씩 기록해야 정확하다"
+    right: "Undo 한 번에 몇 픽셀만 돌아가면 불편해요. 드래그 시작과 끝을 하나의 기록으로 묶어요."
+checks:
+  - type: order
+    prompt: "도형을 옮긴 뒤 실행 취소하고 다시 실행할 때의 순서대로 고르세요."
+    items:
+      - "옮기기 커맨드를 Undo 스택에 넣음"
+      - "Undo 스택에서 꺼내 undo 실행"
+      - "Redo 스택에 넣음"
+      - "Redo 스택에서 꺼내 다시 execute"
+  - type: ox
+    text: "실행 취소한 뒤 새 작업을 하면 Redo 스택을 비우는 것이 일반적이다."
+    answer: true
+    why: "Redo 스택의 작업은 되돌리기 전 상태를 전제로 해요. 새 작업 위에 다시 실행하면 문서가 어긋날 수 있어요."
+  - type: ox
+    text: "여러 명이 함께 편집할 때 Undo는 마지막으로 일어난 변경을 누가 했든 되돌려야 한다."
+    answer: false
+    why: "다른 사람의 작업이 사라지면 안 돼요. 협업 편집기의 Undo는 내가 한 작업만 되돌려요."
+sources:
+  - https://refactoring.guru/design-patterns/command
+  - https://immerjs.github.io/immer/patches

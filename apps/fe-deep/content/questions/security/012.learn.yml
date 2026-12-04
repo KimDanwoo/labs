@@ -1,0 +1,41 @@
+guess: "SPA 코드 안에 client_secret을 넣어 두면 안전하게 토큰을 받을 수 있을까요?"
+summary: "SPA는 비밀값을 숨길 수 없어서, 매번 새로 만든 code_verifier로 자신을 증명하는 PKCE를 써요. 토큰은 브라우저에 두지 않는 BFF가 가장 안전하고, 짧은 액세스 토큰을 회전하는 리프레시 토큰으로 갱신해요."
+why: "소셜 로그인은 거의 모든 서비스에 있어요. 흐름과 토큰 저장 위치를 잘못 고르면 XSS 한 번에 계정이 넘어가요."
+steps:
+  - title: "verifier 만들기"
+    description: "무작위 code_verifier를 만들고 SHA-256 해시를 code_challenge로 준비해요."
+  - title: "로그인 페이지로 이동"
+    description: "client_id, redirect_uri, state, code_challenge를 담아 인가 서버로 보내요."
+  - title: "코드 받기"
+    description: "로그인·동의 후 redirect_uri로 인가 코드와 state가 돌아와요. state가 같은지 확인해요."
+  - title: "토큰으로 교환"
+    description: "코드와 원본 code_verifier를 토큰 엔드포인트에 보내면, 서버가 해시를 비교한 뒤 토큰을 줘요."
+  - title: "갱신"
+    description: "액세스 토큰이 만료되면 리프레시 토큰으로 새로 받고, 리프레시 토큰도 새것으로 바꿔요."
+analogy: "택배 보관함과 비슷해요. 보관함 번호(인가 코드)를 누가 엿봐도, 처음 맡길 때 내가 정한 비밀번호(code_verifier)를 모르면 물건(토큰)을 꺼낼 수 없어요."
+myths:
+  - wrong: "SPA는 Implicit Grant로 토큰을 URL에서 바로 받는 게 표준이다"
+    right: "예전 방식이에요. 지금은 토큰이 URL에 노출되지 않는 Authorization Code + PKCE를 써요."
+  - wrong: "HttpOnly 쿠키에 토큰을 두면 보안 걱정이 끝난다"
+    right: "자바스크립트로 읽히지 않을 뿐, 쿠키는 요청에 자동으로 붙어요. SameSite와 CSRF 대비가 필요하고, XSS도 여전히 막아야 해요."
+checks:
+  - type: order
+    prompt: "PKCE를 쓰는 Authorization Code Flow의 순서대로 고르세요."
+    items:
+      - "code_verifier와 code_challenge 만들기"
+      - "code_challenge를 담아 인가 요청"
+      - "인가 코드 받기"
+      - "코드와 code_verifier로 토큰 교환"
+  - type: ox
+    text: "인가 코드를 가로챈 공격자도 code_verifier를 모르면 토큰을 받을 수 없다."
+    answer: true
+    why: "토큰 교환 때 서버가 code_verifier의 해시를 처음 받은 code_challenge와 비교해요. 원본을 모르면 통과할 수 없어요."
+  - type: ox
+    text: "localStorage에 액세스 토큰을 저장하면 XSS가 생겨도 토큰은 안전하다."
+    answer: false
+    why: "localStorage는 같은 출처의 자바스크립트라면 누구나 읽을 수 있어요. XSS로 주입된 스크립트도 마찬가지예요."
+sources:
+  - https://www.rfc-editor.org/rfc/rfc6749
+  - https://www.rfc-editor.org/rfc/rfc7636
+  - https://www.rfc-editor.org/rfc/rfc9700
+  - https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps
