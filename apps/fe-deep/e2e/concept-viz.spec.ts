@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { BOARD_VIZ, CONTENT, LEARN_CONTENT, QUESTION } from './fixtures.mjs';
 
-test('the message picture on the reference page steps through frames and auto-plays', async ({ page }) => {
-  await page.goto('/reference/network');
-  await page.getByRole('button', { name: /CORS Preflight 요청의 동작 원리/ }).click();
-  await page.getByRole('button', { name: '처음 배우는 사람을 위한 설명' }).click();
+test('the message picture on a learn card steps through frames and auto-plays', async ({ page }) => {
+  await page.goto('/learn/q-148');
+  await page.getByRole('button', { name: '배우러 가기' }).click();
 
   const picture = page.getByRole('figure');
   await expect(picture.getByText('1 / 5')).toBeVisible();

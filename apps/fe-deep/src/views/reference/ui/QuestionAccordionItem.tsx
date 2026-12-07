@@ -2,12 +2,11 @@
 
 import { QuestionMeta, type Question } from '@entities/question';
 import { CardAccordionItem } from '@shared/ui/CardAccordionItem';
+import { MarkdownRenderer } from '@shared/ui/markdown-renderer';
 
 import { formatQuestionNumber } from '@views/reference/lib/formatQuestionNumber';
 import { useQuestionActions } from '@views/reference/model/hooks/useQuestionActions';
 import { QuestionActions } from '@views/reference/ui/QuestionActions';
-import { QuestionAnswer } from '@views/reference/ui/QuestionAnswer';
-import { QuestionLearn } from '@views/reference/ui/QuestionLearn';
 
 interface QuestionAccordionItemProps {
   question: Question;
@@ -33,8 +32,7 @@ export function QuestionAccordionItem({ question, number }: QuestionAccordionIte
       }
     >
       <div className="pl-4 sm:pl-8 overflow-hidden">
-        <QuestionAnswer answer={question.answer} />
-        <QuestionLearn questionId={question.id} />
+        <MarkdownRenderer content={question.answer} />
         <QuestionActions questionId={question.id} />
       </div>
     </CardAccordionItem>
