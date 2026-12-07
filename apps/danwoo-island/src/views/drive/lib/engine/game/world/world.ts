@@ -16,6 +16,7 @@ import { placeIslandBridges } from '@views/drive/lib/engine/game/world/islandBri
 import type { IslandTrees } from '@views/drive/lib/engine/game/world/islandTrees';
 import { Lanterns } from '@views/drive/lib/engine/game/world/lanterns';
 import { Lightnings } from '@views/drive/lib/engine/game/world/lightnings';
+import { OverviewDetail } from '@views/drive/lib/engine/game/world/overviewDetail';
 import { PoleLights } from '@views/drive/lib/engine/game/world/poleLights';
 import { RainLines } from '@views/drive/lib/engine/game/world/rainLines';
 import {
@@ -49,6 +50,7 @@ export class World {
   lanterns: Lanterns | null = null;
   circuitTrack: CircuitTrack | null = null;
   areas: Areas | null = null;
+  overviewDetail: OverviewDetail | null = null;
 
   async populate(): Promise<void> {
     for (const stage of this.#populateStages()) {
@@ -92,6 +94,7 @@ export class World {
       () => {
         this.areas = createAreas();
         pruneShadowCasters(getGame().scene);
+        this.overviewDetail = new OverviewDetail();
       },
     ];
   }

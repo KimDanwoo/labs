@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { Track } from '@views/drive/lib/engine/game/tracks';
 import { remapClamp } from '@views/drive/lib/engine/game/utilities/maths';
+import { keepInOverview } from '@views/drive/lib/engine/game/world/overviewDetail';
 import {
   type Antenna,
   ANTENNA_TARGET,
@@ -81,6 +82,7 @@ export function createAntenna(object: THREE.Object3D | undefined): Antenna | nul
   if (!headAxle) throw new Error('Antenna parts are missing');
   if (!headReference) throw new Error('Antenna parts are missing');
   game.materials.updateObject(head);
+  keepInOverview(head);
   game.scene.add(head);
   return { object, head, headAxle, headReference };
 }
