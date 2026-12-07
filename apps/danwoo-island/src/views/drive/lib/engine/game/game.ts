@@ -28,7 +28,7 @@ import { Overlay } from '@views/drive/lib/engine/game/overlay';
 import { Physics } from '@views/drive/lib/engine/game/physics/physics';
 import { PhysicsVehicle } from '@views/drive/lib/engine/game/physics/physicsVehicle';
 import { Player } from '@views/drive/lib/engine/game/player';
-import { QUALITY, Quality } from '@views/drive/lib/engine/game/quality';
+import { Quality } from '@views/drive/lib/engine/game/quality';
 import { RayCursor } from '@views/drive/lib/engine/game/rayCursor';
 import { Rendering } from '@views/drive/lib/engine/game/rendering';
 import { isModel, ResourcesLoader } from '@views/drive/lib/engine/game/resourcesLoader';
@@ -153,11 +153,10 @@ export class Game extends GameRegistry {
     this.provide('konamiCode', new KonamiCode());
     this.provide('map', new WorldMap());
     this.provide('title', new Title());
-    this.world.populate();
+    await this.world.populate();
     this.provide('overlay', new Overlay());
 
-    const isHighQuality = this.quality.level === QUALITY.high;
-    const shouldPrecompile = isHighQuality && this.rendering.isWebGPU();
+    const shouldPrecompile = this.rendering.isWebGPU();
     if (shouldPrecompile) await this.rendering.precompile().catch(reportError);
     const onLabelShown = (): void => {
       if (shouldPrecompile) void this.rendering.precompileOffscreen().catch(reportError);

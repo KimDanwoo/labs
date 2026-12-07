@@ -1,4 +1,5 @@
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
+import { nextFrame } from '@views/drive/lib/engine/game/utilities/nextFrame';
 import { type Areas, createAreas } from '@views/drive/lib/engine/game/world/areas/areas';
 import { Bushes } from '@views/drive/lib/engine/game/world/bushes';
 import { buildCircuitJumps } from '@views/drive/lib/engine/game/world/circuitJumps';
@@ -49,29 +50,50 @@ export class World {
   circuitTrack: CircuitTrack | null = null;
   areas: Areas | null = null;
 
-  populate(): void {
-    this.visualVehicle = new VisualVehicle(getGame().model('vehicle').scene);
-    this.floor = new Floor();
-    this.waterSurface = new WaterSurface();
-    this.grass = new Grass();
-    this.windPetals = new WindPetals();
-    this.confetti = new Confetti();
-    this.rain = new RainLines();
-    this.lightnings = new Lightnings();
-    this.fireballs = new Fireballs();
-    replantScatteredModels();
-    this.bushes = new Bushes();
-    this.islandTrees = plantScatteredTrees();
-    this.flowers = new Flowers();
-    this.explosiveCrates = new ExplosiveCrates();
-    this.poleLights = new PoleLights();
-    this.lanterns = new Lanterns();
-    placeShoreRocks();
-    placeIslandBridges();
-    this.circuitTrack = new CircuitTrack();
-    buildCircuitJumps();
-    this.areas = createAreas();
-    pruneShadowCasters(getGame().scene);
+  async populate(): Promise<void> {
+    for (const stage of this.#populateStages()) {
+      stage();
+      await nextFrame();
+    }
+  }
+
+  #populateStages(): (() => void)[] {
+    return [
+      () => {
+        this.visualVehicle = new VisualVehicle(getGame().model('vehicle').scene);
+        this.floor = new Floor();
+        this.waterSurface = new WaterSurface();
+        this.grass = new Grass();
+      },
+      () => {
+        this.windPetals = new WindPetals();
+        this.confetti = new Confetti();
+        this.rain = new RainLines();
+        this.lightnings = new Lightnings();
+        this.fireballs = new Fireballs();
+      },
+      () => {
+        replantScatteredModels();
+        this.bushes = new Bushes();
+        this.islandTrees = plantScatteredTrees();
+      },
+      () => {
+        this.flowers = new Flowers();
+        this.explosiveCrates = new ExplosiveCrates();
+        this.poleLights = new PoleLights();
+        this.lanterns = new Lanterns();
+        placeShoreRocks();
+        placeIslandBridges();
+      },
+      () => {
+        this.circuitTrack = new CircuitTrack();
+        buildCircuitJumps();
+      },
+      () => {
+        this.areas = createAreas();
+        pruneShadowCasters(getGame().scene);
+      },
+    ];
   }
 
   updateLoadingProgress(ratio: number): void {
