@@ -16,15 +16,15 @@
 
 ### 앱별 현황
 
-| 앱             | 서체                           | 크기·간격       | 색                                            |
-| -------------- | ------------------------------ | --------------- | --------------------------------------------- |
-| hub            | `fonts.css`                    | 앱 `theme.css`  | `colors.css`                                  |
-| fe-deep        | `fonts.css`                    | 앱 `theme.css`  | `colors.css` + `design-system.css` 오버라이드 |
-| soundlab       | `fonts.css`                    | 앱 `theme.css`  | `colors.css` + 앱 팔레트(`@theme`)            |
-| prairie        | `fonts.css`                    | 앱 `theme.css`  | `colors.css`의 `prairie-*` 팔레트             |
-| komorebi       | `fonts.css`                    | 독립(아트 주도) | 독립(아트 주도)                               |
-| awesome-sudoku | `fonts.css`                    | Tailwind 기본   | `colors.css` 자체 팔레트                      |
-| danwoo-island  | 빌드 때 `fonts/`를 직접 읽는다 | 독립(3D)        | 독립(3D)                                      |
+| 앱             | 서체                                       | 크기·간격       | 색                                            |
+| -------------- | ------------------------------------------ | --------------- | --------------------------------------------- |
+| hub            | `fonts.css`                                | 앱 `theme.css`  | `colors.css`                                  |
+| fe-deep        | `fonts.css` + 답변 본문은 `pretendard.css` | 앱 `theme.css`  | `colors.css` + `design-system.css` 오버라이드 |
+| soundlab       | `fonts.css`                                | 앱 `theme.css`  | `colors.css` + 앱 팔레트(`@theme`)            |
+| prairie        | `fonts.css`                                | 앱 `theme.css`  | `colors.css`의 `prairie-*` 팔레트             |
+| komorebi       | `fonts.css`                                | 독립(아트 주도) | 독립(아트 주도)                               |
+| awesome-sudoku | `fonts.css`                                | Tailwind 기본   | `colors.css` 자체 팔레트                      |
+| danwoo-island  | 빌드 때 `fonts/`를 직접 읽는다             | 독립(3D)        | 독립(3D)                                      |
 
 ## 2. 기본 룰
 

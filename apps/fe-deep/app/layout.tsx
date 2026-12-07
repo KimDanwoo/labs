@@ -1,6 +1,7 @@
 import '@app/globals.css';
 import { AppProviders } from '@app/providers/AppProviders';
 import '@repo/fonts/fonts.css';
+import '@repo/fonts/pretendard.css';
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME } from '@shared/config/seo';
 import { SITE_URL } from '@shared/config/site';
 import type { Metadata } from 'next';

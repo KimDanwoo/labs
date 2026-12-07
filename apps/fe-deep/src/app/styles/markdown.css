@@ -1,6 +1,8 @@
 .markdown-body {
   --md-radius: 0.75rem;
   --md-accent: oklch(0.55 0.15 250);
+  max-width: 68ch;
+  font-family: var(--font-reading);
   font-feature-settings:
     'kern' 1,
     'liga' 1;
@@ -11,11 +13,11 @@
 }
 
 .markdown-body h2 {
-  @apply text-lg font-semibold tracking-tight text-foreground mt-8 mb-3;
+  @apply text-xl font-semibold tracking-tight text-foreground mt-10 mb-3;
 }
 
 .markdown-body h3 {
-  @apply text-base font-semibold tracking-tight text-foreground mt-6 mb-2;
+  @apply text-lg font-semibold tracking-tight text-foreground mt-8 mb-2;
 }
 
 .markdown-body h4 {
@@ -23,7 +25,7 @@
 }
 
 .markdown-body p {
-  @apply text-foreground leading-7 my-3;
+  @apply text-foreground leading-[1.8] my-4;
 }
 
 .markdown-body strong {
@@ -71,28 +73,26 @@
 
 .markdown-body :not(pre) > code {
   @apply rounded-md px-1.5 py-0.5 text-[0.8125rem] font-mono font-medium;
-  background: oklch(0.95 0.01 250 / 50%);
-  border: 1px solid oklch(0 0 0 / 6%);
-  color: oklch(0.4 0.08 250);
+  background: oklch(0.94 0.01 250 / 70%);
+  color: oklch(0.3 0.03 250);
 }
 
 .dark .markdown-body :not(pre) > code {
-  background: oklch(0.25 0.02 250 / 50%);
-  border-color: oklch(1 0 0 / 8%);
-  color: oklch(0.8 0.08 250);
+  background: oklch(0.3 0.015 250 / 60%);
+  color: oklch(0.9 0.02 250);
 }
 
 .markdown-body ul {
-  @apply list-none pl-5 my-3 space-y-1.5;
+  @apply list-none pl-5 my-4 space-y-2;
 }
 
 .markdown-body ol {
-  @apply list-none pl-5 my-3 space-y-1.5;
+  @apply list-none pl-5 my-4 space-y-2;
   counter-reset: md-ol;
 }
 
 .markdown-body ul > li {
-  @apply relative text-foreground leading-7;
+  @apply relative text-foreground leading-[1.8];
   padding-left: 0.5rem;
 }
 
@@ -108,7 +108,7 @@
 }
 
 .markdown-body ol > li {
-  @apply relative text-foreground leading-7;
+  @apply relative text-foreground leading-[1.8];
   padding-left: 0.5rem;
   counter-increment: md-ol;
 }
