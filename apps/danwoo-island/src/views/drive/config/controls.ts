@@ -30,7 +30,7 @@ export const TOUCH_CONTROLS: readonly KeyControl[] = [
   { keys: ['한 손가락'], joiner: '', action: '차 움직이기' },
   { keys: ['두 손가락'], joiner: '', action: '카메라 이동·확대' },
   { keys: ['차를 탭'], joiner: '', action: '점프' },
-  { keys: ['비행 버튼'], joiner: '', action: '비행·착륙' },
+  { keys: ['화면 세 번 탭'], joiner: '', action: '비행·착륙' },
 ];
 
 export const GAMEPAD_CONTROLS: readonly GamepadControl[] = [

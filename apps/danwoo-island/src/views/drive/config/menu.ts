@@ -27,7 +27,6 @@ export const PAINT_OPTIONS = [
 export const TOUCH_BUTTONS = [
   { name: 'interact', label: '확인' },
   { name: 'unstuck', label: '빼내기' },
-  { name: 'fly', label: '비행' },
   { name: 'previous', label: '' },
   { name: 'next', label: '' },
   { name: 'open', label: '' },
