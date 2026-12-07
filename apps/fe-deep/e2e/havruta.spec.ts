@@ -178,3 +178,30 @@ test('the havruta button stays hidden when the local partner is off', async ({ p
   await expect(page.getByRole('button', { name: '배우러 가기' })).toBeVisible();
   await expect(page.getByRole('button', { name: '하브루타로 학습하기' })).toHaveCount(0);
 });
+
+test('a short question line in havruta is plain text without a toggle', async ({ page }) => {
+  await useLearnQuestion(page);
+  await useHavrutaPartner(page);
+  await openGuessStage(page);
+
+  await page.getByRole('button', { name: '하브루타로 학습하기' }).click();
+  await expect(page.getByText(QUESTION.question)).toBeVisible();
+  await expect(page.getByRole('button', { name: QUESTION.question })).toHaveCount(0);
+});
+
+test('a long question line in havruta can be expanded to read in full', async ({ page }) => {
+  const longQuestion = `${QUESTION.question} 실행 환경, 이벤트 루프, 모듈 시스템, 비동기 처리까지 화면 폭을 넘도록 길게 설명해 주세요.`;
+  const content = { ...CONTENT, questions: [{ ...QUESTION, question: longQuestion }] };
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.route('**/api/questions', (route) => route.fulfill({ status: 200, json: content }));
+  await page.route('**/api/learn', (route) => route.fulfill({ status: 200, json: { question_ids: [QUESTION.id] } }));
+  await page.route(`**/api/learn/${QUESTION.id}`, (route) => route.fulfill({ status: 200, json: LEARN_CONTENT }));
+  await useHavrutaPartner(page);
+  await openGuessStage(page);
+
+  await page.getByRole('button', { name: '하브루타로 학습하기' }).click();
+  const toggle = page.getByRole('button', { name: longQuestion });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+});
