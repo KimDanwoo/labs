@@ -43,6 +43,7 @@ export const SPHERICAL = {
 } as const;
 export const FOCUS = { magnetMultiplier: 0.25, easingSpeed: 10 } as const;
 export const OVERVIEW = { radius: 300, phi: Math.PI * 0.2, nearRatio: 0.3, farRatio: 2.4 } as const;
+export const OVERVIEW_SETTLED_AMOUNT = 0.6;
 export const MAP_DRAG = { scale: 10, multiplier: 2, gamepadSpeed: 20 } as const;
 export const MIN_PAN_TOUCHES = 2;
 export interface FocusPoint {

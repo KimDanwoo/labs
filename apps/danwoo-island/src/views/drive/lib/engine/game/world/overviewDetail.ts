@@ -2,10 +2,10 @@ import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
+import { OVERVIEW_SETTLED_AMOUNT } from '@views/drive/lib/engine/game/view/viewConfig';
 
 const DETAIL_RADIUS = 2;
 const KEEP_KEY = 'keepInOverview';
-const HIDDEN_FROM_RISE = 0.6;
 
 export function keepInOverview(object: THREE.Object3D): void {
   object.traverse((child) => {
@@ -37,7 +37,7 @@ export class OverviewDetail {
   }
 
   #sync(): void {
-    const shouldHide = getGame().view.overview.amount > HIDDEN_FROM_RISE;
+    const shouldHide = getGame().view.overview.amount > OVERVIEW_SETTLED_AMOUNT;
     if (shouldHide === this.#isHiding) return;
     this.#isHiding = shouldHide;
     if (shouldHide) this.#hide();
