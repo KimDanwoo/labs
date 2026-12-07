@@ -16,8 +16,10 @@ import {
 import { QUALITY, type QualityLevel } from '@views/drive/lib/engine/game/quality';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 import { nextFrame } from '@views/drive/lib/engine/game/utilities/nextFrame';
+import { OVERVIEW_SETTLED_AMOUNT } from '@views/drive/lib/engine/game/view/viewConfig';
 
 const MAX_ANTIALIAS_PIXEL_RATIO = 1.5;
+const OVERVIEW_PIXEL_RATIO = 1;
 const BLOOM = {
   threshold: 1,
   strength: 0.25,
@@ -99,8 +101,17 @@ export class Rendering {
 
   render(): void {
     if (this.#isPaused) return;
+    this.#syncPixelRatio();
     if (this.#isCompilingOffscreen) this.#resetLeakedCompileTarget();
     this.#pipeline?.render();
+  }
+
+  #syncPixelRatio(): void {
+    const { viewport, view } = this.game;
+    const isOverviewSettled = view.overview.amount > OVERVIEW_SETTLED_AMOUNT;
+    const pixelRatio = isOverviewSettled ? Math.min(viewport.pixelRatio, OVERVIEW_PIXEL_RATIO) : viewport.pixelRatio;
+    if (pixelRatio === this.renderer.getPixelRatio()) return;
+    this.renderer.setPixelRatio(pixelRatio);
   }
 
   async precompile(): Promise<void> {
