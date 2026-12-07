@@ -15,6 +15,7 @@ import {
 } from '@views/drive/lib/engine/game/preRenderer';
 import { QUALITY, type QualityLevel } from '@views/drive/lib/engine/game/quality';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
+import { nextFrame } from '@views/drive/lib/engine/game/utilities/nextFrame';
 
 const MAX_ANTIALIAS_PIXEL_RATIO = 1.5;
 const BLOOM = {
@@ -29,7 +30,6 @@ interface Sortable {
 }
 
 const SETTLE_FRAMES = 2;
-const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
 
 const byRenderOrder = (a: Sortable, b: Sortable): number => (a.renderOrder ?? 0) - (b.renderOrder ?? 0);
 
