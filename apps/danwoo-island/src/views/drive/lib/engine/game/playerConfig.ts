@@ -69,7 +69,6 @@ export const ACTIONS = [
   { name: 'honk', categories: DRIVE_CATEGORIES, keys: ['Keyboard.KeyH', 'Gamepad.l3'] },
   { name: 'fly', categories: [FLY_CATEGORY], keys: ['Keyboard.KeyG', 'Gamepad.r3'] },
 ];
-export const FLY_BUTTON = 'fly';
 export interface PlayerSounds {
   suspensions: AudioItem;
   honk: AudioItem;

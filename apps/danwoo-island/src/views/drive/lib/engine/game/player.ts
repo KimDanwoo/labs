@@ -7,7 +7,6 @@ import type { SuspensionState } from '@views/drive/lib/engine/game/physics/vehic
 import {
   ACTIONS,
   DIE_RESPAWN_DELAY,
-  FLY_BUTTON,
   FLY_CATEGORY,
   HONK_DURATION,
   NIPPLE_JUMP_DURATION,
@@ -82,7 +81,7 @@ export class Player {
     inputs.events.on('fly', (action) => {
       if (action.active) this.#toggleFlight();
     });
-    inputs.interactiveButtons.events.on(FLY_BUTTON, () => this.#toggleFlight());
+    inputs.tripleTap.events.on('triple', () => this.#toggleFlightByTouch());
   }
 
   #toggleFlight(): void {
@@ -90,13 +89,10 @@ export class Player {
     getGame().physicalVehicle.flight.toggle();
   }
 
-  #syncFlyButton(): void {
+  #toggleFlightByTouch(): void {
     const { inputs } = getGame();
-    const buttons = inputs.interactiveButtons;
-    const shouldShow = inputs.filters.has(FLY_CATEGORY);
-    if (shouldShow === buttons.has(FLY_BUTTON)) return;
-    if (shouldShow) buttons.addItems([FLY_BUTTON]);
-    else buttons.removeItems([FLY_BUTTON]);
+    const canFly = inputs.mode === INPUT_MODE.touch && inputs.filters.has(FLY_CATEGORY);
+    if (canFly) this.#toggleFlight();
   }
 
   #isActive(name: string): boolean {
@@ -193,7 +189,6 @@ export class Player {
     this.steering = 0;
     this.boosting = 0;
     this.braking = 0;
-    this.#syncFlyButton();
     if (this.state !== Player.STATE_DEFAULT) return;
 
     this.#readThrottleInputs();
