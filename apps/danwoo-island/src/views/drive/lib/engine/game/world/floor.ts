@@ -22,6 +22,7 @@ import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 import { COVE, hiddenCoveDepth } from '@views/drive/lib/engine/game/world/layout/tideCove';
 
 const CELL_SIZE = 1.5;
+const OVERVIEW_CELL_SIZE = 6;
 const EDGE_FADE = 20;
 const MAX_SUBDIVISIONS = 320;
 const DEPTH_SCALE = -1.5;
@@ -47,8 +48,12 @@ function floorSize(): number {
   return Math.round(getGame().view.optimalArea.radius * 2) + 1;
 }
 
-function planeGeometry(size: number, subdivisions: number): THREE.PlaneGeometry {
-  const segments = Math.min(subdivisions, MAX_SUBDIVISIONS);
+function floorCellSize(): number {
+  return getGame().view.isOverviewWide ? OVERVIEW_CELL_SIZE : CELL_SIZE;
+}
+
+function planeGeometry(size: number, cellSize: number): THREE.PlaneGeometry {
+  const segments = Math.min(Math.round(size / cellSize), MAX_SUBDIVISIONS);
   const geometry = new THREE.PlaneGeometry(size, size, segments, segments);
   geometry.rotateX(-Math.PI * 0.5);
   geometry.deleteAttribute('normal');
@@ -76,6 +81,7 @@ export class Floor {
   readonly #bedRock: Physical;
   #updateCoveBed!: (progress: number) => void;
   #isBedRockEnabled = false;
+  #cellSize = CELL_SIZE;
 
   constructor() {
     const game = getGame();
@@ -160,15 +166,15 @@ export class Floor {
       return newPosition;
     })();
 
-    const mesh = new THREE.Mesh(planeGeometry(size, size / CELL_SIZE), material);
+    const mesh = new THREE.Mesh(planeGeometry(size, this.#cellSize), material);
     mesh.receiveShadow = true;
     game.scene.add(mesh);
     game.viewport.events.on(
       'throttleChange',
       () => {
-        const resized = floorSize();
+        this.#cellSize = floorCellSize();
         mesh.geometry.dispose();
-        mesh.geometry = planeGeometry(resized, resized);
+        mesh.geometry = planeGeometry(floorSize(), this.#cellSize);
       },
       THROTTLE_ORDER,
     );
@@ -224,8 +230,8 @@ export class Floor {
   update(): void {
     const { view, player, terrain, water } = getGame();
     this.#updateCoveBed(water.tide.value);
-    this.#mesh.position.x = Math.round(view.optimalArea.position.x / CELL_SIZE) * CELL_SIZE;
-    this.#mesh.position.z = Math.round(view.optimalArea.position.z / CELL_SIZE) * CELL_SIZE;
+    this.#mesh.position.x = Math.round(view.optimalArea.position.x / this.#cellSize) * this.#cellSize;
+    this.#mesh.position.z = Math.round(view.optimalArea.position.z / this.#cellSize) * this.#cellSize;
 
     const edge = terrain.size / 2 - BED_ROCK.halfWidth;
     const isNearEdge = Math.abs(player.position.x) > edge || Math.abs(player.position.z) > edge;

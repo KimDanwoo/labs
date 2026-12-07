@@ -103,7 +103,9 @@ export class Grass {
   }
 
   #resize(): void {
-    const size = getGame().view.optimalArea.radius * 2;
+    const { view } = getGame();
+    if (view.isOverviewWide) return;
+    const size = view.optimalArea.radius * 2;
     const overflow = surfaceOverflow(size);
     this.#size.value = size;
     this.#bladeWidth.value = this.#widthScale() * BLADE.width * (1 + overflow * OVERFLOW_GROWTH.resized);
