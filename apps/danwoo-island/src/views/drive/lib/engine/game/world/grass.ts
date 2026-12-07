@@ -1,5 +1,6 @@
 import {
   attribute,
+  float,
   Fn,
   mix,
   mod,
@@ -16,25 +17,30 @@ import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { MeshDefaultMaterial } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
-import { QUALITY } from '@views/drive/lib/engine/game/quality';
+import { QUALITY, type QualityLevel } from '@views/drive/lib/engine/game/quality';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 
 import bladeProfile from '@views/drive/lib/engine/game/world/grassBladeShape.json';
 
 const SUBDIVISIONS_BY_QUALITY = { [QUALITY.high]: 196, [QUALITY.low]: 140 } as const;
+const PROFILE_BY_QUALITY = { [QUALITY.high]: bladeProfile.full, [QUALITY.low]: bladeProfile.lite } as const;
 const SURFACE_IDEAL = 2000;
 const BLADE = { width: 0.35, height: 0.29, heightRandomness: 0.55 } as const;
 const SUNLIT_TIP = [1.12, 1.09, 0.93] as const;
 const PATCH = { scale: 0.045, lush: [0.84, 0.98, 0.95], sunlit: [1.16, 1.1, 0.8] } as const;
 const OVERFLOW_GROWTH = { initial: 0.5, resized: 0.4 } as const;
 const HEIGHT_NOISE_SCALE = 0.0321;
+const SHADOW_STRENGTH = 0.36;
 const THROTTLE_ORDER = 2;
 
 function surfaceOverflow(size: number): number {
   return Math.max(0, size * size - SURFACE_IDEAL) / SURFACE_IDEAL;
 }
 
-function bladeGeometry(size: number, fragmentSize: number, subdivisions: number): THREE.BufferGeometry {
+function bladeGeometry(size: number, level: QualityLevel): THREE.BufferGeometry {
+  const subdivisions = SUBDIVISIONS_BY_QUALITY[level];
+  const fragmentSize = size / subdivisions;
+  const profile = PROFILE_BY_QUALITY[level];
   const count = subdivisions * subdivisions;
   const position = new Float32Array(count * 2);
   const heightRandomness = new Float32Array(count);
@@ -54,8 +60,8 @@ function bladeGeometry(size: number, fragmentSize: number, subdivisions: number)
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.instanceCount = count;
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1);
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(bladeProfile.interior, 3));
-  geometry.setAttribute('fringe', new THREE.Float32BufferAttribute(bladeProfile.fringe, 3));
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(profile.interior, 3));
+  geometry.setAttribute('fringe', new THREE.Float32BufferAttribute(profile.fringe, 3));
   geometry.setAttribute('heading', new THREE.InstancedBufferAttribute(heading, 1));
   geometry.setAttribute('bladeRoot', new THREE.InstancedBufferAttribute(position, 2));
   geometry.setAttribute('heightRandomness', new THREE.InstancedBufferAttribute(heightRandomness, 1));
@@ -67,21 +73,19 @@ export class Grass {
   readonly #size: THREE.UniformNode<'float', number>;
   readonly #bladeWidth: THREE.UniformNode<'float', number>;
   readonly #bladeHeight: THREE.UniformNode<'float', number>;
-  #subdivisions: number;
-  #fragmentSize: number;
+  #level: QualityLevel;
   readonly #mesh: THREE.Mesh;
 
   constructor() {
     const game = getGame();
     const size = game.view.optimalArea.radius * 2;
     const overflow = surfaceOverflow(size);
-    this.#subdivisions = SUBDIVISIONS_BY_QUALITY[game.quality.level];
-    this.#fragmentSize = size / this.#subdivisions;
+    this.#level = game.quality.level;
     this.#size = uniform(size);
     this.#bladeWidth = uniform(this.#widthScale() * BLADE.width * (1 + overflow * OVERFLOW_GROWTH.initial));
     this.#bladeHeight = uniform(BLADE.height * (1 + overflow * OVERFLOW_GROWTH.initial));
 
-    this.#mesh = new THREE.Mesh(bladeGeometry(size, this.#fragmentSize, this.#subdivisions), this.#material());
+    this.#mesh = new THREE.Mesh(bladeGeometry(size, this.#level), this.#material());
     this.#mesh.frustumCulled = false;
     this.#mesh.receiveShadow = true;
     game.scene.add(this.#mesh);
@@ -89,24 +93,23 @@ export class Grass {
     game.ticker.events.on('tick', () => this.update(), TICK_ORDER.grass);
     game.viewport.events.on('throttleChange', () => this.#resize(), THROTTLE_ORDER);
     game.quality.events.on('change', (level) => {
-      this.#subdivisions = SUBDIVISIONS_BY_QUALITY[level];
+      this.#level = level;
       this.#resize();
     });
   }
 
   #widthScale(): number {
-    return SUBDIVISIONS_BY_QUALITY[QUALITY.high] / this.#subdivisions;
+    return SUBDIVISIONS_BY_QUALITY[QUALITY.high] / SUBDIVISIONS_BY_QUALITY[this.#level];
   }
 
   #resize(): void {
     const size = getGame().view.optimalArea.radius * 2;
     const overflow = surfaceOverflow(size);
     this.#size.value = size;
-    this.#fragmentSize = size / this.#subdivisions;
     this.#bladeWidth.value = this.#widthScale() * BLADE.width * (1 + overflow * OVERFLOW_GROWTH.resized);
     this.#bladeHeight.value = BLADE.height * (1 + overflow * OVERFLOW_GROWTH.resized);
     this.#mesh.geometry.dispose();
-    this.#mesh.geometry = bladeGeometry(size, this.#fragmentSize, this.#subdivisions);
+    this.#mesh.geometry = bladeGeometry(size, this.#level);
   }
 
   #material(): MeshDefaultMaterial {
@@ -114,6 +117,8 @@ export class Grass {
     const profile = attribute('position', 'vec3');
     const tipness = varying(profile.y);
     const wind = varying(vec2());
+    const bladeColor = varying(vec3());
+    const bladeShadow = varying(float());
     const bladePosition = varying(vec2());
     const heightRandomness = uniform(BLADE.heightRandomness);
 
@@ -123,23 +128,11 @@ export class Grass {
     const material = new MeshDefaultMaterial({
       side: THREE.DoubleSide,
       hasCoreShadows: false,
-      colorNode: mix(
-        game.terrain.colorNode(terrainData),
-        game.terrain.grassColorUniform.rgb
-          .mul(vec3(...SUNLIT_TIP))
-          .mul(
-            mix(
-              vec3(...PATCH.lush),
-              vec3(...PATCH.sunlit),
-              texture(game.noises.perlin, bladePosition.mul(PATCH.scale)).r,
-            ),
-          ),
-        tipness,
-      ),
+      colorNode: bladeColor,
       normalNode: vec3(0, 1, 0),
       hasWater: false,
       hasLightBounce: false,
-      shadowNode: tipness.oneMinus().mul(grassAmount).mul(0.36),
+      shadowNode: bladeShadow,
     });
 
     material.positionNode = Fn(() => {
@@ -164,6 +157,22 @@ export class Grass {
       const spread = rotateUV(sprig.xz, angle, vec2(0)).mul(this.#bladeWidth).mul(grassAmount);
       const vertexPosition = position3.add(vec3(spread.x, sprig.y.mul(height), spread.y));
       wind.assign(game.wind.offsetNode(worldPosition.xz).mul(tipness).mul(height).mul(2));
+      bladeShadow.assign(tipness.oneMinus().mul(grassAmount).mul(SHADOW_STRENGTH));
+      bladeColor.assign(
+        mix(
+          game.terrain.colorNode(terrainData),
+          game.terrain.grassColorUniform.rgb
+            .mul(vec3(...SUNLIT_TIP))
+            .mul(
+              mix(
+                vec3(...PATCH.lush),
+                vec3(...PATCH.sunlit),
+                texture(game.noises.perlin, bladePosition.mul(PATCH.scale)).r,
+              ),
+            ),
+          profile.y,
+        ),
+      );
       vertexPosition.addAssign(vec3(wind.x, 0, wind.y));
       vertexPosition.y.addAssign(terrainData.b.mul(-1.5));
       return vertexPosition;
