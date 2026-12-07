@@ -44,11 +44,11 @@ test('the answer can be revealed right away from the guess stage', async ({ page
   await expect(page.getByRole('button', { name: '다음', exact: true })).toBeVisible();
 });
 
-test('the learn content can be opened from the reference page', async ({ page }) => {
+test('the reference page shows only the answer without learn content', async ({ page }) => {
   await page.goto('/reference/network');
   await page.getByRole('button', { name: /CORS Preflight 요청의 동작 원리/ }).click();
-  const toggle = page.getByRole('button', { name: '처음 배우는 사람을 위한 설명' });
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByText('흔한 오해')).toBeVisible();
+
+  await expect(page.getByRole('heading', { name: '언제 발생하나' })).toBeVisible();
+  await expect(page.getByText('흔한 오해')).toHaveCount(0);
+  await expect(page.getByRole('figure')).toHaveCount(0);
 });
