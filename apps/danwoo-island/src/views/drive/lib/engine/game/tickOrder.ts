@@ -32,6 +32,7 @@ export const TICK_ORDER = {
   rainLines: 10,
   waterSurface: 10,
   lightnings: 10,
+  overviewDetail: 11,
   instancedGroup: 13,
   audio: 14,
   map: 14,

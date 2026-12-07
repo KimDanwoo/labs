@@ -9,6 +9,7 @@ import { Trails } from '@views/drive/lib/engine/game/trails';
 import { clamp, remapClamp } from '@views/drive/lib/engine/game/utilities/maths';
 import { createBoxyVehicle } from '@views/drive/lib/engine/game/world/boxyVehicle';
 import { FlightRotors } from '@views/drive/lib/engine/game/world/flightRotors';
+import { keepInOverview } from '@views/drive/lib/engine/game/world/overviewDetail';
 import { bindBlinkers, createPaints } from '@views/drive/lib/engine/game/world/vehiclePaints';
 import { updateVehicleSight } from '@views/drive/lib/engine/game/world/vehicleSeeThrough';
 import {
@@ -91,7 +92,10 @@ export class VisualVehicle {
     this.#paints = createPaints(this.#model);
     this.changePaint(game.options.paintName);
 
-    for (const part of [this.#chassis, ...this.#wheels.map(({ container }) => container)]) keepSolid(part);
+    for (const part of [this.#chassis, ...this.#wheels.map(({ container }) => container)]) {
+      keepSolid(part);
+      keepInOverview(part);
+    }
 
     game.ticker.events.on('tick', this.#tick, TICK_ORDER.visualVehicle);
   }
