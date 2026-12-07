@@ -10,6 +10,7 @@ const SHADOW = { near: 1, bias: -0.001, normalBias: 0.1 } as const;
 const SHADOW_MAP_SIZE = { [QUALITY.high]: 2048, [QUALITY.low]: 512 } satisfies Record<QualityLevel, number>;
 const SHADOW_RADIUS = { [QUALITY.high]: 3, [QUALITY.low]: 2 } satisfies Record<QualityLevel, number>;
 const SHADOW_FRAME_INTERVAL = { [QUALITY.high]: 1, [QUALITY.low]: 2 } satisfies Record<QualityLevel, number>;
+const OVERVIEW_SHADOW_FRAME_INTERVAL = 20;
 const LIGHT_INTENSITY = 5;
 const THROTTLED_RESIZE_ORDER = 3;
 
@@ -48,6 +49,7 @@ export class Lighting {
       () => {
         this.spherical.radius = this.game.view.optimalArea.radius;
         this.#fitShadow(this.game.view.optimalArea.radius);
+        this.#scheduleShadowInterval();
       },
       THROTTLED_RESIZE_ORDER,
     );
@@ -92,7 +94,12 @@ export class Lighting {
   #applyQuality(level: QualityLevel): void {
     this.light.shadow.mapSize.set(SHADOW_MAP_SIZE[level], SHADOW_MAP_SIZE[level]);
     this.light.shadow.radius = SHADOW_RADIUS[level];
-    this.#shadowInterval = SHADOW_FRAME_INTERVAL[level];
+    this.#scheduleShadowInterval();
+  }
+
+  #scheduleShadowInterval(): void {
+    const { quality, view } = this.game;
+    this.#shadowInterval = view.isOverviewWide ? OVERVIEW_SHADOW_FRAME_INTERVAL : SHADOW_FRAME_INTERVAL[quality.level];
     this.light.shadow.autoUpdate = this.#shadowInterval === 1;
     this.light.shadow.needsUpdate = true;
   }

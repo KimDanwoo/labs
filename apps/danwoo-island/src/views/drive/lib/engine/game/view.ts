@@ -117,6 +117,10 @@ export class View {
     this.ratioOverflow = Math.max(1, IDEAL_RATIO / this.game.viewport.ratio) - 1;
   }
 
+  get isOverviewWide(): boolean {
+    return this.#isOverviewWide;
+  }
+
   enterOverview(radius: number): void {
     this.overview.radius = radius;
     this.#isOverviewWide = true;
