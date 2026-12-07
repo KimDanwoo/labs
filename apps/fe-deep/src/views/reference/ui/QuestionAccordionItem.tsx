@@ -31,7 +31,7 @@ export function QuestionAccordionItem({ question, number }: QuestionAccordionIte
         </div>
       }
     >
-      <div className="pl-4 sm:pl-8 overflow-hidden">
+      <div className="sm:pl-8 overflow-hidden">
         <MarkdownRenderer content={question.answer} />
         <QuestionActions questionId={question.id} />
       </div>
