@@ -7,6 +7,8 @@ import bpy
 APP = Path(__file__).resolve().parents[2]
 OUTPUT = APP / "src/views/drive/lib/engine/game/world/grassBladeShape.json"
 SOURCE = Path(__file__).with_name("grassTuft.blend")
+LEAF_VERTICES = 5
+LITE_LEAF = (0, 2, 4)
 LEAVES = [(0, .78, .38), (88, .56, .36), (166, .88, .41), (243, .67, .32), (300, .48, .29)]
 
 
@@ -29,11 +31,20 @@ def make_tuft(name, sweep):
     return obj
 
 
+def coordinates(mesh, indices):
+    return [round(value, 4) for i in indices for x, y, z in [mesh.vertices[i].co] for value in (x, z, -y)]
+
+
 def positions(name):
     mesh = bpy.data.objects[name].data
     mesh.calc_loop_triangles()
-    return [round(value, 4) for tri in mesh.loop_triangles for i in tri.vertices
-            for x, y, z in [mesh.vertices[i].co] for value in (x, z, -y)]
+    return coordinates(mesh, [i for tri in mesh.loop_triangles for i in tri.vertices])
+
+
+def lite_positions(name):
+    mesh = bpy.data.objects[name].data
+    starts = range(0, len(mesh.vertices), LEAF_VERTICES)
+    return coordinates(mesh, [start + corner for start in starts for corner in LITE_LEAF])
 
 
 if not bpy.data.filepath:
@@ -43,4 +54,7 @@ if not bpy.data.filepath:
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE), compress=True)
 
-OUTPUT.write_text(json.dumps({"interior": positions("Groundcover"), "fringe": positions("Coastal grass")}) + "\n")
+OUTPUT.write_text(json.dumps({
+    "full": {"interior": positions("Groundcover"), "fringe": positions("Coastal grass")},
+    "lite": {"interior": lite_positions("Groundcover"), "fringe": lite_positions("Coastal grass")},
+}) + "\n")
