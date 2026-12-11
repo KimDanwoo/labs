@@ -58,6 +58,13 @@ export interface PlaybackState {
   cursor: number;
   gameId: string | null;
   announcement: string;
+  log: readonly GameAction[];
+}
+
+export interface SavedHand {
+  gameId: string;
+  stake: number;
+  log: readonly GameAction[];
 }
 
 export type PlaybackAction =
@@ -69,4 +76,5 @@ export type PlaybackAction =
       gameId?: string;
       intro?: string;
     }
-  | { type: typeof PLAYBACK_ACTION.ADVANCE; steps: readonly PlaybackStep[] };
+  | { type: typeof PLAYBACK_ACTION.ADVANCE; steps: readonly PlaybackStep[] }
+  | { type: typeof PLAYBACK_ACTION.RESTORE; gameId: string; log: readonly GameAction[] };

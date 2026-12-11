@@ -56,6 +56,7 @@ export const MOTION = {
 export const PLAYBACK_ACTION = {
   APPLY: 'apply',
   ADVANCE: 'advance',
+  RESTORE: 'restore',
 } as const;
 
 export const FLIGHT_RATIO = 0.86;

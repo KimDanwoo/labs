@@ -23,6 +23,7 @@ import { useHandFocusRequest, type HandFocusControl } from '@views/gostop/model/
 import { usePlaybackClock } from '@views/gostop/model/hooks/usePlaybackClock';
 import { useReducedMotion } from '@views/gostop/model/hooks/useReducedMotion';
 import { useRival, type RivalView } from '@views/gostop/model/hooks/useRival';
+import { useSavedHand } from '@views/gostop/model/hooks/useSavedHand';
 import type { SceneControl } from '@views/gostop/model/hooks/useScenes';
 import { useShakeAsk, type ShakeAskControl } from '@views/gostop/model/hooks/useShakeAsk';
 import { useStoryDeal, type ActOpening } from '@views/gostop/model/hooks/useStoryDeal';
@@ -80,6 +81,7 @@ export const useGostopGame = (): GostopGame => {
 
   const table = useTable({ game: playback.game, gameId: playback.gameId, isSettled, freeLevel: settings.level });
   const { wallet, settlement, settledGameId, bonus, openTable, advanceStory, setup, rivalCopy, stageClear } = table;
+  useSavedHand({ playback, dispatch, heldStake: table.heldStake, holdStake: table.holdStake });
   const act = useCallback(
     (action: GameAction, opening?: ActOpening) =>
       dispatch({ type: PLAYBACK_ACTION.APPLY, action, motion, rival: setup.rival, ...opening }),
