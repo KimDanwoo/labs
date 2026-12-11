@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { classifyOpError } from '@features/account-sync/lib/classifyOpError';
+import { classifyOpError, isServerRejection } from '@features/account-sync/lib/classifyOpError';
 import { buildImportPayload, hasGuestData, summarizeGuest } from '@features/account-sync/lib/guestPayload';
 import { parseAccountData } from '@features/account-sync/lib/parseAccountData';
 
@@ -80,4 +80,12 @@ test('server errors decide whether an operation is retried, dropped or reset', (
   assert.equal(classifyOpError('42501'), 'retry');
   assert.equal(classifyOpError(undefined), 'retry');
   assert.equal(classifyOpError('PGRST301'), 'retry');
+});
+
+test('a request that never reached the server does not count toward giving up', () => {
+  assert.equal(isServerRejection(''), false);
+  assert.equal(isServerRejection(undefined), false);
+  assert.equal(classifyOpError(''), 'retry');
+  assert.equal(isServerRejection('42501'), true);
+  assert.equal(isServerRejection('PGRST301'), true);
 });

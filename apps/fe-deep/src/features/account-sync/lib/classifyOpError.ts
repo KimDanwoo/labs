@@ -11,3 +11,8 @@ export function classifyOpError(code: string | undefined): OpFailure {
   const isPermanent = code !== undefined && PERMANENT_ERROR_CLASSES.some((prefix) => code.startsWith(prefix));
   return isPermanent ? 'drop' : 'retry';
 }
+
+export function isServerRejection(code: string | undefined): boolean {
+  const isUnreached = code === undefined || code === '';
+  return !isUnreached;
+}
