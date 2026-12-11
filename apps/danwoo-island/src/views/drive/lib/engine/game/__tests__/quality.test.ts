@@ -8,6 +8,7 @@ const IPAD = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safar
 const PHONE = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile', maxTouchPoints: 5 };
 const FAST = { delta: 1 / 60, deltaAverage: 1 / 60 };
 const SLOW = { delta: 1 / 12, deltaAverage: 1 / 30 };
+const SO_SO = { delta: 1 / 50, deltaAverage: 1 / 50 };
 
 function clock(): (quality: Quality, frame: typeof FAST, seconds: number) => void {
   let elapsed = 0;
@@ -55,5 +56,33 @@ describe('Quality.observeFrame', () => {
     run(quality, FAST, 10);
     run(quality, SLOW, 10);
     assert.equal(quality.level, QUALITY.high);
+  });
+
+  it('잠깐 느려져 낮춘 품질은 빠른 프레임이 10초 이어지면 한 번만 되돌린다', () => {
+    const quality = new Quality(DESKTOP);
+    const run = clock();
+    const changes: number[] = [];
+    quality.events.on('change', (level) => changes.push(level));
+    run(quality, FAST, 10);
+    run(quality, SLOW, 3.5);
+    run(quality, FAST, 10.5);
+    assert.equal(quality.level, QUALITY.high);
+    run(quality, SLOW, 3.5);
+    run(quality, FAST, 20);
+    assert.equal(quality.level, QUALITY.low);
+    assert.deepEqual(changes, [QUALITY.low, QUALITY.high, QUALITY.low]);
+  });
+
+  it('조금 빠른 정도로는 되돌리지 않고, 기기 때문에 저품질로 시작했으면 올리지 않는다', () => {
+    const lowered = new Quality(DESKTOP);
+    const run = clock();
+    run(lowered, FAST, 10);
+    run(lowered, SLOW, 3.5);
+    run(lowered, SO_SO, 20);
+    assert.equal(lowered.level, QUALITY.low);
+
+    const phone = new Quality(PHONE);
+    clock()(phone, FAST, 30);
+    assert.equal(phone.level, QUALITY.low);
   });
 });
