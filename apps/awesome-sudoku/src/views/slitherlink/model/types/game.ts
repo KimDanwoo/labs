@@ -39,7 +39,8 @@ export interface GameState {
 
 export type LifecycleAction =
   | { type: typeof GAME_ACTION.GENERATE; level: SlitherlinkLevel }
-  | { type: typeof GAME_ACTION.LOADED; requestId: number; puzzle: SlitherlinkPuzzle };
+  | { type: typeof GAME_ACTION.LOADED; requestId: number; puzzle: SlitherlinkPuzzle }
+  | { type: typeof GAME_ACTION.FAILED; requestId: number };
 
 export type PlayAction =
   | { type: typeof GAME_ACTION.TAP_EDGE; edge: number }

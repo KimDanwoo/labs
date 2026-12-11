@@ -34,9 +34,14 @@ const startGenerating = (state: GameState, level: SlitherlinkLevel): GameState =
   stroke: null,
 });
 
+const isAwaitedRequest = (state: GameState, requestId: number): boolean =>
+  state.phase === GAME_PHASE.GENERATING && requestId === state.requestId;
+
+const failGenerating = (state: GameState, requestId: number): GameState =>
+  isAwaitedRequest(state, requestId) ? { ...state, phase: GAME_PHASE.FAILED } : state;
+
 const loadPuzzle = (state: GameState, { requestId, puzzle }: LoadedAction): GameState => {
-  const isAwaitedPuzzle = state.phase === GAME_PHASE.GENERATING && requestId === state.requestId;
-  if (!isAwaitedPuzzle) return state;
+  if (!isAwaitedRequest(state, requestId)) return state;
   return {
     ...createInitialState(state.level),
     phase: GAME_PHASE.PLAYING,
@@ -107,6 +112,7 @@ const isBlockedByStroke = (state: GameState, action: PlayAction): boolean =>
 export const gameReducer = (state: GameState, action: GameAction): GameState => {
   if (action.type === GAME_ACTION.GENERATE) return startGenerating(state, action.level);
   if (action.type === GAME_ACTION.LOADED) return loadPuzzle(state, action);
+  if (action.type === GAME_ACTION.FAILED) return failGenerating(state, action.requestId);
   if (state.phase !== GAME_PHASE.PLAYING) return state;
   if (!state.puzzle) return state;
   if (isBlockedByStroke(state, action)) return state;
