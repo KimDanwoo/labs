@@ -5,14 +5,14 @@ import { useEffect } from 'react';
 import { useLabAuth } from '@repo/supabase/react';
 
 import { OUTBOX_CHANGED_EVENT } from '@shared/config/storageKeys';
-import { clearAccountStorage } from '@shared/lib/accountOutbox';
-import { activeOwnerId, setVerifiedOwner } from '@shared/lib/accountScope';
+import { clearAccountStorage, listAccountOps } from '@shared/lib/accountOutbox';
+import { activeOwnerId, parkOwner, setVerifiedOwner, storedOwnerId } from '@shared/lib/accountScope';
 
 import { OUTBOX_FLUSH_DELAY_MS } from '@features/account-sync/config/sync';
 import { flushAccount, syncAccount } from '@features/account-sync/model/services/syncEngine';
 
 function adoptOwner(userId: string): void {
-  const previous = activeOwnerId();
+  const previous = activeOwnerId() ?? storedOwnerId();
   const isSwitching = previous !== null && previous !== userId;
   if (isSwitching) clearAccountStorage(previous);
   setVerifiedOwner(userId);
@@ -21,6 +21,11 @@ function adoptOwner(userId: string): void {
 
 function dropOwner(): void {
   const previous = activeOwnerId();
+  const hasUnsentOps = previous !== null && listAccountOps(previous).length > 0;
+  if (hasUnsentOps) {
+    parkOwner();
+    return;
+  }
   if (previous) clearAccountStorage(previous);
   setVerifiedOwner(null);
 }
