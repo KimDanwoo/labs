@@ -20,6 +20,9 @@ catalog:
   # security
   botid: ^1.5.13
 
+  # observability
+  '@vercel/analytics': 2.0.1
+
   # 3d (life-simulation 앱)
   three: 0.187.0
   '@react-three/fiber': 9.8.2

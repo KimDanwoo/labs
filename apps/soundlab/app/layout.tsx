@@ -1,6 +1,7 @@
 import '@app/globals.css';
 import { AppProviders } from '@app/providers/AppProviders';
 import '@repo/fonts/fonts.css';
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { IBM_Plex_Mono } from 'next/font/google';
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preconnect" href="https://i1.sndcdn.com" />
         <link rel="preconnect" href="https://wave.sndcdn.com" />
         <AppProviders>{children}</AppProviders>
+        <Analytics />
       </body>
     </html>
   );

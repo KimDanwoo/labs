@@ -15,6 +15,7 @@
     "@react-three/drei": "catalog:",
     "@react-three/fiber": "catalog:",
     "@repo/fonts": "workspace:*",
+    "@vercel/analytics": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

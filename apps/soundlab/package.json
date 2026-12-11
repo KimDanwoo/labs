@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@repo/fonts": "workspace:*",
+    "@vercel/analytics": "catalog:",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "jotai": "catalog:",

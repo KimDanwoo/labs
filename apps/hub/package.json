@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@repo/fonts": "workspace:*",
+    "@vercel/analytics": "catalog:",
     "clsx": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",

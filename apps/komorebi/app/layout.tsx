@@ -1,5 +1,6 @@
 import '@app/globals.css';
 import '@repo/fonts/fonts.css';
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 
 const SITE_URL = 'https://walk.danwoo.dev';
@@ -18,7 +19,10 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

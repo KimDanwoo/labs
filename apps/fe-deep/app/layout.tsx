@@ -4,6 +4,7 @@ import '@repo/fonts/fonts.css';
 import '@repo/fonts/pretendard.css';
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME } from '@shared/config/seo';
 import { SITE_URL } from '@shared/config/site';
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { Geist_Mono } from 'next/font/google';
 
@@ -43,6 +44,7 @@ export default function RootLayout({
             }),
           }}
         />
+        <Analytics />
       </body>
     </html>
   );
