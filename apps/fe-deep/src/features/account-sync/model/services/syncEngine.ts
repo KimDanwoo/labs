@@ -18,7 +18,7 @@ import { activeOwnerId } from '@shared/lib/accountScope';
 
 import { deleteAccountData, fetchAccountSnapshot, sendAccountOp } from '@features/account-sync/api/accountApi';
 import { MAX_REJECTED_ATTEMPTS, SYNC_LOCK_PREFIX } from '@features/account-sync/config/sync';
-import { classifyOpError } from '@features/account-sync/lib/classifyOpError';
+import { classifyOpError, isServerRejection } from '@features/account-sync/lib/classifyOpError';
 import { parseAccountData } from '@features/account-sync/lib/parseAccountData';
 import type { AccountData } from '@features/account-sync/model/types/sync';
 
@@ -47,8 +47,7 @@ function settleRejectedOp(op: AccountOp, code: string | undefined): FlushResult 
     removeAccountOp(op);
     return 'next';
   }
-  const isServerRejection = code !== undefined;
-  const isGivingUp = isServerRejection && recordFailedAttempt(op) >= MAX_REJECTED_ATTEMPTS;
+  const isGivingUp = isServerRejection(code) && recordFailedAttempt(op) >= MAX_REJECTED_ATTEMPTS;
   if (isGivingUp) {
     removeAccountOp(op);
     return 'next';
