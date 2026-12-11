@@ -7,6 +7,7 @@ const MOBILE_AGENT = /Mobi|Android|iPhone|iPad|iPod/i;
 const DESKTOP_SAFARI_AGENT = /Macintosh/;
 const TABLET_TOUCH_POINTS = 1;
 const AUTO_LOW = { slowDelta: 1 / 40, holdSeconds: 3, warmupSeconds: 8 } as const;
+const AUTO_HIGH = { fastDelta: 1 / 55, holdSeconds: 10, maxRecoveries: 1 } as const;
 
 interface FrameTiming {
   elapsed: number;
@@ -30,6 +31,9 @@ export class Quality {
   #isChosen = false;
   #firstSeen: number | null = null;
   #slowSince: number | null = null;
+  #fastSince: number | null = null;
+  #isAutoLow = false;
+  #recoveries = 0;
 
   constructor(hints: DeviceHints = navigator) {
     this.level = initialLevel(hints);
@@ -40,9 +44,16 @@ export class Quality {
     this.#apply(level);
   }
 
-  observeFrame({ elapsed, deltaAverage }: FrameTiming): void {
+  observeFrame(timing: FrameTiming): void {
     if (this.#isChosen) return;
-    if (this.level === QUALITY.low) return;
+    if (this.level === QUALITY.low) {
+      this.#watchRecovery(timing);
+      return;
+    }
+    this.#watchSlowdown(timing);
+  }
+
+  #watchSlowdown({ elapsed, deltaAverage }: FrameTiming): void {
     this.#firstSeen ??= elapsed;
     if (elapsed - this.#firstSeen < AUTO_LOW.warmupSeconds) return;
     if (deltaAverage <= AUTO_LOW.slowDelta) {
@@ -50,7 +61,25 @@ export class Quality {
       return;
     }
     this.#slowSince ??= elapsed;
-    if (elapsed - this.#slowSince >= AUTO_LOW.holdSeconds) this.#apply(QUALITY.low);
+    if (elapsed - this.#slowSince < AUTO_LOW.holdSeconds) return;
+    this.#isAutoLow = true;
+    this.#fastSince = null;
+    this.#apply(QUALITY.low);
+  }
+
+  #watchRecovery({ elapsed, deltaAverage }: FrameTiming): void {
+    const canRecover = this.#isAutoLow && this.#recoveries < AUTO_HIGH.maxRecoveries;
+    if (!canRecover) return;
+    if (deltaAverage > AUTO_HIGH.fastDelta) {
+      this.#fastSince = null;
+      return;
+    }
+    this.#fastSince ??= elapsed;
+    if (elapsed - this.#fastSince < AUTO_HIGH.holdSeconds) return;
+    this.#recoveries += 1;
+    this.#isAutoLow = false;
+    this.#slowSince = null;
+    this.#apply(QUALITY.high);
   }
 
   #apply(level: QualityLevel): void {
