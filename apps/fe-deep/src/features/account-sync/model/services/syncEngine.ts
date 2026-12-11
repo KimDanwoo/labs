@@ -18,7 +18,12 @@ import { activeOwnerId } from '@shared/lib/accountScope';
 
 import { deleteAccountData, fetchAccountSnapshot, sendAccountOp } from '@features/account-sync/api/accountApi';
 import { MAX_REJECTED_ATTEMPTS, SYNC_LOCK_PREFIX } from '@features/account-sync/config/sync';
-import { classifyOpError, countsTowardGivingUp, type OpRejection } from '@features/account-sync/lib/classifyOpError';
+import {
+  classifyOpError,
+  countsTowardGivingUp,
+  hasOutlivedUnreached,
+  type OpRejection,
+} from '@features/account-sync/lib/classifyOpError';
 import { parseAccountData } from '@features/account-sync/lib/parseAccountData';
 import type { AccountData } from '@features/account-sync/model/types/sync';
 
@@ -37,7 +42,11 @@ async function withSyncLock(ownerId: string, task: () => Promise<void>): Promise
   await run;
 }
 
-function settleRejectedOp(op: AccountOp, rejection: OpRejection): FlushResult | 'next' {
+function isBrowserOnline(): boolean {
+  return typeof navigator === 'undefined' || navigator.onLine;
+}
+
+function settleRejectedOp(op: AccountOp, rejection: OpRejection, now: number): FlushResult | 'next' {
   const failure = classifyOpError(rejection.code);
   if (failure === 'stale') {
     removeStaleOps(op.ownerId, op.generation);
@@ -47,8 +56,10 @@ function settleRejectedOp(op: AccountOp, rejection: OpRejection): FlushResult | 
     removeAccountOp(op);
     return 'next';
   }
+  const isOutlived = hasOutlivedUnreached(rejection, now - op.createdAt, isBrowserOnline());
   const isGivingUp = countsTowardGivingUp(rejection) && recordFailedAttempt(op) >= MAX_REJECTED_ATTEMPTS;
-  if (isGivingUp) {
+  const shouldDrop = isOutlived || isGivingUp;
+  if (shouldDrop) {
     removeAccountOp(op);
     return 'next';
   }
@@ -64,7 +75,7 @@ async function flushOps(ownerId: string): Promise<FlushResult> {
       removeAccountOp(op);
       continue;
     }
-    const result = settleRejectedOp(op, { code: error.code, status });
+    const result = settleRejectedOp(op, { code: error.code, status }, Date.now());
     if (result !== 'next') return result;
   }
   return 'done';
