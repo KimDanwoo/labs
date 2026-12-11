@@ -1,4 +1,5 @@
-export const RECHECK_DAYS = { first: 7, repeat: 30 } as const;
+export const RECHECK_INTERVAL_DAYS = [7, 30, 90] as const;
+export const RECHECK_LONGEST_DAYS = 180;
 
 export const KNOWN_STATE = { unseen: 'unseen', unknown: 'unknown', known: 'known', recheck: 'recheck' } as const;
 

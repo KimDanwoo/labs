@@ -19,14 +19,20 @@ test('checking "알았어요" hides the question for 7 days, then brings it back
   assert.equal(knownState(known, '2026-12-08'), 'recheck');
 });
 
-test('confirming at a recheck moves the next check 30 days out, and keeps doing so', () => {
+test('each confirmed recheck pushes the next one further out: 30, 90, then 180 days', () => {
   const first = reviewRecord(undefined, 'q-1', true, DAY_ONE);
   const second = reviewRecord(first, 'q-1', true, atDay(8));
   assert.equal(second.recheck_count, 1);
   assert.equal(second.next_check, '2027-01-07');
   const third = reviewRecord(second, 'q-1', true, new Date(2027, 0, 7, 9));
   assert.equal(third.recheck_count, 2);
-  assert.equal(third.next_check, '2027-02-06');
+  assert.equal(third.next_check, '2027-04-07');
+  const fourth = reviewRecord(third, 'q-1', true, new Date(2027, 3, 7, 9));
+  assert.equal(fourth.recheck_count, 3);
+  assert.equal(fourth.next_check, '2027-10-04');
+  const fifth = reviewRecord(fourth, 'q-1', true, new Date(2027, 9, 4, 9));
+  assert.equal(fifth.recheck_count, 4);
+  assert.equal(fifth.next_check, '2028-04-01');
 });
 
 test('checking a known question again before its recheck keeps the schedule', () => {
