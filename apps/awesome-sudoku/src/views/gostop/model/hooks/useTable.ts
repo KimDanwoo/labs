@@ -32,6 +32,8 @@ export interface TableControl extends Omit<WalletControl, 'prepareTable'> {
   pickRival: (rival: RivalId) => void;
   openTable: () => TableOpening;
   advanceStory: () => void;
+  heldStake: number | null;
+  holdStake: (stake: number) => void;
 }
 
 interface TableInput {
@@ -90,6 +92,8 @@ export const useTable = ({ game, gameId, isSettled, freeLevel }: TableInput): Ta
       pickRival,
       openTable,
       advanceStory,
+      heldStake,
+      holdStake,
     }),
     [
       walletControl,
@@ -103,6 +107,8 @@ export const useTable = ({ game, gameId, isSettled, freeLevel }: TableInput): Ta
       pickRival,
       openTable,
       advanceStory,
+      heldStake,
+      holdStake,
     ],
   );
 };
