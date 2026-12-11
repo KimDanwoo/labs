@@ -1,6 +1,8 @@
 import { MS_PER_SECOND, TIMER_TICK_MS } from '@views/slitherlink/config/timer';
 import { useEffect, useState } from 'react';
 
+import { usePageVisible } from '@shared/lib/usePageVisible';
+
 export const useElapsedSeconds = (isRunning: boolean, resetKey: object | null): number => {
   const [seconds, setSeconds] = useState(0);
   const [trackedKey, setTrackedKey] = useState(resetKey);
@@ -10,8 +12,11 @@ export const useElapsedSeconds = (isRunning: boolean, resetKey: object | null): 
     setSeconds(0);
   }
 
+  const isPageVisible = usePageVisible();
+  const isCounting = isRunning && isPageVisible;
+
   useEffect(() => {
-    if (!isRunning) return undefined;
+    if (!isCounting) return undefined;
     let countedUntil = Date.now();
     const id = setInterval(() => {
       const ticks = Math.floor((Date.now() - countedUntil) / MS_PER_SECOND);
@@ -20,7 +25,7 @@ export const useElapsedSeconds = (isRunning: boolean, resetKey: object | null): 
       setSeconds((previous) => previous + ticks);
     }, TIMER_TICK_MS);
     return () => clearInterval(id);
-  }, [isRunning, resetKey]);
+  }, [isCounting, resetKey]);
 
   return seconds;
 };
