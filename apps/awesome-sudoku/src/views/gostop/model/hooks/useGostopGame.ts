@@ -15,6 +15,7 @@ import { useComputerTurn } from '@views/gostop/model/hooks/useComputerTurn';
 import { useCutIn, type ShownCutIn } from '@views/gostop/model/hooks/useCutIn';
 import { useDecideSheet, type DecideSheetControl } from '@views/gostop/model/hooks/useDecideSheet';
 import { useFlash, type Flash } from '@views/gostop/model/hooks/useFlash';
+import { useForfeit, type ForfeitControl } from '@views/gostop/model/hooks/useForfeit';
 import { useGameActions, type GameActions } from '@views/gostop/model/hooks/useGameActions';
 import { useGameRecord } from '@views/gostop/model/hooks/useGameRecord';
 import { useGameSound } from '@views/gostop/model/hooks/useGameSound';
@@ -43,6 +44,7 @@ export interface GostopGame
     CapturedSheetControl,
     ChongtongSheetControl,
     DecideSheetControl,
+    ForfeitControl,
     GameActions,
     ShakeAskControl,
     HandFocusControl,
@@ -89,6 +91,7 @@ export const useGostopGame = (): GostopGame => {
   );
 
   const { scene, deal } = useStoryDeal({ story: table.story, random, act, openTable, advanceStory });
+  const forfeit = useForfeit({ game: playback.game, gameId: playback.gameId, wallet, deal });
   const chongtongSheet = useChongtongSheet(board.isChongtongAsked && !scene.isPlaying && bonus === null);
 
   usePlaybackClock(playback, dispatch, speedFactor, scene.isPlaying);
@@ -115,7 +118,7 @@ export const useGostopGame = (): GostopGame => {
   useCoinSound(hasCoinFlow ? settledGameId : null, settings.isMuted, audioRef);
   useCoinSound(bonus?.date ?? null, settings.isMuted, audioRef);
 
-  const actions = useGameActions({ act, deal, shakable: board.shakable, shakeAsk, guard });
+  const actions = useGameActions({ act, deal: forfeit.requestNewGame, shakable: board.shakable, shakeAsk, guard });
 
   return useMemo(
     () => ({
@@ -124,6 +127,7 @@ export const useGostopGame = (): GostopGame => {
       ...capturedSheet,
       ...decideSheet,
       ...chongtongSheet,
+      ...forfeit,
       ...shakeAsk,
       ...handFocus,
       ...actions,
@@ -150,6 +154,7 @@ export const useGostopGame = (): GostopGame => {
       capturedSheet,
       decideSheet,
       chongtongSheet,
+      forfeit,
       shakeAsk,
       handFocus,
       actions,
