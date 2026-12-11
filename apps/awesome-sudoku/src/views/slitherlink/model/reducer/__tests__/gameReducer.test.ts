@@ -55,6 +55,13 @@ describe('게임 수명', () => {
     expect(run(generating, { type: GAME_ACTION.FAILED, requestId: 1 })).toBe(generating);
   });
 
+  it('진행 중인 판에 늦게 온 실패는 무시하고, 실패 상태에서는 판을 고칠 수 없다', () => {
+    const current = playing();
+    expect(run(current, { type: GAME_ACTION.FAILED, requestId: 1 })).toBe(current);
+    const failed = run(createInitialState(SLITHERLINK_LEVEL.EASY), { type: GAME_ACTION.FAILED, requestId: 1 });
+    expect(run(failed, tap(0))).toBe(failed);
+  });
+
   it('늦게 도착한 이전 요청의 판은 버린다', () => {
     const generating = run(playing(), { type: GAME_ACTION.GENERATE, level: SLITHERLINK_LEVEL.EASY });
     const stale = run(generating, { type: GAME_ACTION.LOADED, requestId: 1, puzzle: PUZZLE });
