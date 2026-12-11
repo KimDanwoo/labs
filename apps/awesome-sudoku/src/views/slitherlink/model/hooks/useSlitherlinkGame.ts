@@ -16,6 +16,7 @@ export interface SlitherlinkGame {
   lastHintEdge: number | null;
   hintsRemaining: number;
   isGenerating: boolean;
+  isFailed: boolean;
   isPlaying: boolean;
   isSolved: boolean;
   isWrongLoop: boolean;
@@ -67,6 +68,7 @@ export const useSlitherlinkGame = (): SlitherlinkGame => {
       lastHintEdge: state.lastHintEdge,
       hintsRemaining: state.hintsRemaining,
       isGenerating: state.phase === GAME_PHASE.GENERATING,
+      isFailed: state.phase === GAME_PHASE.FAILED,
       isPlaying,
       isSolved: state.phase === GAME_PHASE.SOLVED,
       isWrongLoop: isPlaying && state.judgement === JUDGEMENT.WRONG_LOOP,

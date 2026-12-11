@@ -13,6 +13,7 @@ export const GAME_PHASE = {
   GENERATING: 'generating',
   PLAYING: 'playing',
   SOLVED: 'solved',
+  FAILED: 'failed',
 } as const;
 
 export const STROKE_MODE = {
@@ -23,6 +24,7 @@ export const STROKE_MODE = {
 export const GAME_ACTION = {
   GENERATE: 'generate',
   LOADED: 'loaded',
+  FAILED: 'failed',
   TAP_EDGE: 'tapEdge',
   STROKE_BEGIN: 'strokeBegin',
   STROKE_TO: 'strokeTo',

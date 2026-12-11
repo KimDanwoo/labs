@@ -42,6 +42,19 @@ describe('게임 수명', () => {
     expect(state.requestId).toBe(2);
   });
 
+  it('생성이 실패하면 실패 상태가 되고, 다시 요청하면 생성 중으로 돌아간다', () => {
+    const failed = run(createInitialState(SLITHERLINK_LEVEL.EASY), { type: GAME_ACTION.FAILED, requestId: 1 });
+    expect(failed.phase).toBe(GAME_PHASE.FAILED);
+    const retried = run(failed, { type: GAME_ACTION.GENERATE, level: SLITHERLINK_LEVEL.EASY });
+    expect(retried.phase).toBe(GAME_PHASE.GENERATING);
+    expect(retried.requestId).toBe(2);
+  });
+
+  it('이전 요청의 실패는 지금 생성 중인 판에 영향을 주지 않는다', () => {
+    const generating = run(playing(), { type: GAME_ACTION.GENERATE, level: SLITHERLINK_LEVEL.EASY });
+    expect(run(generating, { type: GAME_ACTION.FAILED, requestId: 1 })).toBe(generating);
+  });
+
   it('늦게 도착한 이전 요청의 판은 버린다', () => {
     const generating = run(playing(), { type: GAME_ACTION.GENERATE, level: SLITHERLINK_LEVEL.EASY });
     const stale = run(generating, { type: GAME_ACTION.LOADED, requestId: 1, puzzle: PUZZLE });

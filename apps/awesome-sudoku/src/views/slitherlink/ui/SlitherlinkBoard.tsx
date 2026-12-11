@@ -9,6 +9,7 @@ import { BoardDots } from '@views/slitherlink/ui/BoardDots';
 import { BoardFocus } from '@views/slitherlink/ui/BoardFocus';
 import { BoardLines } from '@views/slitherlink/ui/BoardLines';
 import { GeneratingOverlay } from '@views/slitherlink/ui/GeneratingOverlay';
+import { GenerationFailedOverlay } from '@views/slitherlink/ui/GenerationFailedOverlay';
 import { WrongLoopNotice } from '@views/slitherlink/ui/WrongLoopNotice';
 import { useRef } from 'react';
 
@@ -37,6 +38,7 @@ export function SlitherlinkBoard() {
         </svg>
         <WrongLoopNotice />
         <GeneratingOverlay />
+        <GenerationFailedOverlay />
       </div>
     </div>
   );
