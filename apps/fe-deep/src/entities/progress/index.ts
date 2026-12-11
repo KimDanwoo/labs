@@ -1,6 +1,6 @@
 export { localDateKey } from '@entities/progress/lib/progressDates';
 export { emptyProgressStore, parseProgressStore } from '@entities/progress/lib/storedProgress';
-export { KNOWN_STATE, PROGRESS_STORE_VERSION, RECHECK_DAYS } from '@entities/progress/model/constants/constants';
+export { KNOWN_STATE, PROGRESS_STORE_VERSION } from '@entities/progress/model/constants/constants';
 export {
   filterByKnownStates,
   getCurrentStreak,
