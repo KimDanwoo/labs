@@ -16,7 +16,10 @@ export function createFootsteps(context: AudioContext, master: AudioNode) {
   STEP_SURFACES.forEach((surface) => {
     const takes = Array.from({ length: STEP_TAKES }, (_, take) =>
       fetch(stepUrl(surface, take))
-        .then((response) => response.arrayBuffer())
+        .then((response) => {
+          if (!response.ok) throw new Error(`발소리를 받지 못했어요: ${response.status}`);
+          return response.arrayBuffer();
+        })
         .then((data) => context.decodeAudioData(data)),
     );
     Promise.all(takes)
