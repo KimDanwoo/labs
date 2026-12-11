@@ -9,6 +9,7 @@ export interface LatestPost {
 export const BLOG_ORIGIN = 'https://danwoo.dev';
 export const LATEST_POSTS_ENDPOINT = '/api/latest-posts';
 export const LATEST_POSTS_LIMIT = 3;
+export const LATEST_POSTS_TIMEOUT_MS = 8000;
 
 const POST_PATH = /^\/posts\/([^/]+)\/?$/;
 
