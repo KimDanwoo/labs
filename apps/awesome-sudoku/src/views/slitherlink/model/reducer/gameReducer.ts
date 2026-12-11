@@ -7,7 +7,13 @@ import { applyBackward, applyForward } from '@views/slitherlink/lib/history';
 import { itemAt } from '@views/slitherlink/lib/itemAt';
 import { commitEntry, settle } from '@views/slitherlink/model/reducer/settle';
 import { beginStroke, cancelStroke, endStroke, strokeTo } from '@views/slitherlink/model/reducer/strokeReducer';
-import type { GameAction, GameState, LifecycleAction, PlayAction } from '@views/slitherlink/model/types/game';
+import type {
+  GameAction,
+  GameState,
+  LifecycleAction,
+  PlayAction,
+  SavedSlitherlink,
+} from '@views/slitherlink/model/types/game';
 import type { SlitherlinkLevel, SlitherlinkPuzzle } from '@views/slitherlink/model/types/slitherlink';
 
 type LoadedAction = Extract<LifecycleAction, { type: typeof GAME_ACTION.LOADED }>;
@@ -24,6 +30,7 @@ export const createInitialState = (level: SlitherlinkLevel): GameState => ({
   judgement: JUDGEMENT.DRAWING,
   lastHintEdge: null,
   stroke: null,
+  startSeconds: 0,
 });
 
 const startGenerating = (state: GameState, level: SlitherlinkLevel): GameState => ({
@@ -49,6 +56,19 @@ const loadPuzzle = (state: GameState, { requestId, puzzle }: LoadedAction): Game
     puzzle,
     edges: puzzle.solution.map(() => EDGE.UNKNOWN),
   };
+};
+
+const restoreGame = (state: GameState, saved: SavedSlitherlink): GameState => {
+  if (state.phase !== GAME_PHASE.GENERATING) return state;
+  const { level, puzzle, edges, hintsRemaining, elapsedSeconds } = saved;
+  const restored = {
+    ...createInitialState(level),
+    requestId: state.requestId + 1,
+    puzzle,
+    hintsRemaining,
+    startSeconds: elapsedSeconds,
+  };
+  return settle(restored, puzzle, { edges, past: [], future: [] });
 };
 
 const tapEdge = (state: GameState, puzzle: SlitherlinkPuzzle, edge: number): GameState => {
@@ -113,6 +133,7 @@ export const gameReducer = (state: GameState, action: GameAction): GameState => 
   if (action.type === GAME_ACTION.GENERATE) return startGenerating(state, action.level);
   if (action.type === GAME_ACTION.LOADED) return loadPuzzle(state, action);
   if (action.type === GAME_ACTION.FAILED) return failGenerating(state, action.requestId);
+  if (action.type === GAME_ACTION.RESTORE) return restoreGame(state, action.saved);
   if (state.phase !== GAME_PHASE.PLAYING) return state;
   if (!state.puzzle) return state;
   if (isBlockedByStroke(state, action)) return state;

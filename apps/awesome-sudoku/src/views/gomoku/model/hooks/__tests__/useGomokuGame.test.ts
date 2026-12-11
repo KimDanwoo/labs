@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@views/gomoku/lib/moveService', () => ({ requestMove: vi.fn() }));
 
 beforeEach(() => {
+  window.localStorage.clear();
   vi.mocked(requestMove).mockReset();
   vi.mocked(requestMove).mockImplementation(async (cells) => cells.findIndex((cell) => cell === STONE.EMPTY));
 });
@@ -63,5 +64,24 @@ describe('흑백 선택 대국', () => {
       await waitFor(() => expect(result.current.isThinking).toBe(false));
     }
     expect(result.current.outcome).toBe(OUTCOME.WON);
+  });
+});
+
+describe('하던 판 이어 하기', () => {
+  it('다시 열면 두던 판을 그대로 되살리고, 새 판을 열면 저장을 지운다', async () => {
+    const first = renderHook(useGomokuGame);
+    act(() => first.result.current.place(112));
+    await waitFor(() => expect(first.result.current.isThinking).toBe(false));
+    first.unmount();
+
+    const second = renderHook(useGomokuGame);
+    await waitFor(() => expect(second.result.current.cells[112]).toBe(STONE.BLACK));
+    expect(second.result.current.cells[0]).toBe(STONE.WHITE);
+    act(() => second.result.current.reset());
+    second.unmount();
+
+    const third = renderHook(useGomokuGame);
+    await waitFor(() => expect(third.result.current.isThinking).toBe(false));
+    expect(third.result.current.lastMove).toBeNull();
   });
 });

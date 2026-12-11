@@ -36,4 +36,5 @@ export interface GameState {
 export type GameAction =
   | { type: typeof GAME_ACTION.PLAY; move: Move; side: Side }
   | { type: typeof GAME_ACTION.UNDO }
-  | { type: typeof GAME_ACTION.RESET };
+  | { type: typeof GAME_ACTION.RESET }
+  | { type: typeof GAME_ACTION.RESTORE; moves: readonly Move[] };

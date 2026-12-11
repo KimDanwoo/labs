@@ -69,3 +69,18 @@ describe('담쌓기', () => {
     60_000,
   );
 });
+
+describe('저장한 판 되살리기', () => {
+  const restore = (moves: readonly Move[]) => gameReducer(INITIAL_STATE, { type: GAME_ACTION.RESTORE, moves });
+
+  it('수 목록을 규칙대로 다시 두어 되살린다', () => {
+    const mine = legalMoves(createBoard(), SIDE.ME)[0]!;
+    const theirs = legalMoves(boardOf([mine]), SIDE.COMPUTER)[0]!;
+    expect(restore([mine, theirs]).moves).toEqual([mine, theirs]);
+  });
+
+  it('규칙에 어긋난 수가 섞이면 되살리지 않는다', () => {
+    const mine = legalMoves(createBoard(), SIDE.ME)[0]!;
+    expect(restore([mine, mine])).toBe(INITIAL_STATE);
+  });
+});

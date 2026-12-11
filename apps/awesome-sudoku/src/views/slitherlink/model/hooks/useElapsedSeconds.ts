@@ -1,15 +1,14 @@
+import { usePageVisible } from '@shared/lib/usePageVisible';
 import { MS_PER_SECOND, TIMER_TICK_MS } from '@views/slitherlink/config/timer';
 import { useEffect, useState } from 'react';
 
-import { usePageVisible } from '@shared/lib/usePageVisible';
-
-export const useElapsedSeconds = (isRunning: boolean, resetKey: object | null): number => {
-  const [seconds, setSeconds] = useState(0);
+export const useElapsedSeconds = (isRunning: boolean, resetKey: object | null, startSeconds: number): number => {
+  const [seconds, setSeconds] = useState(startSeconds);
   const [trackedKey, setTrackedKey] = useState(resetKey);
 
   if (trackedKey !== resetKey) {
     setTrackedKey(resetKey);
-    setSeconds(0);
+    setSeconds(startSeconds);
   }
 
   const isPageVisible = usePageVisible();

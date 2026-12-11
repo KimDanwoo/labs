@@ -35,12 +35,22 @@ export interface GameState {
   judgement: Judgement;
   lastHintEdge: number | null;
   stroke: Stroke | null;
+  startSeconds: number;
+}
+
+export interface SavedSlitherlink {
+  level: SlitherlinkLevel;
+  puzzle: SlitherlinkPuzzle;
+  edges: readonly EdgeState[];
+  hintsRemaining: number;
+  elapsedSeconds: number;
 }
 
 export type LifecycleAction =
   | { type: typeof GAME_ACTION.GENERATE; level: SlitherlinkLevel }
   | { type: typeof GAME_ACTION.LOADED; requestId: number; puzzle: SlitherlinkPuzzle }
-  | { type: typeof GAME_ACTION.FAILED; requestId: number };
+  | { type: typeof GAME_ACTION.FAILED; requestId: number }
+  | { type: typeof GAME_ACTION.RESTORE; saved: SavedSlitherlink };
 
 export type PlayAction =
   | { type: typeof GAME_ACTION.TAP_EDGE; edge: number }

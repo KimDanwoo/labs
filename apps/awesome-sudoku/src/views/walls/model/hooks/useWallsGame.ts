@@ -1,13 +1,15 @@
+import { useSavedGame } from '@shared/lib/useSavedGame';
 import { SIDE } from '@views/walls/config/board';
-import { GAME_ACTION } from '@views/walls/config/game';
+import { GAME_ACTION, SAVED_GAME_KEY } from '@views/walls/config/game';
 import { boardOf } from '@views/walls/lib/board';
 import { sideAtPly } from '@views/walls/lib/grid';
+import { parseSavedWalls, savedWallsOf } from '@views/walls/lib/savedGame';
 import { nextSelection, NO_SELECTION, selectionView, stepOf } from '@views/walls/lib/selection';
 import { outcomeOf, surveyTerritory } from '@views/walls/lib/territory';
 import { useComputerMove } from '@views/walls/model/hooks/useComputerMove';
 import { gameReducer, INITIAL_STATE } from '@views/walls/model/reducer/gameReducer';
-import type { Outcome, Owner, Selection, Side, Step } from '@views/walls/model/types/walls';
-import { useMemo, useReducer, useState } from 'react';
+import type { Move, Outcome, Owner, Selection, Side, Step } from '@views/walls/model/types/walls';
+import { useCallback, useMemo, useReducer, useState } from 'react';
 
 export interface WallsGame {
   pawns: readonly number[];
@@ -35,6 +37,9 @@ export const useWallsGame = (): WallsGame => {
   const isThinking = !territory.isOver && sideAtPly(state.moves.length) === SIDE.COMPUTER;
   const isLocked = isThinking || territory.isOver;
   useComputerMove(isThinking, state.moves, dispatch);
+  const restore = useCallback((moves: readonly Move[]) => dispatch({ type: GAME_ACTION.RESTORE, moves }), []);
+  const snapshot = useMemo(() => savedWallsOf(state.moves, territory.isOver), [state.moves, territory.isOver]);
+  useSavedGame({ key: SAVED_GAME_KEY, parse: parseSavedWalls, restore, snapshot });
 
   const actions = useMemo(
     () => ({

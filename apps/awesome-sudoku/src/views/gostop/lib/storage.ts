@@ -5,8 +5,7 @@ type Listener = () => void;
 
 const listeners = new Set<Listener>();
 
-export const isPlainObject = (raw: unknown): raw is Record<string, unknown> =>
-  typeof raw === 'object' && raw !== null && !Array.isArray(raw);
+export { isPlainObject } from '@shared/lib/plainObject';
 
 const isAccountKey = (key: string): boolean => ACCOUNT_KEYS.includes(key);
 

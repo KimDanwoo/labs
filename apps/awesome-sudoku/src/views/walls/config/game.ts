@@ -2,7 +2,10 @@ export const GAME_ACTION = {
   PLAY: 'play',
   UNDO: 'undo',
   RESET: 'reset',
+  RESTORE: 'restore',
 } as const;
+
+export const SAVED_GAME_KEY = 'walls:game';
 
 export const OUTCOME = {
   PLAYING: 'playing',

@@ -238,3 +238,30 @@ describe('판정', () => {
     expect(state.judgement).toBe(JUDGEMENT.DRAWING);
   });
 });
+
+describe('저장한 판 되살리기', () => {
+  const saved = (edges: readonly EdgeState[]): GameAction => ({
+    type: GAME_ACTION.RESTORE,
+    saved: { level: SLITHERLINK_LEVEL.MEDIUM, puzzle: PUZZLE, edges, hintsRemaining: 2, elapsedSeconds: 95 },
+  });
+
+  it('생성 중이면 저장한 선·힌트·시간으로 이어 하고, 늦게 온 생성 결과는 무시한다', () => {
+    const edges = PUZZLE.solution.map((edge, index) => (index === 0 ? edge : UNKNOWN));
+    const state = run(createInitialState(SLITHERLINK_LEVEL.EASY), saved(edges), {
+      type: GAME_ACTION.LOADED,
+      requestId: 1,
+      puzzle: PUZZLE,
+    });
+    expect(state.phase).toBe(GAME_PHASE.PLAYING);
+    expect(state.level).toBe(SLITHERLINK_LEVEL.MEDIUM);
+    expect(linesOf(state)).toEqual([0]);
+    expect(state.hintsRemaining).toBe(2);
+    expect(state.startSeconds).toBe(95);
+    expect(state.past).toEqual([]);
+  });
+
+  it('이미 판을 하고 있으면 되살리지 않는다', () => {
+    const before = run(playing(), tap(0));
+    expect(run(before, saved(PUZZLE.solution))).toBe(before);
+  });
+});

@@ -1,12 +1,14 @@
+import { useSavedGame } from '@shared/lib/useSavedGame';
 import { CELL_COUNT, STONE } from '@views/gomoku/config/board';
-import { GAME_ACTION, OUTCOME } from '@views/gomoku/config/game';
+import { GAME_ACTION, OUTCOME, SAVED_GAME_KEY } from '@views/gomoku/config/game';
 import { cellsOf } from '@views/gomoku/lib/board';
 import { rivalOf, stoneAtPly } from '@views/gomoku/lib/coords';
 import { forbiddenCells } from '@views/gomoku/lib/forbidden';
+import { parseSavedGomoku, savedGomokuOf } from '@views/gomoku/lib/savedGame';
 import { useComputerMove } from '@views/gomoku/model/hooks/useComputerMove';
 import { gameReducer, INITIAL_STATE } from '@views/gomoku/model/reducer/gameReducer';
-import type { Cell, GameState, Outcome, Stone } from '@views/gomoku/model/types/gomoku';
-import { useMemo, useReducer } from 'react';
+import type { Cell, GameState, Outcome, SavedGomoku, Stone } from '@views/gomoku/model/types/gomoku';
+import { useCallback, useMemo, useReducer } from 'react';
 
 export interface GomokuGame {
   playerStone: Stone;
@@ -34,6 +36,9 @@ const outcomeOf = ({ moves, winLine, playerStone }: GameState): Outcome => {
 export const useGomokuGame = (): GomokuGame => {
   const [state, dispatch] = useReducer(gameReducer, INITIAL_STATE);
   const { playerStone } = state;
+  const restore = useCallback((saved: SavedGomoku) => dispatch({ type: GAME_ACTION.RESTORE, saved }), []);
+  const snapshot = useMemo(() => savedGomokuOf(state), [state]);
+  useSavedGame({ key: SAVED_GAME_KEY, parse: parseSavedGomoku, restore, snapshot });
   const computerStone = rivalOf(playerStone);
   const cells = useMemo(() => cellsOf(state.moves), [state.moves]);
   const outcome = outcomeOf(state);

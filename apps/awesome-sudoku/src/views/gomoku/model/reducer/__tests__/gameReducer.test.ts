@@ -50,3 +50,21 @@ describe('gameReducer', () => {
     expect(gameReducer(three, { type: GAME_ACTION.UNDO }).moves).toEqual([0, 1]);
   });
 });
+
+describe('저장한 판 되살리기', () => {
+  const restore = (state: GameState, moves: readonly number[]): GameState =>
+    gameReducer(state, { type: GAME_ACTION.RESTORE, saved: { playerStone: STONE.WHITE, moves } });
+
+  it('수 목록을 규칙대로 다시 두어 되살린다', () => {
+    const state = restore(INITIAL_STATE, [112, 113, 114]);
+    expect(state.playerStone).toBe(STONE.WHITE);
+    expect(state.moves).toEqual([112, 113, 114]);
+  });
+
+  it('규칙에 어긋난 수가 섞여 있거나 이미 두고 있으면 되살리지 않는다', () => {
+    expect(restore(INITIAL_STATE, [112, 112])).toBe(INITIAL_STATE);
+    expect(restore(INITIAL_STATE, [-1])).toBe(INITIAL_STATE);
+    const playing = place(INITIAL_STATE, 0, STONE.BLACK);
+    expect(restore(playing, [112])).toBe(playing);
+  });
+});
