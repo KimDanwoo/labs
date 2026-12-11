@@ -1,7 +1,8 @@
+import { SAVED_GAME_KEY } from '@shared/config/accountStorage';
 import { useSavedGame } from '@shared/lib/useSavedGame';
 import { EDGE } from '@views/slitherlink/config/board';
 import { SLITHERLINK_DIFFICULTY } from '@views/slitherlink/config/difficulty';
-import { GAME_ACTION, GAME_PHASE, INITIAL_LEVEL, SAVED_GAME_KEY } from '@views/slitherlink/config/game';
+import { GAME_ACTION, GAME_PHASE, INITIAL_LEVEL } from '@views/slitherlink/config/game';
 import { JUDGEMENT } from '@views/slitherlink/config/judgement';
 import { parseSavedSlitherlink, savedSlitherlinkOf } from '@views/slitherlink/lib/savedGame';
 import { useElapsedSeconds } from '@views/slitherlink/model/hooks/useElapsedSeconds';
@@ -52,7 +53,7 @@ export const useSlitherlinkGame = (): SlitherlinkSession => {
   const elapsedSeconds = useElapsedSeconds(isPlaying, state.puzzle, state.startSeconds);
   const restore = useCallback((saved: SavedSlitherlink) => dispatch({ type: GAME_ACTION.RESTORE, saved }), []);
   const snapshot = useMemo(() => savedSlitherlinkOf(state, elapsedSeconds), [state, elapsedSeconds]);
-  useSavedGame({ key: SAVED_GAME_KEY, parse: parseSavedSlitherlink, restore, snapshot });
+  useSavedGame({ key: SAVED_GAME_KEY.SLITHERLINK, parse: parseSavedSlitherlink, restore, snapshot });
   const isInProgress = isPlaying && state.edges.some((edge) => edge !== EDGE.UNKNOWN);
   const startGame = useCallback((level: SlitherlinkLevel) => dispatch({ type: GAME_ACTION.GENERATE, level }), []);
   const confirm = useNewGameConfirm(isInProgress, state.level, startGame);

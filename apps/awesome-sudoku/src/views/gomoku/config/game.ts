@@ -6,8 +6,6 @@ export const GAME_ACTION = {
   RESTORE: 'restore',
 } as const;
 
-export const SAVED_GAME_KEY = 'gomoku:game';
-
 export const OUTCOME = {
   PLAYING: 'playing',
   WON: 'won',

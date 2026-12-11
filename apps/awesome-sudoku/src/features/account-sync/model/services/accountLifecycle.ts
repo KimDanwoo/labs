@@ -12,11 +12,13 @@ import {
 import { countUnsentSlots, flushAccount, withSyncLock } from '@features/account-sync/model/services/syncEngine';
 import { listSlotCodecs } from '@features/account-sync/model/store/slotCodecs';
 import { activeOwnerId, markedOwnerId, setVerifiedOwner } from '@shared/lib/accountScope';
+import { clearOwnerSavedGames } from '@shared/lib/savedGame';
 
 function clearOwnerCache(owner: string): void {
   listSlotCodecs().forEach((codec) => clearLocalSlot(owner, codec));
   removeMeta(owner);
   removeResetMark(owner);
+  clearOwnerSavedGames(owner);
 }
 
 export function forgetAccount(): void {
@@ -50,6 +52,7 @@ export function deleteAllGameData(): Promise<void> {
     const { data, error } = await deleteGameData(owner);
     if (error) throw new Error('게임 기록을 삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
     listSlotCodecs().forEach((codec) => clearLocalSlot(owner, codec));
+    clearOwnerSavedGames(owner);
     const generation = typeof data === 'number' ? data : null;
     writeMeta(owner, { generation, isInitialized: true, slots: {} });
     announceReset(owner);

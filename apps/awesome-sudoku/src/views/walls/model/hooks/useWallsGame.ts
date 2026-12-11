@@ -1,6 +1,7 @@
+import { SAVED_GAME_KEY } from '@shared/config/accountStorage';
 import { useSavedGame } from '@shared/lib/useSavedGame';
 import { SIDE } from '@views/walls/config/board';
-import { GAME_ACTION, SAVED_GAME_KEY } from '@views/walls/config/game';
+import { GAME_ACTION } from '@views/walls/config/game';
 import { boardOf } from '@views/walls/lib/board';
 import { sideAtPly } from '@views/walls/lib/grid';
 import { parseSavedWalls, savedWallsOf } from '@views/walls/lib/savedGame';
@@ -39,7 +40,7 @@ export const useWallsGame = (): WallsGame => {
   useComputerMove(isThinking, state.moves, dispatch);
   const restore = useCallback((moves: readonly Move[]) => dispatch({ type: GAME_ACTION.RESTORE, moves }), []);
   const snapshot = useMemo(() => savedWallsOf(state.moves, territory.isOver), [state.moves, territory.isOver]);
-  useSavedGame({ key: SAVED_GAME_KEY, parse: parseSavedWalls, restore, snapshot });
+  useSavedGame({ key: SAVED_GAME_KEY.WALLS, parse: parseSavedWalls, restore, snapshot });
 
   const actions = useMemo(
     () => ({
