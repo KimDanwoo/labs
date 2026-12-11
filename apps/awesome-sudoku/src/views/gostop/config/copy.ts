@@ -531,6 +531,14 @@ export const CHONGTONG_COPY = {
   timesUnit: '배',
 } as const;
 
+export const FORFEIT_COPY = {
+  title: '이번 판을 접을까요?',
+  note: '지금 새 판을 시작하면 이번 판은 진 것으로 정산돼요.',
+  lossPrefix: '잃는 머니',
+  confirm: '접고 새 판',
+  keep: '계속 치기',
+} as const;
+
 export const GUKJIN_COPY = {
   label: '국진',
   decideLabel: '국진(9월 열끗)',

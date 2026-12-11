@@ -1,6 +1,7 @@
 import { CapturedSheet } from '@views/gostop/ui/CapturedSheet';
 import { ChongtongSheet } from '@views/gostop/ui/ChongtongSheet';
 import { DecideSheet } from '@views/gostop/ui/DecideSheet';
+import { ForfeitSheet } from '@views/gostop/ui/ForfeitSheet';
 import { GostopActions } from '@views/gostop/ui/GostopActions';
 import { GostopAnnouncer } from '@views/gostop/ui/GostopAnnouncer';
 import { GostopBonus } from '@views/gostop/ui/GostopBonus';
@@ -46,6 +47,7 @@ export const Gostop = {
   DecideSheet,
   ChongtongSheet,
   CapturedSheet,
+  ForfeitSheet,
   ResultSheet,
   Scene: GostopScene,
 };

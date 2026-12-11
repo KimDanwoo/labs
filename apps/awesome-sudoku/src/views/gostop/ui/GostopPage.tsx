@@ -39,6 +39,7 @@ export function GostopPage() {
       <Gostop.DecideSheet />
       <Gostop.ChongtongSheet />
       <Gostop.CapturedSheet />
+      <Gostop.ForfeitSheet />
       <Gostop.ResultSheet />
       <Gostop.Scene />
     </Gostop.Root>
