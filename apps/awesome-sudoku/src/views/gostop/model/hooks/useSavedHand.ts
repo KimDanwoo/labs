@@ -1,8 +1,8 @@
 'use client';
 
+import { SAVED_GAME_KEY } from '@shared/config/accountStorage';
 import { useSavedGame } from '@shared/lib/useSavedGame';
 import { PLAYBACK_ACTION } from '@views/gostop/config/playback';
-import { SAVED_HAND_KEY } from '@views/gostop/config/storage';
 import { parseSavedHand, savedHandOf } from '@views/gostop/lib/savedHand';
 import type { PlaybackAction, PlaybackState, SavedHand } from '@views/gostop/model/types/playback';
 import { useCallback, useMemo, type Dispatch } from 'react';
@@ -27,5 +27,5 @@ export const useSavedHand = ({ playback, dispatch, heldStake, holdStake }: Saved
     () => savedHandOf({ gameId, phase: game.phase, log, stake: heldStake }),
     [gameId, game.phase, log, heldStake],
   );
-  useSavedGame({ key: SAVED_HAND_KEY, parse: parseSavedHand, restore, snapshot });
+  useSavedGame({ key: SAVED_GAME_KEY.GOSTOP_HAND, parse: parseSavedHand, restore, snapshot });
 };
