@@ -55,6 +55,17 @@ export function subscribeDataChanged(listener: () => void): () => void {
   };
 }
 
+export function storedOwnerId(): string | null {
+  if (!isBrowser()) return null;
+  return readStorage(STORAGE_KEYS.ACCOUNT);
+}
+
+export function parkOwner(): void {
+  const previous = activeOwnerId();
+  verifiedOwner = null;
+  if (previous !== null) emitDataChanged();
+}
+
 export function setVerifiedOwner(ownerId: string | null): void {
   const previous = activeOwnerId();
   verifiedOwner = ownerId;

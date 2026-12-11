@@ -6,7 +6,7 @@ import {
   removeStaleOps,
   writeGeneration,
 } from '@shared/lib/accountOutbox';
-import { scopedKey, setVerifiedOwner } from '@shared/lib/accountScope';
+import { activeOwnerId, parkOwner, scopedKey, setVerifiedOwner, storedOwnerId } from '@shared/lib/accountScope';
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
@@ -90,4 +90,14 @@ test('forgetting an account removes only that account data', () => {
   store.set('fe-deep-known', '{}');
   clearAccountStorage('user-a');
   assert.deepEqual([...store.keys()].sort(), ['fe-deep-account', 'fe-deep-known', 'fe-deep-known:user-b']);
+});
+
+test('a parked account keeps its unsent writes and is remembered for the next sign-in', () => {
+  setVerifiedOwner('user-a');
+  enqueueAccountOp('bookmark', { questionId: 'q-1', isOn: true });
+  parkOwner();
+  assert.equal(activeOwnerId(), null);
+  assert.equal(scopedKey('fe-deep-known'), 'fe-deep-known');
+  assert.equal(storedOwnerId(), 'user-a');
+  assert.equal(listAccountOps('user-a').length, 1);
 });
