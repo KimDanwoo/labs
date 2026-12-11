@@ -1,4 +1,10 @@
-export const STARTUP = { assets: 'assets', graphics: 'graphics', ready: 'ready', error: 'error' } as const;
+export const STARTUP = {
+  assets: 'assets',
+  graphics: 'graphics',
+  ready: 'ready',
+  error: 'error',
+  lost: 'lost',
+} as const;
 
 type StartupStage = (typeof STARTUP)[keyof typeof STARTUP];
 
@@ -8,6 +14,7 @@ const MESSAGE_BY_STAGE = {
   graphics: '섬을 준비하고 있어요',
   ready: '',
   error: '준비를 마치지 못했어요',
+  lost: '그래픽 연결이 끊겼어요',
 } satisfies Record<StartupStage, string>;
 
 const status = document.createElement('div');
@@ -25,7 +32,8 @@ document.body.append(status);
 
 let stage: StartupStage = STARTUP.assets;
 
-const isSettled = (value: StartupStage): boolean => value === STARTUP.ready || value === STARTUP.error;
+const RETRY_STAGES: ReadonlySet<StartupStage> = new Set([STARTUP.error, STARTUP.lost]);
+const isSettled = (value: StartupStage): boolean => value === STARTUP.ready || RETRY_STAGES.has(value);
 
 const slowTimer = setTimeout(() => {
   if (isSettled(stage)) return;
@@ -39,7 +47,7 @@ export function setStartupStage(next: StartupStage): void {
   performance.mark(`danwoo-island:${next}`);
   label.textContent = MESSAGE_BY_STAGE[next];
   status.hidden = next === STARTUP.ready;
-  retry.hidden = next !== STARTUP.error;
+  retry.hidden = !RETRY_STAGES.has(next);
   if (isSettled(next)) clearTimeout(slowTimer);
   if (next === STARTUP.error) {
     window.dispatchEvent(new CustomEvent('danwoo-island:error', { detail: { code: 'STARTUP_FAILED' } }));
