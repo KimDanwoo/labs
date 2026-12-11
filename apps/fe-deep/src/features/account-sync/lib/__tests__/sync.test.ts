@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { classifyOpError, isServerRejection } from '@features/account-sync/lib/classifyOpError';
+import { classifyOpError, countsTowardGivingUp } from '@features/account-sync/lib/classifyOpError';
 import { buildImportPayload, hasGuestData, summarizeGuest } from '@features/account-sync/lib/guestPayload';
 import { parseAccountData } from '@features/account-sync/lib/parseAccountData';
 
@@ -82,10 +82,11 @@ test('server errors decide whether an operation is retried, dropped or reset', (
   assert.equal(classifyOpError('PGRST301'), 'retry');
 });
 
-test('a request that never reached the server does not count toward giving up', () => {
-  assert.equal(isServerRejection(''), false);
-  assert.equal(isServerRejection(undefined), false);
+test('unreached requests and lapsed sessions do not count toward giving up', () => {
+  assert.equal(countsTowardGivingUp({ code: '', status: 0 }), false);
+  assert.equal(countsTowardGivingUp({ code: '42501', status: 401 }), false);
+  assert.equal(countsTowardGivingUp({ code: 'PGRST303', status: 401 }), false);
   assert.equal(classifyOpError(''), 'retry');
-  assert.equal(isServerRejection('42501'), true);
-  assert.equal(isServerRejection('PGRST301'), true);
+  assert.equal(countsTowardGivingUp({ code: undefined, status: 502 }), true);
+  assert.equal(countsTowardGivingUp({ code: '57014', status: 500 }), true);
 });

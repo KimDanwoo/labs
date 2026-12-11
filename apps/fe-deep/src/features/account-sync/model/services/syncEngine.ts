@@ -18,7 +18,7 @@ import { activeOwnerId } from '@shared/lib/accountScope';
 
 import { deleteAccountData, fetchAccountSnapshot, sendAccountOp } from '@features/account-sync/api/accountApi';
 import { MAX_REJECTED_ATTEMPTS, SYNC_LOCK_PREFIX } from '@features/account-sync/config/sync';
-import { classifyOpError, isServerRejection } from '@features/account-sync/lib/classifyOpError';
+import { classifyOpError, countsTowardGivingUp, type OpRejection } from '@features/account-sync/lib/classifyOpError';
 import { parseAccountData } from '@features/account-sync/lib/parseAccountData';
 import type { AccountData } from '@features/account-sync/model/types/sync';
 
@@ -37,8 +37,8 @@ async function withSyncLock(ownerId: string, task: () => Promise<void>): Promise
   await run;
 }
 
-function settleRejectedOp(op: AccountOp, code: string | undefined): FlushResult | 'next' {
-  const failure = classifyOpError(code);
+function settleRejectedOp(op: AccountOp, rejection: OpRejection): FlushResult | 'next' {
+  const failure = classifyOpError(rejection.code);
   if (failure === 'stale') {
     removeStaleOps(op.ownerId, op.generation);
     return 'stale';
@@ -47,7 +47,7 @@ function settleRejectedOp(op: AccountOp, code: string | undefined): FlushResult 
     removeAccountOp(op);
     return 'next';
   }
-  const isGivingUp = isServerRejection(code) && recordFailedAttempt(op) >= MAX_REJECTED_ATTEMPTS;
+  const isGivingUp = countsTowardGivingUp(rejection) && recordFailedAttempt(op) >= MAX_REJECTED_ATTEMPTS;
   if (isGivingUp) {
     removeAccountOp(op);
     return 'next';
@@ -59,12 +59,12 @@ async function flushOps(ownerId: string): Promise<FlushResult> {
   for (const op of listAccountOps(ownerId)) {
     const isCurrentOwner = activeOwnerId() === ownerId;
     if (!isCurrentOwner) return 'pending';
-    const { error } = await sendAccountOp(op);
+    const { error, status } = await sendAccountOp(op);
     if (!error) {
       removeAccountOp(op);
       continue;
     }
-    const result = settleRejectedOp(op, error.code);
+    const result = settleRejectedOp(op, { code: error.code, status });
     if (result !== 'next') return result;
   }
   return 'done';

@@ -9,6 +9,7 @@ import type { ImportPayload } from '@features/account-sync/model/types/sync';
 export interface ApiResult {
   data?: unknown;
   error: { code?: string } | null;
+  status?: number;
 }
 
 type UnknownRecord = Record<string, unknown>;

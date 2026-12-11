@@ -6,3 +6,5 @@ export const MAX_REJECTED_ATTEMPTS = 5;
 export const OWNER_MISMATCH_CODE = 'FD001';
 export const STALE_GENERATION_CODE = 'FD002';
 export const PERMANENT_ERROR_CLASSES = ['22', '23'] as const;
+export const AUTH_LAPSE_ERROR_PREFIXES = ['42501', 'PGRST3'] as const;
+export const UNREACHED_STATUS = 0;
