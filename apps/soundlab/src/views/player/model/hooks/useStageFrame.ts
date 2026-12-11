@@ -31,16 +31,30 @@ function spawnBeatRipple(layout: StageLayout): void {
   );
 }
 
+interface ShownArtwork {
+  renderer: Renderer | null;
+  image: HTMLImageElement | null;
+}
+
+function keepArtworkOn(instance: Renderer, shown: ShownArtwork): void {
+  if (shown.renderer === instance) return;
+  shown.renderer = instance;
+  if (shown.image) instance.setArtwork(shown.image);
+}
+
 function swapArtworkWhenHidden(
   instance: Renderer,
   artwork: ReturnType<typeof useArtworkSwap>,
+  shown: ShownArtwork,
   target: number,
   morph: number,
 ): void {
   if (target !== 0) return;
   if (morph >= MORPH.swapThreshold) return;
   const image = artwork.takeReadyArtwork();
-  if (image) instance.setArtwork(image);
+  if (!image) return;
+  shown.image = image;
+  instance.setArtwork(image);
 }
 
 export function useStageFrame({ rendererRef, layoutRef, reducedMotionRef, isCalmMode, artwork }: StageFrameInput) {
@@ -48,6 +62,7 @@ export function useStageFrame({ rendererRef, layoutRef, reducedMotionRef, isCalm
   const prevMorph = useRef(0);
   const trail = useRef(0);
   const seenBeat = useRef(0);
+  const shownArtwork = useRef<ShownArtwork>({ renderer: null, image: null });
 
   useFrame((delta) => {
     const instance = rendererRef.current;
@@ -60,7 +75,8 @@ export function useStageFrame({ rendererRef, layoutRef, reducedMotionRef, isCalm
     if (shouldReduceMotion) morph.current = target;
     morph.current += (target - morph.current) * (target > morph.current ? MORPH.inRate : MORPH.outRate) * step;
 
-    swapArtworkWhenHidden(instance, artwork, target, morph.current);
+    keepArtworkOn(instance, shownArtwork.current);
+    swapArtworkWhenHidden(instance, artwork, shownArtwork.current, target, morph.current);
 
     const speed = Math.abs(morph.current - prevMorph.current) / Math.max(FRAME.minSpeedStep, step);
     prevMorph.current = morph.current;

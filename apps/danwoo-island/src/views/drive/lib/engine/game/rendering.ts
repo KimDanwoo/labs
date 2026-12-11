@@ -17,6 +17,7 @@ import { QUALITY, type QualityLevel } from '@views/drive/lib/engine/game/quality
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 import { nextFrame } from '@views/drive/lib/engine/game/utilities/nextFrame';
 import { OVERVIEW_SETTLED_AMOUNT } from '@views/drive/lib/engine/game/view/viewConfig';
+import { setStartupStage, STARTUP } from '@views/drive/lib/engine/islandStartup';
 
 const MAX_ANTIALIAS_PIXEL_RATIO = 1.5;
 const OVERVIEW_PIXEL_RATIO = 1;
@@ -56,7 +57,16 @@ export class Rendering {
     this.renderer.setOpaqueSort(byRenderOrder);
     this.renderer.setTransparentSort(byRenderOrder);
     this.renderer.domElement.classList.add('experience');
+    this.#announceDeviceLoss();
     this.resize();
+  }
+
+  #announceDeviceLoss(): void {
+    const reportLoss = this.renderer.onDeviceLost.bind(this.renderer);
+    this.renderer.onDeviceLost = (info) => {
+      reportLoss(info);
+      setStartupStage(STARTUP.lost);
+    };
   }
 
   async setRenderer(): Promise<void> {
