@@ -9,6 +9,8 @@ export const HINTS_BY_LEVEL: Record<SlitherlinkLevel, number> = {
 
 export const INITIAL_LEVEL: SlitherlinkLevel = SLITHERLINK_LEVEL.EASY;
 
+export const SAVED_GAME_KEY = 'slitherlink:game';
+
 export const GAME_PHASE = {
   GENERATING: 'generating',
   PLAYING: 'playing',
@@ -25,6 +27,7 @@ export const GAME_ACTION = {
   GENERATE: 'generate',
   LOADED: 'loaded',
   FAILED: 'failed',
+  RESTORE: 'restore',
   TAP_EDGE: 'tapEdge',
   STROKE_BEGIN: 'strokeBegin',
   STROKE_TO: 'strokeTo',

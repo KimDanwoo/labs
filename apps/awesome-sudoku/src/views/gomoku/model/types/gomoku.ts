@@ -11,8 +11,14 @@ export interface GameState {
   winLine: readonly number[] | null;
 }
 
+export interface SavedGomoku {
+  playerStone: Stone;
+  moves: readonly number[];
+}
+
 export type GameAction =
   | { type: typeof GAME_ACTION.PLACE; cell: number; stone: Stone }
   | { type: typeof GAME_ACTION.UNDO }
   | { type: typeof GAME_ACTION.SELECT_STONE; stone: Stone }
-  | { type: typeof GAME_ACTION.RESET };
+  | { type: typeof GAME_ACTION.RESET }
+  | { type: typeof GAME_ACTION.RESTORE; saved: SavedGomoku };

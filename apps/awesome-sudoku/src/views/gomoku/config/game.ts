@@ -3,7 +3,10 @@ export const GAME_ACTION = {
   UNDO: 'undo',
   RESET: 'reset',
   SELECT_STONE: 'selectStone',
+  RESTORE: 'restore',
 } as const;
+
+export const SAVED_GAME_KEY = 'gomoku:game';
 
 export const OUTCOME = {
   PLAYING: 'playing',

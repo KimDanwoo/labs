@@ -4,7 +4,7 @@ import { cellsOf } from '@views/gomoku/lib/board';
 import { stoneAtPly } from '@views/gomoku/lib/coords';
 import { isForbidden } from '@views/gomoku/lib/forbidden';
 import { findWinLine } from '@views/gomoku/lib/winLine';
-import type { GameAction, GameState, Stone } from '@views/gomoku/model/types/gomoku';
+import type { GameAction, GameState, SavedGomoku, Stone } from '@views/gomoku/model/types/gomoku';
 
 export const INITIAL_STATE: GameState = { playerStone: STONE.BLACK, moves: [], winLine: null };
 
@@ -30,9 +30,21 @@ const undo = (state: GameState): GameState => {
   return { ...state, moves: state.moves.slice(0, isPlayerTurn ? -2 : -1), winLine: null };
 };
 
+const replayed = (current: GameState | null, cell: number): GameState | null => {
+  if (!current) return null;
+  const next = place(current, cell, stoneAtPly(current.moves.length));
+  return next === current ? null : next;
+};
+
+const restoreGame = (state: GameState, { playerStone, moves }: SavedGomoku): GameState => {
+  if (state.moves.length > 0) return state;
+  return moves.reduce(replayed, { ...INITIAL_STATE, playerStone }) ?? state;
+};
+
 export const gameReducer = (state: GameState, action: GameAction): GameState => {
   if (action.type === GAME_ACTION.PLACE) return place(state, action.cell, action.stone);
   if (action.type === GAME_ACTION.UNDO) return undo(state);
+  if (action.type === GAME_ACTION.RESTORE) return restoreGame(state, action.saved);
   if (action.type === GAME_ACTION.SELECT_STONE) {
     if (action.stone === state.playerStone) return state;
     return { ...INITIAL_STATE, playerStone: action.stone };
