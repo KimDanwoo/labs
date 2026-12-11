@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { classifyOpError, countsTowardGivingUp } from '@features/account-sync/lib/classifyOpError';
+import { MAX_UNREACHED_OP_AGE_MS } from '@features/account-sync/config/sync';
+import {
+  classifyOpError,
+  countsTowardGivingUp,
+  hasOutlivedUnreached,
+} from '@features/account-sync/lib/classifyOpError';
 import { buildImportPayload, hasGuestData, summarizeGuest } from '@features/account-sync/lib/guestPayload';
 import { parseAccountData } from '@features/account-sync/lib/parseAccountData';
 
@@ -89,4 +94,12 @@ test('unreached requests and lapsed sessions do not count toward giving up', () 
   assert.equal(classifyOpError(''), 'retry');
   assert.equal(countsTowardGivingUp({ code: undefined, status: 502 }), true);
   assert.equal(countsTowardGivingUp({ code: '57014', status: 500 }), true);
+});
+
+test('an op blocked while online is given up only after the age cap', () => {
+  const blocked = { code: '', status: 0 };
+  assert.equal(hasOutlivedUnreached(blocked, MAX_UNREACHED_OP_AGE_MS - 1, true), false);
+  assert.equal(hasOutlivedUnreached(blocked, MAX_UNREACHED_OP_AGE_MS, true), true);
+  assert.equal(hasOutlivedUnreached(blocked, MAX_UNREACHED_OP_AGE_MS, false), false);
+  assert.equal(hasOutlivedUnreached({ code: '42501', status: 401 }, MAX_UNREACHED_OP_AGE_MS, true), false);
 });

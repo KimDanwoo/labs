@@ -1,5 +1,6 @@
 import {
   AUTH_LAPSE_ERROR_PREFIXES,
+  MAX_UNREACHED_OP_AGE_MS,
   OWNER_MISMATCH_CODE,
   PERMANENT_ERROR_CLASSES,
   STALE_GENERATION_CODE,
@@ -24,4 +25,10 @@ export function countsTowardGivingUp({ code, status }: OpRejection): boolean {
   const isAuthLapse = code !== undefined && AUTH_LAPSE_ERROR_PREFIXES.some((prefix) => code.startsWith(prefix));
   const isSessionProblem = isUnreached || isAuthLapse;
   return !isSessionProblem;
+}
+
+export function hasOutlivedUnreached({ status }: OpRejection, opAgeMs: number, isOnline: boolean): boolean {
+  const isBlockedWhileOnline = status === UNREACHED_STATUS && isOnline;
+  const isTooOld = opAgeMs >= MAX_UNREACHED_OP_AGE_MS;
+  return isBlockedWhileOnline && isTooOld;
 }
