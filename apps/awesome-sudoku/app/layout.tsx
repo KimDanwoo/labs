@@ -3,6 +3,7 @@ import { AppHeader } from '@app/layout/AppHeader';
 import { AppProviders } from '@app/providers/AppProviders';
 import { SITE_DESCRIPTION, SITE_HEADLINE, SITE_NAME, SITE_TITLE, SITE_URL } from '@entities/game-catalog';
 import '@repo/fonts/pretendard.css';
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
@@ -48,6 +49,7 @@ export default function RootLayout({
           <AppHeader />
           {children}
         </AppProviders>
+        <Analytics />
       </body>
     </html>
   );

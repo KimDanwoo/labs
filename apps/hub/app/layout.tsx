@@ -1,6 +1,7 @@
 import '@app/globals.css';
 import { AppProviders } from '@app/providers/AppProviders';
 import '@repo/fonts/fonts.css';
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
 
 const SITE_URL = 'https://lab.danwoo.dev';
@@ -49,6 +50,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <AppProviders>{children}</AppProviders>
+        <Analytics />
       </body>
     </html>
   );

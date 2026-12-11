@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "catalog:",
+    "@vercel/analytics": "catalog:",
     "gsap": "catalog:",
     "howler": "catalog:",
     "next": "catalog:",

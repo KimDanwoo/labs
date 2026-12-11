@@ -1,6 +1,7 @@
 import '@app/globals.css';
 import { AppProviders } from '@app/providers/AppProviders';
 import '@repo/fonts/fonts.css';
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { Geist_Mono } from 'next/font/google';
 
@@ -38,6 +39,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <AppProviders>{children}</AppProviders>
+        <Analytics />
       </body>
     </html>
   );
