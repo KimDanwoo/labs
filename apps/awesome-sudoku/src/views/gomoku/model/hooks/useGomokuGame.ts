@@ -1,6 +1,7 @@
+import { SAVED_GAME_KEY } from '@shared/config/accountStorage';
 import { useSavedGame } from '@shared/lib/useSavedGame';
 import { CELL_COUNT, STONE } from '@views/gomoku/config/board';
-import { GAME_ACTION, OUTCOME, SAVED_GAME_KEY } from '@views/gomoku/config/game';
+import { GAME_ACTION, OUTCOME } from '@views/gomoku/config/game';
 import { cellsOf } from '@views/gomoku/lib/board';
 import { rivalOf, stoneAtPly } from '@views/gomoku/lib/coords';
 import { forbiddenCells } from '@views/gomoku/lib/forbidden';
@@ -38,7 +39,7 @@ export const useGomokuGame = (): GomokuGame => {
   const { playerStone } = state;
   const restore = useCallback((saved: SavedGomoku) => dispatch({ type: GAME_ACTION.RESTORE, saved }), []);
   const snapshot = useMemo(() => savedGomokuOf(state), [state]);
-  useSavedGame({ key: SAVED_GAME_KEY, parse: parseSavedGomoku, restore, snapshot });
+  useSavedGame({ key: SAVED_GAME_KEY.GOMOKU, parse: parseSavedGomoku, restore, snapshot });
   const computerStone = rivalOf(playerStone);
   const cells = useMemo(() => cellsOf(state.moves), [state.moves]);
   const outcome = outcomeOf(state);

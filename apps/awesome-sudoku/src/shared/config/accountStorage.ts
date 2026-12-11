@@ -7,3 +7,9 @@ export const GAME_SLOT = {
   GUESS_WORD: 'guess-word',
   SUDOKU: 'sudoku',
 } as const;
+
+export const SAVED_GAME_KEY = {
+  SLITHERLINK: 'slitherlink:game',
+  GOMOKU: 'gomoku:game',
+  WALLS: 'walls:game',
+} as const;
