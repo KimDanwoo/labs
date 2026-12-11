@@ -20,7 +20,7 @@ function adoptOwner(userId: string): void {
 }
 
 function dropOwner(): void {
-  const previous = activeOwnerId();
+  const previous = activeOwnerId() ?? storedOwnerId();
   const hasUnsentOps = previous !== null && listAccountOps(previous).length > 0;
   if (hasUnsentOps) {
     parkOwner();
