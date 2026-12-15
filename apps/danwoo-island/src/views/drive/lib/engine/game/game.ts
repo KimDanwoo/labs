@@ -6,12 +6,13 @@ import { ClosingManager } from '@views/drive/lib/engine/game/closingManager';
 import { DayCycles } from '@views/drive/lib/engine/game/cycles/dayCycles';
 import { YearCycles } from '@views/drive/lib/engine/game/cycles/yearCycles';
 import { exposeDevProbe } from '@views/drive/lib/engine/game/devProbe';
+import { bindDriveHud } from '@views/drive/lib/engine/game/driveHud';
 import { Explosions } from '@views/drive/lib/engine/game/explosions';
 import { Fog } from '@views/drive/lib/engine/game/fog';
 import { bindGame } from '@views/drive/lib/engine/game/gameContext';
 import { GameRegistry } from '@views/drive/lib/engine/game/gameRegistry';
 import { driveResources, introResources } from '@views/drive/lib/engine/game/gameResources';
-import { loadRapier } from '@views/drive/lib/engine/game/gameSystems';
+import { type GameSystems, loadRapier } from '@views/drive/lib/engine/game/gameSystems';
 import { Inputs } from '@views/drive/lib/engine/game/inputs/inputs';
 import { InteractivePoints } from '@views/drive/lib/engine/game/interactivePoints';
 import { KonamiCode } from '@views/drive/lib/engine/game/konamiCode';
@@ -51,7 +52,6 @@ import { Zones } from '@views/drive/lib/engine/game/zones';
 import { setStartupStage, STARTUP } from '@views/drive/lib/engine/islandStartup';
 import { WORLD_CONFIG } from '@views/drive/lib/engine/worldConfig';
 
-const REVEAL_DELAY_FRAMES = 3;
 const FONT_FACES = ['400 24px MaruBuri', '700 24px MaruBuri'];
 const FONT_SAMPLE = '김단우 섬 Aa1';
 
@@ -81,12 +81,11 @@ export class Game extends GameRegistry {
   }
 
   async #start(): Promise<void> {
-    await this.#startBoot();
-    this.#startIntro();
-    await this.#startDrive();
+    const [loadedResources, rapier] = await Promise.all([this.#startBoot(), loadRapier()]);
+    await this.#startDrive(loadedResources, rapier);
   }
 
-  async #startBoot(): Promise<void> {
+  async #startBoot(): Promise<GameSystems['resources']> {
     const domElement = this.provide('domElement', requireElement(document, '.game', HTMLElement));
     this.provide('canvasElement', requireElement(domElement, '.js-canvas', HTMLCanvasElement));
     document.documentElement.classList.add('is-started');
@@ -110,7 +109,7 @@ export class Game extends GameRegistry {
     const rendering = this.provide('rendering', new Rendering());
     await rendering.setRenderer();
 
-    this.provide('resources', await resourcesLoader.load(introResources()));
+    return this.#loadScenery(resourcesLoader);
   }
 
   #startIntro(): void {
@@ -133,13 +132,25 @@ export class Game extends GameRegistry {
     this.provide('world', new World());
   }
 
-  async #startDrive(): Promise<void> {
-    const fontsReady = Promise.all(FONT_FACES.map((face) => document.fonts.load(face, FONT_SAMPLE)));
-    const resourcesReady = this.resourcesLoader.load(driveResources(), (remaining, total) => {
-      this.world.updateLoadingProgress(1 - remaining / total);
+  async #loadScenery(loader: ResourcesLoader): Promise<GameSystems['resources']> {
+    let progress = 0;
+    let isIntroReady = false;
+    const intro = loader.load(introResources()).then((resources) => {
+      this.provide('resources', resources);
+      this.#startIntro();
+      isIntroReady = true;
+      this.world.updateLoadingProgress(progress);
     });
-    const [loadedResources, rapier] = await Promise.all([resourcesReady, loadRapier(), fontsReady]);
+    const drive = loader.load(driveResources(), (remaining, total) => {
+      progress = 1 - remaining / total;
+      if (isIntroReady) this.world.updateLoadingProgress(progress);
+    });
+    const fonts = FONT_FACES.map((face) => document.fonts.load(face, FONT_SAMPLE));
+    const [loaded] = await Promise.all([drive, intro, ...fonts]);
+    return loaded;
+  }
 
+  async #startDrive(loadedResources: GameSystems['resources'], rapier: GameSystems['RAPIER']): Promise<void> {
     setStartupStage(STARTUP.graphics);
     this.provide('RAPIER', rapier);
     this.provide('resources', { ...loadedResources, ...this.resources });
@@ -153,6 +164,7 @@ export class Game extends GameRegistry {
     this.provide('konamiCode', new KonamiCode());
     this.provide('map', new WorldMap());
     this.provide('title', new Title());
+    bindDriveHud();
     await this.world.populate();
     this.provide('overlay', new Overlay());
 
@@ -161,9 +173,7 @@ export class Game extends GameRegistry {
     const onLabelShown = (): void => {
       if (shouldPrecompile) void this.rendering.precompileOffscreen().catch(reportError);
     };
-    this.ticker.wait(REVEAL_DELAY_FRAMES, () => {
-      this.reveal.start(onLabelShown);
-    });
+    this.reveal.start(onLabelShown);
   }
 
   reset(): void {

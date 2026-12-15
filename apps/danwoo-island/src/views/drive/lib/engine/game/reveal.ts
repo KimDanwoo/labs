@@ -5,10 +5,13 @@ import * as THREE from 'three/webgpu';
 import type { Audio } from '@views/drive/lib/engine/game/audio';
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { introCenter } from '@views/drive/lib/engine/game/introCenter';
-import { prefersDataSaving } from '@views/drive/lib/engine/game/jukebox/idle';
+import { shouldDeferAudio } from '@views/drive/lib/engine/game/jukebox/idle';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 import type { Intro } from '@views/drive/lib/engine/game/world/intro';
+import { bindIntroControls } from '@views/drive/lib/engine/game/world/introPrompt';
 import { TIDE_REVEAL } from '@views/drive/lib/engine/game/world/tideLoading';
+
+import { setStartupStage, STARTUP } from '@views/drive/lib/engine/islandStartup';
 
 const SKIP_PATTERN = /skip/i;
 const SKIP_SPEED = 4;
@@ -16,10 +19,10 @@ const HOVER_INTENSITY = 1.22;
 const HOVER_DURATION = 0.2;
 const OPEN_RADIUS = 4.3;
 const FULL_RADIUS = 30;
-const OPEN_DURATION = 1.8;
-const SETTLE_DURATION = 2.6;
+const OPEN_DURATION = 0.85;
+const SETTLE_DURATION = 1.1;
 const UNBOUNDED_RADIUS = 99999;
-const INTRO_ZOOM = { start: 0.6, settled: 0.24, portraitSettled: 0.08 } as const;
+const INTRO_ZOOM = { start: 0.6, settled: 0.14, portraitSettled: 0.04 } as const;
 const INTRO_SEE_THROUGH = 0.5;
 const FOAM_THICKNESS = 0.45;
 const SWELL = {
@@ -84,54 +87,45 @@ export class Reveal {
 
   start(onLabelShown: () => void): void {
     const game = getGame();
-    requireIntro().hideLoader(() => {
-      game.world.grid.show();
-      this.distance.value = 0;
-      gsap.to(this.distance, { value: OPEN_RADIUS, ease: 'back.out(1.7)', duration: 2 / speed(), overwrite: true });
-
-      const { zoom } = game.view;
-      zoom.smoothedRatio = INTRO_ZOOM.start;
-      zoom.baseRatio = INTRO_ZOOM.start;
-      const settled = innerHeight > innerWidth ? INTRO_ZOOM.portraitSettled : INTRO_ZOOM.settled;
-      gsap.to(zoom, { baseRatio: settled, ease: 'power1.inOut', duration: 1.25 / speed(), overwrite: true });
-
-      const intro = requireIntro();
-      intro.createLabelContent();
-      game.ticker.wait(1, () => {
-        intro.showLabel();
-        onLabelShown();
-      });
-
-      const { islandTrees } = game.world;
-      if (islandTrees) islandTrees.seeThroughMultiplier = INTRO_SEE_THROUGH;
-
-      if (isSkipping()) this.#open();
-      else this.#waitForStart();
-    });
+    requireIntro().hideLoader();
+    const { zoom } = game.view;
+    const settled = innerHeight > innerWidth ? INTRO_ZOOM.portraitSettled : INTRO_ZOOM.settled;
+    zoom.smoothedRatio = INTRO_ZOOM.start;
+    zoom.baseRatio = INTRO_ZOOM.start;
+    gsap.to(zoom, { baseRatio: settled, ease: 'power2.out', duration: 0.65 / speed(), overwrite: true });
+    gsap.to(this.distance, { value: OPEN_RADIUS, ease: 'power2.out', duration: 0.55 / speed(), overwrite: true });
+    const { islandTrees } = game.world;
+    if (islandTrees) islandTrees.seeThroughMultiplier = INTRO_SEE_THROUGH;
+    if (isSkipping()) this.#open();
+    else this.#waitForStart();
+    setStartupStage(STARTUP.ready);
+    game.ticker.wait(1, onLabelShown);
   }
 
   #waitForStart(): void {
     const { audio, inputs, rayCursor } = getGame();
-    if (!prefersDataSaving()) audio.preloadMusic();
+    const shouldPreload = !audio.mute.active && !shouldDeferAudio();
+    if (shouldPreload) audio.preloadMusic();
     const center = this.position.clone();
     center.y = 0;
 
-    const shapes = [new THREE.Sphere(center, OPEN_RADIUS), requireIntro().promptMesh].filter((shape) => shape !== null);
-    const intersects = shapes.map((shape) =>
-      rayCursor.addIntersect({
-        active: true,
-        shape,
-        onEnter: () => this.#tweenHover(HOVER_INTENSITY),
-        onLeave: () => this.#tweenHover(1),
-      }),
-    );
-    const proceed = (): void => {
-      this.#open();
-      inputs.events.off('introStart', proceed);
-      for (const intersect of intersects) rayCursor.removeIntersect(intersect);
-    };
-    for (const intersect of intersects) intersect.onClick = proceed;
+    const controller = new AbortController();
+    const intersect = rayCursor.addIntersect({
+      active: true,
+      shape: new THREE.Sphere(center, OPEN_RADIUS),
+      onEnter: () => this.#tweenHover(HOVER_INTENSITY),
+      onLeave: () => this.#tweenHover(1),
+    });
 
+    const proceed = (): void => {
+      if (controller.signal.aborted) return;
+      controller.abort();
+      inputs.events.off('introStart', proceed);
+      rayCursor.removeIntersect(intersect);
+      this.#open();
+    };
+    intersect.onClick = proceed;
+    bindIntroControls(proceed, controller.signal);
     inputs.addActions([{ name: 'introStart', categories: ['intro'], keys: START_KEYS }]);
     inputs.events.on('introStart', proceed);
   }
@@ -155,7 +149,7 @@ export class Reveal {
       },
     });
 
-    requireIntro().hideLabel();
+    performance.mark('danwoo-island:drive');
     game.inputs.filters.clear();
     game.inputs.filters.add('wandering');
     game.view.focusPoint.magnet.active = true;

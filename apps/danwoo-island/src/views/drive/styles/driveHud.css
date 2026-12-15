@@ -1,0 +1,163 @@
+.drive-hud {
+  display: none;
+  position: absolute;
+  inset: auto var(--island-edge) calc(var(--island-edge) + env(safe-area-inset-bottom));
+  z-index: 2;
+  align-items: end;
+  justify-content: space-between;
+  color: var(--glass-text);
+  pointer-events: none;
+  user-select: none;
+  font: 700 14px/1 var(--ui-font);
+}
+
+html.input-filter-wandering:not(.input-filter-menu, .input-filter-modal, .input-filter-cinematic) .drive-hud {
+  display: flex;
+}
+
+.drive-meter,
+.drive-keys,
+.drive-touch {
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  background: linear-gradient(125deg, #103e4eeb, #073141d9);
+  box-shadow:
+    var(--glass-highlight),
+    0 6px 20px rgb(5 30 33 / 14%);
+}
+
+.drive-meter {
+  width: 158px;
+  white-space: nowrap;
+  padding: 14px 18px;
+  color: var(--glass-muted);
+}
+
+.drive-speed {
+  font:
+    italic 800 38px/1 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.06em;
+  margin-right: 8px;
+  color: #fff8dc;
+}
+
+.drive-track {
+  height: 5px;
+  margin-top: 10px;
+  background: var(--glass-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.drive-fill {
+  height: 100%;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--accent-sun), var(--accent-warm));
+}
+
+.drive-keys {
+  display: flex;
+  gap: 18px;
+  padding: 12px 18px;
+}
+
+.drive-keys kbd {
+  display: inline-block;
+  padding: 5px 7px;
+  margin-right: 7px;
+  font:
+    700 13px/1 system-ui,
+    sans-serif;
+  color: var(--accent-sun);
+  background: var(--glass-raised);
+  border: 1px solid var(--glass-border);
+  border-bottom-width: 3px;
+  border-radius: 7px;
+}
+
+.drive-touch,
+html:not(.is-mode-mouse-keyboard) .drive-keys,
+.is-mode-touch .drive-meter {
+  display: none;
+}
+
+.is-mode-touch .drive-hud:not(.has-steered):not(:has(~ .touch-buttons .is-visible)) .drive-touch {
+  display: block;
+  margin: auto;
+  padding: 14px;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+}
+
+@media (width <= 740px), (height <= 480px) {
+  .drive-keys {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drive-fill {
+    transition: transform 100ms linear;
+  }
+}
+
+html.input-filter-intro .game :is(.menu-trigger, .map-trigger) {
+  visibility: hidden;
+}
+
+html.input-filter-wandering .island-identity {
+  font-size: clamp(15px, 1.55vw, 22px);
+  gap: 9px;
+  padding: 9px 16px 9px 10px;
+  background: #073141d9;
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow:
+    var(--glass-highlight),
+    0 5px 18px #07314124;
+}
+
+html.input-filter-wandering .island-symbol {
+  width: 1.95em;
+  height: 1.95em;
+  background: #fff8dc;
+  border-radius: 50%;
+  padding: 2px;
+}
+
+html.input-filter-wandering .island-dot {
+  color: var(--accent-sun);
+}
+
+.game :is(.menu-trigger, .map-trigger) .button-inner {
+  background: #073141d9;
+  border-radius: 50%;
+  box-shadow:
+    var(--glass-highlight),
+    0 5px 18px #07314124;
+}
+
+.game :is(.menu-trigger, .map-trigger) .button-inner .icon-container {
+  opacity: 1;
+}
+
+@media (width > 740px) and (height > 480px) {
+  .game :is(.menu-trigger, .map-trigger) {
+    top: var(--island-edge);
+    right: var(--island-edge);
+    width: 50px;
+    height: 50px;
+  }
+
+  .game .map-trigger {
+    right: calc(var(--island-edge) + 60px);
+  }
+
+  html:is(.input-filter-menu, .input-filter-modal, .input-filter-cinematic) .game :is(.menu-trigger, .map-trigger) {
+    visibility: hidden;
+  }
+}

@@ -1,0 +1,180 @@
+html:not([data-startup='ready']) {
+  background: radial-gradient(ellipse at 50% 55%, #189daa, #08354c);
+}
+
+html:not([data-startup='ready']) .island-identity,
+.input-filter-intro .island-identity,
+html[data-startup='ready']:not(.input-filter-intro) .island-welcome,
+html:not([data-startup='ready']) .island-welcome .island-departure {
+  display: none;
+}
+
+.island-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  color: #fff8dc;
+  user-select: none;
+  background: linear-gradient(180deg, #002c428c, transparent 34%, transparent 64%, #002d4380);
+  font-family: var(--ui-font);
+}
+
+.island-wordmark {
+  position: absolute;
+  top: max(env(safe-area-inset-top), 6%);
+  left: 50%;
+  transform: translateX(-50%) rotate(-4deg);
+  white-space: nowrap;
+  font:
+    italic 900 min(10.5vw, 10vh, 112px)/1 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: -0.065em;
+  text-shadow:
+    0 0.055em #095069,
+    0 0.09em #063d56,
+    0 0.13em 0.3em #052b4266;
+}
+
+.island-wordmark em {
+  color: #ffdb83;
+}
+
+.island-wordmark svg {
+  position: absolute;
+  width: 0.95em;
+  top: -0.08em;
+  left: 101%;
+}
+
+.island-departure {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(9%, calc(env(safe-area-inset-bottom) + 18px));
+}
+
+.island-launch,
+.island-sound {
+  pointer-events: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 60px;
+  border-radius: 40px;
+  border: 2px solid #fff6cb;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+.island-launch {
+  padding: 0 28px;
+  gap: 24px;
+  color: #123c46;
+  background: #ffda75;
+  box-shadow:
+    0 5px #db8245,
+    0 10px 25px #062c464d;
+  white-space: nowrap;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  font-size: 19px;
+}
+
+.island-sound {
+  width: 54px;
+  height: 54px;
+  background: #073b51b3;
+  border-color: #ffffff7a;
+}
+
+.island-sound img {
+  width: 24px;
+}
+
+.island-sound[aria-pressed='true'] .audio-off,
+.island-sound[aria-pressed='false'] .audio-on {
+  display: none;
+}
+
+.island-welcome button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 7px;
+}
+
+@media (hover: hover) {
+  .island-launch:hover {
+    background: #ffea9c;
+    transform: translateY(-3px);
+  }
+
+  .island-sound:hover {
+    background: #09374a;
+  }
+}
+
+.island-welcome button:active {
+  transform: translateY(3px);
+}
+
+body .island-startup {
+  bottom: max(10%, calc(env(safe-area-inset-bottom) + 20px));
+  background: #073b51b3;
+  border: 1px solid #ffffff42;
+  border-radius: 24px;
+  padding: 12px 24px;
+  font: 700 15px/1.6 var(--ui-font);
+}
+
+html:not([data-startup]) body:not(:has([role='alert'])) .island-welcome::after {
+  content: '섬에 도착하는 중';
+  position: absolute;
+  bottom: 12%;
+  width: 100%;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+@media (width <= 600px), (height <= 500px) {
+  .island-wordmark {
+    top: max(env(safe-area-inset-top), 9%);
+  }
+
+  .island-departure {
+    gap: 12px;
+  }
+
+  .island-launch {
+    gap: 18px;
+    padding-inline: 22px;
+    font-size: 17px;
+    height: 52px;
+  }
+
+  .island-sound {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (height <= 500px) and (orientation: landscape) {
+  .island-wordmark {
+    top: 7%;
+    left: 4%;
+    transform: rotate(-4deg);
+    font-size: 7vh;
+  }
+
+  .island-departure {
+    left: auto;
+    right: 4%;
+    bottom: 6%;
+    transform: none;
+  }
+}

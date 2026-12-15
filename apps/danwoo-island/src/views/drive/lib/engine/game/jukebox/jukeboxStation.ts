@@ -17,7 +17,7 @@ import * as THREE from 'three/webgpu';
 import content from '@views/drive/lib/engine/data/danwoo';
 import { nowPlayingNotice } from '@views/drive/lib/engine/game/audioConfig';
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
-import { prefersDataSaving, runWhenIdle } from '@views/drive/lib/engine/game/jukebox/idle';
+import { runWhenIdle, shouldDeferAudio } from '@views/drive/lib/engine/game/jukebox/idle';
 import { JukeboxPanel } from '@views/drive/lib/engine/game/jukebox/jukeboxPanel';
 import { JukeboxPlayer } from '@views/drive/lib/engine/game/jukebox/jukeboxPlayer';
 import { MeshDefaultMaterial } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
@@ -48,7 +48,7 @@ export class JukeboxStation {
       announce: (title) => notifications.show(nowPlayingNotice(title), { type: 'song', duration: NOTICE_DURATION }),
     });
     this.#panel = new JukeboxPanel({ element: modal.element, player: this.player });
-    if (!prefersDataSaving()) runWhenIdle(() => void this.player.prepare(), PREWARM);
+    if (!shouldDeferAudio()) runWhenIdle(() => void this.player.prepare(), PREWARM);
     anchor.add(this.#createNotes());
     this.#applyGlow(anchor);
     this.#createPoint(pointPosition);
