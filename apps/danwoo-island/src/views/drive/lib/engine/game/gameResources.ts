@@ -4,15 +4,7 @@ import {
   type TextureFormat,
   textureResource,
 } from '@views/drive/lib/engine/game/resourcesLoader';
-import {
-  halfWidth,
-  linear,
-  nearest,
-  repeat,
-  srgb,
-  unflipped,
-  withSetups,
-} from '@views/drive/lib/engine/game/textureSetups';
+import { linear, nearest, repeat, srgb, unflipped, withSetups } from '@views/drive/lib/engine/game/textureSetups';
 import { islandModelResources } from '@views/drive/lib/engine/game/world/islandModels';
 import { islandTextureResources } from '@views/drive/lib/engine/game/world/islandTextures';
 import { WORLD_CONFIG } from '@views/drive/lib/engine/worldConfig';
@@ -44,12 +36,6 @@ export function introResources(): ResourceSpec[] {
       `behindTheScene/stars.${textureExtension}${cb}`,
       textureFormat,
       withSetups(srgb, nearest, repeat),
-    ),
-    textureResource(
-      'soundTexture',
-      `intro/sound.${textureExtension}${cb}`,
-      textureFormat,
-      withSetups(linear, halfWidth),
     ),
     textureResource('paletteTexture', `palette.${textureExtension}${cb}`, textureFormat, withSetups(nearest, srgb)),
   ];

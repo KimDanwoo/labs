@@ -32,7 +32,3 @@ export const srgb: TextureSetup = (texture) => {
 export const unflipped: TextureSetup = (texture) => {
   texture.flipY = false;
 };
-
-export const halfWidth: TextureSetup = (texture) => {
-  texture.repeat.x = 0.5;
-};

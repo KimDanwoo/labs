@@ -25,7 +25,7 @@ const BLOOM = {
   threshold: 1,
   strength: 0.25,
   smoothWidth: 1,
-  resolutionByQuality: { [QUALITY.high]: 0.5, [QUALITY.low]: 0.25 },
+  resolution: 0.5,
 } as const;
 
 interface Sortable {
@@ -50,7 +50,7 @@ export class Rendering {
       canvas: this.game.canvasElement,
       powerPreference: 'high-performance',
       forceWebGL: false,
-      antialias: viewport.pixelRatio < MAX_ANTIALIAS_PIXEL_RATIO,
+      antialias: this.game.quality.level === QUALITY.high && viewport.pixelRatio < MAX_ANTIALIAS_PIXEL_RATIO,
     });
     this.renderer.sortObjects = false;
     this.renderer.shadowMap.enabled = true;
@@ -90,11 +90,11 @@ export class Rendering {
     bloomPass.strength.value = BLOOM.strength;
     bloomPass.smoothWidth.value = BLOOM.smoothWidth;
 
-    const dofPass = cheapDOF(sceneColor);
+    bloomPass.setResolutionScale(BLOOM.resolution);
+    const detailedColor = add(cheapDOF(sceneColor), bloomPass);
 
     const applyQuality = (level: QualityLevel): void => {
-      bloomPass.setResolutionScale(BLOOM.resolutionByQuality[level]);
-      pipeline.outputNode = add(level === QUALITY.high ? dofPass : sceneColor, bloomPass);
+      pipeline.outputNode = level === QUALITY.high ? detailedColor : sceneColor;
       pipeline.needsUpdate = true;
     };
     applyQuality(this.game.quality.level);

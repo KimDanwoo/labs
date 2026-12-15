@@ -8,12 +8,12 @@ type Vec2Node = THREE.Node<'vec2'>;
 type ColorNode = THREE.Node<'vec3'> | THREE.Node<'color'>;
 
 const SEA = {
-  center: '#0B6A80',
-  edge: '#071A2B',
+  center: '#159DAB',
+  edge: '#08354C',
   caustic: '#4FE3D6',
   sunrise: '#FFC46B',
   gradientStart: 2,
-  gradientEnd: 42,
+  gradientEnd: 20,
   patternScale: 1.7,
   drift: [0.11, -0.07],
   warpFrequency: [0.73, 0.91],
@@ -26,7 +26,7 @@ const SEA = {
   antialiasScale: 1.5,
   haloWidth: 0.24,
   haloStrength: 0.07,
-  causticIntensity: 0.38,
+  causticIntensity: 0.18,
   edgeCausticStrength: 0.12,
   sunriseRadius: 5,
   sunriseIntensity: 0.1,
@@ -55,10 +55,9 @@ const WAVE = {
   headFadeIn: 0.006,
 } as const;
 
-const FOAM = { color: '#F4FFFB', width: 0.35, minimumWidth: 0.001 } as const;
+const FOAM = { color: '#F4FFFB', width: 0.18, minimumWidth: 0.001 } as const;
 
 export const TIDE_REVEAL = { color: FOAM.color, intensity: 1.3 } as const;
-export const TIDE_LABEL = '#F5FCFF';
 
 function causticPattern(offset: Vec2Node, time: FloatNode): FloatNode {
   const point = offset

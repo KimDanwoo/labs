@@ -3,7 +3,8 @@ interface IdleSchedule {
   readonly timeoutMs: number;
 }
 
-export function prefersDataSaving(): boolean {
+export function shouldDeferAudio(): boolean {
+  if (matchMedia('(pointer: coarse)').matches) return true;
   const connection: unknown = Reflect.get(navigator, 'connection');
   return typeof connection === 'object' && connection !== null && Reflect.get(connection, 'saveData') === true;
 }

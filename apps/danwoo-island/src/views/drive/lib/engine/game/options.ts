@@ -45,14 +45,17 @@ export class Options {
 
   #bindQuality(): void {
     const { quality } = getGame();
-    const element = this.#find('.js-quality-toggle');
-    const label = requireElement(element, 'span', HTMLElement);
+    const select = requireElement(this.#element, '#graphics-quality', HTMLSelectElement);
+    const automatic = requireElement(select, 'option[value="auto"]', HTMLOptionElement);
     const renderLabel = (): void => {
-      label.textContent = QUALITY_LABEL[quality.level];
+      automatic.textContent = select.value === 'auto' ? `자동 · ${QUALITY_LABEL[quality.level]}` : '자동';
     };
     renderLabel();
-    element.addEventListener('click', () => {
-      quality.changeLevel(quality.level === QUALITY.high ? QUALITY.low : QUALITY.high);
+    select.addEventListener('change', () => {
+      if (select.value === 'auto') quality.useAutomatic();
+      if (select.value === 'high') quality.changeLevel(QUALITY.high);
+      if (select.value === 'low') quality.changeLevel(QUALITY.low);
+      renderLabel();
     });
     quality.events.on('change', renderLabel);
   }
