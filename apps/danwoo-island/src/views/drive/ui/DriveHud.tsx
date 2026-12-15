@@ -1,11 +1,6 @@
 import type { ReactElement } from 'react';
 
-const SHORTCUTS = [
-  { key: 'WASD', action: '주행' },
-  { key: 'Shift', action: '부스트' },
-  { key: 'M', action: '지도' },
-  { key: 'R', action: '복귀' },
-];
+import { DRIVE_SHORTCUTS } from '@views/drive/config/controls';
 
 export function DriveHud(): ReactElement {
   return (
@@ -18,7 +13,7 @@ export function DriveHud(): ReactElement {
         </div>
       </div>
       <div className="drive-keys">
-        {SHORTCUTS.map(({ key, action }) => (
+        {DRIVE_SHORTCUTS.map(({ key, action }) => (
           <span key={key}>
             <kbd>{key}</kbd>
             {action}

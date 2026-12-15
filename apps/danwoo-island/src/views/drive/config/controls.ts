@@ -54,3 +54,10 @@ export const CONTROL_TABS = [
   { name: 'touch', label: '모바일·태블릿' },
   { name: 'gamepad', label: '게임패드' },
 ] as const;
+
+export const DRIVE_SHORTCUTS = [
+  { key: 'WASD', action: '주행' },
+  { key: 'Shift', action: '부스트' },
+  { key: 'M', action: '지도' },
+  { key: 'R', action: '복귀' },
+];
