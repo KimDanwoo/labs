@@ -58,6 +58,19 @@ describe('Quality.observeFrame', () => {
     assert.equal(quality.level, QUALITY.high);
   });
 
+  it('자동으로 돌아가면 기기 기본값과 프레임 감시를 복구한다', () => {
+    const desktop = new Quality(DESKTOP);
+    desktop.changeLevel(QUALITY.low);
+    desktop.useAutomatic();
+    assert.equal(desktop.level, QUALITY.high);
+    clock()(desktop, SLOW, 12);
+    assert.equal(desktop.level, QUALITY.low);
+    const phone = new Quality(PHONE);
+    phone.changeLevel(QUALITY.high);
+    phone.useAutomatic();
+    assert.equal(phone.level, QUALITY.low);
+  });
+
   it('잠깐 느려져 낮춘 품질은 빠른 프레임이 10초 이어지면 한 번만 되돌린다', () => {
     const quality = new Quality(DESKTOP);
     const run = clock();

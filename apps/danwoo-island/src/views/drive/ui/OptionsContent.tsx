@@ -18,13 +18,12 @@ export function OptionsContent() {
             <AudioToggleIcons />
           </TooltipButton>
         </OptionRow>
-        <OptionRow label="그래픽">
-          <TooltipButton
-            className="js-quality-toggle quality-toggle button is-small has-tooltip"
-            tooltip="일부 효과를 켜고 꺼요"
-          >
-            <span>낮음</span>
-          </TooltipButton>
+        <OptionRow label={<label htmlFor="graphics-quality">그래픽</label>}>
+          <select id="graphics-quality" className="button">
+            <option value="auto">자동</option>
+            <option value="low">낮음</option>
+            <option value="high">높음</option>
+          </select>
         </OptionRow>
         <OptionRow label="차가 끼었어요">
           <TooltipButton className="js-respawn button is-small has-tooltip" tooltip="가까운 출발 지점으로 옮겨요">

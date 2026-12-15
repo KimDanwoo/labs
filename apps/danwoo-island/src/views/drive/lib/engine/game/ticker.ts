@@ -8,32 +8,34 @@ interface FrameWait {
 }
 
 const MILLISECONDS_PER_SECOND = 1000;
-const INITIAL_DELTA = 1 / 60;
+const FRAME_SECONDS = 1 / 60;
 const MAX_DELTA = 1 / 30;
 const INITIAL_SCALE = 2;
 const AVERAGE_WINDOW = 30;
-const FRAME_CAP = { rate: 60, tolerance: 0.9 } as const;
-const MIN_FRAME_SECONDS = FRAME_CAP.tolerance / FRAME_CAP.rate;
+const TIMING_MARGIN = 3 / MILLISECONDS_PER_SECOND;
 
 export class Ticker {
   readonly events = new Events<{ tick: [] }>();
   readonly maxDelta = MAX_DELTA;
   elapsed = 0;
-  delta = INITIAL_DELTA;
+  delta = FRAME_SECONDS;
   scale = INITIAL_SCALE;
-  deltaScaled = INITIAL_DELTA * INITIAL_SCALE;
+  deltaScaled = FRAME_SECONDS * INITIAL_SCALE;
   elapsedScaled = 0;
-  deltaAverage = INITIAL_DELTA;
+  deltaAverage = FRAME_SECONDS;
   readonly elapsedUniform = uniform(0);
-  readonly deltaUniform = uniform(INITIAL_DELTA);
+  readonly deltaUniform = uniform(FRAME_SECONDS);
   readonly elapsedScaledUniform = uniform(0);
-  readonly deltaScaledUniform = uniform(INITIAL_DELTA * INITIAL_SCALE);
+  readonly deltaScaledUniform = uniform(FRAME_SECONDS * INITIAL_SCALE);
+  #nextFrame = FRAME_SECONDS;
   readonly #waits: FrameWait[] = [];
   readonly #recentDeltas: number[] = [];
 
   update(timestamp: number): void {
     const elapsed = timestamp / MILLISECONDS_PER_SECOND;
-    if (elapsed - this.elapsed < MIN_FRAME_SECONDS) return;
+    if (elapsed + TIMING_MARGIN < this.#nextFrame) return;
+    const hasMissedFrame = elapsed - this.#nextFrame >= FRAME_SECONDS;
+    this.#nextFrame = (hasMissedFrame ? elapsed : this.#nextFrame) + FRAME_SECONDS;
     this.delta = Math.min(elapsed - this.elapsed, this.maxDelta);
     this.elapsed = elapsed;
     this.deltaScaled = this.delta * this.scale;

@@ -39,6 +39,29 @@ describe('Ticker', () => {
     assert.equal(ticks, FAST_FRAMES / 2);
   });
 
+  for (const hz of [75, 90, 120, 144, 165]) {
+    it(`${hz}Hz에서 1초에 60회 갱신한다`, () => {
+      const ticker = new Ticker();
+      let ticks = 0;
+      ticker.events.on('tick', () => {
+        ticks += 1;
+      });
+      for (let frame = 1; frame <= hz; frame += 1) ticker.update((frame * 1000) / hz);
+      assert.equal(ticks, 60);
+    });
+  }
+
+  it('오래 멈춘 다음에는 밀린 프레임을 몰아서 실행하지 않는다', () => {
+    const ticker = new Ticker();
+    let ticks = 0;
+    ticker.events.on('tick', () => {
+      ticks += 1;
+    });
+    ticker.update(1000);
+    ticker.update(1000 + FAST_FRAME_MS);
+    assert.equal(ticks, 1);
+  });
+
   it('delta는 maxDelta로 제한하고 scale을 곱해 누적한다', () => {
     const ticker = new Ticker();
     ticker.update(1000);
