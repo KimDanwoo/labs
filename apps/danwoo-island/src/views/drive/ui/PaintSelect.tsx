@@ -1,13 +1,20 @@
-import { PAINT_OPTIONS } from '@views/drive/config/menu';
+import { PAINT_OPTIONS, PASSPORT_PAINT } from '@views/drive/config/menu';
+import { LineIcon } from '@views/drive/ui/LineIcon';
 
 export function PaintSelect() {
   return (
-    <select id="vehicle-paint" className="js-paint-select button">
-      {PAINT_OPTIONS.map(({ value, label }) => (
-        <option key={value} value={value}>
-          {label}
+    <span className="select">
+      <select id="vehicle-paint" className="js-paint-select btn">
+        {PAINT_OPTIONS.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+        <option value={PASSPORT_PAINT.value} disabled>
+          {PASSPORT_PAINT.lockedLabel}
         </option>
-      ))}
-    </select>
+      </select>
+      <LineIcon name="chevronDown" />
+    </span>
   );
 }

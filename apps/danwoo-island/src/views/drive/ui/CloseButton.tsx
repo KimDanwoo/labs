@@ -1,14 +1,14 @@
-import { worldAsset } from '@views/drive/config/worldAsset';
+import { LineIcon } from '@views/drive/ui/LineIcon';
 
-export function CloseButton() {
+interface CloseButtonProps {
+  className?: string;
+}
+
+export function CloseButton({ className = 'btn btn-icon' }: CloseButtonProps) {
   return (
-    <button className="js-close close" aria-label="닫기">
-      <div className="button-inner">
-        <div className="icon-container">
-          <img className="icon is-default" src={worldAsset('ui/line/close.png')} alt="" loading="lazy" />{' '}
-          <span className="icon is-xbox">A</span>
-        </div>
-      </div>
+    <button type="button" className={`js-close close ${className}`} aria-label="닫기">
+      <LineIcon name="close" />
+      <kbd className="close-key keycap">A</kbd>
     </button>
   );
 }

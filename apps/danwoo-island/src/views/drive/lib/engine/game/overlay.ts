@@ -18,6 +18,9 @@ export class Overlay {
   readonly #inverted = uniform(0);
   readonly #mesh: THREE.Mesh;
   readonly #sounds: { show: AudioItem; hide: AudioItem };
+  readonly #onShown: (() => void)[] = [];
+  readonly #onHidden: (() => void)[] = [];
+  #isBusy = false;
 
   constructor() {
     const game = getGame();
@@ -67,7 +70,18 @@ export class Overlay {
     })();
   }
 
+  get isBusy(): boolean {
+    return this.#isBusy;
+  }
+
+  #settle(callbacks: (() => void)[]): void {
+    for (const callback of callbacks.splice(0)) callback();
+  }
+
   show(onShown?: () => void): void {
+    this.#settle(this.#onHidden);
+    if (onShown) this.#onShown.push(onShown);
+    this.#isBusy = true;
     this.#inverted.value = 0;
     this.#mesh.visible = true;
     this.#sounds.show.play();
@@ -76,11 +90,13 @@ export class Overlay {
       ease: 'power1.inOut',
       overwrite: true,
       duration: DURATION.show,
-      onComplete: () => onShown?.(),
+      onComplete: () => this.#settle(this.#onShown),
     });
   }
 
   hide(onHidden?: () => void): void {
+    this.#settle(this.#onShown);
+    if (onHidden) this.#onHidden.push(onHidden);
     this.#inverted.value = 1;
     this.#sounds.hide.play();
     gsap.to(this.#progress, {
@@ -90,7 +106,8 @@ export class Overlay {
       duration: DURATION.hide,
       onComplete: () => {
         this.#mesh.visible = false;
-        onHidden?.();
+        this.#isBusy = false;
+        this.#settle(this.#onHidden);
       },
     });
   }

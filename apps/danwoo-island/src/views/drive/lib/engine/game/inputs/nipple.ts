@@ -1,11 +1,10 @@
-import gsap from 'gsap';
 import { clamp } from 'three/src/math/MathUtils.js';
-import { abs, atan, float, Fn, If, max, positionGeometry, step, uniform, vec2, vec3, vec4 } from 'three/tsl';
+import { abs, atan, float, Fn, If, max, mix, positionGeometry, step, uniform, vec2, vec4 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
-import { Events } from '@views/drive/lib/engine/game/events';
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import type { Pointer } from '@views/drive/lib/engine/game/inputs/pointer';
+import { paperColors } from '@views/drive/lib/engine/game/paperTheme';
 import { smallestAngle } from '@views/drive/lib/engine/game/utilities/maths';
 
 type PointerTrigger = 'start' | 'change' | 'end';
@@ -19,10 +18,8 @@ const RING = {
 } as const;
 const FORWARD_AMPLITUDE = Math.PI * 1.5;
 const HEIGHT = { offset: 0.25, min: 0.1, max: 0.65 } as const;
-const ALPHA = { outline: 0.35, fill: 0.75 } as const;
-const FULL_PROGRESS_BRIGHTNESS = 1.5;
+const ALPHA = { outline: 0.55, fill: 1 } as const;
 const OUTLINE_EPSILON = 0.00001;
-const JUMP = { height: 1, upSeconds: 0.1, downSeconds: 0.6 } as const;
 
 const ringGeometry = (): THREE.RingGeometry => {
   const inner = RING.radiusLow - RING.edgesThickness - RING.outlineThickness;
@@ -34,24 +31,20 @@ const ringGeometry = (): THREE.RingGeometry => {
 
 export class Nipple {
   readonly game = getGame();
-  readonly events = new Events<{ tap: [] }>();
   readonly forwardAmplitude = FORWARD_AMPLITUDE;
   readonly position = new THREE.Vector3();
   active = false;
   progress = 0;
   smallestAngle = 0;
   forward = true;
-  #isAnimated = false;
   #angle = 0;
   #targetAngle = 0;
-  #isInRadiusLow = false;
   readonly #raycaster = new THREE.Raycaster();
   readonly #uniforms = {
     progress: uniform(1),
     forward: uniform(1),
     progressStartAngle: uniform(0),
     progressEndAngle: uniform(0),
-    colorMultiplier: uniform(1),
   };
   readonly #group = new THREE.Group();
   readonly #mesh = new THREE.Mesh(ringGeometry(), this.#material());
@@ -82,35 +75,10 @@ export class Nipple {
       return;
     }
     this.#aim(pointer);
-    const isStartAtCenter = trigger === 'start' && this.progress === 0;
-    if (isStartAtCenter) this.#isInRadiusLow = true;
-    const hasLeftCenter = trigger === 'change' && this.progress > 0;
-    if (hasLeftCenter) this.#isInRadiusLow = false;
-  }
-
-  jump(): void {
-    this.#isAnimated = true;
-    gsap.to(this.#mesh.position, {
-      y: JUMP.height,
-      duration: JUMP.upSeconds,
-      ease: 'power2.out',
-      overwrite: true,
-      onComplete: () => {
-        gsap.to(this.#mesh.position, {
-          y: 0,
-          duration: JUMP.downSeconds,
-          ease: 'power4.inOut',
-          overwrite: true,
-          onComplete: () => {
-            this.#isAnimated = false;
-          },
-        });
-      },
-    });
   }
 
   update(): void {
-    this.#group.visible = this.active || this.#isAnimated;
+    this.#group.visible = this.active;
     if (!this.#group.visible) return;
 
     this.smallestAngle = smallestAngle(this.#angle, this.#targetAngle);
@@ -121,13 +89,10 @@ export class Nipple {
     this.#uniforms.forward.value = this.forward ? 1 : 0;
     this.#uniforms.progressStartAngle.value = start;
     this.#uniforms.progressEndAngle.value = end;
-    this.#uniforms.colorMultiplier.value = this.progress === 1 ? FULL_PROGRESS_BRIGHTNESS : 1;
   }
 
   #end(): void {
     this.active = false;
-    if (this.#isInRadiusLow) this.events.trigger('tap');
-    this.#isInRadiusLow = false;
   }
 
   #aim(pointer: Pointer): void {
@@ -196,7 +161,8 @@ export class Nipple {
       outline.lessThan(OUTLINE_EPSILON).discard();
 
       const alpha = outline.mul(ALPHA.outline).add(fill.mul(ALPHA.fill));
-      return vec4(vec3(fill).mul(uniforms.colorMultiplier), alpha);
+      const { paper, edge, ink } = paperColors();
+      return vec4(mix(mix(paper, edge, progressFill), ink, edgesFill), alpha);
     })();
     return material;
   }

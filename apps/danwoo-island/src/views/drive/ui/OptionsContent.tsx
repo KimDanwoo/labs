@@ -1,53 +1,46 @@
-import { AudioToggleIcons } from '@views/drive/ui/AudioToggleIcons';
+import { LineIcon } from '@views/drive/ui/LineIcon';
 import { OptionRow } from '@views/drive/ui/OptionRow';
-import { OptionsTable } from '@views/drive/ui/OptionsTable';
 import { PaintSelect } from '@views/drive/ui/PaintSelect';
-import { TooltipButton } from '@views/drive/ui/TooltipButton';
 
 export function OptionsContent() {
   return (
-    <div className="content-inner">
-      <div className="title">설정</div>
-      <OptionsTable>
-        <OptionRow label="소리">
-          <TooltipButton
-            className="js-audio-toggle audio-toggle button is-small has-tooltip"
-            tooltip="소리를 켜고 꺼요"
+    <>
+      <h2 className="panel-title">설정</h2>
+      <div className="options">
+        <OptionRow label="소리" hint="소리를 켜고 꺼요">
+          <button
+            type="button"
+            className="js-audio-toggle audio-toggle btn btn-icon"
+            aria-label="소리 끄기"
+            aria-pressed="false"
           >
-            <AudioToggleIcons />
-          </TooltipButton>
+            <LineIcon name="soundOn" className="icon audio-on" />
+            <LineIcon name="soundOff" className="icon audio-off" />
+          </button>
         </OptionRow>
-        <OptionRow label="그래픽">
-          <TooltipButton
-            className="js-quality-toggle quality-toggle button is-small has-tooltip"
-            tooltip="일부 효과를 켜고 꺼요"
-          >
-            <span>낮음</span>
-          </TooltipButton>
+        <OptionRow label="그래픽 품질" hint="색이 채워진 쪽이 지금 품질이에요">
+          <button type="button" className="js-quality-toggle quality-toggle btn">
+            <span className="quality-option is-high">높음</span>
+            <span className="quality-option is-low">낮음</span>
+          </button>
         </OptionRow>
-        <OptionRow label="차가 끼었어요">
-          <TooltipButton className="js-respawn button is-small has-tooltip" tooltip="가까운 출발 지점으로 옮겨요">
+        <OptionRow label="차가 끼었어요" hint="가까운 출발 지점으로 옮겨요">
+          <button type="button" className="js-respawn btn">
             복귀
-          </TooltipButton>
+          </button>
         </OptionRow>
-        <OptionRow label="초기화">
-          <TooltipButton className="js-reset button is-small has-tooltip" tooltip="모든 물건을 제자리로 돌려요">
-            초기화
-          </TooltipButton>
+        <OptionRow label="초기화" hint="물건은 움직인 것만 돌려요. 도장을 지우면 열린 도색도 닫혀요">
+          <button type="button" className="js-reset btn">
+            물건 제자리로
+          </button>
+          <button type="button" className="js-passport-reset btn">
+            도장 지우기
+          </button>
         </OptionRow>
-        <OptionRow label="렌더러">
-          <TooltipButton
-            className="js-renderer button is-small is-disabled is-success has-tooltip"
-            tooltip="성능이 가장 좋아요"
-            tooltipClassName="js-tooltip tooltip"
-          >
-            <span>WebGPU</span>
-          </TooltipButton>
-        </OptionRow>
-        <OptionRow label={<label htmlFor="vehicle-paint">차량 도색</label>}>
+        <OptionRow label={<label htmlFor="vehicle-paint">차량 도색</label>} hint="도장을 다 모으면 여권 잉크가 열려요">
           <PaintSelect />
         </OptionRow>
-      </OptionsTable>
-    </div>
+      </div>
+    </>
   );
 }

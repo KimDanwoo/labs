@@ -1,21 +1,29 @@
+import { PASSPORT_PAINT } from '@views/drive/config/menu';
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { QUALITY } from '@views/drive/lib/engine/game/quality';
-import { createElement } from '@views/drive/lib/engine/game/utilities/createElement';
+import { bindConfirmPress } from '@views/drive/lib/engine/game/utilities/confirmPress';
 import { requireElement } from '@views/drive/lib/engine/game/utilities/requireElement';
+import { readStored, writeStored } from '@views/drive/lib/engine/game/utilities/storage';
 
-const PAINTS = ['coral', 'black', 'orange', 'white', 'red', 'flames', 'abyssal'] as const;
+const PAINTS = ['coral', 'black', 'orange', 'white', 'red', 'flames', 'abyssal', PASSPORT_PAINT.value] as const;
 type PaintName = (typeof PAINTS)[number];
 const DEFAULT_PAINT: PaintName = 'coral';
 const PAINT_STORAGE_KEY = 'danwoo-island-paint';
-const QUALITY_LABEL = { [QUALITY.high]: '높음', [QUALITY.low]: '낮음' } as const;
+const PASSPORT_RESET = '도장 지우기';
+const QUALITY_STATE = {
+  [QUALITY.high]: { name: 'high', label: '지금 그래픽 품질은 높음이에요. 누르면 낮음으로 바꿔요' },
+  [QUALITY.low]: { name: 'low', label: '지금 그래픽 품질은 낮음이에요. 누르면 높음으로 바꿔요' },
+} as const;
 
 function isPaintName(value: unknown): value is PaintName {
   return PAINTS.some((paint) => paint === value);
 }
 
 function storedPaint(): PaintName {
-  const stored = localStorage.getItem(PAINT_STORAGE_KEY);
-  return isPaintName(stored) ? stored : DEFAULT_PAINT;
+  const stored = readStored(PAINT_STORAGE_KEY);
+  if (!isPaintName(stored)) return DEFAULT_PAINT;
+  const isLocked = stored === PASSPORT_PAINT.value && !getGame().passport.progress.isComplete;
+  return isLocked ? DEFAULT_PAINT : stored;
 }
 
 export class Options {
@@ -31,8 +39,8 @@ export class Options {
     this.#bindQuality();
     this.#bindButton('.js-respawn', () => getGame().player.respawn());
     this.#bindButton('.js-reset', () => getGame().reset());
-    this.#showRenderer();
     this.#bindPaint();
+    this.#bindPassportReset();
   }
 
   #find(selector: string): HTMLElement {
@@ -40,15 +48,21 @@ export class Options {
   }
 
   #bindSound(): void {
-    this.#find('.js-audio-toggle').addEventListener('click', () => getGame().audio.mute.toggle());
+    const { audio } = getGame();
+    const toggle = this.#find('.js-audio-toggle');
+    const renderPressed = (): void => toggle.setAttribute('aria-pressed', String(audio.mute.active));
+    renderPressed();
+    toggle.addEventListener('click', () => audio.mute.toggle());
+    audio.events.on('muteChange', renderPressed);
   }
 
   #bindQuality(): void {
     const { quality } = getGame();
     const element = this.#find('.js-quality-toggle');
-    const label = requireElement(element, 'span', HTMLElement);
     const renderLabel = (): void => {
-      label.textContent = QUALITY_LABEL[quality.level];
+      const { name, label } = QUALITY_STATE[quality.level];
+      element.dataset.level = name;
+      element.setAttribute('aria-label', label);
     };
     renderLabel();
     element.addEventListener('click', () => {
@@ -64,27 +78,38 @@ export class Options {
     });
   }
 
-  #showRenderer(): void {
-    if (getGame().rendering.isWebGPU()) return;
-    const element = this.#find('.js-renderer');
-    element.classList.remove('is-success');
-    element.classList.add('is-danger');
-    requireElement(element, 'span', HTMLElement).textContent = 'WebGL';
-    requireElement(element, '.js-tooltip', HTMLElement).replaceChildren(
-      '이 브라우저는 WebGPU를 ',
-      createElement('strong', '', ['지원하지 않아']),
-      ' 성능이 낮아질 수 있어요',
-    );
-  }
-
   #bindPaint(): void {
     const select = requireElement(this.#element, '.js-paint-select', HTMLSelectElement);
     select.value = this.paintName;
     select.addEventListener('change', () => {
-      if (!isPaintName(select.value)) return;
-      this.paintName = select.value;
-      localStorage.setItem(PAINT_STORAGE_KEY, this.paintName);
-      getGame().world.visualVehicle?.changePaint(this.paintName);
+      if (isPaintName(select.value)) this.#applyPaint(select.value);
+    });
+    const { passport } = getGame();
+    const exclusive = requireElement(select, `option[value="${PASSPORT_PAINT.value}"]`, HTMLOptionElement);
+    const syncLock = (): void => {
+      const isUnlocked = passport.progress.isComplete;
+      exclusive.disabled = !isUnlocked;
+      exclusive.textContent = isUnlocked ? PASSPORT_PAINT.label : PASSPORT_PAINT.lockedLabel;
+      if (isUnlocked) return;
+      if (this.paintName !== PASSPORT_PAINT.value) return;
+      select.value = DEFAULT_PAINT;
+      this.#applyPaint(DEFAULT_PAINT);
+    };
+    syncLock();
+    passport.events.on('change', syncLock);
+  }
+
+  #applyPaint(name: PaintName): void {
+    this.paintName = name;
+    writeStored(PAINT_STORAGE_KEY, name);
+    getGame().world.visualVehicle?.changePaint(name);
+  }
+
+  #bindPassportReset(): void {
+    const button = this.#find('.js-passport-reset');
+    bindConfirmPress(button, PASSPORT_RESET, () => {
+      getGame().passport.reset();
+      getGame().menu.close();
     });
   }
 }

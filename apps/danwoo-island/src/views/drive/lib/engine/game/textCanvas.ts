@@ -11,6 +11,7 @@ interface TextCanvasOptions {
   density?: number;
   align?: TextAlign;
   lineHeight?: number;
+  fitWidth?: number;
 }
 
 const MAX_TEXT_WIDTH_RATIO = 0.94;
@@ -27,6 +28,9 @@ export class TextCanvas {
   readonly #height: number;
   readonly #align: TextAlign;
   readonly #lineHeight: number;
+  readonly #font: (size: number) => string;
+  readonly #fontSize: number;
+  readonly #fitWidth: number;
   #lines: string[] = [];
 
   constructor({
@@ -38,18 +42,21 @@ export class TextCanvas {
     density = 1,
     align = 'center',
     lineHeight = 1,
+    fitWidth = Number.POSITIVE_INFINITY,
   }: TextCanvasOptions) {
     this.#width = Math.ceil(width * density);
     this.#height = Math.ceil(height * density);
     this.#align = align;
     this.#lineHeight = lineHeight * density;
+    this.#font = (size) => `${fontWeight} ${size}px "${fontFamily}"`;
+    this.#fontSize = fontSize * density;
+    this.#fitWidth = fitWidth * density;
 
     const canvas = document.createElement('canvas');
     canvas.width = this.#width;
     canvas.height = this.#height;
     const context = canvas.getContext('2d');
     if (!context) throw new Error('2D canvas is not supported');
-    context.font = `${fontWeight} ${fontSize * density}px "${fontFamily}"`;
     this.#context = context;
 
     this.texture = new THREE.Texture(canvas);
@@ -62,6 +69,10 @@ export class TextCanvas {
 
   updateText(text: string | readonly string[]): void {
     this.#lines = typeof text === 'string' ? [text] : [...text];
+    this.#context.font = this.#font(this.#fontSize);
+    const width = this.getMeasure().width;
+    const isTooWide = width > this.#fitWidth;
+    if (isTooWide) this.#context.font = this.#font((this.#fontSize * this.#fitWidth) / width);
     this.#draw();
   }
 

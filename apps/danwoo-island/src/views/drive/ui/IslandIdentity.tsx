@@ -1,15 +1,11 @@
+import { ISLAND_MARK_ASSET } from '@views/drive/config/menu';
 import { worldAsset } from '@views/drive/config/worldAsset';
 
 export function IslandIdentity() {
   return (
-    <header className="island-identity" aria-label="Danwoo Island">
-      <img className="island-symbol" src={worldAsset('ui/islandMark.webp')} alt="" aria-hidden="true" />
-      <span>
-        DANWOO
-        <br />
-        ISLAND
-        <span className="island-dot">.</span>
-      </span>
+    <header className="island-identity surface">
+      <img className="island-symbol" src={worldAsset(ISLAND_MARK_ASSET)} alt="" aria-hidden="true" />
+      <span>Danwoo Island</span>
     </header>
   );
 }
