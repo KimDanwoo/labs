@@ -3,6 +3,7 @@ import {
   color,
   float,
   Fn,
+  If,
   max,
   positionWorld,
   screenUV,
@@ -18,13 +19,13 @@ import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { MeshDefaultMaterial } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
 import type { WorldObject } from '@views/drive/lib/engine/game/objectColliders';
 import type { Physical } from '@views/drive/lib/engine/game/physics/physicsTypes';
-import { READS_FRAMEBUFFER } from '@views/drive/lib/engine/game/preRenderer';
+import { READS_FRAMEBUFFER, warmWhileDetached } from '@views/drive/lib/engine/game/preRenderer';
 import { QUALITY, type QualityLevel } from '@views/drive/lib/engine/game/quality';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 import { lerp, remapClamp } from '@views/drive/lib/engine/game/utilities/maths';
 import {
   BLUR,
-  type Details,
+  FOAM_GLOW,
   ICE_FRICTION,
   ICE_HALF_EXTENT,
   ICE_HALF_THICKNESS,
@@ -39,24 +40,28 @@ export class WaterSurface {
   readonly iceRatio = uniform(0);
   readonly #ripplesRatio = uniform(1);
   readonly #splashesRatio = uniform(0);
-  readonly #details: Details = { hasRipples: false, hasIce: false, hasSplashes: false };
+  readonly #blurAmount = uniform(BLUR.amount);
   readonly #mesh: THREE.Mesh;
-  #material: MeshDefaultMaterial;
-  #blurredOutput: THREE.Node | null = null;
 
   constructor() {
     const game = getGame();
     const geometry = new THREE.PlaneGeometry(1, 1, 1, 1);
     geometry.rotateX(-Math.PI * 0.5);
-    this.#material = this.#createMaterial();
+    const materials = {
+      [QUALITY.high]: this.#createMaterial(QUALITY.high),
+      [QUALITY.low]: this.#createMaterial(QUALITY.low),
+    } satisfies Record<QualityLevel, MeshDefaultMaterial>;
 
-    this.#mesh = new THREE.Mesh(geometry, this.#material);
+    this.#mesh = new THREE.Mesh(geometry, materials[game.quality.level]);
     this.#mesh.scale.setScalar(game.view.optimalArea.radius * 2);
     this.#mesh.position.y = game.water.surfaceElevation;
     this.#mesh.castShadow = true;
     this.#mesh.receiveShadow = true;
     this.#mesh.userData[READS_FRAMEBUFFER] = true;
     game.scene.children.unshift(this.#mesh);
+    const lowTwin = new THREE.Mesh(geometry, materials[QUALITY.low]);
+    lowTwin.receiveShadow = true;
+    warmWhileDetached(lowTwin);
     game.viewport.events.on(
       'throttleChange',
       () => this.#mesh.scale.setScalar(game.view.optimalArea.radius * 2),
@@ -64,7 +69,9 @@ export class WaterSurface {
     );
 
     this.ice = { ...this.#createIce(), halfThickness: ICE_HALF_THICKNESS };
-    game.quality.events.on('change', (level) => this.#applyQuality(level));
+    game.quality.events.on('change', (level) => {
+      this.#mesh.material = materials[level];
+    });
     game.ticker.events.on('tick', () => this.update(), TICK_ORDER.waterSurface);
   }
 
@@ -86,19 +93,26 @@ export class WaterSurface {
     const shoreEdge = uniform(0.17);
     return Fn(() => {
       const terrainData = terrain.terrainNode(positionWorld.xz);
-      const value = float(0);
-      if (this.#details.hasRipples) value.assign(max(value, ripplesNode(terrainData, this.#ripplesRatio)));
-      if (this.#details.hasIce) value.assign(max(value, iceNode(terrainData, this.iceRatio)));
-      if (this.#details.hasSplashes) value.assign(max(value, splashesNode(this.#splashesRatio)));
+      const value = float(0).toVar();
+      If(this.#ripplesRatio.greaterThan(MIN_RATIO), () => {
+        value.assign(max(value, ripplesNode(terrainData, this.#ripplesRatio)));
+      });
+      If(this.iceRatio.greaterThan(MIN_RATIO), () => {
+        value.assign(max(value, iceNode(terrainData, this.iceRatio)));
+      });
+      If(this.#splashesRatio.greaterThan(MIN_RATIO), () => {
+        value.assign(max(value, splashesNode(this.#splashesRatio)));
+      });
       value.assign(max(value, shoreEdge.step(terrainData.b)));
       return value;
     })();
   }
 
-  #createMaterial(): MeshDefaultMaterial {
+  #createMaterial(level: QualityLevel): MeshDefaultMaterial {
     const material = new MeshDefaultMaterial({
       depthWrite: false,
       colorNode: color(0xffffff).rgb,
+      emissiveNode: color(FOAM_GLOW.color).mul(getGame().lighting.plankton).mul(FOAM_GLOW.strength).rgb,
       alphaNode: this.#detailsMask(),
       alphaTest: 0,
       hasCoreShadows: false,
@@ -108,31 +122,21 @@ export class WaterSurface {
       hasWater: false,
       transparent: true,
     });
-    const baseOutput = material.shadedOutput;
-    this.#blurredOutput = Fn(() => {
-      const blurred = vec3(
-        hashBlur(viewportSharedTexture(screenUV), BLUR.amount, { repeats: BLUR.repeats, premultipliedAlpha: true }),
-      );
-      return select(baseOutput.a.lessThan(0.5), blurred, vec4(baseOutput.rgb, 1));
-    })();
     material.maskShadowNode = this.#detailsMask().greaterThan(0.5);
-    this.#material = material;
-    this.#applyQuality(getGame().quality.level);
+    if (level === QUALITY.high) material.outputNode = this.#blurred(material.shadedOutput);
     return material;
   }
 
-  #applyQuality(level: QualityLevel): void {
-    const shouldBlurWater = level === QUALITY.high && this.#blurredOutput;
-    if (shouldBlurWater) this.#material.outputNode = this.#blurredOutput;
-    else if (level === QUALITY.low) this.#material.outputNode = this.#material.shadedOutput;
-    this.#material.needsUpdate = true;
-  }
-
-  #rebuildMaterial(): void {
-    const previous = this.#material;
-    const material = this.#createMaterial();
-    previous.dispose();
-    this.#mesh.material = material;
+  #blurred(baseOutput: THREE.Node<'vec4'>): THREE.Node {
+    return Fn(() => {
+      const blurred = vec3(
+        hashBlur(viewportSharedTexture(screenUV), this.#blurAmount, {
+          repeats: BLUR.repeats,
+          premultipliedAlpha: true,
+        }),
+      );
+      return select(baseOutput.a.lessThan(0.5), blurred, vec4(baseOutput.rgb, 1));
+    })();
   }
 
   update(): void {
@@ -141,23 +145,10 @@ export class WaterSurface {
     this.iceRatio.value = remapClamp(weather.temperature.value, [0, -5], [0, 1]);
     this.#splashesRatio.value = weather.rain.value ** 2;
 
+    this.#blurAmount.value = lerp(BLUR.amount, BLUR.overview, view.overview.amount);
     this.#mesh.position.x = view.optimalArea.position.x;
     this.#mesh.position.z = view.optimalArea.position.z;
     this.#mesh.renderOrder = 1;
-
-    const details: Details = {
-      hasRipples: this.#ripplesRatio.value > MIN_RATIO,
-      hasIce: this.iceRatio.value > MIN_RATIO,
-      hasSplashes: this.#splashesRatio.value > MIN_RATIO,
-    };
-    const hasChanged =
-      details.hasRipples !== this.#details.hasRipples ||
-      details.hasIce !== this.#details.hasIce ||
-      details.hasSplashes !== this.#details.hasSplashes;
-    if (hasChanged) {
-      Object.assign(this.#details, details);
-      this.#rebuildMaterial();
-    }
 
     const { physical } = this.ice;
     const ratio = this.iceRatio.value;

@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
+import { TAU } from '@views/drive/lib/engine/game/utilities/maths';
 import { islandMaterial } from '@views/drive/lib/engine/game/world/islandMaterials';
 
 const DROPS = 600;
@@ -9,7 +10,6 @@ const LIFETIME = 1.15;
 const GRAVITY = 11;
 const BURST = { count: 130, ring: [1, 2], outward: [1.2, 4.2], upward: [3.2, 7] } as const;
 const WAKE = { perMeter: 16, backward: 0.6, sideways: 2, upward: [1.4, 4.6] } as const;
-const FULL_TURN = Math.PI * 2;
 
 type Range = readonly [from: number, to: number];
 const between = ([from, to]: Range): number => from + Math.random() * (to - from);
@@ -54,7 +54,7 @@ export class BoatSplash {
   burst(center: THREE.Vector3): void {
     for (let index = 0; index < BURST.count; index += 1) {
       const { origin, velocity } = this.#spawn();
-      const angle = (index / BURST.count) * FULL_TURN + Math.random();
+      const angle = (index / BURST.count) * TAU + Math.random();
       const reach = between(BURST.ring);
       const outward = between(BURST.outward);
       origin.setX(center.x + Math.cos(angle) * reach).setZ(center.z + Math.sin(angle) * reach);
@@ -81,19 +81,26 @@ export class BoatSplash {
   update(): void {
     const delta = getGame().ticker.deltaScaled;
     let hasLive = false;
-    for (const [index, drop] of this.#drops.entries()) {
-      if (drop.age >= LIFETIME) continue;
-      drop.age += delta;
-      const { age, origin, velocity } = drop;
-      const size = Math.max(0, 1 - age / LIFETIME);
-      hasLive = hasLive || size > 0;
-      this.#position.copy(origin).addScaledVector(velocity, age);
-      this.#position.y -= (GRAVITY * age * age) / 2;
-      this.#matrix.compose(this.#position, this.#rotation, this.#scale.setScalar(size));
-      this.#mesh.setMatrixAt(index, this.#matrix);
+    for (let index = 0; index < this.#drops.length; index += 1) {
+      const drop = this.#drops[index];
+      const isLive = drop !== undefined && this.#advance(index, drop, delta);
+      if (isLive) hasLive = true;
     }
-    this.#mesh.instanceMatrix.needsUpdate = true;
+    const isShown = hasLive || this.#mesh.visible;
     this.#mesh.visible = hasLive;
+    if (isShown) this.#mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  #advance(index: number, drop: Drop, delta: number): boolean {
+    if (drop.age >= LIFETIME) return false;
+    drop.age += delta;
+    const { age, origin, velocity } = drop;
+    const size = Math.max(0, 1 - age / LIFETIME);
+    this.#position.copy(origin).addScaledVector(velocity, age);
+    this.#position.y -= (GRAVITY * age * age) / 2;
+    this.#matrix.compose(this.#position, this.#rotation, this.#scale.setScalar(size));
+    this.#mesh.setMatrixAt(index, this.#matrix);
+    return size > 0;
   }
 
   dispose(): void {

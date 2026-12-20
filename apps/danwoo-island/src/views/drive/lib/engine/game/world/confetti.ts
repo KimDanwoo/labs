@@ -21,9 +21,13 @@ const POOL_SIZE = 4;
 const PIECES = 500;
 const PIECE_SIZE = { width: 0.1, height: 0.2 } as const;
 const COLORS = ['#ffbde7', '#eeff95', '#84ffb5'] as const;
-const DURATION = 5;
+const DURATION = 9;
 const ELEVATION = 3;
 const DEFAULTS = { radius: 4, elevation: 6 } as const;
+const STAGGER = 0.15;
+const MOTION = { growRate: 20, shrinkRate: 5, rise: 0.18, hang: 0.4 } as const;
+const FLUTTER = { frequency: 22, amplitude: 0.45, phases: 7 } as const;
+const WARM_FRAMES = 4;
 
 function randomPieces(): { progress: Float32Array; angles: Float32Array } {
   const progress = new Float32Array(PIECES);
@@ -50,7 +54,7 @@ class ConfettiBurst {
   isAvailable = true;
   readonly #mesh: THREE.InstancedMesh;
   readonly #progress = uniform(0);
-  readonly #amplitude = uniform(0.7);
+  readonly #amplitude = uniform(1 - STAGGER);
   readonly #radius = uniform(2);
   readonly #elevation = uniform(6);
 
@@ -74,22 +78,38 @@ class ConfettiBurst {
       const basePosition = positionLocal;
       const progressStart = rest.mul(progressBuffer);
       const progressEnd = progressStart.add(this.#amplitude);
-      const progress = remapClamp(this.#progress, progressStart, progressEnd, 0, 1).toVar();
-      progress.assign(progress.oneMinus().pow(3).oneMinus());
-      basePosition.mulAssign(progress.sub(0.5).mul(2).abs().oneMinus().mul(20).min(1));
+      const life = remapClamp(this.#progress, progressStart, progressEnd, 0, 1).toVar();
+      const remaining = life.oneMinus();
+      const grow = life.mul(MOTION.growRate).min(1);
+      const shrink = remaining.mul(MOTION.shrinkRate).min(1);
+      basePosition.mulAssign(grow.mul(shrink));
 
       const strength = progressBuffer.mul(99).fract();
-      const x = sin(angleBuffer).mul(progress).mul(strength).mul(this.#radius);
-      const z = cos(angleBuffer).mul(progress).mul(strength).mul(this.#radius);
-      const y = progress.mul(2).oneMinus().pow(2).oneMinus().mul(strength).mul(this.#elevation);
-      return vec3(basePosition.x.add(x), basePosition.y.add(y), basePosition.z.add(z));
+      const spread = remaining.mul(remaining).mul(remaining).oneMinus().mul(strength).mul(this.#radius);
+      const climbLeft = life.div(MOTION.rise).min(1).oneMinus();
+      const climb = climbLeft.mul(climbLeft).oneMinus();
+      const fall = life
+        .sub(MOTION.hang)
+        .max(0)
+        .div(1 - MOTION.hang);
+      const height = climb.sub(fall.mul(fall)).mul(strength).mul(this.#elevation);
+      const flutter = sin(life.mul(FLUTTER.frequency).add(angleBuffer.mul(FLUTTER.phases)))
+        .mul(FLUTTER.amplitude)
+        .mul(fall);
+      const x = sin(angleBuffer).mul(spread).add(cos(angleBuffer).mul(flutter));
+      const z = cos(angleBuffer).mul(spread).sub(sin(angleBuffer).mul(flutter));
+      return vec3(basePosition.x.add(x), basePosition.y.add(height), basePosition.z.add(z));
     })();
 
     this.#mesh = new THREE.InstancedMesh(geometry, material, PIECES);
-    this.#mesh.visible = false;
+    this.#mesh.frustumCulled = false;
     this.#mesh.castShadow = true;
     this.#mesh.position.y = ELEVATION;
     getGame().scene.add(this.#mesh);
+  }
+
+  rest(): void {
+    if (this.isAvailable) this.#mesh.visible = false;
   }
 
   pop(position: THREE.Vector3, radius: number, elevation: number): void {
@@ -104,6 +124,7 @@ class ConfettiBurst {
       {
         value: 1,
         duration: DURATION,
+        ease: 'none',
         onComplete: () => {
           this.isAvailable = true;
           this.#mesh.visible = false;
@@ -123,6 +144,9 @@ export class Confetti {
       'color',
     );
     this.#pool = Array.from({ length: POOL_SIZE }, () => new ConfettiBurst(geometry, colors));
+    getGame().ticker.wait(WARM_FRAMES, () => {
+      for (const burst of this.#pool) burst.rest();
+    });
   }
 
   pop(position: THREE.Vector3, radius: number = DEFAULTS.radius, elevation: number = DEFAULTS.elevation): void {

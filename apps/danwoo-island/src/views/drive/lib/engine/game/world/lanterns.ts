@@ -1,4 +1,5 @@
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
+import { LAMP_LOOKS } from '@views/drive/lib/engine/game/localLightsConfig';
 import { InstancedProps } from '@views/drive/lib/engine/game/world/instancedProps';
 import { createGardenLamp } from '@views/drive/lib/engine/game/world/islandProps';
 
@@ -22,6 +23,14 @@ export class Lanterns extends InstancedProps {
       contactThreshold: 10,
       hasOwnShadows: false,
       onCollision: (force, position) => getGame().audio.groups.get('hitBrick')?.playRandomNext(force, position),
+    });
+    const { local } = getGame().lighting;
+    const glass = this.instancedGroup.meshes.find(({ instance }) => instance.name === 'glass')?.instance;
+    local.addLamps(this.instancedGroup.references, LAMP_LOOKS.garden);
+    if (!glass) return;
+    glass.visible = local.isLit;
+    local.events.on('lit', (isLit) => {
+      glass.visible = isLit;
     });
   }
 }

@@ -59,6 +59,21 @@ export class Lightnings {
       scale: instancedArray(explosion.scales, 'float').toAttribute(),
     };
     game.ticker.events.on('tick', () => this.update(), TICK_ORDER.lightnings);
+    this.#keepCompiled();
+  }
+
+  #keepCompiled(): void {
+    const random = alea('warm');
+    const origin = new THREE.Vector3();
+    const samples = [
+      this.#createAnticipation(origin, random),
+      this.#createArc(origin, random),
+      this.#createExplosion(origin, random),
+    ];
+    for (const mesh of samples) {
+      gsap.killTweensOf(mesh.position);
+      mesh.visible = false;
+    }
   }
 
   #createAnticipation(coordinates: THREE.Vector3, random: Random): THREE.Mesh {

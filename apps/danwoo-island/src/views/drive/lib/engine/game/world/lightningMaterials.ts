@@ -42,11 +42,7 @@ function emissive(
   coordinates: THREE.Vector3,
   reach: number,
 ): THREE.Node<'vec3'> {
-  const strength = positionWorld
-    .sub(vec3(coordinates.x, coordinates.y, coordinates.z))
-    .length()
-    .div(reach)
-    .min(1);
+  const strength = positionWorld.sub(uniform(coordinates.clone())).length().div(reach).min(1);
   const mixed = mix(colorA, colorB, strength);
   return mixed.div(luminance(mixed)).mul(intensity);
 }
