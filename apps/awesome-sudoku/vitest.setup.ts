@@ -26,8 +26,8 @@ if (shouldPolyfillPointerCapture) {
   Element.prototype.hasPointerCapture = () => false;
 }
 
-const shouldPolyfillMatchMedia = typeof window !== 'undefined' && !window.matchMedia;
-if (shouldPolyfillMatchMedia) {
+const isBrowserLike = typeof window !== 'undefined';
+if (isBrowserLike) {
   window.matchMedia = (query: string) =>
     ({
       matches: false,
