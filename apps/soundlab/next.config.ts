@@ -14,6 +14,7 @@ const SECURITY_HEADERS = createSecurityHeaders({
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [{ source: '/(.*)', headers: SECURITY_HEADERS }];
   },
