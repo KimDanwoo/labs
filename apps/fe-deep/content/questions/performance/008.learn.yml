@@ -1,0 +1,30 @@
+guess: 탭을 오래 켜 둘수록 페이지가 점점 느려지고 메모리가 늘어난다면, 자바스크립트는 메모리를 언제 정리해 줄까요?
+summary: 메모리 누수는 페이지의 버그 때문에 더 이상 필요 없는 메모리가 정리되지 않아 사용량이 계속 늘어나는 현상이에요.
+why: 자바스크립트는 가비지 컬렉션으로 메모리를 자동으로 정리하지만, 어딘가에서 계속 참조하고 있으면 쓰지 않는 것으로 판단하지 못해요. 그래서 참조를 놓지 않으면 메모리가 쌓여요.
+steps:
+  - title: 자동 정리의 기준
+    description: 가비지 컬렉터는 참조가 남아 있는 객체를 아직 필요하다고 보고 정리하지 않아요.
+  - title: 누수 일으키는 참조
+    description: 화면에서 지운 DOM 요소를 변수가 계속 쥐고 있는 경우처럼, 필요 없는 참조가 남으면 메모리가 풀리지 않아요.
+  - title: 증상 확인
+    description: Chrome DevTools의 메모리 패널과 성능 기록에서 JS 힙이 계속 늘어나는지 봐요.
+  - title: 원인 찾기
+    description: 힙 스냅샷으로 분리된 DOM 트리처럼 자바스크립트가 계속 붙들고 있는 요소를 찾아요.
+analogy: 도서관 대출과 같아요. 도서관은 아무도 빌려 가지 않은 책만 서가에서 치워요. 누가 책을 빌려 놓고 안 돌려주면 그 책은 영원히 치울 수 없어요.
+myths:
+  - wrong: 자바스크립트는 자동으로 메모리를 정리하니 누수가 생기지 않는다
+    right: 자동 정리는 참조가 끊긴 것만 해요. 참조가 남아 있으면 필요한 것으로 보고 치우지 않아서 누수가 생길 수 있어요.
+  - wrong: DOM에서 요소를 지우면 메모리에서도 항상 사라진다
+    right: Chrome 문서에 따르면 자바스크립트가 계속 참조하는 분리된 DOM 트리는 메모리 누수의 흔한 원인이에요.
+checks:
+  - type: ox
+    text: Chrome DevTools의 힙 스냅샷으로 분리된 DOM 트리를 찾을 수 있다.
+    answer: true
+    why: Chrome 문서는 힙 스냅샷으로 분리된 DOM 트리를 찾아 메모리 누수의 원인을 확인한다고 안내해요.
+  - type: ox
+    text: 메모리가 계속 늘어나는 사이트는 가비지 컬렉션이 일어나지 않는 것이다.
+    answer: false
+    why: 가비지 컬렉션은 일어나지만, 참조가 남은 객체는 정리 대상이 되지 못해요. 그래서 계속 늘어나요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management
+  - https://developer.chrome.com/docs/devtools/memory-problems

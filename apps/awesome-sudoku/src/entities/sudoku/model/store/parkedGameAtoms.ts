@@ -1,3 +1,4 @@
+import { SUDOKU_KEY } from '@entities/sudoku/config/storage';
 import {
   boardAtom,
   cagesAtom,
@@ -13,6 +14,7 @@ import {
 } from '@entities/sudoku/model/store/primitives';
 import type { Position, SudokuCell } from '@entities/sudoku/model/types/board';
 import type { Difficulty, GameMode, KillerCage } from '@entities/sudoku/model/types/game';
+import { createAccountStorage } from '@shared/lib/accountStorage';
 import type { Getter, Setter } from 'jotai';
 import { atomWithStorage, RESET } from 'jotai/utils';
 
@@ -32,7 +34,11 @@ export interface ParkedGame {
 
 export type ParkedGames = Partial<Record<GameMode, ParkedGame>>;
 
-export const parkedGamesAtom = atomWithStorage<ParkedGames>('sudoku:parkedGames', {});
+export const parkedGamesAtom = atomWithStorage<ParkedGames>(
+  SUDOKU_KEY.PARKED_GAMES,
+  {},
+  createAccountStorage<ParkedGames>(),
+);
 
 export const readActiveGame = (get: Getter): ParkedGame => ({
   board: get(boardAtom),

@@ -1,0 +1,30 @@
+guess: 큰 유틸 라이브러리에서 함수 하나만 가져다 썼는데, 번들에는 라이브러리 전체가 들어갈까요?
+summary: Tree shaking은 번들러가 import되지 않고 쓰이지 않는 코드를 최종 번들에서 빼 주는 최적화예요.
+why: 안 쓰는 코드까지 보내면 사용자는 쓸데없는 용량을 받아요. 쓰이는 코드만 남기면 번들이 작아져요.
+steps:
+  - title: 모듈 구조 분석
+    description: 번들러가 ES 모듈의 import와 export 구문을 읽어서 어떤 코드가 어디서 쓰이는지 정적으로 파악해요.
+  - title: 쓰이지 않는 export 찾기
+    description: 아무도 import하지 않는 export를 죽은 코드로 표시해요.
+  - title: 번들에서 제거
+    description: 최종 번들을 만들 때 죽은 코드를 빼요.
+  - title: sideEffects로 힌트 주기
+    description: package.json의 sideEffects 속성으로 어떤 파일이 순수해서 안 쓰이면 지워도 되는지 번들러에 알려 줄 수 있어요.
+analogy: 여행 짐 싸기와 같아요. 가방에 있는 물건 중 일정에 실제로 쓰는 것만 남기고 나머지는 빼서 가방을 가볍게 해요.
+myths:
+  - wrong: Tree shaking은 어떤 모듈 방식에서도 똑같이 동작한다
+    right: webpack 문서에 따르면 ES2015 모듈의 정적인 import와 export 구조에 의존해요.
+  - wrong: sideEffects 설정 없이도 번들러가 모든 파일이 안전한지 알아서 판단한다
+    right: webpack 문서에 따르면 package.json의 sideEffects 속성으로 순수한 파일을 알려 주면 안 쓰이는 것을 안전하게 지울 수 있어요.
+checks:
+  - type: ox
+    text: Tree shaking은 import와 export 구문의 정적인 구조에 기대어 쓰이지 않는 코드를 찾는다.
+    answer: true
+    why: MDN과 webpack 문서가 모두 ES 모듈의 import와 export에 기댄다고 설명해요.
+  - type: ox
+    text: package.json의 sideEffects 속성은 번들러에게 파일이 순수한지 알려 주는 힌트다.
+    answer: true
+    why: webpack 4부터 이 속성으로 안 쓰이는 순수한 파일을 안전하게 제거해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Glossary/Tree_shaking
+  - https://webpack.js.org/guides/tree-shaking/

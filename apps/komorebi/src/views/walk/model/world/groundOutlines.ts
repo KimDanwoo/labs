@@ -1,7 +1,9 @@
 import type { PixelPoint } from '@views/walk/model/world/ground';
+import { SCENIC_GROUND } from '@views/walk/model/world/scenicGround';
 import type { Region } from '@views/walk/model/world/world';
 
 export const GROUND: Record<Region, readonly PixelPoint[][]> = {
+  ...SCENIC_GROUND,
   home: [
     [
       [330, 615],

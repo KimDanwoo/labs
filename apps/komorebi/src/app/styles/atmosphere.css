@@ -55,21 +55,7 @@
 .vertical-note {
   color: rgb(var(--cream) / 0.66);
 }
-.discovery-guide {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  text-align: left;
-  background: transparent;
-  padding: 5px 2px;
-  border-radius: 8px;
-}
-.discovery-guide:hover {
-  background: rgb(var(--mist));
-}
-.discovery-guide > div {
-  flex: 1;
-}
+
 .landscape {
   touch-action: none;
 }

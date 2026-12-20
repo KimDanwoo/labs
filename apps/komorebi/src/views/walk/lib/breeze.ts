@@ -10,6 +10,11 @@ export const SCENERY_STYLE = {
   shops: 6,
   classroom: 7,
   hallway: 8,
+  'bus-stop': 9,
+  platform: 10,
+  shallows: 9,
+  hill: 9,
+  lighthouse: 9,
 } satisfies Record<Region, number>;
 
 export const BREEZE_GLSL = `
@@ -55,6 +60,10 @@ export const BREEZE_GLSL = `
     } else if (abs(sceneryStyle - 8.) < .5) {
       // The chalkboard glimpsed through the classroom door is green but not a leaf.
       plants *= 1.-softPatch(p,vec2(.684,.41),vec2(.045,.06));
+    }
+    if (abs(sceneryStyle - 10.) < .5) {
+      float laundry = clothPatch(p,vec4(.297,.300,.475,.386));
+      p.x += laundry * gust * sin(sceneryTime*1.35+p.x*50.) * .0017;
     }
     p.x += plants*sway*.00135*depth;
     p.y += plants*sin(sceneryTime*1.1+p.x*28.)*gust*.00045*depth;

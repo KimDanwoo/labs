@@ -1,0 +1,29 @@
+guess: "타입에도 if 같은 조건 분기를 쓸 수 있을까요?"
+summary: "조건부 타입은 T extends U ? X : Y처럼 타입 수준의 삼항 연산자예요. 입력 타입에 따라 다른 타입을 돌려줘요."
+why: "입력 타입에 따라 결과 타입이 달라지는 도구를 하나의 타입으로 표현할 수 있어요."
+steps:
+  - title: "조건 쓰기"
+    description: "T extends string ? true : false처럼 왼쪽이 오른쪽에 할당 가능한지 물어요."
+  - title: "참이면 앞, 거짓이면 뒤"
+    description: "할당 가능하면 첫 번째 타입을, 아니면 두 번째 타입을 돌려줘요."
+  - title: "infer로 꺼내기"
+    description: "참인 쪽에서 infer를 쓰면 비교 중인 타입 안의 일부를 변수로 꺼낼 수 있어요."
+  - title: "유니온에는 하나씩 적용"
+    description: "제네릭에 유니온 타입을 넣으면 각 멤버에 따로 적용돼요."
+analogy: "분류 상자 같아요. 들어온 물건이 책이면 책장 칸으로, 아니면 잡화 칸으로 보내요."
+myths:
+  - wrong: "조건부 타입은 값이 실행될 때 조건을 검사한다"
+    right: "조건부 타입은 타입 수준에서만 계산돼요. 런타임에는 아무 코드도 남지 않아요."
+  - wrong: "유니온을 넣으면 하나의 덩어리로 평가된다"
+    right: "제네릭 조건부 타입은 유니온의 각 멤버에 따로 적용돼요. 이걸 막으려면 양쪽을 대괄호로 감싸요."
+checks:
+  - type: ox
+    text: "ToArray<Type>이 Type extends any ? Type[] : never일 때, ToArray<string | number>의 결과는 string[] | number[]이다."
+    answer: true
+    why: "유니온의 각 멤버에 따로 적용돼서 string[] | number[]이 돼요."
+  - type: ox
+    text: "Promise<infer U>의 infer U는 Promise 안쪽 타입을 꺼내는 데 쓴다."
+    answer: true
+    why: "infer로 비교 중인 타입 안의 일부를 새 타입 변수로 꺼낼 수 있어요."
+sources:
+  - https://www.typescriptlang.org/docs/handbook/2/conditional-types.html

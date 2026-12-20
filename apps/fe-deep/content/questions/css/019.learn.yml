@@ -1,0 +1,31 @@
+guess: 버튼 위에 투명도 0인 요소가 덮여 있어요. 눈에는 안 보이는데 버튼이 눌릴까요?
+summary: display none은 레이아웃에서 아예 빠지고, visibility hidden은 자리를 유지하지만 그려지지 않고 포커스도 받지 않아요. opacity 0은 안 보일 뿐 DOM에 그대로 있어서 클릭과 포커스를 받을 수 있어요.
+why: 숨기는 방법마다 자리, 클릭, 포커스, 스크린 리더 반응이 달라요. 잘못 고르면 보이지 않는 요소가 클릭을 가로채거나 키보드 포커스를 받는 버그가 생겨요.
+steps:
+  - title: display none
+    description: 요소가 없는 것처럼 문서가 그려져요. 자리를 차지하지 않고 접근성 트리에서도 빠져서 스크린 리더가 읽지 않아요.
+  - title: visibility hidden
+    description: 요소 상자는 그려지지 않지만 레이아웃에는 그대로 영향을 줘요. 포커스를 받지 못하고 스크린 리더에서도 빠져요. 자손에 visibility visible을 주면 자손은 보여요.
+  - title: opacity 0
+    description: 요소와 자식이 보이지 않지만 DOM에 그대로 있어요. 포인터 이벤트를 받고 탭 순서에 있으면 포커스도 받아요.
+  - title: 투명하게 숨길 때
+    description: opacity만 쓰지 말고 pointer-events를 끄고 탭 순서에서도 빼 주는 등 별도 처리가 필요해요.
+analogy: display none은 가게를 철거한 것이고, visibility hidden은 불을 끄고 문을 잠가 둔 것이고, opacity 0은 유리창을 투명하게 해서 안 보이지만 문은 열려 있는 것과 같아요.
+myths:
+  - wrong: opacity 0인 요소는 보이지 않으니 클릭도 안 된다
+    right: MDN은 opacity 0이어도 DOM에 남아서 포인터 이벤트를 받고 탭 순서에 있으면 포커스도 받는다고 해요.
+  - wrong: visibility hidden도 display none처럼 자리를 차지하지 않는다
+    right: visibility hidden은 요소 상자가 그려지지 않을 뿐 레이아웃에는 그대로 영향을 줘서 자리를 유지해요.
+checks:
+  - type: ox
+    text: opacity 0인 요소도 포인터 이벤트를 받을 수 있다.
+    answer: true
+    why: 투명해도 DOM에 그대로 있으므로 pointer-events 등으로 끄지 않으면 이벤트를 받아요.
+  - type: ox
+    text: visibility hidden인 요소는 레이아웃에서 자리도 차지하지 않는다.
+    answer: false
+    why: visibility hidden은 그려지지 않을 뿐 레이아웃에는 그대로 영향을 줘서 자리가 남아요. 자리까지 없애는 건 display none이에요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/display
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/visibility
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/opacity

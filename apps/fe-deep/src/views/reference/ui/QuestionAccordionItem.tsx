@@ -2,11 +2,11 @@
 
 import { QuestionMeta, type Question } from '@entities/question';
 import { CardAccordionItem } from '@shared/ui/CardAccordionItem';
+import { MarkdownRenderer } from '@shared/ui/markdown-renderer';
 
 import { formatQuestionNumber } from '@views/reference/lib/formatQuestionNumber';
 import { useQuestionActions } from '@views/reference/model/hooks/useQuestionActions';
 import { QuestionActions } from '@views/reference/ui/QuestionActions';
-import { QuestionAnswer } from '@views/reference/ui/QuestionAnswer';
 
 interface QuestionAccordionItemProps {
   question: Question;
@@ -14,7 +14,7 @@ interface QuestionAccordionItemProps {
 }
 
 export function QuestionAccordionItem({ question, number }: QuestionAccordionItemProps) {
-  const { isMastered } = useQuestionActions(question.id);
+  const { isKnown } = useQuestionActions(question.id);
 
   return (
     <CardAccordionItem
@@ -26,17 +26,13 @@ export function QuestionAccordionItem({ question, number }: QuestionAccordionIte
           </span>
           <div className="flex flex-col gap-1.5 min-w-0">
             <span className="font-normal text-sm leading-relaxed">{question.question}</span>
-            <QuestionMeta
-              difficulty={question.difficulty}
-              subCategory={question.sub_category}
-              isMastered={isMastered}
-            />
+            <QuestionMeta difficulty={question.difficulty} subCategory={question.sub_category} isKnown={isKnown} />
           </div>
         </div>
       }
     >
-      <div className="pl-4 sm:pl-8 overflow-hidden">
-        <QuestionAnswer answer={question.answer} />
+      <div className="sm:pl-8 overflow-hidden">
+        <MarkdownRenderer content={question.answer} />
         <QuestionActions questionId={question.id} />
       </div>
     </CardAccordionItem>

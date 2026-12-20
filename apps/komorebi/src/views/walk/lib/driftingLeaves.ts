@@ -6,6 +6,23 @@ import * as THREE from 'three';
 
 const SOURCES: Record<Region, readonly [number, number][]> = {
   home: [],
+  'bus-stop': [
+    [10, 22],
+    [38, 36],
+  ],
+  platform: [
+    [24, 36],
+    [83, 34],
+  ],
+  shallows: [
+    [12, 33],
+    [81, 49],
+  ],
+  hill: [
+    [75, 21],
+    [86, 27],
+  ],
+  lighthouse: [],
   hallway: [],
   classroom: [],
   village: [

@@ -6,6 +6,7 @@ import {
   nearestSchoolmate,
   schoolmateGreetingPosition,
   schoolmatePlayPosition,
+  schoolmateRestRoute,
   schoolRegion,
 } from '@views/walk/model/schoolmates';
 import { canWalk } from '@views/walk/model/world/movement';
@@ -16,16 +17,30 @@ import test from 'node:test';
 const DT = 1 / 30;
 const AWAY = { x: 0, z: 0 };
 
-test('every playground stop leaves room for two separated players on reachable ground', () => {
-  for (const spec of SCHOOLMATES) {
-    for (const friend of spec.stops[SCHOOL_REGION.yard]) {
-      const point = schoolmatePlayPosition({ player: friend, friend });
-      assert.ok(point);
-      assert.ok(Math.abs(point.x - friend.x) >= 12);
-      assert.equal(point.z, friend.z);
-      assert.ok(canWalk(point.x, point.z, SCHOOL_REGION.yard));
-      assert.equal(portalAt(point, SCHOOL_REGION.yard), null);
-    }
+test('every stop on Haru’s playground route leaves room for two players and a ball', () => {
+  const haru = SCHOOLMATES.find(({ id }) => id === SCHOOLMATE_ID.boy);
+  assert.ok(haru);
+  for (const friend of haru.stops[SCHOOL_REGION.yard]) {
+    const point = schoolmatePlayPosition({ player: friend, friend });
+    assert.ok(point);
+    assert.ok(Math.abs(point.x - friend.x) >= 12);
+    assert.equal(point.z, friend.z);
+    assert.ok(canWalk(point.x, point.z, SCHOOL_REGION.yard));
+    assert.equal(portalAt(point, SCHOOL_REGION.yard), null);
+  }
+});
+
+test('every shade stop leaves reachable ground next to Sora', () => {
+  const sora = SCHOOLMATES.find(({ id }) => id === SCHOOLMATE_ID.girl);
+  assert.ok(sora);
+  for (const friend of sora.stops[SCHOOL_REGION.yard]) {
+    const route = schoolmateRestRoute({ player: { x: 60, z: 44 }, friend });
+    const beside = route?.at(-1);
+    assert.ok(beside);
+    assert.equal(beside.z, friend.z);
+    assert.ok(Math.abs(beside.x - friend.x) > 4);
+    assert.ok(canWalk(beside.x, beside.z, SCHOOL_REGION.yard));
+    assert.equal(portalAt(beside, SCHOOL_REGION.yard), null);
   }
 });
 
@@ -58,6 +73,15 @@ test('greeting an overlapping friend leaves room between both characters without
   }
   const player = { x: 23, z: 72 };
   assert.equal(schoolmateGreetingPosition({ player, friend: { x: 18, z: 72 }, region: SCHOOL_REGION.yard }), player);
+});
+
+test('greeting from directly behind moves beside the friend so both sprites stay visible', () => {
+  const friend = { x: 32, z: 72 };
+  const player = { x: 32, z: 68 };
+  const point = schoolmateGreetingPosition({ player, friend, region: SCHOOL_REGION.yard });
+  assert.ok(point);
+  assert.equal(point.z, friend.z);
+  assert.ok(Math.abs(point.x - friend.x) > 4);
 });
 
 test('only a nearby visible friend can be greeted, choosing the closest when both are within reach', () => {

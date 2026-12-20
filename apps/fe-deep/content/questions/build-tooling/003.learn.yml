@@ -1,0 +1,31 @@
+guess: 라이브러리를 만들어 npm에 올렸더니 사용하는 앱에 React가 두 벌 들어가서 훅이 깨져요. package.json의 어떤 필드를 잘못 썼을까요?
+summary: package.json은 이름과 버전, 의존성, 스크립트, 그리고 다른 코드가 이 패키지를 어떻게 가져올지 정하는 진입점 정보가 담긴 매니페스트예요.
+why: 의존성을 어느 칸에 적느냐에 따라 설치와 배포 결과가 달라요. exports는 외부에 공개할 경로를 정해서 내부 파일을 함부로 가져다 쓰지 못하게 해요.
+steps:
+- title: 메타데이터
+  description: name, version처럼 패키지를 구별하는 정보예요. private을 true로 하면 npm이 배포를 거부해요.
+- title: 의존성 종류
+  description: dependencies는 실행에 필요한 것, devDependencies는 개발용, peerDependencies는 사용하는 쪽이 제공해야 하는 호스트 패키지, optionalDependencies는 설치에 실패해도 진행해요.
+- title: 버전 범위
+  description: 캐럿(^)은 호환되는 버전까지, 틸드(~)는 근사한 버전까지 허용해요.
+- title: exports로 공개 경로 정하기
+  description: exports를 정의하면 적어 둔 경로만 밖에서 가져올 수 있고, main이 있어도 exports가 우선해요.
+analogy: 제품 포장지 뒷면의 정보와 같아요. 이름, 필요한 부품(의존성), 사용 설명서(scripts), 만지면 안 되는 내부 부품(exports로 가린 경로)까지 한 곳에 적혀 있어요.
+myths:
+- wrong: peerDependencies는 설치되지 않고 경고만 한다
+  right: npm 7부터 peerDependencies는 기본으로 설치돼요. 옵션으로 표시한 것만 자동 설치하지 않아요.
+- wrong: exports를 정의해도 패키지 안의 다른 경로를 import할 수 있다
+  right: exports를 정의하면 정의하지 않은 하위 경로는 막혀서 ERR_PACKAGE_PATH_NOT_EXPORTED 오류가 나요.
+checks:
+- type: ox
+  text: package.json에 private을 true로 설정하면 npm은 그 패키지의 배포를 거부한다.
+  answer: true
+  why: 실수로 공개되는 것을 막는 장치예요.
+- type: ox
+  text: exports와 main이 모두 있을 때 Node.js는 main을 우선한다.
+  answer: false
+  why: 지원하는 버전에서는 exports가 main보다 우선해요.
+sources:
+- https://docs.npmjs.com/cli/v10/configuring-npm/package-json
+- https://nodejs.org/api/packages.html
+- https://webpack.js.org/guides/tree-shaking/

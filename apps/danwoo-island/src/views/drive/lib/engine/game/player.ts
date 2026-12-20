@@ -2,9 +2,11 @@ import gsap from 'gsap';
 import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
+import { INPUT_MODE } from '@views/drive/lib/engine/game/inputs/inputTypes';
 import {
   ACTIONS,
   DIE_RESPAWN_DELAY,
+  FLY_CATEGORY,
   numberOrZero,
   UNSTUCK_DELAY,
   WHEEL_COUNT,
@@ -61,6 +63,21 @@ export class Player {
       const shouldRespawn = this.state === Player.STATE_DEFAULT && action.active;
       if (shouldRespawn) this.respawn();
     });
+    inputs.events.on('fly', (action) => {
+      if (action.active) this.#toggleFlight();
+    });
+    inputs.tripleTap.events.on('triple', () => this.#toggleFlightByTouch());
+  }
+
+  #toggleFlight(): void {
+    if (this.state !== Player.STATE_DEFAULT) return;
+    getGame().physicalVehicle.flight.toggle();
+  }
+
+  #toggleFlightByTouch(): void {
+    const { inputs } = getGame();
+    const canFly = inputs.mode === INPUT_MODE.touch && inputs.filters.has(FLY_CATEGORY);
+    if (canFly) this.#toggleFlight();
   }
 
   #isActive(name: string): boolean {
@@ -143,7 +160,8 @@ export class Player {
     if (this.#isActive('boost')) this.boosting = 1;
     if (!this.#isActive('brake')) return;
     this.braking = 1;
-    this.accelerating = 0;
+    const isFlying = getGame().physicalVehicle.flight.isActive;
+    if (!isFlying) this.accelerating = 0;
   }
 
   #readSteeringInputs(): void {

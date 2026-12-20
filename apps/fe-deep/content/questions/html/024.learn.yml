@@ -1,0 +1,28 @@
+guess: 작은 폰 화면에 2000px 너비의 큰 이미지를 그대로 내려받게 하면 어떤 낭비가 생길까요? 이걸 줄이려면 어떤 속성을 쓸까요?
+summary: srcset은 같은 이미지의 여러 크기 후보를 주고 브라우저가 알맞은 것을 고르게 해요. 너비(w)로 쓸 때는 sizes로 이미지가 표시될 크기도 함께 알려 줘요.
+why: 화면 크기와 해상도가 다양해서 모든 기기에 같은 큰 이미지를 주면 대역폭을 낭비해요.
+steps:
+  - title: srcset
+    description: 선택할 후보 이미지들과 각 이미지의 크기를 알려 줘요.
+  - title: sizes
+    description: 너비(w) 서술자를 쓸 때 미디어 조건별 이미지 표시 크기를 알려 줘요.
+  - title: 브라우저가 선택
+    description: 브라우저가 현재 환경에 맞는 후보를 골라 불러와요.
+analogy: 옷 가게의 사이즈 표예요. 가게는 사이즈 목록을 주고, 손님 몸에 맞는 걸 고르는 건 손님이에요.
+myths:
+  - wrong: sizes는 srcset과 상관없이 항상 써야 한다
+    right: 사양은 srcset이 너비(w) 서술자를 쓸 때만 sizes를 쓰라고 해요.
+  - wrong: srcset 하나로 화면 폭에 맞는 구도를 바꿀 수 있다
+    right: 구도를 잘라 바꾸는 아트 디렉션은 <picture>의 역할이고, srcset은 같은 이미지의 크기를 바꾸는 해상도 전환이에요.
+checks:
+  - type: ox
+    text: sizes 속성은 srcset이 너비(w) 서술자를 쓸 때 함께 쓴다.
+    answer: true
+    why: 사양이 그렇게 요구해요.
+  - type: ox
+    text: 화면 폭에 따라 이미지를 다르게 잘라 보여 주는 것은 srcset만으로 하는 일이다.
+    answer: false
+    why: 그건 아트 디렉션이라 <picture>를 써요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images'
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img'

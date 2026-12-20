@@ -1,0 +1,31 @@
+guess: 모노레포에서는 다른 패키지의 폴더로 상대 경로로 바로 들어갈 수 있어요. 어떤 규칙이 없으면 어떤 일이 벌어질까요?
+summary: 모노레포의 패키지 경계는 가만두면 쉽게 무너져요. 의존 방향을 정하고, 패키지 이름과 exports로 공개된 경로로만 가져오게 하고, 그 규칙을 lint나 turbo boundaries 같은 검사로 강제해요.
+why: 다른 패키지의 내부 파일을 직접 가져오면 package.json에 의존성으로 드러나지 않고, 공개하지 않은 내부 구현에 다른 패키지가 묶여서 내부를 고칠 때 쓰는 곳이 깨져요.
+steps:
+- title: 의존 방향 정하기
+  description: 앱은 패키지를 쓰지만 패키지는 앱을 쓰지 않는 식으로 한 방향으로 흐르게 해요.
+- title: 선언하고 이름으로 import
+  description: package.json에 의존성을 선언하고 패키지 이름으로 가져와요. 상대 경로로 다른 패키지 폴더에 들어가지 않아요.
+- title: exports로 공개 경로만 열기
+  description: exports에 적은 경로만 밖에서 가져올 수 있게 해요.
+- title: 도구로 강제
+  description: turbo boundaries는 패키지 폴더 밖 파일을 import하거나 선언하지 않은 패키지를 import하는 곳을 찾아요. 아직 실험 기능이에요.
+analogy: 아파트 공동 현관과 같아요. 각 집(패키지)의 현관문으로 들어가야지, 벽을 뚫고 이웃집 안방으로 들어가면 안 돼요.
+myths:
+- wrong: 상대 경로로 가져와도 의존 관계는 알아서 잡힌다
+  right: 상대 경로로 다른 패키지의 파일을 가져오면 package.json의 의존성에 드러나지 않아요. turbo boundaries는 이런 경우를 위반으로 찾아요.
+- wrong: exports에 적지 않은 파일도 패키지 이름으로 import할 수 있다
+  right: exports를 정의하면 적지 않은 경로는 가져올 수 없어요.
+checks:
+- type: ox
+  text: turbo boundaries는 package.json에 선언하지 않은 패키지를 import하는 곳도 찾아 준다.
+  answer: true
+  why: 패키지 폴더 밖 파일 import와 선언 없는 패키지 import를 검사해요.
+- type: ox
+  text: turbo boundaries는 안정(stable) 기능으로 분류되어 있다.
+  answer: false
+  why: 문서에서 실험(Experimental) 기능이라고 안내해요.
+sources:
+- https://turborepo.com/docs/reference/boundaries
+- https://nodejs.org/api/packages.html
+- https://pnpm.io/symlinked-node-modules-structure

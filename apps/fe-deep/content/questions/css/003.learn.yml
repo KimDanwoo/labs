@@ -1,0 +1,29 @@
+guess: 부모 안의 상자에 position absolute와 top 0을 줬어요. 이 상자는 부모의 위쪽에 붙을까요, 화면 위쪽에 붙을까요?
+summary: position은 요소를 어떻게 배치할지 정해요. absolute는 가장 가까운 position이 static이 아닌 조상을 기준으로, fixed는 뷰포트를 기준으로, sticky는 일반 흐름대로 있다가 스크롤 조상을 기준으로 따라붙어요.
+why: 값마다 기준점과 문서 흐름에 남는지 여부가 달라서, 기준을 모르면 요소가 엉뚱한 곳에 붙거나 자리를 잃어요.
+steps:
+  - title: static
+    description: 기본값이에요. 문서 흐름대로 놓이고 top, left 같은 오프셋이 적용되지 않아요.
+  - title: relative
+    description: 문서 흐름에 그대로 남아 자리를 잡고, 오프셋만큼 옮겨서 보여요.
+  - title: absolute
+    description: 문서 흐름에서 빠져서 다른 요소가 마치 없는 것처럼 배치돼요. 가장 가까운 static이 아닌 조상이 기준이고, 없으면 초기 containing block이 기준이에요.
+  - title: fixed와 sticky
+    description: fixed는 뷰포트를 기준으로 스크롤해도 제자리에 있어요. sticky는 일반 흐름에 놓이다가 가장 가까운 스크롤 조상 기준으로 오프셋 위치에 달라붙어요.
+analogy: relative는 줄 안에서 한 발짝 비켜선 사람이고, absolute는 줄에서 빠져 가장 가까운 기준 표지판 옆에 서는 사람이에요.
+myths:
+  - wrong: absolute는 항상 화면(뷰포트) 기준으로 배치된다
+    right: absolute는 가장 가까운 static이 아닌 조상이 기준이에요. 그런 조상이 없을 때만 문서 최상위의 초기 containing block을 기준으로 해요.
+  - wrong: absolute 요소도 문서 흐름 안에서 자리를 차지하고 있다
+    right: absolute는 문서 흐름에서 빠져서 다른 요소는 그 요소가 없는 것처럼 배치돼요.
+checks:
+  - type: ox
+    text: position absolute 요소는 position이 static인 부모를 기준으로 위치가 정해진다.
+    answer: false
+    why: static이 아닌 가장 가까운 조상이 기준이에요. 부모를 기준으로 삼고 싶으면 부모에 position relative 같은 값을 줘요.
+  - type: ox
+    text: position fixed 요소는 스크롤해도 뷰포트 안에서 같은 위치에 머문다.
+    answer: true
+    why: fixed는 뷰포트를 기준으로 하고 스크롤의 영향을 받지 않아요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position

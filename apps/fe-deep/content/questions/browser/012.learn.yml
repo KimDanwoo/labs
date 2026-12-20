@@ -1,0 +1,38 @@
+guess: "더 이상 쓰지 않는 객체는 브라우저가 알아서 지워 주니까, 웹에서는 메모리 누수가 생기지 않을까요?"
+summary: "가비지 컬렉터는 루트에서 참조를 따라가 닿지 않는 값만 지워요. 쓰지 않는데 어딘가에서 여전히 참조하고 있으면 지워지지 않고, 이게 메모리 누수예요."
+why: "SPA는 페이지를 새로 불러오지 않아서 정리하지 않은 리스너·타이머가 계속 쌓여요. 오래 켜 둘수록 느려지고 탭이 멈추는 원인이 돼요."
+steps:
+  - title: "루트에서 시작"
+    description: "전역 객체와 실행 중인 함수의 변수 같은 루트에서 출발해요."
+  - title: "닿는 값 표시"
+    description: "참조를 따라가며 닿는 객체마다 살아 있다고 표시해요."
+  - title: "나머지 회수"
+    description: "표시되지 않은 객체의 메모리를 회수해요. 서로만 참조하는 순환 구조도 루트에서 닿지 않으면 회수돼요."
+  - title: "누수 찾기"
+    description: "동작 전후 힙 스냅숏을 비교하고, Retainers로 무엇이 객체를 붙잡고 있는지 따라가요."
+analogy: "청소부가 현관에서 시작해 줄로 연결된 물건만 남기고 나머지는 버리는 것과 같아요. 안 쓰는 물건이라도 줄 하나가 현관에 이어져 있으면 버리지 못해요."
+myths:
+  - wrong: "두 객체가 서로를 참조하면 영원히 메모리에서 지워지지 않는다"
+    right: "요즘 엔진은 도달 가능성을 기준으로 해요. 루트에서 닿지 않으면 순환 참조도 회수돼요."
+  - wrong: "컴포넌트가 화면에서 사라지면 거기서 만든 리스너와 타이머도 함께 사라진다"
+    right: "window에 단 리스너나 setInterval은 직접 해제해야 해요. React에서는 useEffect 정리 함수에서 해제해요."
+checks:
+  - type: order
+    prompt: "DevTools로 메모리 누수를 찾는 순서대로 고르세요."
+    items:
+      - "동작 전 힙 스냅숏 찍기"
+      - "의심 동작 여러 번 반복"
+      - "다시 스냅숏 찍고 Comparison으로 비교"
+      - "Retainers로 붙잡은 참조 추적"
+  - type: ox
+    text: "루트에서 닿지 않는 순환 참조 객체도 가비지 컬렉션 대상이 된다."
+    answer: true
+    why: "Mark-and-Sweep은 루트에서 닿는지만 봐요. 서로 참조하고 있어도 닿지 않으면 회수돼요."
+  - type: ox
+    text: "Detached DOM은 문서에서 빠졌으니 자바스크립트가 참조하고 있어도 자동으로 회수된다."
+    answer: false
+    why: "변수나 배열이 그 DOM을 참조하는 한 루트에서 닿으므로 회수되지 않아요. 그래서 누수가 돼요."
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management
+  - https://developer.chrome.com/docs/devtools/memory-problems
+  - https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots

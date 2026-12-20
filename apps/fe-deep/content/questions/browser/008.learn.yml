@@ -1,0 +1,29 @@
+guess: 분석 로그를 보내는 일처럼 급하지 않은 작업은 언제 실행하는 게 사용자에게 방해가 안 될까요?
+summary: requestIdleCallback은 브라우저가 한가한 틈에 함수를 실행하도록 예약하는 API예요.
+why: 급하지 않은 일을 아무 때나 실행하면 클릭이나 화면 그리기 같은 중요한 일과 부딪혀 버벅일 수 있어요. 한가한 때 실행하면 사용자 경험을 해치지 않고 일을 끝낼 수 있어요.
+steps:
+  - title: 예약
+    description: requestIdleCallback에 콜백을 넘기면 브라우저가 한가할 때 부르도록 대기열에 넣어요.
+  - title: 남은 시간 확인
+    description: 콜백이 받는 deadline으로 이번 한가한 시간이 얼마나 남았는지 알 수 있어요.
+  - title: 작업과 이어서 예약
+    description: 시간이 남은 동안만 일하고, 남은 일이 있으면 다시 requestIdleCallback으로 다음 유휴 시간에 이어가요.
+  - title: timeout 옵션
+    description: timeout을 주면 그 시간이 지나도 못 불렸을 때 콜백을 실행하도록 대기열에 넣어요. 꼭 해야 하는 일에 쓰고, 성능에 영향을 줄 수 있어요.
+analogy: 식당 주방과 같아요. 주문이 몰릴 때는 재료 손질을 미루고, 손님이 뜸한 틈에 해요. 단, 영업 전에 꼭 끝내야 하는 손질이라면 시한(timeout)을 정해 둬요.
+myths:
+  - wrong: requestIdleCallback은 콜백을 정확히 원하는 때에 실행해 준다
+    right: 브라우저가 한가한 때를 기다리기 때문에 timeout이 없으면 몇 초가 지나서야 불릴 수도 있어요. 꼭 필요한 작업에는 timeout을 권해요.
+  - wrong: 모든 주요 브라우저에서 바로 쓸 수 있다
+    right: MDN은 이 기능을 Baseline이 아니라고 표시해요. 일부 널리 쓰이는 브라우저에서 동작하지 않을 수 있어서 대체 방법이 필요해요.
+checks:
+  - type: ox
+    text: requestIdleCallback에 timeout을 주면, 그 시간이 지났을 때 한가하지 않아도 콜백이 실행되도록 대기열에 들어간다.
+    answer: true
+    why: 필수 작업이 너무 늦어지지 않게 하는 장치지만, 그 때문에 성능에 영향을 줄 수 있다고 MDN이 설명해요.
+  - type: ox
+    text: requestIdleCallback은 모든 브라우저에서 동작이 보장된다.
+    answer: false
+    why: MDN은 Baseline이 아닌 제한적 지원 기능으로 표시해요. 쓰기 전에 지원 여부를 확인해야 해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback

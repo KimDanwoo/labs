@@ -1,0 +1,31 @@
+guess: packages/ui를 고쳤는데 apps/web이 npm에서 새 버전을 받아 오지 않고 바로 바뀐 코드를 쓰고 있어요. pnpm은 어떻게 이걸 연결해 줄까요?
+summary: 루트의 pnpm-workspace.yaml에 패키지 위치를 적으면 pnpm이 그 폴더들을 하나의 workspace로 묶어요. 내부 패키지는 workspace 프로토콜로 가리키고, node_modules에는 심볼릭 링크로 연결해요.
+why: 여러 패키지를 한 번에 설치하고 서로 연결할 수 있어요. 또 각 프로젝트에는 선언한 의존성만 보여서, 선언하지 않은 패키지를 몰래 쓰는 문제를 일찍 알 수 있어요.
+steps:
+- title: workspace 정의
+  description: pnpm-workspace.yaml의 packages에 apps/* 같은 위치를 적어 pnpm이 어디까지 한 묶음인지 알게 해요.
+- title: workspace 프로토콜
+  description: dependencies에 workspace:*로 적으면 레지스트리가 아니라 저장소 안의 패키지로 해석해요.
+- title: node_modules 구조
+  description: 패키지 파일은 content-addressable store에서 하드 링크로 가져오고, 프로젝트가 선언한 의존성만 심볼릭 링크로 보여요.
+- title: 배포할 때 버전으로 바뀜
+  description: pnpm pack이나 publish를 하면 workspace:* 같은 표기가 실제 버전으로 바뀌어요.
+analogy: 도서관 서가와 같아요. 책의 실물은 한 곳에 두고(store), 각 사람은 자기가 신청한 책의 바로가기(링크)만 받아서 가져가요.
+myths:
+- wrong: node_modules가 한 곳에 평평하게 모여서 선언하지 않은 패키지도 import된다
+  right: pnpm은 프로젝트가 선언한 의존성만 접근할 수 있게 구성해서 선언하지 않은 패키지는 찾지 못해요.
+- wrong: workspace:*는 배포한 패키지의 package.json에도 그대로 남는다
+  right: 배포할 때 workspace:*는 workspace의 실제 버전으로 바뀌고 workspace:^는 ^버전으로 바뀌어요.
+checks:
+- type: ox
+  text: 'pnpm의 workspace: 프로토콜은 레지스트리가 아니라 저장소 안의 패키지로 해석한다.'
+  answer: true
+  why: 저장소 안에 있는 같은 이름의 패키지를 가리켜요.
+- type: ox
+  text: pnpm은 node_modules에서 모든 의존성을 최상위로 끌어올려 아무 코드에서나 import할 수 있게 한다.
+  answer: false
+  why: 프로젝트에는 선언한 의존성만 링크돼 접근할 수 있어요.
+sources:
+- https://pnpm.io/workspaces
+- https://pnpm.io/symlinked-node-modules-structure
+- https://pnpm.io/filtering

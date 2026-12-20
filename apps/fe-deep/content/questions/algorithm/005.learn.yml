@@ -1,0 +1,117 @@
+guess: 숫자 100만 개 중 연속한 4개의 합이 가장 큰 곳을 찾아야 해요. 시작 위치마다 4개를 새로 더해야 할까요, 더 빠른 방법이 있을까요?
+summary: 슬라이딩 윈도우는 연속된 구간(윈도우)을 한 칸씩 밀면서, 빠지는 값과 들어오는 값만 반영해 결과를 이어서 계산하는 기법이에요.
+why: 구간마다 처음부터 다시 계산하면 n × k번 걸려요. 이전 구간의 결과를 재사용하면 한 번 훑는 O(n)으로 줄어요.
+steps:
+  - title: 첫 윈도우를 계산해요
+    description: 처음 k개의 합을 한 번 구하고 그걸 최댓값으로 기록해요.
+  - title: 한 칸 밀어요
+    description: 새 값 하나를 더하고 맨 앞 값 하나를 빼요. 합을 처음부터 다시 더하지 않아요.
+  - title: 결과를 갱신해요
+    description: 새 합과 지금까지의 최댓값을 비교해 더 큰 쪽을 남겨요.
+  - title: 끝까지 반복해요
+    description: 배열 끝까지 한 번만 훑으면 돼요. 길이가 정해지지 않은 윈도우는 조건에 따라 오른쪽 끝은 늘리고 왼쪽 끝은 줄여요.
+analogy: 기차 창문으로 풍경을 보는 것과 비슷해요. 창문 크기는 그대로인데 한 칸 갈 때마다 새 풍경이 들어오고 지나간 풍경이 빠져요.
+myths:
+  - wrong: 슬라이딩 윈도우는 윈도우 크기가 항상 고정이다
+    right: 크기가 고정인 경우도 있고, 조건(예 합이 목표 이상)에 따라 오른쪽 끝은 늘리고 왼쪽 끝은 줄이는 가변 윈도우도 있어요.
+  - wrong: 구간마다 합을 다시 구해도 한 번 훑는 것과 같다
+    right: 크기 k인 구간을 시작 위치마다 새로 더하면 O(n × k)예요. 빠지는 값과 들어오는 값만 반영하면 O(n)이에요.
+checks:
+  - type: order
+    prompt: 크기 k 고정 윈도우로 최대 합을 구하는 순서대로 골라 보세요.
+    items:
+      - 처음 k개의 합을 구해 최댓값으로 둔다
+      - 새 값을 더하고 맨 앞 값을 뺀다
+      - 새 합과 최댓값을 비교해 갱신한다
+      - 배열 끝까지 반복한다
+  - type: ox
+    text: 크기 k 고정 윈도우로 최대 합을 구하면 시간이 O(n)이다.
+    answer: true
+    why: 윈도우를 한 칸 밀 때 값 하나를 더하고 하나를 빼기만 하므로 한 번 훑는 것으로 끝나요.
+sources:
+  - https://www.geeksforgeeks.org/window-sliding-technique/
+  - https://www.geeksforgeeks.org/two-pointers-technique/
+viz:
+  type: board
+  columns:
+    - id: window
+      title: 현재 윈도우 (k=4)
+    - id: change
+      title: 합 계산
+    - id: max
+      title: 지금까지 최대 합
+  frames:
+    - caption: 배열 1, 4, 2, 10, 23, 3, 1, 0, 20에서 처음 4개의 합을 구해요.
+      columns:
+        window:
+          - '1'
+          - '4'
+          - '2'
+          - '10'
+        change:
+          - '1+4+2+10 = 17'
+        max:
+          - text: '17'
+            mark: new
+    - caption: 한 칸 밀어요. 1이 빠지고 23이 들어와요. 처음부터 더하지 않고 17-1+23으로 계산해요.
+      columns:
+        window:
+          - '4'
+          - '2'
+          - '10'
+          - text: '23'
+            mark: new
+        change:
+          - '17-1+23 = 39'
+        max:
+          - text: '39'
+            mark: changed
+    - caption: 4가 빠지고 3이 들어와요. 합은 38이라 최대 39는 그대로예요.
+      columns:
+        window:
+          - '2'
+          - '10'
+          - '23'
+          - text: '3'
+            mark: new
+        change:
+          - '39-4+3 = 38'
+        max:
+          - '39'
+    - caption: 2가 빠지고 1이 들어와요. 합은 37이에요.
+      columns:
+        window:
+          - '10'
+          - '23'
+          - '3'
+          - text: '1'
+            mark: new
+        change:
+          - '38-2+1 = 37'
+        max:
+          - '39'
+    - caption: 10이 빠지고 0이 들어와요. 합은 27이에요.
+      columns:
+        window:
+          - '23'
+          - '3'
+          - '1'
+          - text: '0'
+            mark: new
+        change:
+          - '37-10+0 = 27'
+        max:
+          - '39'
+    - caption: 23이 빠지고 20이 들어와요. 합은 24이고 끝까지 한 번 훑어서 최대 합은 39예요.
+      columns:
+        window:
+          - '3'
+          - '1'
+          - '0'
+          - text: '20'
+            mark: new
+        change:
+          - '27-23+20 = 24'
+        max:
+          - text: '39'
+            mark: hot

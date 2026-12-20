@@ -24,6 +24,8 @@ export const ZOOM = {
   pinchSensitivity: 0.005,
   toggleSpeed: 0.6,
   smoothing: 10,
+  altitudeAmplitude: -0.45,
+  altitudeRange: 24,
 } as const;
 const VIEW_YAW = Math.PI * 0.25;
 export const SPHERICAL = {

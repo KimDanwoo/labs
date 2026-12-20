@@ -1,0 +1,175 @@
+guess: 길이 갈라지는 미로에서 출구를 찾아요. 한 길을 끝까지 가 보고 막히면 돌아오는 방법과, 갈림길마다 가까운 곳부터 모두 살펴보는 방법 중 어느 쪽이 더 가까운 출구를 먼저 찾을까요?
+summary: DFS는 한 갈래를 끝까지 파고들다 막히면 되돌아오고, BFS는 시작점에서 가까운 노드부터 층별로 살펴봐요. DFS는 스택(재귀), BFS는 큐를 써요.
+why: 무엇을 찾느냐에 따라 탐색 순서가 달라야 해요. 시작점에서 가장 가까운 목적지나 최단 경로가 필요하면 BFS, 모든 경로를 끝까지 따라가 보거나 구조를 깊이 파고들 땐 DFS가 어울려요.
+steps:
+  - title: 시작 노드를 대기열에 넣어요
+    description: DFS는 스택에, BFS는 큐에 시작 노드를 넣고 방문 표시를 준비해요.
+  - title: 하나를 꺼내 방문해요
+    description: DFS는 스택의 맨 위(가장 최근에 넣은 것), BFS는 큐의 맨 앞(가장 먼저 넣은 것)을 꺼내요.
+  - title: 이웃 노드를 넣어요
+    description: 아직 가지 않은 이웃을 대기열에 넣어요. 이 한 줄 차이로 DFS는 깊게, BFS는 넓게 퍼져요.
+  - title: 비어 있을 때까지 반복해요
+    description: 이미 방문한 노드를 또 방문하지 않도록 Set 같은 방문 기록을 확인해요. 두 방식 모두 시간은 O(정점 수 + 간선 수)예요.
+analogy: DFS는 미로에서 벽에 손을 짚고 한 길을 끝까지 가 보는 방법이고, BFS는 시작점에서 물결이 퍼지듯 가까운 방부터 차례로 보는 방법이에요.
+myths:
+  - wrong: DFS도 BFS처럼 최단 경로를 찾아 준다
+    right: DFS는 일반적으로 최단 경로를 찾지 못해요. 간선 수가 가장 적은 경로를 찾을 때는 BFS를 써요.
+  - wrong: BFS와 DFS는 다른 자료구조를 쓰기 때문에 코드가 완전히 달라진다
+    right: 대기열이 스택이냐 큐냐만 달라요. 같은 반복문에서 꺼내는 위치만 바꾸면 순서가 바뀌어요.
+checks:
+  - type: order
+    prompt: BFS가 한 노드를 처리하는 순서대로 골라 보세요.
+    items:
+      - 큐 맨 앞에서 노드를 꺼낸다
+      - 방문했는지 확인하고 방문 표시를 한다
+      - 노드를 처리한다
+      - 이웃 노드를 큐 뒤에 넣는다
+  - type: ox
+    text: DFS는 일반적으로 최단 경로를 보장한다.
+    answer: false
+    why: DFS는 한 갈래를 끝까지 따라가므로 먼저 찾은 경로가 가장 짧다는 보장이 없어요. 최단 경로는 BFS가 맞아요.
+  - type: ox
+    text: DFS와 BFS는 모두 시간이 O(정점 수 + 간선 수)이다.
+    answer: true
+    why: 모든 정점과 간선을 최대 한 번씩 살펴보기 때문이에요.
+sources:
+  - https://en.wikipedia.org/wiki/Depth-first_search
+  - https://en.wikipedia.org/wiki/Breadth-first_search
+viz:
+  type: board
+  columns:
+    - id: stack
+      title: DFS 스택 (위가 끝)
+    - id: dfs
+      title: DFS 방문 순서
+    - id: queue
+      title: BFS 큐 (위가 앞)
+    - id: bfs
+      title: BFS 방문 순서
+  frames:
+    - caption: 트리는 A 아래 B, C가 있고 B 아래 D, E, C 아래 F가 있어요. 시작점 A를 스택과 큐에 넣어요.
+      columns:
+        stack:
+          - A
+        dfs: []
+        queue:
+          - A
+        bfs: []
+    - caption: A를 꺼내 방문하고 자식을 넣어요. DFS는 B가 맨 위에 오게, BFS는 B, C 순서로 넣어요.
+      columns:
+        stack:
+          - C
+          - text: B
+            mark: new
+        dfs:
+          - text: A
+            mark: hot
+        queue:
+          - text: B
+            mark: new
+          - text: C
+            mark: new
+        bfs:
+          - text: A
+            mark: hot
+    - caption: B를 꺼내요. DFS는 방금 넣은 B의 자식 D, E를 위에 쌓고, BFS는 큐 뒤에 D, E를 붙여요.
+      columns:
+        stack:
+          - C
+          - E
+          - text: D
+            mark: new
+        dfs:
+          - A
+          - text: B
+            mark: hot
+        queue:
+          - C
+          - text: D
+            mark: new
+          - text: E
+            mark: new
+        bfs:
+          - A
+          - text: B
+            mark: hot
+    - caption: DFS는 맨 위의 D를 방문하고(잎이라 되돌아와요), BFS는 앞의 C를 방문하고 자식 F를 넣어요.
+      columns:
+        stack:
+          - C
+          - E
+        dfs:
+          - A
+          - B
+          - text: D
+            mark: hot
+        queue:
+          - D
+          - E
+          - text: F
+            mark: new
+        bfs:
+          - A
+          - B
+          - text: C
+            mark: hot
+    - caption: DFS는 E, BFS는 D를 방문해요. DFS는 깊은 쪽을 먼저, BFS는 같은 층을 먼저 끝내요.
+      columns:
+        stack:
+          - C
+        dfs:
+          - A
+          - B
+          - D
+          - text: E
+            mark: hot
+        queue:
+          - E
+          - F
+        bfs:
+          - A
+          - B
+          - C
+          - text: D
+            mark: hot
+    - caption: DFS는 C를 꺼내 F를 넣고, BFS는 E를 방문해요.
+      columns:
+        stack:
+          - text: F
+            mark: new
+        dfs:
+          - A
+          - B
+          - D
+          - E
+          - text: C
+            mark: hot
+        queue:
+          - F
+        bfs:
+          - A
+          - B
+          - C
+          - D
+          - text: E
+            mark: hot
+    - caption: 마지막 F를 방문해요. DFS는 A B D E C F, BFS는 A B C D E F로 끝나요.
+      columns:
+        stack: []
+        dfs:
+          - A
+          - B
+          - D
+          - E
+          - C
+          - text: F
+            mark: hot
+        queue: []
+        bfs:
+          - A
+          - B
+          - C
+          - D
+          - E
+          - text: F
+            mark: hot

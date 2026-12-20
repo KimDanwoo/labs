@@ -1,0 +1,31 @@
+guess: 라이브러리가 기본 스타일을 :is(.btn)과 :where(.btn) 중 하나로 감쌌어요. 사용자가 클래스 하나로 쉽게 덮어쓰게 하려면 어느 쪽이 맞을까요?
+summary: :is()와 :where()는 둘 다 선택자 목록을 받아 반복을 줄여 주는 가상 클래스예요. 차이는 명시도예요. :is()는 인자 중 가장 구체적인 선택자의 명시도를 따르고, :where()는 항상 0이에요.
+why: 반복되는 선택자를 한 줄로 줄이면서도, 이 선택자가 다른 규칙과 부딪칠 때 얼마나 센지를 골라야 해요.
+steps:
+  - title: 선택자 목록 받기
+    description: 둘 다 :is(a, b)처럼 목록을 받아 그중 하나라도 맞는 요소를 골라요.
+  - title: :is()의 명시도
+    description: 인자 중 가장 구체적인 선택자의 명시도가 규칙 전체에 더해져요.
+  - title: :where()의 명시도
+    description: 인자가 무엇이든 명시도가 항상 0이라 쉽게 덮어쓸 수 있어요.
+  - title: 관대한 파싱
+    description: 일반 목록은 하나라도 틀리면 전체가 무효지만, :is()와 :where() 안에서는 틀리거나 지원하지 않는 선택자만 무시돼요.
+analogy: :is()는 가장 계급이 높은 사람의 계급을 따라가는 팀이고, :where()는 누가 있어도 계급 없이 참여하는 팀이에요.
+myths:
+  - wrong: :is()와 :where()는 고르는 요소가 서로 달라서 구분해 써야 한다
+    right: 고르는 요소는 같아요. 차이는 명시도 하나예요.
+  - wrong: 선택자 목록에 지원하지 않는 선택자가 하나 있으면 항상 전체 목록이 무시된다
+    right: 일반 목록은 그렇지만 :is()와 :where() 안에서는 해석에 실패한 선택자만 무시되고 나머지는 쓰여요.
+checks:
+  - type: ox
+    text: :where() 안에 id 선택자를 넣어도 규칙 전체의 명시도는 올라가지 않는다.
+    answer: true
+    why: :where()의 명시도는 항상 0이에요.
+  - type: ox
+    text: :is() 안에 id 선택자가 있으면 그 id 수준의 명시도가 규칙에 더해진다.
+    answer: true
+    why: :is()는 인자 중 가장 구체적인 선택자의 명시도를 가져요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:is
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:where
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity

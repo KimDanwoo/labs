@@ -5,7 +5,7 @@ import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { introCenter } from '@views/drive/lib/engine/game/introCenter';
 import { QUALITY, type QualityLevel } from '@views/drive/lib/engine/game/quality';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
-import { lerp, smoothstep } from '@views/drive/lib/engine/game/utilities/maths';
+import { clamp, lerp, smoothstep } from '@views/drive/lib/engine/game/utilities/maths';
 import { prefersReducedMotion } from '@views/drive/lib/engine/game/utilities/reducedMotion';
 import {
   calmAt,
@@ -52,6 +52,7 @@ export class View {
   readonly position = new THREE.Vector3();
   delta = new THREE.Vector3();
   ratioOverflow = 0;
+  flightLift = 0;
   readonly focusPoint: FocusPoint;
   readonly zoom: Zoom = { baseRatio: ZOOM.base, ratio: ZOOM.base, smoothedRatio: ZOOM.base, toggle: 0, toggleLast: -1 };
   readonly #depthProbe = new THREE.Vector3();
@@ -128,7 +129,7 @@ export class View {
     panWithGamepad(this, delta);
     followTarget(this.focusPoint, delta, prefersReducedMotion() ? 0 : LEAD.seconds);
     this.#frameArea(delta);
-    this.focusPoint.position.y = 0;
+    this.focusPoint.position.y = this.flightLift;
     const focusSpeed = smoothFocus(this.focusPoint, delta);
     this.#updateZoom(focusSpeed, delta);
     this.#placeCamera();
@@ -203,7 +204,8 @@ export class View {
       this.focusPoint.isTracking && this.game.quality.level === QUALITY.high && !prefersReducedMotion();
     const speedPull = isSpeedZoom ? ZOOM.speedAmplitude * speedRatio : 0;
     const areaPull = FRAMING.zoom * this.areaFrame.amount;
-    this.zoom.ratio = Math.max(ZOOM.floor, this.zoom.baseRatio + speedPull + areaPull);
+    const altitudePull = ZOOM.altitudeAmplitude * clamp(this.flightLift / ZOOM.altitudeRange, 0, 1);
+    this.zoom.ratio = Math.max(ZOOM.floor, this.zoom.baseRatio + speedPull + areaPull + altitudePull);
     this.zoom.smoothedRatio = lerp(this.zoom.smoothedRatio, this.zoom.ratio, damping(ZOOM.smoothing, delta));
   }
 

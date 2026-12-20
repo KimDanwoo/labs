@@ -1,4 +1,4 @@
-import { ORIGIN_URL } from '@views/drive/config/menu';
+import { OriginalCredits } from '@views/drive/ui/OriginalCredits';
 
 export function HomeContent() {
   return (
@@ -11,13 +11,7 @@ export function HomeContent() {
       </p>
       <p className="for-keys">방향키로 달리다가 가까이 가서 Enter를 누르면 열려요.</p>
       <p className="for-touch">화면을 끌어 달리다가 가까이 가서 확인 버튼을 누르면 열려요.</p>
-      <p>
-        원작은 Bruno Simon의{' '}
-        <a href={ORIGIN_URL} target="_blank" rel="noopener noreferrer">
-          folio-2025
-        </a>
-        (MIT)예요.
-      </p>
+      <OriginalCredits />
     </>
   );
 }

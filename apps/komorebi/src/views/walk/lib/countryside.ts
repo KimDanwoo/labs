@@ -95,6 +95,8 @@ const BIRD_HOMES: { region: Region; ground: Point; perch: Point }[] = [
   { region: 'river', ground: { x: 21, z: 49 }, perch: { x: 31, z: 30 } },
   { region: 'forest', ground: { x: 42, z: 70 }, perch: { x: 25, z: 50 } },
   { region: 'forest', ground: { x: 46, z: 72 }, perch: { x: 76, z: 44 } },
+  { region: 'platform', ground: { x: 49, z: 65 }, perch: { x: 82, z: 37 } },
+  { region: 'platform', ground: { x: 53, z: 64 }, perch: { x: 86, z: 34 } },
 ];
 
 function createBirdMaps() {

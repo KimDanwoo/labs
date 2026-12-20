@@ -1,0 +1,28 @@
+guess: 마우스를 올리면 색이 바뀌는 버튼과, 페이지가 열리자마자 계속 좌우로 움직이는 배너가 있어요. 둘 중 @keyframes가 꼭 필요한 건 어느 쪽일까요?
+summary: transition은 속성 값이 바뀔 때 시작 값에서 끝 값으로 부드럽게 이어 주는 기능이에요. animation은 @keyframes로 중간 단계까지 정의하고 반복 횟수와 방향 같은 동작을 직접 정할 수 있어요.
+why: 단순히 값이 바뀌는 순간을 부드럽게 하려면 transition이면 충분하고, 여러 단계나 반복이 필요하면 animation이 맞아요. 용도에 맞게 고르면 코드가 간단해져요.
+steps:
+  - title: transition
+    description: 속성 값이 즉시 바뀌는 대신 일정 시간에 걸쳐 바뀌어요. 시작과 끝 두 상태만 있고 중간은 브라우저가 채워요.
+  - title: animation
+    description: '@keyframes로 구간별 상태를 직접 정하고 animation 속성으로 이름과 시간을 연결해요.'
+  - title: 반복과 방향
+    description: animation-iteration-count를 infinite로 하면 계속 반복하고, animation-direction을 alternate로 하면 왔다 갔다 해요.
+analogy: transition은 출발지와 도착지만 정하면 길은 알아서 찾는 내비게이션이에요. animation은 경유지까지 하나하나 적어 둔 여행 일정표예요.
+myths:
+  - wrong: transition은 시작과 끝 사이에 여러 단계를 직접 정할 수 있다
+    right: transition은 두 상태 사이를 브라우저가 암묵적으로 채워 주는 방식이에요. 단계를 직접 정하려면 @keyframes를 쓰는 animation이 필요해요.
+  - wrong: animation은 시작과 끝만 정할 수 있다
+    right: '@keyframes로 여러 구간을 정할 수 있고 반복 횟수와 방향도 정할 수 있어요.'
+checks:
+  - type: ox
+    text: animation-iteration-count를 infinite로 주면 애니메이션이 계속 반복된다.
+    answer: true
+    why: infinite는 애니메이션을 끝없이 반복하게 해요.
+  - type: ox
+    text: transition은 @keyframes로 중간 단계를 정의해서 쓴다.
+    answer: false
+    why: transition은 두 상태 사이를 암묵적으로 이어 주고, @keyframes는 animation에서 써요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Transitions/Using
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Animations/Using

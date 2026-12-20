@@ -1,0 +1,48 @@
+guess: 개발 서버에서는 src 폴더 파일이 그대로 잘 돌아가요. 그런데 사용자에게 줄 때는 왜 따로 빌드해서 dist 같은 폴더를 만들까요?
+summary: 빌드는 개발용 소스를 번들러로 묶어 서버나 호스팅에 올릴 수 있는 산출물로 바꾸는 일이고, 배포는 그 산출물을 사용자가 접근할 수 있는 곳에 올리는 일이에요.
+why: 빌드와 배포를 나누면 산출물 하나를 어디에든 올릴 수 있고, 파일 이름에 내용 해시를 넣어 사용자의 브라우저 캐시를 오래 써도 내용이 바뀌면 자동으로 새 파일을 받게 할 수 있어요.
+steps:
+- title: 빌드
+  description: 소스에서 시작해 의존성 그래프를 따라 모듈을 묶어 산출물을 만들어요.
+- title: 해시 파일명
+  description: 파일 이름에 내용 해시가 들어가서, 내용이 같으면 이름이 같고 바뀌면 이름도 바뀌어요.
+- title: 배포
+  description: 만든 산출물을 정적 호스팅이나 Node.js 서버 같은 실행 환경에 올려요.
+- title: 사용자 접속
+  description: 브라우저가 새 파일 이름을 요청해 받고, 안 바뀐 파일은 캐시를 써요.
+analogy: 빵집과 같아요. 반죽을 구워 완성품으로 만드는 것이 빌드이고, 완성된 빵을 진열대나 배달로 손님에게 보내는 것이 배포예요.
+myths:
+- wrong: 빌드와 배포는 같은 말이다
+  right: 빌드는 산출물을 만드는 일이고 배포는 그 산출물을 올리는 일이에요. 산출물 하나를 만들어 여러 곳에 배포할 수도 있어요.
+- wrong: 새로 배포하면 이전 버전 파일은 바로 지워도 안전하다
+  right: 이전 페이지를 열어 둔 사용자가 옛 파일 이름을 요청하면 import 오류가 날 수 있어요. 호스팅이 이전 배포의 파일을 지울 수 있다는 점을 Vite 문서도 주의시켜요.
+checks:
+- type: ox
+  text: 빌드를 다시 해도 내용이 바뀌지 않았다면 contenthash가 들어간 파일 이름은 같게 유지되어야 한다.
+  answer: true
+  why: 내용이 같으면 이름이 같아야 캐시를 계속 쓸 수 있어요.
+- type: order
+  prompt: 프론트엔드 앱을 사용자에게 전달하는 순서를 고르세요.
+  items:
+  - 소스 작성
+  - 빌드로 산출물 만들기
+  - 산출물 배포
+  - 사용자 접속
+sources:
+- https://vite.dev/guide/build
+- https://webpack.js.org/guides/caching/
+- https://webpack.js.org/concepts/
+- https://nextjs.org/docs/app/getting-started/deploying
+viz:
+  type: flow
+  steps:
+  - label: 소스
+    caption: TS, JSX, CSS, 이미지 같은 여러 개의 개발용 파일이에요. 사용자에게 줄 형태가 아니에요.
+  - label: 번들링
+    caption: 진입점에서 시작해 의존성 그래프를 따라가며 모듈을 묶어 소수의 파일로 만들어요.
+  - label: 해시 파일명
+    caption: 파일 이름에 내용 해시를 붙여요. main.a3f9c2.js 같은 모양이고, 내용이 바뀌면 이름도 바뀌어요.
+  - label: 산출물
+    caption: dist 같은 폴더에 결과물이 모여요. 아직 사용자에게 닿지 않았어요.
+  - label: 배포
+    caption: 산출물을 정적 호스팅이나 서버 같은 곳에 올려 사용자가 접근할 수 있게 해요.

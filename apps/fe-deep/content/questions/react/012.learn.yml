@@ -1,0 +1,31 @@
+guess: "테마 하나만 바뀌었는데 테마와 상관없는 컴포넌트까지 다시 그려질 수 있을까요?"
+summary: "Context 값이 바뀌면 그 Context를 쓰는 컴포넌트가 다시 렌더링돼요. 한 Context에 여러 값을 묶으면 상관없는 값이 바뀌어도 같이 렌더링되기 쉬워요."
+why: "Context는 편하지만 값이 바뀌는 범위를 잘 나누지 않으면 불필요한 리렌더링이 퍼져요. 어떻게 나눌지 알면 성능 문제를 줄일 수 있어요."
+steps:
+  - title: "문제 알아보기"
+    description: "user와 theme을 한 객체에 묶어 한 Context로 내리면, 하나만 바뀌어도 그 Context를 쓰는 컴포넌트가 모두 다시 렌더링돼요."
+  - title: "Context 나누기"
+    description: "바뀌는 시점이 다른 값은 별도의 Context로 나눠요."
+  - title: "value 안정화"
+    description: "Provider에 넘기는 객체를 useMemo로, 함수를 useCallback으로 감싸서 매번 새 참조가 되지 않게 해요."
+  - title: "자주 바뀌는 상태는 다른 도구로"
+    description: "자주 바뀌는 상태는 Context에 두지 않고 다른 상태 도구를 고려해요."
+analogy: "아파트 방송과 같아요. 전체 방송을 하나로 합치면 내 층과 상관없는 안내도 모두 들어요. 층별로 방송을 나누면 필요한 사람만 들어요."
+myths:
+  - wrong: "memo로 감싸면 Context 값이 바뀌어도 다시 렌더링되지 않는다"
+    right: "memo는 부모가 내려 주는 props만 막아요. Context 값이 바뀌면 memo로 감싼 컴포넌트도 다시 렌더링돼요."
+  - wrong: "Provider에 객체를 바로 넘기는 건 아무 문제 없다"
+    right: "부모가 다시 렌더링될 때마다 새 객체가 만들어져서, 값이 바뀌지 않았는데도 Context를 쓰는 컴포넌트가 다시 렌더링돼요. useMemo로 감싸면 줄일 수 있어요."
+checks:
+  - type: ox
+    text: "Provider의 value에 매 렌더링마다 새 객체를 만들어 넘기면, 담긴 값이 같아도 Context를 쓰는 컴포넌트가 다시 렌더링될 수 있다."
+    answer: true
+    why: "객체는 매번 새 참조라서 값이 바뀐 것으로 취급돼요. useMemo로 참조를 유지하면 줄일 수 있어요."
+  - type: ox
+    text: "memo로 감싼 컴포넌트는 Context 값이 바뀌어도 다시 렌더링되지 않는다."
+    answer: false
+    why: "memo를 써도 useContext로 읽는 Context가 바뀌면 다시 렌더링돼요."
+sources:
+  - https://react.dev/reference/react/useContext
+  - https://react.dev/reference/react/memo
+  - https://react.dev/learn/passing-data-deeply-with-context

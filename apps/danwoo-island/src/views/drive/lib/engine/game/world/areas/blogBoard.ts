@@ -2,7 +2,12 @@ import gsap from 'gsap';
 import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
-import { LATEST_POSTS_ENDPOINT, parseLatestPostsResponse, type LatestPost } from '@entities/blog';
+import {
+  LATEST_POSTS_ENDPOINT,
+  LATEST_POSTS_TIMEOUT_MS,
+  parseLatestPostsResponse,
+  type LatestPost,
+} from '@entities/blog';
 
 import { createElement } from '@views/drive/lib/engine/game/utilities/createElement';
 import { paintBoard, paperPosition } from '@views/drive/lib/engine/game/world/areas/blogBoardPaint';
@@ -101,7 +106,7 @@ export class BlogBoard {
   async #fetchPosts(): Promise<void> {
     this.#setState({ status: 'loading' });
     try {
-      const response = await fetch(LATEST_POSTS_ENDPOINT);
+      const response = await fetch(LATEST_POSTS_ENDPOINT, { signal: AbortSignal.timeout(LATEST_POSTS_TIMEOUT_MS) });
       const posts = parseLatestPostsResponse(await response.json());
       this.#setState(response.ok ? { status: 'ready', posts } : { status: 'failed' });
     } catch {

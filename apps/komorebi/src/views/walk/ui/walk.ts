@@ -9,7 +9,7 @@ import { WalkFishing } from '@views/walk/ui/WalkFishing';
 import { WalkHeader } from '@views/walk/ui/WalkHeader';
 import { WalkLandscape } from '@views/walk/ui/WalkLandscape';
 import { WalkLoading } from '@views/walk/ui/WalkLoading';
-import { WalkMemory } from '@views/walk/ui/WalkMemory';
+import { WalkObservation } from '@views/walk/ui/WalkObservation';
 import { WalkPrompts } from '@views/walk/ui/WalkPrompts';
 import { WalkRoot } from '@views/walk/ui/WalkRoot';
 import { WalkSchoolmate } from '@views/walk/ui/WalkSchoolmate';
@@ -35,7 +35,7 @@ export const Walk = {
   Loading: WalkLoading,
   Atlas: WalkAtlas,
   Sleep: WalkSleep,
-  Memory: WalkMemory,
+  Observation: WalkObservation,
   Chalkboard: WalkChalkboard,
   Wardrobe: WalkWardrobe,
 };

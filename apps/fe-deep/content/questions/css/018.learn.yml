@@ -1,0 +1,32 @@
+guess: 중첩한 규칙을 쓰고 싶은데 꼭 Sass를 설치해야 할까요?
+summary: CSS 전처리기는 CSS에 없던 기능(중첩, 믹스인, 상속 같은 것)을 쓸 수 있게 하고, 작성한 파일을 일반 CSS 파일로 바꿔 주는 도구예요. Sass가 대표적이에요.
+why: 큰 스타일시트는 복잡하고 유지하기 어려워요. 전처리기는 반복을 줄이고 파일을 나누는 도구를 제공해요. 다만 일부 기능은 이제 CSS 자체에도 있어요.
+steps:
+  - title: 전처리기 문법으로 작성
+    description: Sass 같은 문법으로 변수, 중첩, 믹스인 등을 사용해 작성해요.
+  - title: 컴파일
+    description: 전처리기가 파일을 읽고 일반 CSS 파일로 저장해요.
+  - title: 브라우저가 사용
+    description: 브라우저는 변환된 일반 CSS만 읽어요.
+analogy: 한국어로 쓴 문서를 영어로 번역해서 제출하는 것과 같아요. 제출처(브라우저)는 번역된 결과만 읽어요.
+myths:
+  - wrong: 중첩은 전처리기에서만 쓸 수 있다
+    right: CSS에도 네이티브 중첩 문법이 있어서 .parent 안에 .child를 쓰면 브라우저가 .parent .child로 해석해요.
+  - wrong: 변수는 전처리기에서만 쓸 수 있다
+    right: CSS 커스텀 속성으로 변수를 정의하고 var()로 쓸 수 있고, 자바스크립트로 값도 바꿀 수 있어요.
+checks:
+  - type: order
+    prompt: 전처리기를 쓸 때 스타일이 브라우저에 적용되는 순서대로 고르세요.
+    items:
+      - 전처리기 문법으로 작성
+      - 컴파일
+      - 일반 CSS 파일 생성
+      - 브라우저가 적용
+  - type: ox
+    text: 브라우저는 CSS 중첩 문법을 전처리기 없이 직접 해석할 수 있다.
+    answer: true
+    why: MDN은 .parent 안에 쓴 .child를 브라우저가 .parent .child로 해석한다고 설명해요.
+sources:
+  - https://sass-lang.com/guide/
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Nesting/Using
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties

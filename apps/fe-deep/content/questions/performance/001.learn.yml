@@ -1,0 +1,30 @@
+guess: 페이지가 빠르다는 걸 숫자로 말하려면 무엇을 재야 할까요? 로딩, 반응, 흔들림 중에 하나만 골라도 될까요?
+summary: Core Web Vitals는 사용자 경험을 로딩(LCP), 상호작용 반응(INP), 시각적 안정성(CLS) 세 가지로 나눠 재는 지표예요.
+why: 빠르다는 느낌은 사람마다 달라요. 세 가지 기준과 목표 숫자가 있으면 어디가 문제인지 정확히 짚고 개선 효과도 확인할 수 있어요.
+steps:
+  - title: LCP (로딩)
+    description: 가장 큰 콘텐츠가 그려지는 시점이에요. 페이지가 로딩되기 시작한 뒤 2.5초 안이면 좋은 수준이에요.
+  - title: INP (반응)
+    description: 클릭, 탭, 키 입력에 화면이 다음 그림으로 반응하기까지의 지연이에요. 200밀리초 이하가 목표예요.
+  - title: CLS (안정성)
+    description: 예상치 못하게 화면이 밀리는 정도를 누적한 점수예요. 0.1 이하가 목표예요.
+  - title: 75번째 백분위로 판단
+    description: 실제 방문의 75%가 기준을 맞추는지를 모바일과 데스크톱으로 나눠 확인하고, 세 지표가 모두 기준을 넘으면 통과예요.
+analogy: 건강검진과 같아요. 키와 몸무게 한 가지가 아니라 혈압, 혈당처럼 서로 다른 항목을 따로 재서 어디가 문제인지 알아내요.
+myths:
+  - wrong: 첫 입력만 재는 FID가 아직 Core Web Vitals다
+    right: web.dev에 따르면 INP가 2024년에 안정 단계가 되면서 FID를 대체했어요. INP는 방문 중의 모든 상호작용을 지켜봐요.
+  - wrong: 내 컴퓨터에서 빠르면 Core Web Vitals를 통과한 것이다
+    right: 기준은 실제 사용자 방문의 75번째 백분위로 판단해요. 환경이 다른 사용자까지 고려해야 해요.
+checks:
+  - type: ox
+    text: Core Web Vitals의 응답성 지표는 현재 FID다.
+    answer: false
+    why: INP가 2024년에 안정 지표가 되면서 FID를 대체했어요.
+  - type: ox
+    text: LCP는 페이지가 로딩되기 시작한 뒤 2.5초 이내가 좋은 기준이다.
+    answer: true
+    why: web.dev는 LCP를 2.5초 이내, INP를 200밀리초 이하, CLS를 0.1 이하로 안내해요.
+sources:
+  - https://web.dev/articles/vitals
+  - https://web.dev/articles/inp

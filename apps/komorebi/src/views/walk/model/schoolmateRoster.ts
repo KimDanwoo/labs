@@ -13,6 +13,7 @@ export type SchoolmateSpec = {
   outfit: Outfit;
   speed: number;
   restSeconds: number;
+  yardGaze: readonly [number, number, number, number];
   stops: Record<SchoolRegion, Stops>;
 };
 
@@ -23,7 +24,8 @@ export const SCHOOLMATES: readonly SchoolmateSpec[] = [
     character: CHARACTER.boy,
     outfit: OUTFIT.pe,
     speed: 4,
-    restSeconds: 2.4,
+    restSeconds: 2.8,
+    yardGaze: [0, Math.PI / 2, -Math.PI / 2, Math.PI],
     stops: {
       school: [
         { x: 18, z: 72 },
@@ -51,13 +53,14 @@ export const SCHOOLMATES: readonly SchoolmateSpec[] = [
     character: CHARACTER.girl,
     outfit: OUTFIT.summer,
     speed: 3.5,
-    restSeconds: 3.1,
+    restSeconds: 6,
+    yardGaze: [0, Math.PI, Math.PI / 2, Math.PI],
     stops: {
       school: [
-        { x: 83, z: 72 },
-        { x: 68, z: 75 },
-        { x: 58, z: 69 },
-        { x: 76, z: 64 },
+        { x: 68, z: 39 },
+        { x: 71, z: 39 },
+        { x: 65, z: 40 },
+        { x: 70, z: 42 },
       ],
       hallway: [
         { x: 69, z: 71 },

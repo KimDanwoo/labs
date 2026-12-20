@@ -1,0 +1,105 @@
+guess: 반복문 안에서 요소 100개의 width를 바꾸고, 바꿀 때마다 offsetHeight를 읽었더니 페이지가 버벅여요. 무엇이 반복되고 있을까요?
+summary: 리플로우는 요소의 위치와 크기를 다시 계산하는 일(레이아웃)이고, 리페인트는 모양만 다시 칠하는 일(페인트)이에요. 어떤 CSS를 바꾸느냐에 따라 렌더링을 어느 단계부터 다시 하는지가 달라져요.
+why: 크기나 위치가 바뀌면 주변 요소의 자리까지 연쇄로 다시 계산해야 해서 비싸요. 색만 바뀌면 자리는 그대로라 칠하기만 다시 하면 되고, transform·opacity는 합성만 다시 하면 돼요. 그래서 같은 효과라도 어떤 속성으로 만드느냐가 성능을 가르고, 쓰기와 읽기를 섞으면 브라우저가 레이아웃을 몇 번이고 강제로 다시 해요.
+steps:
+  - title: 리플로우 (레이아웃부터)
+    description: width·height·margin·top, 글꼴 크기, DOM 추가·삭제, 창 크기 변경처럼 기하가 바뀌면 레이아웃부터 다시 해요.
+  - title: 리페인트 (페인트부터)
+    description: color·background·box-shadow처럼 모양만 바뀌면 레이아웃은 건너뛰고 페인트부터 다시 해요.
+  - title: 합성만
+    description: transform·opacity만 바뀌고 요소가 자기 레이어를 가지면 레이아웃과 페인트를 모두 건너뛰어요.
+  - title: 강제 동기 레이아웃
+    description: 스타일을 바꾼 직후 offsetHeight·getBoundingClientRect를 읽으면 브라우저가 그 자리에서 레이아웃을 해요. 쓰기와 읽기를 반복하면 레이아웃 스래싱이 돼요.
+analogy: 가구 배치와 같아요. 책상 크기를 바꾸면 방 전체 배치를 다시 해야 하고(리플로우), 책상 색만 바꾸면 칠만 다시 하면 되고(리페인트), 책상을 통째로 밀어 옮기면 사진 한 장을 옮기는 것처럼 끝나요(합성).
+myths:
+  - wrong: 스타일을 한 줄 바꿀 때마다 즉시 리플로우가 일어난다
+    right: 브라우저는 변경을 모아 두었다가 다음 프레임에 한 번에 처리해요. 중간에 레이아웃 값을 읽을 때만 그 자리에서 강제로 계산해요.
+  - wrong: visibility:hidden과 display:none은 렌더링 비용이 같다
+    right: display:none은 요소를 레이아웃에서 빼서 리플로우를 일으키고, visibility:hidden은 자리를 그대로 두어 리페인트만 일으켜요.
+checks:
+  - type: ox
+    text: background-color만 바꾸면 레이아웃은 다시 계산하지 않는다.
+    answer: true
+    why: 크기와 위치가 그대로라 페인트부터 다시 해요.
+  - type: ox
+    text: 반복문 안에서 스타일 쓰기와 offsetHeight 읽기를 번갈아 하면 레이아웃이 여러 번 강제로 일어난다.
+    answer: true
+    why: 읽을 때마다 최신 값을 주려고 레이아웃을 즉시 계산해요. 읽기를 먼저 모아 하고 쓰기를 나중에 몰아서 해요.
+sources:
+  - https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing
+  - https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count
+  - https://developer.mozilla.org/en-US/docs/Glossary/Reflow
+viz:
+  type: board
+  columns:
+    - id: change
+      title: 바꾼 것
+    - id: style
+      title: Style
+    - id: layout
+      title: Layout
+    - id: paint
+      title: Paint
+    - id: composite
+      title: Composite
+  frames:
+    - caption: 카드의 width를 바꿨어요. 크기가 바뀌니 레이아웃부터 전부 다시 해요. 리플로우예요.
+      columns:
+        change:
+          - text: width 200px → 300px
+            mark: hot
+        style:
+          - text: 실행
+            mark: hot
+        layout:
+          - text: 실행 (주변 요소까지)
+            mark: bad
+        paint:
+          - text: 실행
+            mark: hot
+        composite:
+          - text: 실행
+            mark: hot
+    - caption: background-color만 바꿨어요. 자리는 그대로라 레이아웃을 건너뛰고 페인트부터 해요. 리페인트예요.
+      columns:
+        change:
+          - text: background-color 변경
+            mark: hot
+        layout:
+          - text: 건너뜀
+            mark: dim
+        paint:
+          - text: 실행
+            mark: hot
+    - caption: transform으로 옮겼어요. 레이어를 가진 요소라 레이아웃과 페인트를 모두 건너뛰고 합성만 해요.
+      columns:
+        change:
+          - text: transform translateX(100px)
+            mark: hot
+        paint:
+          - text: 건너뜀
+            mark: dim
+    - caption: 반복문에서 width를 바꾸고 바로 offsetHeight를 읽어요. 읽을 때마다 레이아웃을 강제로 계산해 100번 반복돼요. 레이아웃 스래싱이에요.
+      columns:
+        change:
+          - text: 쓰기 → 읽기 → 쓰기 → 읽기 …
+            mark: bad
+        style:
+          - 실행 ×100
+        layout:
+          - text: 강제 실행 ×100
+            mark: bad
+        paint:
+          - 실행
+        composite:
+          - 실행
+    - caption: 읽기를 먼저 모두 하고 쓰기를 몰아서 하면 브라우저가 다음 프레임에 레이아웃을 한 번만 해요.
+      columns:
+        change:
+          - text: 읽기 모아서 → 쓰기 모아서
+            mark: new
+        style:
+          - 실행
+        layout:
+          - text: 실행 ×1
+            mark: new

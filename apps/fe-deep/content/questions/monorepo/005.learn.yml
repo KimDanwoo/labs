@@ -1,0 +1,43 @@
+guess: packages/ui 한 파일만 고친 PR인데 CI가 모든 앱의 빌드와 테스트를 돌려요. 어디까지만 돌려도 안전할까요?
+summary: 바뀐 패키지와 그 패키지에 의존하는 패키지만 실행해서 CI를 줄여요. pnpm은 --filter, Turborepo는 --affected로 이를 선택해요.
+why: 패키지가 많아질수록 모든 걸 매번 돌리면 CI가 느려져요. 영향받는 범위만 실행하되 영향 범위가 넓은 변경은 전체를 돌리는 규칙을 따로 두어야 안전해요.
+steps:
+- title: 기준과 비교
+  description: 기준 브랜치와 비교해 바뀐 파일이 있는 패키지를 찾아요.
+- title: 의존하는 패키지까지 포함
+  description: 바뀐 패키지를 쓰는 패키지도 영향을 받으니 함께 실행해요. pnpm에서는 ...[origin/main] 같은 표기로 선택해요.
+- title: Turborepo의 --affected
+  description: 기본으로 main과 HEAD 사이의 변경을 보고 바뀐 패키지와 그것에 의존하는 패키지의 태스크를 실행해요.
+- title: 캐시와 함께 쓰기
+  description: 필터는 무엇을 실행할지 줄이고, 캐시는 실행해도 다시 계산하지 않게 해요.
+analogy: 건물 보수 점검과 같아요. 3층 배관이 바뀌면 3층과 그 배관을 쓰는 방만 점검하고, 상관없는 건물 반대편은 건너뛰어요.
+myths:
+- wrong: 바뀐 패키지만 실행하면 그 패키지를 쓰는 다른 앱은 확인하지 않아도 된다
+  right: 바뀐 패키지에 의존하는 패키지도 영향을 받아서 함께 실행해야 해요. 필터와 --affected가 그 범위를 포함해요.
+- wrong: 필터를 쓰면 캐시는 필요 없다
+  right: 필터는 실행 대상을 줄이고 캐시는 실행해도 같은 입력의 결과를 재사용하게 해서 서로 다른 일을 해요.
+checks:
+- type: ox
+  text: Turborepo의 --affected는 기본으로 main과 HEAD 사이의 변경을 기준으로 삼는다.
+  answer: true
+  why: 기준을 바꾸려면 TURBO_SCM_BASE 환경 변수를 써요.
+- type: ox
+  text: 얕은 clone으로 이력이 부족하면 turbo run --affected는 아무 태스크도 실행하지 않는다.
+  answer: false
+  why: 문서에 따르면 --affected는 얕은 clone에서 전체 태스크를 실행하는 쪽으로 되돌아가요.
+sources:
+- https://turborepo.com/docs/reference/run
+- https://turborepo.com/docs/crafting-your-repository/constructing-ci
+- https://pnpm.io/filtering
+viz:
+  type: flow
+  steps:
+  - label: packages/ui 변경
+    caption: PR에서 ui 패키지의 파일이 바뀌었어요. 기준 브랜치와 비교해 바뀐 패키지로 잡혀요.
+  - label: ui 실행
+    caption: 바뀐 패키지 자신은 당연히 build와 test를 실행해요.
+  - label: ui를 쓰는 web, admin 실행
+    caption: ui에 의존하는 패키지도 영향을 받을 수 있어서 함께 실행해요.
+  - label: ui와 무관한 docs 건너뜀
+    caption: ui에 의존하지 않고 바뀐 파일도 없는 패키지는 실행하지 않아요.
+    skip: true

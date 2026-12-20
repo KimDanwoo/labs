@@ -1,7 +1,7 @@
 import { canWalk, movePlayer } from '@views/walk/model/world/movement';
 import { getWorldPortals, isInsidePortal, portalAt } from '@views/walk/model/world/portals';
-import { findRoute } from '@views/walk/model/world/routing';
-import type { Region } from '@views/walk/model/world/world';
+import { findRoute, nextRegionStep } from '@views/walk/model/world/routing';
+import { REGION, type Region } from '@views/walk/model/world/world';
 import { WORLDS } from '@views/walk/model/world/worlds';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -43,6 +43,19 @@ const walkRoute = (start: Point, route: Point[], region: Region): Point =>
 
 const portalsByRegion = () =>
   regions.flatMap((region) => getWorldPortals(region).map((portal) => ({ region, portal })));
+
+test('the bus stop only connects to the right end of the shopping street', () => {
+  const entrances = portalsByRegion().filter(({ portal }) => portal.to === REGION.busStop);
+  assert.deepEqual(
+    entrances.map(({ region, portal }) => [region, portal.edge]),
+    [[REGION.shops, 'right']],
+  );
+  assert.deepEqual(
+    getWorldPortals(REGION.busStop).map(({ to }) => to),
+    [REGION.shops],
+  );
+  assert.equal(nextRegionStep(REGION.village, REGION.busStop), REGION.shops);
+});
 
 test('every visible portal sits on a reachable path inside the map', () => {
   for (const { region, portal } of portalsByRegion()) {

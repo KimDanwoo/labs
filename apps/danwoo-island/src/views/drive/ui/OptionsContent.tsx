@@ -1,5 +1,6 @@
 import { LineIcon } from '@views/drive/ui/LineIcon';
 import { OptionRow } from '@views/drive/ui/OptionRow';
+import { OriginalCredits } from '@views/drive/ui/OriginalCredits';
 import { PaintSelect } from '@views/drive/ui/PaintSelect';
 
 export function OptionsContent() {
@@ -41,6 +42,7 @@ export function OptionsContent() {
           <PaintSelect />
         </OptionRow>
       </div>
+      <OriginalCredits />
     </>
   );
 }

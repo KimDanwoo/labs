@@ -16,6 +16,12 @@ export type FollowUp = {
   answer: string;
 };
 
+export interface QuestionGuide {
+  slug: string;
+  title: string;
+  description: string;
+}
+
 export interface Question {
   id: string;
   category_id: string;
@@ -28,6 +34,7 @@ export interface Question {
   show_in_daily: boolean;
   show_in_flashcard: boolean;
   follow_ups: FollowUp[];
+  guide?: QuestionGuide;
 }
 
 export interface QuestionContent {

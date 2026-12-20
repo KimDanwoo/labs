@@ -1,0 +1,29 @@
+guess: "같은 이름의 interface를 두 번 선언하면 에러가 날까요, 합쳐질까요?"
+summary: "type과 interface는 비슷하지만, interface는 같은 이름으로 다시 열어 속성을 더할 수 있고 type은 그럴 수 없어요."
+why: "대부분은 둘 중 아무거나 써도 되지만, 차이를 알면 막혔을 때 어느 쪽으로 바꿔야 하는지 알 수 있어요."
+steps:
+  - title: "객체 모양은 둘 다 가능"
+    description: "객체의 모양을 정의하는 일은 interface와 type 모두 할 수 있어요."
+  - title: "선언 병합은 interface만"
+    description: "같은 이름의 interface를 다시 선언하면 속성이 합쳐져요. type은 같은 이름으로 다시 선언하면 중복 식별자 에러가 나요."
+  - title: "확장 방식이 달라요"
+    description: "interface는 extends로, type은 & 인터섹션으로 다른 타입을 이어요."
+  - title: "고르는 기준"
+    description: "공식 문서의 기준은 interface를 쓰다가 type의 기능이 필요해지면 type을 쓰는 거예요."
+analogy: "interface는 언제든 항목을 추가할 수 있는 공유 문서이고, type은 한 번 확정해서 도장 찍은 문서예요."
+myths:
+  - wrong: "type과 interface는 완전히 다른 기능이다"
+    right: "공식 문서는 둘이 매우 비슷하고, interface의 거의 모든 기능이 type에도 있다고 해요. 핵심 차이는 type은 다시 열어 속성을 더할 수 없다는 점이에요."
+  - wrong: "둘 중 하나만 써야 한다"
+    right: "대부분은 취향대로 골라도 돼요. TypeScript가 다른 쪽이 필요하면 알려 주기도 해요."
+checks:
+  - type: ox
+    text: "type 별칭은 같은 이름으로 다시 선언해서 속성을 합칠 수 있다."
+    answer: false
+    why: "type은 만든 뒤에 바꿀 수 없어요. 같은 이름으로 다시 선언하면 에러가 나요. 속성을 합치는 건 interface의 선언 병합이에요."
+  - type: ox
+    text: "interface는 같은 이름으로 다시 선언해서 속성을 더할 수 있다."
+    answer: true
+    why: "interface는 항상 확장할 수 있어서, 같은 이름의 선언이 하나로 합쳐져요."
+sources:
+  - https://www.typescriptlang.org/docs/handbook/2/everyday-types.html

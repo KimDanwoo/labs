@@ -62,7 +62,7 @@ export function createPortals(scene: THREE.Scene) {
         null
       );
     },
-    update(region: Region) {
+    update(region: Region | null) {
       entries.forEach((entry) => {
         entry.label.visible = entry.region === region;
       });

@@ -1,0 +1,11 @@
+export const SYNC_LOCK_PREFIX = 'fe-deep-sync';
+export const SIGN_OUT_FLUSH_TIMEOUT_MS = 3000;
+export const OUTBOX_FLUSH_DELAY_MS = 400;
+export const IMPORT_LATER_PREFIX = 'fe-deep-import-later';
+export const MAX_REJECTED_ATTEMPTS = 5;
+export const OWNER_MISMATCH_CODE = 'FD001';
+export const STALE_GENERATION_CODE = 'FD002';
+export const PERMANENT_ERROR_CLASSES = ['22', '23'] as const;
+export const AUTH_LAPSE_ERROR_PREFIXES = ['42501', 'PGRST3'] as const;
+export const UNREACHED_STATUS = 0;
+export const MAX_UNREACHED_OP_AGE_MS = 7 * 24 * 60 * 60 * 1000;

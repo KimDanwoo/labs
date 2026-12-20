@@ -1,0 +1,45 @@
+guess: GET /api/getUsers 와 GET /api/users 중 어느 쪽이 REST다운 주소일까요? 왜 그럴까요?
+summary: REST는 서버의 데이터를 자원으로 보고 일관된 방식으로 다루도록 정한 아키텍처 스타일이에요. 실무에서는 주소(URI)로 자원을 가리키고, 할 일은 HTTP 메서드로, 결과는 상태 코드로 나타내는 방식으로 많이 구현해요.
+why: 규칙이 일관되면 문서를 다 읽지 않아도 API를 예측할 수 있고, HTTP가 이미 가진 캐시·상태 코드·메서드의 성질을 그대로 활용할 수 있어요.
+steps:
+  - title: '관례: 자원은 명사 URI로'
+    description: /users, /users/42, /users/42/posts처럼 무엇인지만 나타내고, 동사는 넣지 않아요. 여기부터 세 가지는 HTTP로 REST API를 만들 때 흔히 쓰는 관례예요.
+  - title: '관례: 행위는 메서드로'
+    description: 조회는 GET, 생성은 POST, 수정은 PUT·PATCH, 삭제는 DELETE로 나타내요.
+  - title: '관례: 결과는 상태 코드로'
+    description: 생성은 201, 없으면 404처럼 HTTP 상태 코드의 의미를 그대로 써요.
+  - title: '제약: 무상태'
+    description: REST가 정한 제약이에요. 요청마다 처리에 필요한 정보(인증 토큰 등)를 담아 보내서, 서버는 이전 요청의 맥락을 기억하지 않아도 돼요.
+  - title: '제약: 캐시 가능'
+    description: REST가 정한 제약이에요. 응답이 캐시해도 되는지 표시해서 같은 조회를 줄여요. 이 밖에 클라이언트·서버 분리, 계층 구조, 일관된 인터페이스 같은 제약도 있어요.
+analogy: 도서관 청구 기호와 같아요. 청구 기호(URI)는 책이 어디 있는지만 나타내고, 빌리기·반납 같은 일은 정해진 창구 동작(메서드)으로 해요.
+myths:
+  - wrong: JSON을 주고받으면 REST API다
+    right: 데이터 형식이 아니라 제약을 지키는지가 기준이에요. 흔히 쓰는 자원 중심 주소·메서드·상태 코드 관례에 더해 무상태, 캐시 가능, 하이퍼미디어로 다음 동작을 안내하는 것까지 지켜야 엄밀한 REST예요. 대부분의 JSON API는 일부만 따라요.
+  - wrong: 무상태라서 로그인 상태를 유지할 수 없다
+    right: 서버가 요청 사이의 대화 맥락에 기대지 않는다는 뜻이에요. 요청마다 토큰을 담아 보내면 인증은 그대로 유지돼요.
+checks:
+  - type: ox
+    text: POST /api/deleteUser/123 은 REST API 설계 관례에 맞는 주소다.
+    answer: false
+    why: 행위(delete)가 주소에 들어갔어요. REST API 관례에서는 DELETE /api/users/123 처럼 행위를 메서드로 나타내요.
+  - type: ox
+    text: REST의 무상태는 요청마다 처리에 필요한 정보를 요청 안에 담는다는 뜻이다.
+    answer: true
+    why: 그래서 어떤 서버가 요청을 받아도 같은 방식으로 처리할 수 있고, 서버를 늘리기도 쉬워요.
+sources:
+  - https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm
+  - https://developer.mozilla.org/en-US/docs/Glossary/REST
+viz:
+  type: flow
+  steps:
+    - label: 자원 정하기
+      caption: '무엇을 원하나요? 42번 사용자의 글 목록이니 주소는 /users/42/posts 예요.'
+    - label: 메서드 고르기
+      caption: 읽기만 하니 GET이에요. getPosts처럼 동사를 주소에 넣지 않아요.
+    - label: 필요한 정보 담기
+      caption: 인증 토큰을 요청마다 헤더에 담아요. 서버는 이전 요청을 기억하지 않아도 돼요.
+    - label: 상태 코드로 답하기
+      caption: 있으면 200과 목록, 사용자가 없으면 404예요.
+    - label: 캐시 지시하기
+      caption: Cache-Control로 이 응답을 얼마나 다시 써도 되는지 알려요.

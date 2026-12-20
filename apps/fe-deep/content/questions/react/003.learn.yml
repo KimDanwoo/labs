@@ -1,0 +1,30 @@
+guess: "컴포넌트 안에서 선언한 함수는 렌더링할 때마다 같은 함수일까요?"
+summary: "useMemo는 계산 결과를, useCallback은 함수 자체를 다시 렌더링 사이에 기억해요. 의존성이 바뀌지 않으면 이전 것을 그대로 돌려줘요."
+why: "memo로 감싼 자식에게 매번 새 배열이나 함수를 내려 주면 props가 항상 달라서 memo가 소용없어요. 참조를 안정적으로 유지하면 자식이 렌더링을 건너뛸 수 있어요."
+steps:
+  - title: "렌더링마다 새로 만들어짐"
+    description: "컴포넌트 안에서 만든 객체나 함수는 다시 렌더링할 때마다 새 값이 돼요."
+  - title: "의존성 비교"
+    description: "useMemo와 useCallback은 의존성 배열을 이전 렌더링과 Object.is로 비교해요."
+  - title: "같으면 이전 것 재사용"
+    description: "의존성이 같으면 이전에 기억해 둔 값이나 함수를 그대로 돌려줘요."
+  - title: "다르면 새로 만들기"
+    description: "의존성이 바뀌었으면 이번 렌더링에서 넘긴 값이나 함수를 새로 쓰고 기억해요."
+analogy: "자주 쓰는 계산 결과를 메모해 두는 것과 같아요. 재료가 그대로면 메모를 보고 답하고, 재료가 바뀌면 다시 계산해서 메모를 고쳐요."
+myths:
+  - wrong: "useCallback은 함수를 실행하고 그 결과를 저장한다"
+    right: "useCallback이 기억하는 건 함수 자체예요. 호출 결과를 저장하는 건 useMemo예요."
+  - wrong: "useMemo와 useCallback은 모든 곳에 써 두는 게 좋다"
+    right: "공식 문서는 계산이 눈에 띄게 느리거나, memo로 감싼 자식에게 넘기거나, 다른 훅의 의존성으로 쓰일 때처럼 필요한 경우에만 값어치가 있다고 해요."
+checks:
+  - type: ox
+    text: "useCallback은 함수를 한 번 호출해서 그 결과를 저장해 둔다."
+    answer: false
+    why: "함수 정의 자체를 기억해요. 결과 값을 기억하는 건 useMemo예요."
+  - type: ox
+    text: "useMemo로 감싼 계산이라도 의존성이 바뀌면 다시 계산한다."
+    answer: true
+    why: "의존성이 이전 렌더링과 다르면 새로 계산하고, 같으면 이전 결과를 그대로 써요."
+sources:
+  - https://react.dev/reference/react/useMemo
+  - https://react.dev/reference/react/useCallback

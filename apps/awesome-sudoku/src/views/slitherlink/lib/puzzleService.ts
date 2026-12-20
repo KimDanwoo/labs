@@ -1,3 +1,4 @@
+import { WORKER_TIMEOUT_MS } from '@views/slitherlink/config/game';
 import { generateSlitherlink } from '@views/slitherlink/lib/puzzleGenerator';
 import type { SlitherlinkRequest, SlitherlinkResponse } from '@views/slitherlink/lib/slitherlink.worker';
 import type { SlitherlinkLevel, SlitherlinkPuzzle } from '@views/slitherlink/model/types/slitherlink';
@@ -6,6 +7,8 @@ interface Pending {
   resolve: (puzzle: SlitherlinkPuzzle) => void;
   reject: (error: Error) => void;
 }
+
+class WorkerTimeoutError extends Error {}
 
 let worker: Worker | null | undefined;
 const pending = new Map<number, Pending>();
@@ -39,6 +42,14 @@ const createWorker = (): Worker | null => {
   }
 };
 
+const abandonWorker = (stuck: Worker): void => {
+  if (worker !== stuck) return;
+  stuck.terminate();
+  worker = undefined;
+  pending.forEach(({ reject }) => reject(new WorkerTimeoutError('슬리더링크 워커가 응답하지 않아요')));
+  pending.clear();
+};
+
 const getWorker = (): Worker | null => {
   if (worker !== undefined) return worker;
   const isWorkerUnavailable = typeof window === 'undefined' || typeof Worker === 'undefined';
@@ -56,9 +67,16 @@ const generate = (level: SlitherlinkLevel): Promise<SlitherlinkPuzzle> => {
   const id = nextRequestId;
   nextRequestId += 1;
   return new Promise<SlitherlinkPuzzle>((resolve, reject) => {
-    pending.set(id, { resolve, reject });
+    const timer = setTimeout(() => abandonWorker(active), WORKER_TIMEOUT_MS);
+    const settle =
+      <Value>(finish: (value: Value) => void) =>
+      (value: Value) => {
+        clearTimeout(timer);
+        finish(value);
+      };
+    pending.set(id, { resolve: settle(resolve), reject: settle(reject) });
     active.postMessage({ id, level } satisfies SlitherlinkRequest);
-  }).catch(() => generateInPlace(level));
+  }).catch((error: unknown) => (error instanceof WorkerTimeoutError ? Promise.reject(error) : generateInPlace(level)));
 };
 
 export const prefetchPuzzle = (level: SlitherlinkLevel): void => {

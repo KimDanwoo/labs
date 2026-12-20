@@ -1,0 +1,32 @@
+guess: "Select와 Option처럼 한 세트로 움직이는 컴포넌트가 서로 props를 주고받지 않고도 상태를 나눌 수 있을까요?"
+summary: "Compound Components는 여러 컴포넌트가 상태를 암묵적으로 나눠 가지면서 하나의 UI처럼 동작하는 패턴이에요. 보통 Context로 상태를 공유해요."
+why: "옵션을 배열 props로 모두 넘기는 대신 JSX 구조로 조립하면 props가 폭발하지 않고 사용하는 쪽이 모양을 자유롭게 정할 수 있어요."
+steps:
+  - title: "부모가 상태를 가짐"
+    description: "Select 같은 부모 컴포넌트가 열림 여부나 선택값 같은 상태를 만들어요."
+  - title: "Context로 감싸기"
+    description: "부모가 그 상태를 Context의 Provider로 아래 트리에 내려 줘요."
+  - title: "자식이 useContext로 꺼냄"
+    description: "Trigger나 Option 같은 서브 컴포넌트는 useContext로 상태를 꺼내 자기 역할만 해요."
+  - title: "한 세트로 조립"
+    description: "사용하는 쪽에서 원하는 구조로 서브 컴포넌트를 배치해서 써요."
+analogy: "HTML의 select와 option 같아요. 둘이 따로 설정을 주고받는 게 아니라 select 안에 option을 넣기만 하면 한 세트로 동작해요."
+myths:
+  - wrong: "Compound Components는 props를 아주 많이 받는 컴포넌트를 만드는 패턴이다"
+    right: "오히려 props를 줄이는 패턴이에요. 상태는 부모가 갖고 서브 컴포넌트는 Context로 꺼내 쓰기 때문에, 구조를 JSX로 표현할 수 있어요."
+  - wrong: "서브 컴포넌트는 부모에게서 props를 일일이 받아야 한다"
+    right: "중간 컴포넌트가 props를 건네주지 않아도, Context가 중간 컴포넌트를 건너뛰고 아래 트리의 어떤 컴포넌트에도 값을 줄 수 있어요."
+checks:
+  - type: order
+    prompt: "Compound Components가 상태를 나누는 순서대로 고르세요."
+    items:
+      - "부모가 상태를 만든다"
+      - "상태를 Context Provider로 내려 준다"
+      - "서브 컴포넌트가 useContext로 상태를 꺼낸다"
+  - type: ox
+    text: "Context는 중간에 있는 컴포넌트가 props를 건네주지 않아도 아래 트리의 컴포넌트에 값을 전달할 수 있다."
+    answer: true
+    why: "Context는 중간 컴포넌트를 거치지 않고, 아래 트리의 어느 깊이에서도 값을 읽게 해줘요."
+sources:
+  - https://react.dev/learn/passing-data-deeply-with-context
+  - https://react.dev/reference/react/useContext

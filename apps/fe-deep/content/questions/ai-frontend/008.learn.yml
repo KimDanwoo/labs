@@ -1,0 +1,38 @@
+guess: "AI 답변은 서버에서 브라우저로만 흘러오는데, 양방향 통신인 웹소켓까지 써야 할까요?"
+summary: "AI 텍스트 답변은 서버에서 브라우저로 한 방향으로 흐르니 SSE(서버 전송 이벤트) 형식이 잘 맞아요. 다만 실무에서는 EventSource 대신 fetch로 읽는 경우가 많아요."
+why: "통신 방식은 서버 구조, 인증, 재연결 방식까지 영향을 줘요. 필요한 방향에 맞는 가장 단순한 방식을 고르면 운영이 쉬워요."
+steps:
+  - title: "방향을 먼저 확인"
+    description: "사용자 입력은 한 번의 POST로 보내고, 답변만 서버에서 계속 흘러오면 단방향이에요. 이때는 SSE가 맞아요."
+  - title: "EventSource의 한계 확인"
+    description: "EventSource는 주소와 withCredentials 옵션만 받는 단순한 API예요. 요청 본문이나 커스텀 헤더를 직접 지정할 수 없어서 긴 프롬프트와 Authorization 헤더가 필요한 경우엔 불편해요."
+  - title: "그래서 fetch로 읽기"
+    description: "POST로 요청하고 응답 본문을 스트림으로 읽어 SSE 형식(data: ... 빈 줄)을 직접 해석해요."
+  - title: "양방향이 필요하면 웹소켓"
+    description: "음성 대화처럼 양방향으로 계속 주고받거나 바이너리를 다룰 때는 웹소켓이 더 맞아요."
+analogy: "라디오와 전화의 차이예요. 방송을 듣기만 하면 라디오(SSE)로 충분하고, 서로 말을 주고받아야 하면 전화(웹소켓)가 필요해요."
+myths:
+  - wrong: "SSE는 EventSource를 써야만 쓸 수 있다"
+    right: "SSE는 text/event-stream이라는 응답 형식이에요. fetch로 POST 요청을 보내고 본문을 읽어서 같은 형식을 해석할 수도 있어요."
+  - wrong: "실시간이니까 무조건 웹소켓이 낫다"
+    right: "MDN은 SSE가 서버에서 클라이언트로 한 방향이라고 설명해요. 단방향이면 일반 HTTP 위에서 동작하는 SSE가 더 단순해요."
+checks:
+  - type: order
+    prompt: "fetch로 SSE 응답을 읽는 순서대로 고르세요."
+    items:
+      - "POST로 요청을 보냄"
+      - "응답 본문을 스트림으로 읽음"
+      - "받은 글자를 버퍼에 쌓고 빈 줄 기준으로 나눔"
+      - "각 data 줄을 해석해 화면에 반영"
+  - type: ox
+    text: "SSE는 서버에서 클라이언트로만 이벤트를 보내는 단방향 방식이다."
+    answer: true
+    why: "MDN은 서버 전송 이벤트가 웹소켓과 달리 서버에서 클라이언트로 한 방향이라고 설명해요."
+  - type: ox
+    text: "HTTP/1.1에서는 SSE 연결을 브라우저와 도메인당 6개까지만 열 수 있다."
+    answer: true
+    why: "MDN은 HTTP/2가 아닐 때 한 브라우저와 도메인 조합당 연결이 6개로 제한된다고 경고해요. HTTP/2에서는 협상된 동시 스트림 수가 적용되고 기본값은 100이에요."
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events
+  - https://developer.mozilla.org/en-US/docs/Web/API/EventSource
+  - https://html.spec.whatwg.org/multipage/server-sent-events.html

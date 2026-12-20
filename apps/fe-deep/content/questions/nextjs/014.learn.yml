@@ -1,0 +1,30 @@
+guess: 예전 프로젝트는 pages 폴더에서 getServerSideProps로 데이터를 가져왔어요. app 폴더에서는 같은 일을 어디서 어떻게 할까요?
+summary: App Router(app 폴더)는 서버 컴포넌트 기반의 새 라우터이고, Pages Router(pages 폴더)는 기존 방식이에요. 한 프로젝트에서 같이 쓸 수 있어서 페이지 단위로 천천히 옮길 수 있어요.
+why: 두 방식은 컴포넌트 기본값, 레이아웃, 데이터 가져오는 방법이 달라요. 차이를 알아야 새 프로젝트에서 어떤 걸 고를지, 기존 프로젝트를 어떻게 옮길지 정할 수 있어요.
+steps:
+- title: 기본 컴포넌트가 다름
+  description: pages의 페이지는 클라이언트 컴포넌트이고, app의 페이지는 기본이 서버 컴포넌트예요.
+- title: 레이아웃
+  description: pages의 _app과 _document는 app의 루트 layout 하나로 대체되고, app에서는 레이아웃을 중첩할 수 있어요.
+- title: 데이터 가져오기
+  description: getServerSideProps와 getStaticProps는 app에서 서버 컴포넌트가 직접 데이터를 가져오는 방식으로 바뀌었어요.
+- title: 점진적 이동
+  description: app 디렉토리는 pages 디렉토리와 동시에 동작하도록 설계되어서 페이지별로 하나씩 옮길 수 있어요.
+analogy: 같은 건물에 구관과 신관이 같이 있는 것과 같아요. 한 번에 이사하지 않고 부서별로 신관으로 옮겨 가도 건물 전체는 계속 운영돼요.
+myths:
+- wrong: App Router에서도 getServerSideProps로 데이터를 가져온다
+  right: 이 함수들은 app에서 쓰지 않아요. 서버 컴포넌트에서 직접 데이터를 가져오는 방식으로 대체됐어요.
+- wrong: App Router로 옮기려면 모든 페이지를 한꺼번에 바꿔야 한다
+  right: 두 디렉토리를 같이 두고 페이지 단위로 점진적으로 옮길 수 있어요.
+checks:
+- type: ox
+  text: _app.js와 _document.js는 app의 루트 layout으로 대체된다.
+  answer: true
+  why: 루트 layout 하나가 두 파일의 역할을 맡아요.
+- type: ox
+  text: pages 디렉토리의 페이지도 App Router처럼 기본이 Server Component다.
+  answer: false
+  why: pages의 페이지는 클라이언트 컴포넌트이고, app의 페이지가 기본 서버 컴포넌트예요.
+sources:
+- https://nextjs.org/docs/app/guides/migrating/app-router-migration
+- https://nextjs.org/docs

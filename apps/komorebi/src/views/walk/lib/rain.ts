@@ -1,8 +1,30 @@
+import { sceneX, sceneY } from '@views/walk/lib/perspective';
+import { REGION, type Region } from '@views/walk/model/world/world';
 import * as THREE from 'three';
 
 const DROPS = 320;
 const FALL_SPEED = 70;
 const DRIFT = 0.18;
+
+const BUS_SHELTER = {
+  left: sceneX(12),
+  right: sceneX(36),
+  top: sceneY(24),
+  bottom: sceneY(67),
+};
+
+interface RainFrame {
+  dt: number;
+  level: number;
+  camera: THREE.Vector3;
+  isStill: boolean;
+  darkness: number;
+  region: Region;
+}
+
+function underBusShelter(x: number, y: number): boolean {
+  return x > BUS_SHELTER.left && x < BUS_SHELTER.right && y > BUS_SHELTER.bottom && y < BUS_SHELTER.top;
+}
 
 export function createRain(scene: THREE.Scene) {
   let seed = 31;
@@ -33,10 +55,11 @@ export function createRain(scene: THREE.Scene) {
   scene.add(lines);
 
   return {
-    update(dt: number, level: number, camera: THREE.Vector3, isStill: boolean, darkness = 0) {
+    update({ dt, level, camera, isStill, darkness, region }: RainFrame) {
       lines.visible = level > 0.01 && !isStill;
       if (!lines.visible) return;
       material.opacity = level * (0.52 - darkness * 0.2);
+      const hasShelter = region === REGION.busStop;
       drops.forEach((drop, i) => {
         const speed = FALL_SPEED * drop.speed * (0.45 + drop.depth * 0.55);
         drop.y -= speed * dt;
@@ -46,7 +69,9 @@ export function createRain(scene: THREE.Scene) {
         const x = camera.x + drop.x;
         const y = camera.y + drop.y;
         const streak = 0.55 + drop.depth * 1.35;
-        positions.set([x, y, 4, x + streak * DRIFT, y + streak, 4], i * 6);
+        const isSheltered = hasShelter && underBusShelter(x, y);
+        const length = isSheltered ? 0 : streak;
+        positions.set([x, y, 4, x + length * DRIFT, y + length, 4], i * 6);
       });
       geometry.attributes.position!.needsUpdate = true;
     },

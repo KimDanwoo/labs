@@ -25,6 +25,7 @@ export function useStageRenderer({ slotRef, onReady, isCalmMode }: StageRenderer
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rendererRef = useRef<Renderer | null>(null);
   const [isDead, setIsDead] = useState(false);
+  const [contextGeneration, setContextGeneration] = useState(0);
   const layoutRef = useRef<StageLayout>({ x: 0, y: 0, half: 0 });
   const reducedMotionRef = useRef(false);
 
@@ -78,8 +79,17 @@ export function useStageRenderer({ slotRef, onReady, isCalmMode }: StageRenderer
       );
     };
     slot.addEventListener('pointerdown', handlePointerDown);
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      onReady(false);
+    };
+    const handleContextRestored = () => setContextGeneration((generation) => generation + 1);
+    node.addEventListener('webglcontextlost', handleContextLost);
+    node.addEventListener('webglcontextrestored', handleContextRestored);
 
     return () => {
+      node.removeEventListener('webglcontextlost', handleContextLost);
+      node.removeEventListener('webglcontextrestored', handleContextRestored);
       observer.disconnect();
       reducedMotion.removeEventListener('change', readReducedMotion);
       slot.removeEventListener('pointerdown', handlePointerDown);
@@ -87,7 +97,7 @@ export function useStageRenderer({ slotRef, onReady, isCalmMode }: StageRenderer
       rendererRef.current = null;
       instance.dispose();
     };
-  }, [onReady, slotRef]);
+  }, [onReady, slotRef, contextGeneration]);
 
   return { canvasRef, rendererRef, layoutRef, reducedMotionRef, isDead };
 }

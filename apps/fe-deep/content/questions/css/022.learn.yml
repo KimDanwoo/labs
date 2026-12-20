@@ -1,0 +1,29 @@
+guess: .card__title 같은 이름에서 밑줄 두 개와 하이픈 두 개는 각각 무엇을 나눠서 표시하는 걸까요?
+summary: BEM은 클래스 이름을 Block, Element, Modifier로 나눠 짓는 네이밍 방법이에요. 이름만 봐도 어느 컴포넌트의 어떤 부분인지 알 수 있게 해요.
+why: 클래스 이름이 제각각이면 이름이 겹치거나 어디에 속한 스타일인지 알기 어려워요. 일정한 규칙으로 지으면 코드를 읽기도 고치기도 쉬워져요.
+steps:
+  - title: Block
+    description: 독립적인 컴포넌트예요. 이름이 그 안의 요소와 수정자의 이름공간 역할을 해요. 예 card
+  - title: Element
+    description: 블록의 부분이에요. 블록 이름 뒤에 밑줄 두 개로 이어 써요. 예 card__title
+  - title: Modifier
+    description: 블록이나 요소의 상태·변형이에요. 이름 뒤에 구분자로 붙여요. 기본 표기는 밑줄 하나이고, 하이픈 두 개를 쓰는 변형 표기도 있어요.
+  - title: 요소의 요소는 없음
+    description: BEM에는 요소의 요소가 없어요. DOM에서 요소를 중첩해도 이름은 블록__요소로 유지해요.
+analogy: 주소 표기와 같아요. 건물(블록) 안의 호수(요소)를 건물 이름 뒤에 붙여 쓰고, 건물이 몇 층 증축됐는지(수정자) 따로 표시하는 것과 같아요.
+myths:
+  - wrong: BEM에서는 요소 안의 요소를 block__elem1__elem2처럼 이어 쓴다
+    right: BEM 공식 문서는 요소의 요소가 존재하지 않는다고 해요. 이름 규칙으로도 만들 수 없고, DOM에서만 요소를 중첩할 수 있어요.
+  - wrong: BEM의 수정자 표기는 하나뿐이다
+    right: 공식 문서에는 기본 표기 외에 수정자 앞에 하이픈 두 개를 쓰는 Two Dashes style 같은 여러 표기 방식이 있어요.
+checks:
+  - type: ox
+    text: BEM에서 요소 이름은 블록 이름과 밑줄 두 개로 구분한다.
+    answer: true
+    why: BEM 네이밍 규칙에서 요소 이름은 블록 이름과 밑줄 두 개로 구분해요.
+  - type: ox
+    text: BEM에서는 block__elem1__elem2처럼 요소의 요소를 만들 수 있다.
+    answer: false
+    why: BEM 공식 문서는 요소의 요소가 존재하지 않는다고 설명해요.
+sources:
+  - https://en.bem.info/methodology/naming-convention/

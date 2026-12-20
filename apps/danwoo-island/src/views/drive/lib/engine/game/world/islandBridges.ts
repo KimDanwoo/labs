@@ -54,14 +54,12 @@ function railColliders(span: BridgeSpan, length: number, side: number): Collider
   const flareX = side * FUNNEL.spread;
   const flareZ = DECK.landing + FUNNEL.overhang;
   const flareLength = Math.hypot(flareX, flareZ);
-  const flares = BRIDGE_ENDS.map(
-    (end): ColliderDescription => ({
-      shape: 'cuboid',
-      parameters: [RAIL.halfThickness, RAIL.halfHeight, flareLength / 2],
-      position: { x: railX + flareX / 2, y, z: end * (straight + flareZ / 2) },
-      quaternion: new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(flareX, end * flareZ)),
-    }),
-  );
+  const flares = BRIDGE_ENDS.map((end): ColliderDescription => ({
+    shape: 'cuboid',
+    parameters: [RAIL.halfThickness, RAIL.halfHeight, flareLength / 2],
+    position: { x: railX + flareX / 2, y, z: end * (straight + flareZ / 2) },
+    quaternion: new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(flareX, end * flareZ)),
+  }));
   return [
     { shape: 'cuboid', parameters: [RAIL.halfThickness, RAIL.halfHeight, straight], position: { x: railX, y, z: 0 } },
     ...flares,

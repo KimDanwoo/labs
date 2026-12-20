@@ -1,0 +1,28 @@
+guess: <head> 안에 meta charset을 문서 한참 뒤쪽에 쓰면 브라우저는 어떻게 읽을까요?
+summary: <head>는 화면에 직접 그려지지 않는 문서의 메타데이터를 담는 요소예요. title, 스크립트, 스타일 시트 같은 정보가 들어가요.
+why: 브라우저와 검색 엔진이 먼저 알아야 하는 정보를 한곳에 모아 두려고 써요.
+steps:
+  - title: title
+    description: 문서 제목이에요.
+  - title: meta charset
+    description: 문자 인코딩 선언이에요. 문서 시작 1024바이트 안에 완전히 들어와야 해요.
+  - title: 스크립트와 스타일
+    description: head에는 스크립트와 스타일 시트도 올 수 있어요.
+analogy: 영화의 시작 자막과 같아요. 장면은 아니지만 어떤 영화인지 알려 줘요.
+myths:
+  - wrong: head 안의 내용은 화면에 보인다
+    right: head는 기계가 읽는 메타데이터를 담고, 문서 본문처럼 화면에 그려지지 않아요.
+  - wrong: head는 문서에 여러 개 둘 수 있다
+    right: 하나의 HTML 문서에 head 요소는 하나만 있어요.
+checks:
+  - type: ox
+    text: meta charset 선언은 문서 시작 1024바이트 안에 완전히 들어와야 한다.
+    answer: true
+    why: WHATWG 사양이 요구하는 조건이에요.
+  - type: ox
+    text: HTML 문서에는 head 요소를 여러 개 둘 수 있다.
+    answer: false
+    why: MDN은 하나만 있어야 한다고 설명해요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/head'
+  - 'https://html.spec.whatwg.org/multipage/semantics.html'

@@ -1,5 +1,5 @@
 import { TIME, WEATHER, type TimeOfDay, type Weather } from '@views/walk/config/walk';
-import { isIndoors, type Region } from '@views/walk/model/world/world';
+import { REGION, isIndoors, type Region } from '@views/walk/model/world/world';
 
 export type AmbienceMix = {
   water: number;
@@ -21,10 +21,18 @@ const REGION_LAYERS = {
   shops: { water: 0, waves: 0, cicadas: 0.2 },
   hallway: { water: 0, waves: 0, cicadas: 0.2 },
   classroom: { water: 0, waves: 0, cicadas: 0.12 },
+  'bus-stop': { water: 0.1, waves: 0, cicadas: 0.2 },
+  platform: { water: 0, waves: 0, cicadas: 0.5 },
+  shallows: { water: 1, waves: 0, cicadas: 0.08 },
+  hill: { water: 0, waves: 0, cicadas: 0.25 },
+  lighthouse: { water: 0, waves: 1, cicadas: 0 },
 } satisfies Record<Region, Layers>;
 
 const EVENING_CICADA_SHARE = 0.3;
 const RAIN_INSECT_SHARE = 0.3;
+const SWOLLEN_WATER_GAIN = 1.45;
+const RETURNING_CICADA_GAIN = 1.45;
+const WET_BIRDCALL_GAIN = 0.7;
 
 export function ambienceMix(region: Region, time: TimeOfDay, weather: Weather = WEATHER.clear): AmbienceMix {
   const clear = timeMix(region, time);
@@ -36,6 +44,15 @@ export function ambienceMix(region: Region, time: TimeOfDay, weather: Weather = 
       rain: weather === WEATHER.rain ? 0.18 : 0,
     };
   if (weather === WEATHER.clear) return clear;
+  if (weather === WEATHER.afterRain) {
+    const isFlowingWater = region === REGION.river || region === REGION.shallows;
+    return {
+      ...clear,
+      water: clear.water * (isFlowingWater ? SWOLLEN_WATER_GAIN : 1),
+      cicadas: clear.cicadas * RETURNING_CICADA_GAIN,
+      birds: clear.birds * WET_BIRDCALL_GAIN,
+    };
+  }
   return {
     ...clear,
     birds: 0,

@@ -15,6 +15,11 @@ const SURFACES: Record<Region, { base: Surface; zones: Zone[] }> = {
   forest: { base: SURFACE.stone, zones: [] },
   school: { base: SURFACE.sand, zones: [{ surface: SURFACE.dirt, minX: 40, maxX: 62, minZ: 88, maxZ: 100 }] },
   shops: { base: SURFACE.stone, zones: [] },
+  'bus-stop': { base: SURFACE.stone, zones: [] },
+  platform: { base: SURFACE.dirt, zones: [] },
+  shallows: { base: SURFACE.sand, zones: [] },
+  hill: { base: SURFACE.dirt, zones: [] },
+  lighthouse: { base: SURFACE.stone, zones: [] },
 };
 
 export function surfaceAt(point: Point, region: Region): Surface {

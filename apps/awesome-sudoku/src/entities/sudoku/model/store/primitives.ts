@@ -1,24 +1,62 @@
 import { NUMBER_COUNTS } from '@entities/sudoku/config/board';
 import { GAME_LEVEL, GAME_MODE, HINTS_REMAINING } from '@entities/sudoku/config/game';
+import { SUDOKU_KEY } from '@entities/sudoku/config/storage';
 import { createEmptyBoard, createEmptyGrid, createEmptyHighlights } from '@entities/sudoku/model/services/common';
 import type { CellHighlight, Position, SudokuCell } from '@entities/sudoku/model/types/board';
 import type { Difficulty, GameMode, KillerCage } from '@entities/sudoku/model/types/game';
+import { createAccountStorage } from '@shared/lib/accountStorage';
 import { atom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
 
-export const boardAtom = atomWithStorage<SudokuCell[][]>('sudoku:board', createEmptyBoard());
-export const solutionAtom = atomWithStorage<number[][]>('sudoku:solution', createEmptyGrid());
-export const selectedCellAtom = atomWithStorage<Position | null>('sudoku:selectedCell', null);
-export const isCompletedAtom = atomWithStorage<boolean>('sudoku:isCompleted', false);
-export const isSuccessAtom = atomWithStorage<boolean>('sudoku:isSuccess', false);
-export const currentTimeAtom = atomWithStorage<number>('sudoku:currentTime', 0);
-export const timerActiveAtom = atomWithStorage<boolean>('sudoku:timerActive', false);
-export const difficultyAtom = atomWithStorage<Difficulty>('sudoku:difficulty', GAME_LEVEL.MEDIUM);
-export const numberCountsAtom = atomWithStorage<Record<number, number>>('sudoku:numberCounts', NUMBER_COUNTS);
-export const hintsRemainingAtom = atomWithStorage<number>('sudoku:hintsRemaining', HINTS_REMAINING);
-export const mistakeCountAtom = atomWithStorage<number>('sudoku:mistakeCount', 0);
-export const gameModeAtom = atomWithStorage<GameMode>('sudoku:gameMode', GAME_MODE.CLASSIC);
-export const cagesAtom = atomWithStorage<KillerCage[]>('sudoku:cages', []);
+export const boardAtom = atomWithStorage<SudokuCell[][]>(
+  SUDOKU_KEY.BOARD,
+  createEmptyBoard(),
+  createAccountStorage<SudokuCell[][]>(),
+);
+export const solutionAtom = atomWithStorage<number[][]>(
+  SUDOKU_KEY.SOLUTION,
+  createEmptyGrid(),
+  createAccountStorage<number[][]>(),
+);
+export const selectedCellAtom = atomWithStorage<Position | null>(
+  SUDOKU_KEY.SELECTED_CELL,
+  null,
+  createAccountStorage<Position | null>(),
+);
+export const isCompletedAtom = atomWithStorage<boolean>(
+  SUDOKU_KEY.IS_COMPLETED,
+  false,
+  createAccountStorage<boolean>(),
+);
+export const isSuccessAtom = atomWithStorage<boolean>(SUDOKU_KEY.IS_SUCCESS, false, createAccountStorage<boolean>());
+export const currentTimeAtom = atomWithStorage<number>(SUDOKU_KEY.CURRENT_TIME, 0, createAccountStorage<number>());
+export const timerActiveAtom = atomWithStorage<boolean>(
+  SUDOKU_KEY.TIMER_ACTIVE,
+  false,
+  createAccountStorage<boolean>(),
+);
+export const difficultyAtom = atomWithStorage<Difficulty>(
+  SUDOKU_KEY.DIFFICULTY,
+  GAME_LEVEL.MEDIUM,
+  createAccountStorage<Difficulty>(),
+);
+export const numberCountsAtom = atomWithStorage<Record<number, number>>(
+  SUDOKU_KEY.NUMBER_COUNTS,
+  NUMBER_COUNTS,
+  createAccountStorage<Record<number, number>>(),
+);
+export const hintsRemainingAtom = atomWithStorage<number>(
+  SUDOKU_KEY.HINTS_REMAINING,
+  HINTS_REMAINING,
+  createAccountStorage<number>(),
+);
+export const mistakeCountAtom = atomWithStorage<number>(SUDOKU_KEY.MISTAKE_COUNT, 0, createAccountStorage<number>());
+export const gameModeAtom = atomWithStorage<GameMode>(
+  SUDOKU_KEY.GAME_MODE,
+  GAME_MODE.CLASSIC,
+  createAccountStorage<GameMode>(),
+);
+export const cagesAtom = atomWithStorage<KillerCage[]>(SUDOKU_KEY.CAGES, [], createAccountStorage<KillerCage[]>());
 
 export const PERSISTED_GAME_ATOMS = [
   boardAtom,

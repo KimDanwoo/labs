@@ -1,0 +1,48 @@
+guess: 서울에 있는 사용자가 미국에 있는 서버의 이미지를 받을 때, 무엇이 가장 큰 지연을 만들까요?
+summary: CDN은 세계 곳곳의 엣지 서버에 콘텐츠 사본을 두고, 사용자와 가까운 엣지가 원본 서버 대신 응답하게 하는 네트워크예요.
+why: 데이터가 물리적으로 먼 거리를 왕복하면 그만큼 느려져요. 가까운 엣지가 응답하면 응답 지연이 줄고, 원본 서버가 받는 요청과 트래픽도 줄어요.
+steps:
+  - title: 가까운 엣지로 안내
+    description: DNS나 애니캐스트 라우팅이 사용자와 가까운 엣지 서버로 요청을 보내요.
+  - title: 엣지 캐시 확인
+    description: 엣지에 신선한 사본이 있으면 바로 응답해요(캐시 HIT).
+  - title: 원본에서 가져오기
+    description: 사본이 없으면 원본에서 받아와 응답하고 저장해요(캐시 MISS). 신선도가 지난 사본은 원본에 바뀌었는지 확인한 뒤 그대로 쓰거나 새로 받아요.
+  - title: 저장 규칙 따르기
+    description: 엣지는 대개 Cache-Control을 따르고, CDN 설정으로 덮어쓸 수도 있어요. 엣지 같은 공유 캐시는 s-maxage를 max-age보다 우선하고, private·no-store 응답은 저장하지 않아요.
+analogy: 편의점 물류와 같아요. 본사 창고(원본)에서 매번 배송받지 않고, 동네 편의점(엣지)에 미리 진열해 둔 물건을 바로 사요. 없는 물건만 창고에서 가져와 진열해요.
+myths:
+  - wrong: CDN을 쓰면 모든 응답이 캐시된다
+    right: Cache-Control에 따라 달라요. 로그인한 사용자의 개인 응답은 private나 no-store로 표시해 엣지에 저장되지 않게 해야 해요.
+  - wrong: 원본 파일을 고치면 CDN에도 바로 반영된다
+    right: 엣지의 사본이 신선한 동안에는 옛 파일이 나갈 수 있어요. 그래서 파일 이름에 해시를 넣거나 캐시를 무효화(purge)해요.
+checks:
+  - type: order
+    prompt: CDN에 캐시가 없는 파일을 처음 요청할 때의 순서대로 고르세요.
+    items:
+      - 가까운 엣지로 안내
+      - 엣지 캐시 확인
+      - 원본에서 가져와 저장
+      - 다음 요청은 엣지에서 바로 응답
+  - type: ox
+    text: Cache-Control이 private인 응답은 CDN 엣지가 저장해 다른 사용자에게 줄 수 있다.
+    answer: false
+    why: private는 한 사용자의 브라우저에만 저장하라는 뜻이라 공유 캐시인 CDN은 저장하지 않아요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Glossary/CDN
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
+  - https://www.rfc-editor.org/rfc/rfc9111
+  - https://www.rfc-editor.org/rfc/rfc4786
+viz:
+  type: flow
+  steps:
+    - label: 가까운 엣지로 안내
+      caption: 서울 사용자의 요청이 미국 원본이 아니라 서울 근처 엣지로 가요.
+    - label: 엣지 캐시 확인
+      caption: 이 이미지를 처음 요청한 사람이라 엣지에 사본이 없어요(MISS).
+    - label: 원본에서 가져오기
+      caption: 엣지가 원본 서버에서 이미지를 받아와 응답하면서 사본을 저장해요. 이 한 번은 멀리 다녀와요.
+    - label: 다음 사용자는 HIT
+      caption: 다음 사용자는 엣지에 있는 사본을 바로 받아요. 원본까지 갈 필요가 없어요.
+    - label: 신선도가 지나면 재검증
+      caption: 엣지에서는 s-maxage(없으면 max-age)가 지나면 원본에 바뀌었는지 확인하고, 그대로면 사본을 계속 쓰고 바뀌었으면 새로 받아요.

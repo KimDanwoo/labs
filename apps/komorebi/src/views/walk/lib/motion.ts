@@ -52,22 +52,24 @@ export function isAirborne(jump: JumpMotion) {
 }
 
 export type JumpMotion = { height: number; velocity: number; landing: number };
+const JUMP_LAUNCH_SPEED = 8.2;
+const JUMP_GRAVITY = 64;
+const LANDING_DAMPING = 17;
+
 export function createJump(): JumpMotion {
   return { height: 0, velocity: 0, landing: 0 };
 }
 export function startJump(jump: JumpMotion) {
-  const isMidJump = jump.height > 0 || jump.velocity > 0;
-  if (isMidJump) return false;
-  jump.velocity = 8;
+  if (isAirborne(jump)) return false;
+  jump.velocity = JUMP_LAUNCH_SPEED;
   jump.landing = 0;
   return true;
 }
 export function advanceJump(jump: JumpMotion, dt: number) {
-  jump.landing *= Math.exp(-dt * 12);
-  const isJumping = jump.height > 0 || jump.velocity > 0;
-  if (isJumping) {
-    jump.height += jump.velocity * dt - 20 * dt * dt;
-    jump.velocity -= 40 * dt;
+  jump.landing *= Math.exp(-dt * LANDING_DAMPING);
+  if (isAirborne(jump)) {
+    jump.height += jump.velocity * dt - (JUMP_GRAVITY * dt * dt) / 2;
+    jump.velocity -= JUMP_GRAVITY * dt;
     const hasLanded = jump.height <= 0 && jump.velocity < 0;
     if (hasLanded) {
       jump.height = 0;

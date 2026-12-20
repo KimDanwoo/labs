@@ -18,7 +18,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   font-size: 17px;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
@@ -27,4 +26,10 @@ html {
 
 html[data-scrolling] {
   scrollbar-color: var(--color-border) transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
 }

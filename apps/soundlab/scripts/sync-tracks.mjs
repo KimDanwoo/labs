@@ -8,6 +8,7 @@ const USER_ID = 51779680;
 const PROFILE = 'https://soundcloud.com/danwooking/tracks';
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0 Safari/537.36';
 const TIMEOUT_MS = 20_000;
+const FONT_HOST = 'fonts.gstatic.com';
 
 const OUT = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -47,6 +48,9 @@ async function writeOgFont(tracks) {
   const css = await (await get(api, 'Mozilla/4.0')).text();
   const found = css.match(/src:\s*url\(([^)]+)\)\s*format\('truetype'\)/);
   if (!found) throw new Error('구글 폰트 응답에서 ttf URL을 찾지 못했습니다');
+  const fontUrl = new URL(found[1]);
+  const isTrustedFontHost = fontUrl.protocol === 'https:' && fontUrl.hostname === FONT_HOST;
+  if (!isTrustedFontHost) throw new Error(`허용하지 않은 폰트 주소입니다: ${fontUrl.hostname}`);
 
   const font = Buffer.from(await (await get(found[1])).arrayBuffer());
   writeFileSync(FONT_OUT, font);

@@ -17,6 +17,12 @@ catalog:
   # state
   jotai: ^3.0.2
 
+  # security
+  botid: ^1.5.13
+
+  # observability
+  '@vercel/analytics': 2.0.1
+
   # 3d (life-simulation 앱)
   three: 0.187.0
   '@react-three/fiber': 9.8.2
@@ -40,7 +46,7 @@ catalog:
   tsx: ^4.23.15
   turbo: ^2.11.11
   '@playwright/test': 1.65.1
-  prettier: ~3.8.3
+  prettier: ~3.10.2
   # ESLint 10은 eslint-config-next가 번들하는 eslint-plugin-react가 미지원(2026-08-30 확인).
   eslint: ^10
   eslint-config-next: 16.4.6
@@ -51,7 +57,7 @@ catalog:
   eslint-plugin-import-x: ^4.18.1
   eslint-plugin-prettier: ^5.5.7
   # 품질·FSD 잠금 규칙의 단일 원본(my-fe-harness/eslint). 태그로 고정한다.
-  my-fe-harness: github:KimDanwoo/my-fe-harness#v0.6.0
+  my-fe-harness: github:KimDanwoo/my-fe-harness#v0.9.0
   prettier-plugin-organize-imports: ^4.3.0
 
   # build 분석 (awesome-sudoku)
@@ -73,8 +79,8 @@ catalog:
   clsx: ^2.1.1
   class-variance-authority: ^0.7.1
   radix-ui: ^1.8.1
-  tailwind-merge: ^3.7.0
-  lucide-react: ^1.73.0
+  tailwind-merge: ^3.7.1
+  lucide-react: ^1.77.0
   framer-motion: ^14.14.0
   next-themes: ^0.4.6
 
@@ -87,8 +93,14 @@ catalog:
   # icons
   react-icons: ^5.5.0
 
+  # fonts (@repo/fonts)
+  pretendard: 1.3.9
+
   # backend / data
-  '@tanstack/react-query': ^5.107.1
+  '@tanstack/react-query': ^5.108.2
+  '@supabase/ssr': 0.12.7
+  '@supabase/supabase-js': 2.120.0
+  zod: ^4.6.7
 
   # analytics
 

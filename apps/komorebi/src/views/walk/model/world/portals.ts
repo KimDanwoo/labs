@@ -1,20 +1,15 @@
 import { canWalk } from '@views/walk/model/world/movement';
-import { type Point, type Region } from '@views/walk/model/world/world';
+import { type Gate, type Point, type Region } from '@views/walk/model/world/world';
 import { WORLDS } from '@views/walk/model/world/worlds';
 
-export type WorldPortal = {
+export interface WorldPortal extends Gate {
   node: string;
   to: Region;
   spawn: Point;
   label: string;
-  center: Point;
-  edge: 'left' | 'right' | 'top' | 'bottom';
-  boundary: number;
-  extent?: number;
-  lateralRange: readonly [number, number];
-};
+}
 
-const EXIT_SPANS: Record<Region, Record<string, readonly [number, number]>> = {
+const EXIT_SPANS: Partial<Record<Region, Record<string, readonly [number, number]>>> = {
   home: {},
   hallway: {},
   classroom: {},
@@ -67,11 +62,11 @@ const portals = Object.fromEntries(
     region,
     WORLDS[region].portals.map((portal): WorldPortal => {
       const end = WORLDS[region].nodes.find((node) => node.id === portal.node)!;
-      const doorway = DOORWAYS[region]?.[portal.to];
+      const doorway = portal.gate ?? DOORWAYS[region]?.[portal.to];
       if (doorway) return { ...portal, ...doorway };
       const edge = portalEdge(end);
       const { boundary, center } = EDGE_GEOMETRY[edge](end);
-      return { ...portal, edge, boundary, center, lateralRange: EXIT_SPANS[region][portal.node]! };
+      return { ...portal, edge, boundary, center, lateralRange: EXIT_SPANS[region]![portal.node]! };
     }),
   ]),
 ) as Record<Region, WorldPortal[]>;

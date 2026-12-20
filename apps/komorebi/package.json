@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@repo/fonts": "workspace:*",
+    "@vercel/analytics": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

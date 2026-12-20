@@ -1,3 +1,4 @@
+import { puddlesFor } from '@views/walk/lib/afterRain';
 import { canvasTexture } from '@views/walk/lib/art';
 import { BACKGROUND_FRAGMENT, BACKGROUND_VERTEX } from '@views/walk/lib/backgroundShader';
 import { SCENERY_STYLE } from '@views/walk/lib/breeze';
@@ -26,13 +27,15 @@ export function createBackgroundMaterial(
       evening: { value: 0 },
       night: { value: 0 },
       rain: { value: 0 },
+      afterRain: { value: 0 },
+      puddles: { value: puddlesFor(region) },
       lamps: { value: lampUniforms(region).values },
       lampCount: { value: lampUniforms(region).count },
       walker: { value: new THREE.Vector2(0.5, 0.2) },
       waterMap: { value: waterMaps.of(region) },
       foam: waterMaps.foam,
-      glitter: waterMaps.glitter,
       isSea: { value: region === REGION.coast ? 1 : 0 },
+      isLighthouse: { value: region === REGION.lighthouse ? 1 : 0 },
       isVillage: { value: region === REGION.village ? 1 : 0 },
       isHome: { value: region === REGION.home ? 1 : 0 },
       chalk: { value: null },

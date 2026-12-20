@@ -42,6 +42,26 @@ describe('게임 수명', () => {
     expect(state.requestId).toBe(2);
   });
 
+  it('생성이 실패하면 실패 상태가 되고, 다시 요청하면 생성 중으로 돌아간다', () => {
+    const failed = run(createInitialState(SLITHERLINK_LEVEL.EASY), { type: GAME_ACTION.FAILED, requestId: 1 });
+    expect(failed.phase).toBe(GAME_PHASE.FAILED);
+    const retried = run(failed, { type: GAME_ACTION.GENERATE, level: SLITHERLINK_LEVEL.EASY });
+    expect(retried.phase).toBe(GAME_PHASE.GENERATING);
+    expect(retried.requestId).toBe(2);
+  });
+
+  it('이전 요청의 실패는 지금 생성 중인 판에 영향을 주지 않는다', () => {
+    const generating = run(playing(), { type: GAME_ACTION.GENERATE, level: SLITHERLINK_LEVEL.EASY });
+    expect(run(generating, { type: GAME_ACTION.FAILED, requestId: 1 })).toBe(generating);
+  });
+
+  it('진행 중인 판에 늦게 온 실패는 무시하고, 실패 상태에서는 판을 고칠 수 없다', () => {
+    const current = playing();
+    expect(run(current, { type: GAME_ACTION.FAILED, requestId: 1 })).toBe(current);
+    const failed = run(createInitialState(SLITHERLINK_LEVEL.EASY), { type: GAME_ACTION.FAILED, requestId: 1 });
+    expect(run(failed, tap(0))).toBe(failed);
+  });
+
   it('늦게 도착한 이전 요청의 판은 버린다', () => {
     const generating = run(playing(), { type: GAME_ACTION.GENERATE, level: SLITHERLINK_LEVEL.EASY });
     const stale = run(generating, { type: GAME_ACTION.LOADED, requestId: 1, puzzle: PUZZLE });
@@ -216,5 +236,32 @@ describe('판정', () => {
   it('잘못된 고리에서 되돌리면 다시 그리는 중으로 돌아간다', () => {
     const state = run(playing(), ...CELL_ZERO_LOOP.map(tap), UNDO);
     expect(state.judgement).toBe(JUDGEMENT.DRAWING);
+  });
+});
+
+describe('저장한 판 되살리기', () => {
+  const saved = (edges: readonly EdgeState[]): GameAction => ({
+    type: GAME_ACTION.RESTORE,
+    saved: { level: SLITHERLINK_LEVEL.MEDIUM, puzzle: PUZZLE, edges, hintsRemaining: 2, elapsedSeconds: 95 },
+  });
+
+  it('생성 중이면 저장한 선·힌트·시간으로 이어 하고, 늦게 온 생성 결과는 무시한다', () => {
+    const edges = PUZZLE.solution.map((edge, index) => (index === 0 ? edge : UNKNOWN));
+    const state = run(createInitialState(SLITHERLINK_LEVEL.EASY), saved(edges), {
+      type: GAME_ACTION.LOADED,
+      requestId: 1,
+      puzzle: PUZZLE,
+    });
+    expect(state.phase).toBe(GAME_PHASE.PLAYING);
+    expect(state.level).toBe(SLITHERLINK_LEVEL.MEDIUM);
+    expect(linesOf(state)).toEqual([0]);
+    expect(state.hintsRemaining).toBe(2);
+    expect(state.startSeconds).toBe(95);
+    expect(state.past).toEqual([]);
+  });
+
+  it('이미 판을 하고 있으면 되살리지 않는다', () => {
+    const before = run(playing(), tap(0));
+    expect(run(before, saved(PUZZLE.solution))).toBe(before);
   });
 });

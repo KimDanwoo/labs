@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function guideTo(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: '산책 지도 열기' }).click();
-  await page.locator('.discovery-guide').filter({ hasText: name }).click();
+  await page.locator('.map-destination').filter({ hasText: name }).click();
 }
 async function position(page: Page): Promise<{ x: number; z: number }> {
   const raw = await page.locator('.landscape').getAttribute('data-position');

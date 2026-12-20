@@ -45,6 +45,12 @@ export function createAmbience() {
         gain.gain.setTargetAtTime(volume * level, now, FADE_SECONDS / 3);
       }
     },
+    pause(): Promise<void> {
+      return context.suspend();
+    },
+    resume(): Promise<void> {
+      return context.resume();
+    },
     dispose() {
       clearInterval(callTimer);
       sources.forEach((source) => source.stop());

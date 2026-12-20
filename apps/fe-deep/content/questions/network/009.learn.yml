@@ -1,0 +1,86 @@
+guess: 프로필 화면에 이름과 글 제목만 필요할 때, REST API로 가져오면 어떤 낭비가 생길 수 있을까요?
+summary: REST는 자원마다 정해진 주소에서 서버가 정한 모양의 응답을 받고, GraphQL은 엔드포인트 하나에 필요한 데이터의 모양을 쿼리로 보내 그 모양 그대로 받아요.
+why: 화면마다 필요한 데이터가 다르면, REST에서는 안 쓰는 필드까지 받거나(오버패칭) 여러 주소를 차례로 불러야 해요(언더패칭). GraphQL은 클라이언트가 필요한 것만 한 번에 요청해 이 문제를 줄여요.
+steps:
+  - title: REST 요청
+    description: /users/1, /users/1/posts처럼 자원마다 주소가 있고, 응답에 담길 필드는 서버가 정해요.
+  - title: 오버패칭과 언더패칭
+    description: 쓰지 않는 필드까지 받는 게 오버패칭, 한 화면을 위해 여러 번 요청해야 하는 게 언더패칭이에요.
+  - title: GraphQL 쿼리
+    description: 보통 POST /graphql 하나로 필요한 필드와 관계를 쿼리에 적어 보내요(조회 쿼리는 GET으로 보낼 수도 있어요). 서버는 스키마로 쿼리를 검증한 뒤 리졸버로 데이터를 모아요.
+  - title: 트레이드오프
+    description: 요청 수는 줄지만, 보통 POST로 보내서 주소 기반 HTTP 캐시를 그대로 쓰기 어렵고, 지나치게 깊은 쿼리를 막는 장치가 필요해요.
+analogy: 식당에 비유하면 REST는 정해진 세트 메뉴라서 안 먹는 반찬도 오고 부족하면 추가 주문해야 해요. GraphQL은 원하는 것만 골라 한 번에 주문하는 방식이에요.
+myths:
+  - wrong: GraphQL은 REST보다 항상 빠르다
+    right: 요청 수는 줄어도 서버가 쿼리를 해석하고 여러 데이터를 모으는 비용이 생기고, 주소 기반 HTTP 캐시를 그대로 쓰기 어려워요. 단순한 CRUD는 REST가 더 단순할 수 있어요.
+  - wrong: GraphQL은 데이터베이스 쿼리 언어다
+    right: API를 위한 쿼리 언어예요. 데이터는 서버의 리졸버가 데이터베이스든 다른 API든 어디서든 가져와요.
+checks:
+  - type: ox
+    text: 화면에 필요 없는 필드까지 응답으로 받는 것을 오버패칭이라고 한다.
+    answer: true
+    why: 필요보다 많이(over) 가져온다는 뜻이에요. 반대로 부족해서 여러 번 요청하는 게 언더패칭이에요.
+  - type: ox
+    text: GraphQL에서는 보통 데이터 종류마다 다른 엔드포인트로 요청한다.
+    answer: false
+    why: 보통 /graphql 같은 엔드포인트 하나로 모든 쿼리를 받아요. 무엇을 원하는지는 쿼리 내용으로 구분해요.
+sources:
+  - https://graphql.org/learn/
+  - https://graphql.org/learn/serving-over-http/
+  - https://graphql.org/learn/caching/
+  - https://developer.mozilla.org/en-US/docs/Glossary/REST
+viz:
+  type: sequence
+  actors:
+    - 프로필 화면
+    - API 서버
+  fact_labels:
+    - 보낸 요청
+    - 받은 데이터
+  messages:
+    - direction: right
+      label: GET /users/1
+      detail: 사용자 정보 요청
+    - direction: left
+      label: 200 OK
+      detail: 이름 · 이메일 · 주소 · 가입일 … (화면에 안 쓰는 필드 포함)
+    - direction: right
+      label: GET /users/1/posts
+      detail: 글 목록을 위해 한 번 더
+    - direction: left
+      label: 200 OK
+      detail: 글 목록 (본문 전체 포함)
+    - direction: right
+      label: POST /graphql
+      detail: 'query { user(id: 1) { name posts { title } } }'
+    - direction: left
+      label: 200 OK
+      detail: 이름과 글 제목만
+  frames:
+    - message_count: 0
+      caption: 프로필 화면에는 이름과 글 제목만 필요해요. 먼저 REST로 가져와 볼게요.
+      facts:
+        - - 아직 없음
+        - - '필요: 이름, 글 제목'
+    - message_count: 2
+      caption: 사용자 정보를 받았는데 화면에 안 쓰는 필드까지 왔어요. 오버패칭이에요.
+      facts:
+        - - REST 1번
+        - - '필요: 이름, 글 제목'
+          - 안 쓰는 필드도 받음
+    - message_count: 4
+      caption: 글 목록은 다른 주소라 한 번 더 요청해야 해요. 언더패칭이에요.
+      facts:
+        - - REST 2번
+        - - '필요: 이름, 글 제목'
+          - 안 쓰는 필드도 받음
+          - 한 번에 다 못 받음
+    - message_count: 6
+      caption: GraphQL은 필요한 모양을 쿼리로 적어 한 번에 보내요. 응답도 그 모양 그대로 와요.
+      facts:
+        - - REST 2번
+          - GraphQL 1번
+        - - 필요한 필드만 받음 ✓
+    - message_count: 6
+      caption: 대신 보통 POST 하나로 보내서 주소 기반 HTTP 캐시를 그대로 쓰기 어렵고, 너무 깊은 쿼리를 막는 장치가 따로 필요해요. 조회 쿼리를 GET으로 보내면 HTTP·CDN 캐시를 쓸 수 있지만 쿼리가 길면 URL 길이 제한에 걸릴 수 있어요.

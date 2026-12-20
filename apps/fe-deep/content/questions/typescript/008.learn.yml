@@ -1,0 +1,29 @@
+guess: "API 결과가 로딩, 성공, 실패 중 하나일 때, 성공일 때만 data에 접근하게 만들 수 있을까요?"
+summary: "판별 유니온은 모든 멤버가 가진 공통 리터럴 속성으로 어느 멤버인지 구분하는 패턴이에요. 그 속성을 검사하면 TypeScript가 멤버를 하나로 좁혀 줘요."
+why: "속성을 전부 선택(optional)으로 두면 undefined 검사가 계속 필요해요. 판별 유니온은 각 경우에 있는 속성만 정확히 갖게 해서 안전하게 쓸 수 있어요."
+steps:
+  - title: "공통 리터럴 속성 정하기"
+    description: "status: 'success'처럼 모든 멤버에 공통으로 있고 값이 리터럴 타입인 속성을 판별자로 정해요."
+  - title: "멤버마다 필요한 속성만"
+    description: "성공에는 data, 실패에는 error처럼 경우마다 필요한 속성만 넣어요."
+  - title: "판별자로 검사"
+    description: "switch나 if로 status를 검사하면 해당 멤버로 타입이 좁혀져요."
+  - title: "never로 빠짐없이 확인"
+    description: "default에서 값을 never에 할당하면, 멤버가 하나 추가됐을 때 컴파일 에러로 알려줘요."
+analogy: "택배 상자의 라벨 같아요. 라벨만 보면 상자 안에 무엇이 들어 있는지 알 수 있어서 열기 전에 알맞은 방법으로 다룰 수 있어요."
+myths:
+  - wrong: "판별자는 string 타입이면 아무 값이나 괜찮다"
+    right: "판별자는 'success' 같은 리터럴 타입이어야 멤버를 구분할 수 있어요."
+  - wrong: "switch에서 모든 경우를 처리했는지는 사람이 눈으로 확인해야 한다"
+    right: "default에서 never에 할당하는 방식으로 새 멤버가 빠졌을 때 컴파일러가 알려줘요."
+checks:
+  - type: ox
+    text: "switch (result.status)에서 case 'error' 분기 안에서는 error 속성에 바로 접근할 수 있다."
+    answer: true
+    why: "판별자 검사로 error 멤버로 좁혀져서 그 멤버의 속성을 쓸 수 있어요."
+  - type: ox
+    text: "default에서 never에 할당하면 새 멤버가 추가될 때 처리 누락을 컴파일 에러로 알 수 있다."
+    answer: true
+    why: "아직 처리하지 않은 멤버가 남으면 never에 할당할 수 없어서 에러가 나요."
+sources:
+  - https://www.typescriptlang.org/docs/handbook/2/narrowing.html

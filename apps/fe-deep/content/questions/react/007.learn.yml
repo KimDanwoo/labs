@@ -1,0 +1,30 @@
+guess: "값을 바꿔도 화면은 다시 그리고 싶지 않다면 어디에 저장할까요?"
+summary: "useRef는 렌더링 사이에 값을 기억하지만, 값을 바꿔도 리렌더링을 일으키지 않는 저장소예요. .current에 값을 읽고 써요."
+why: "타이머 ID처럼 화면에는 안 보이지만 나중에 정리할 때 필요한 값을 state에 두면 괜히 다시 렌더링돼요. DOM을 직접 다뤄야 할 때도 ref가 필요해요."
+steps:
+  - title: "ref 만들기"
+    description: "useRef(초기값)을 부르면 current 하나를 가진 객체가 만들어져요."
+  - title: "값 기억하기"
+    description: "다시 렌더링해도 같은 ref 객체가 유지돼서 current 값이 이어져요."
+  - title: "바꿔도 다시 그리지 않기"
+    description: "current를 바꿔도 React는 알지 못해서 리렌더링하지 않아요."
+  - title: "이벤트나 effect에서 쓰기"
+    description: "렌더링 중에는 current를 읽거나 쓰지 않고, 이벤트 핸들러나 effect에서 써요."
+analogy: "책상 옆 포스트잇 같아요. 적어 두면 기억은 되지만, 적었다고 해서 화면이 새로 그려지지는 않아요."
+myths:
+  - wrong: "ref.current를 바꾸면 화면도 같이 바뀐다"
+    right: "React는 ref가 바뀐 걸 몰라서 다시 렌더링하지 않아요. 화면에 보여 줄 값은 state에 둬야 해요."
+  - wrong: "렌더링 중에 ref.current를 읽고 써도 상관없다"
+    right: "렌더링 중에는 읽거나 쓰지 않는 게 원칙이에요. 처음 한 번 초기화하는 경우만 예외예요."
+checks:
+  - type: ox
+    text: "ref.current 값을 바꾸면 컴포넌트가 다시 렌더링된다."
+    answer: false
+    why: "ref는 일반 JavaScript 객체라서 값이 바뀌어도 React가 알지 못해요."
+  - type: ox
+    text: "setTimeout이 돌려준 타이머 ID처럼 화면에 보이지 않는 값은 ref에 둘 수 있다."
+    answer: true
+    why: "렌더링에 쓰이지 않는 값은 ref에 두면 바꿔도 불필요하게 다시 렌더링하지 않아요."
+sources:
+  - https://react.dev/reference/react/useRef
+  - https://react.dev/learn/referencing-values-with-refs

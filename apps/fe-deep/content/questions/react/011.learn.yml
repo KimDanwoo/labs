@@ -1,0 +1,30 @@
+guess: "자식 컴포넌트 하나가 렌더링 중에 에러를 던지면 앱 전체가 하얗게 될까요?"
+summary: "Error Boundary는 자식의 렌더링 에러를 잡아서 대체 UI를 보여 주고, Suspense는 자식이 로딩 중일 때 대체 UI를 보여 줘요."
+why: "둘 다 트리의 특정 지점에서 예외 상황을 선언적으로 처리해요. 에러와 로딩을 나눠 두면 한 영역이 실패하거나 로딩 중이어도 나머지 화면이 계속 보여요."
+steps:
+  - title: "Error Boundary로 감싸기"
+    description: "에러가 날 수 있는 영역을 Error Boundary로 감싸요. 클래스 컴포넌트로 만들거나 react-error-boundary 패키지를 써요."
+  - title: "Suspense로 감싸기"
+    description: "로딩이 걸릴 수 있는 영역을 Suspense로 감싸고 fallback을 지정해요."
+  - title: "로딩 중"
+    description: "자식이 로딩 중이면 Suspense가 fallback을 보여 주고, 준비되면 자식으로 바꿔요."
+  - title: "렌더링 에러 발생"
+    description: "렌더링 중 에러가 나면 가장 가까운 Error Boundary가 잡아서 대체 UI를 보여 줘요."
+analogy: "집의 두꺼비집과 대기 번호표 같아요. 한 방에서 합선이 나도 차단기가 그 방만 끄고, 번호표는 기다리는 동안 대기 화면을 보여 줘요."
+myths:
+  - wrong: "Error Boundary는 이벤트 핸들러나 setTimeout 안의 에러도 잡는다"
+    right: "이벤트 핸들러, 비동기 코드, 서버 사이드 렌더링, 경계 자신의 에러는 잡지 못해요. 렌더링 중의 에러만 잡아요."
+  - wrong: "Error Boundary는 함수 컴포넌트로 만들 수 있다"
+    right: "공식 문서 기준으로 getDerivedStateFromError에 해당하는 함수 컴포넌트 방식은 아직 없어요. 클래스로 한 번 만들어 쓰거나 react-error-boundary를 써요."
+checks:
+  - type: ox
+    text: "Error Boundary는 버튼 onClick 핸들러 안에서 던져진 에러도 잡는다."
+    answer: false
+    why: "이벤트 핸들러의 에러는 잡지 못해요. 렌더링 중의 에러만 잡아요."
+  - type: ox
+    text: "Suspense는 자식이 로딩 중일 때 fallback을 보여 주고, 준비되면 자식으로 되돌린다."
+    answer: true
+    why: "children이 suspend되면 fallback을, 데이터가 준비되면 다시 children을 보여 줘요."
+sources:
+  - https://react.dev/reference/react/Component
+  - https://react.dev/reference/react/Suspense

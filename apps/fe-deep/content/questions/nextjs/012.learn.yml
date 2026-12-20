@@ -1,0 +1,30 @@
+guess: 카메라로 찍은 4000px 이미지를 그대로 img 태그에 넣었더니 작은 화면에서도 아주 무겁게 내려와요. 화면 크기에 맞게 줄여 주는 방법이 없을까요?
+summary: next/image는 이미지의 크기와 포맷을 알맞게 최적화해 줘요. 지연 로딩이 기본이고, width와 height로 자리를 미리 잡아 레이아웃이 밀리지 않게 하며, sizes로 화면에서 차지하는 크기를 알려 줘요.
+why: 이미지는 페이지 용량에서 큰 비중을 차지해요. 필요한 크기만 받고, 첫 화면 이미지만 먼저 불러오게 하면 로딩이 빨라져요.
+steps:
+- title: 크기와 포맷 변환
+  description: 요청된 크기로 줄이고 포맷도 바꿔서 보내요. quality의 기본값은 75예요.
+- title: 자리 미리 잡기
+  description: width와 height로 비율을 알아내 이미지가 로드돼도 레이아웃이 밀리지 않게 해요.
+- title: sizes로 알맞은 크기 고르기
+  description: 화면에서 차지하는 크기를 sizes로 알려 줘야 브라우저가 알맞은 srcset 이미지를 골라요. 없으면 화면 너비 100%라고 가정해요.
+- title: 첫 화면 이미지는 먼저 불러오기
+  description: lazy가 기본이에요. LCP 이미지는 preload나 loading eager로 먼저 불러와요.
+analogy: 사진관의 인화 서비스와 같아요. 같은 원본이라도 액자용인지 증명사진용인지 크기를 알려 주면 딱 그 크기로 인화해 줘요.
+myths:
+- wrong: AVIF는 기본으로 켜져 있다
+  right: AVIF를 쓰려면 images.formats에 직접 추가해야 해요. 문서는 대부분 WebP를 권장하고 AVIF는 인코딩이 더 오래 걸린다고 설명해요.
+- wrong: sizes는 생략해도 결과가 같다
+  right: sizes가 없으면 브라우저는 이미지가 화면 너비만큼 클 거라고 가정해 필요 이상으로 큰 이미지를 받을 수 있어요.
+checks:
+- type: ox
+  text: 다른 도메인의 이미지를 최적화하려면 remotePatterns에 허용해야 한다.
+  answer: true
+  why: 허용 목록에 없는 외부 주소는 최적화하지 않아요.
+- type: ox
+  text: 정적 export에서는 기본 로더로 이미지 최적화를 그대로 쓸 수 있다.
+  answer: false
+  why: 정적 export에서는 기본 로더를 쓸 수 없어서 커스텀 로더를 정의해야 해요.
+sources:
+- https://nextjs.org/docs/app/api-reference/components/image
+- https://nextjs.org/docs/app/guides/static-exports

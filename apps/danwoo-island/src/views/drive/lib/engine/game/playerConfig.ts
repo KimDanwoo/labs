@@ -11,6 +11,8 @@ export const LANDING_SOUND_WHEELS = 1;
 export const WHEELS_ON_FLOOR_ELEVATION = 1.08;
 const DRIVE_CATEGORIES = ['wandering', 'racing', 'cinematic'];
 const RACE_CATEGORIES = ['wandering', 'racing'];
+export const FLY_CATEGORY = 'wandering';
+export const CLIMB_ACTION = 'climb';
 export const ACTIONS = [
   {
     name: 'forward',
@@ -32,6 +34,8 @@ export const ACTIONS = [
     categories: DRIVE_CATEGORIES,
     keys: ['Keyboard.Enter', 'Keyboard.KeyE', 'Keyboard.KeyF', 'Gamepad.cross'],
   },
+  { name: CLIMB_ACTION, categories: [FLY_CATEGORY], keys: ['Keyboard.Space', 'Gamepad.triangle'] },
+  { name: 'fly', categories: [FLY_CATEGORY], keys: ['Keyboard.KeyG', 'Gamepad.r3'] },
 ];
 export interface PlayerSounds {
   suspensions: AudioItem;

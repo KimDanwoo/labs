@@ -2,28 +2,23 @@
 
 import {
   getCurrentStreak,
-  getLocalProgress,
-  getProgressByCategory,
+  getProgressStore,
   getStudyHeatmap,
-  PROGRESS_STATUS,
+  summarizeKnown,
+  type KnownSummary,
 } from '@entities/progress';
 import { getAllCategories, getAllQuestions, type Category } from '@entities/question';
 import { useEffect, useState } from 'react';
 
+import { useDataVersion } from '@shared/lib/useDataVersion';
+
 import { toPercent } from '@views/my-page/lib/toPercent';
 
-interface OverallStats {
+interface OverallStats extends KnownSummary {
   total: number;
-  mastered: number;
-  learning: number;
-  unseen: number;
 }
 
-export interface CategoryProgress {
-  mastered: number;
-  learning: number;
-  unseen: number;
-}
+export type CategoryProgress = KnownSummary;
 
 type CategoryStats = Record<string, CategoryProgress>;
 
@@ -34,13 +29,14 @@ export function useProgressStats() {
   const [heatmap, setHeatmap] = useState<Record<string, number>>({});
   const [streak, setStreak] = useState(0);
   const [error, setError] = useState<Error | null>(null);
+  const dataVersion = useDataVersion();
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
-      const progress = getLocalProgress();
-      const hm = getStudyHeatmap(progress);
+      const store = getProgressStore();
+      const hm = getStudyHeatmap(store.activity);
       setHeatmap(hm);
       setStreak(getCurrentStreak(hm));
 
@@ -55,18 +51,15 @@ export function useProgressStats() {
         else questionIdsByCategory.set(q.category_id, [q.id]);
       }
 
-      let mastered = 0;
-      let learning = 0;
-      for (const p of Object.values(progress)) {
-        if (p.status === PROGRESS_STATUS.mastered) mastered++;
-        else if (p.status === PROGRESS_STATUS.learning) learning++;
-      }
-      setStats({ total: allQuestions.length, mastered, learning, unseen: allQuestions.length - mastered - learning });
+      const overall = summarizeKnown(
+        allQuestions.map((question) => question.id),
+        store.questions,
+      );
+      setStats({ total: allQuestions.length, ...overall });
 
       const catStats: CategoryStats = {};
       for (const cat of cats) {
-        const questionIds = questionIdsByCategory.get(cat.id) ?? [];
-        catStats[cat.id] = getProgressByCategory(questionIds, progress);
+        catStats[cat.id] = summarizeKnown(questionIdsByCategory.get(cat.id) ?? [], store.questions);
       }
       setCategoryStats(catStats);
     }
@@ -77,9 +70,9 @@ export function useProgressStats() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [dataVersion]);
 
-  const overallPercent = stats ? toPercent(stats.mastered + stats.learning, stats.total) : 0;
+  const overallPercent = stats ? toPercent(stats.known, stats.total) : 0;
 
   if (error) throw error;
 

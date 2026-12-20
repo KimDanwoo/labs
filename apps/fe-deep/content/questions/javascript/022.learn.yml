@@ -1,0 +1,30 @@
+guess: 함수 안에서 바깥에 있는 변수를 읽을 수 있을까요? 반대로 바깥에서 함수 안의 변수를 읽을 수 있을까요?
+summary: 스코프는 변수가 보이는 범위예요. 변수를 찾을 때는 안쪽 스코프부터 바깥 스코프로 차례로 올라가요. 이 연결이 스코프 체인이에요.
+why: 변수 이름이 겹칠 때 어떤 변수가 쓰이는지, 클로저가 왜 동작하는지 알려면 스코프를 알아야 해요.
+steps:
+- title: 스코프의 종류
+  description: 전역, 모듈, 함수, 블록 스코프가 있어요. let, const, class는 블록 스코프를 만들어요.
+- title: 안에서 밖으로
+  description: 안쪽 스코프는 바깥 스코프의 변수를 볼 수 있지만, 바깥은 안쪽 변수를 볼 수 없어요.
+- title: 렉시컬 스코프
+  description: 변수가 어디서 보이는지는 함수를 어디서 호출했는지가 아니라 코드의 어디에 썼는지로 정해져요.
+- title: var는 블록을 무시
+  description: var는 블록 스코프를 만들지 않아서 if나 for 블록 밖에서도 보여요.
+analogy: 러시아 인형과 같아요. 안쪽 인형은 바깥 인형 안에 들어 있어서 바깥을 알지만, 바깥 인형은 안쪽 인형의 속을 보지 못해요.
+myths:
+- wrong: 함수가 호출된 위치에 따라 쓸 수 있는 변수가 달라져요
+  right: 자바스크립트는 코드를 쓴 위치로 정해져요. 어디서 호출했는지는 상관없어요.
+- wrong: 블록 안에서 var로 만든 변수도 블록 밖에서는 안 보여요
+  right: var는 블록 스코프를 만들지 않아서 블록 밖에서도 보여요.
+checks:
+- type: ox
+  text: 안쪽 스코프에서는 바깥 스코프의 변수를 볼 수 있지만, 그 반대는 안 된다.
+  answer: true
+  why: 스코프는 계층 구조라 자식 스코프가 부모를 볼 수 있어요. 반대는 안 돼요.
+- type: ox
+  text: var로 선언한 변수는 블록 스코프를 가진다.
+  answer: false
+  why: var는 블록 스코프를 만들지 않아서 블록 밖에서도 쓸 수 있어요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Glossary/Scope
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures

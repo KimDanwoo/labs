@@ -1,0 +1,70 @@
+guess: "setTimeout 안에서 상태를 두 번 바꾸면 화면은 몇 번 다시 그려질까요?"
+summary: "배칭은 여러 상태 업데이트를 모아 한 번의 리렌더링으로 처리하는 거예요. React 18부터는 이벤트 핸들러뿐 아니라 setTimeout, Promise 같은 곳의 업데이트도 자동으로 배칭돼요."
+why: "상태를 바꿀 때마다 화면을 다시 그리면 낭비예요. 자동 배칭은 코드를 바꾸지 않아도 리렌더링 횟수를 줄여 줘요."
+steps:
+  - title: "업데이트 모으기"
+    description: "setCount와 setFlag를 연달아 부르면 업데이트가 대기열에 쌓여요."
+  - title: "한 번에 렌더링"
+    description: "코드 실행이 끝나면 모인 업데이트를 한 번의 리렌더링으로 처리해요."
+  - title: "React 17까지는 이벤트 핸들러만"
+    description: "17까지는 React 이벤트 핸들러 안에서만 배칭돼서, setTimeout 같은 곳에서는 업데이트마다 렌더링됐어요."
+  - title: "필요할 때 flushSync"
+    description: "바로 DOM에 반영해야 할 때만 flushSync로 배칭을 끊어요. 성능에 크게 해로울 수 있어서 마지막 수단이에요."
+analogy: "엘리베이터에 사람이 타는 걸 기다렸다가 한 번에 출발하는 것과 같아요. 한 명 탈 때마다 출발하면 비효율적이에요."
+myths:
+  - wrong: "setTimeout이나 Promise 안에서는 업데이트마다 항상 리렌더링된다"
+    right: "React 18의 createRoot에서는 이런 곳의 업데이트도 자동으로 배칭돼요."
+  - wrong: "flushSync는 렌더링을 빠르게 해 주는 도구다"
+    right: "공식 문서는 성능에 크게 해로울 수 있다고 해요. 정말 필요할 때만 마지막 수단으로 써야 해요."
+checks:
+  - type: order
+    prompt: "자동 배칭이 일어나는 순서대로 고르세요."
+    items:
+      - "setCount 호출로 업데이트 예약"
+      - "setFlag 호출로 업데이트 예약"
+      - "코드가 끝난 뒤 한 번만 리렌더링"
+  - type: ox
+    text: "React 18에서는 setTimeout 안에서 상태를 두 번 바꿔도 리렌더링은 한 번만 일어난다."
+    answer: true
+    why: "자동 배칭이 이벤트 핸들러뿐 아니라 setTimeout, Promise, 네이티브 이벤트의 업데이트에도 적용돼요."
+sources:
+  - https://react.dev/blog/2022/03/29/react-v18
+  - https://react.dev/reference/react-dom/flushSync
+viz:
+  type: board
+  code:
+    - "setTimeout(() => {"
+    - "  setCount(c => c + 1);"
+    - "  setFlag(f => !f);"
+    - "}, 1000);"
+  columns:
+    - id: queue
+      title: "대기 중인 업데이트"
+    - id: render
+      title: "리렌더링"
+  frames:
+    - caption: "타이머가 실행되면서 콜백이 시작돼요. 아직 대기 중인 업데이트가 없어요."
+      line: 0
+      columns:
+        queue: []
+        render: []
+    - caption: "setCount가 업데이트를 대기열에 넣어요. 바로 렌더링하지 않아요."
+      line: 1
+      columns:
+        queue:
+          - text: "setCount"
+            mark: new
+    - caption: "setFlag도 대기열에 들어가요. 업데이트가 두 개 모였어요."
+      line: 2
+      columns:
+        queue:
+          - "setCount"
+          - text: "setFlag"
+            mark: new
+    - caption: "콜백이 끝나면 모인 업데이트를 한 번에 처리해서 리렌더링이 한 번만 일어나요."
+      line: 3
+      columns:
+        queue: []
+        render:
+          - text: "리렌더링 1번"
+            mark: changed

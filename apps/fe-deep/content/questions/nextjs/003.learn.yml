@@ -1,0 +1,30 @@
+guess: app 폴더에 blog 폴더를 만들고 그 안에 컴포넌트 파일만 두었어요. 이 폴더가 /blog 주소로 열릴까요?
+summary: App Router는 app 폴더 안의 폴더 구조가 곧 URL 구조예요. 폴더는 주소 한 칸이 되고, page 파일이 있어야 비로소 그 주소가 열려요.
+why: 주소와 파일 위치가 일치하면 어떤 화면이 어디 있는지 찾기 쉬워요. 또 page나 route 파일만 라우트가 되므로 컴포넌트나 유틸 파일을 같은 폴더에 두어도 실수로 주소가 열리지 않아요.
+steps:
+- title: 폴더가 주소 한 칸
+  description: app/blog 폴더는 /blog, 그 안의 app/blog/[slug] 폴더는 /blog/글번호처럼 주소 한 칸이 돼요.
+- title: page 파일이 있어야 열림
+  description: 폴더만 있고 page 또는 route 파일이 없으면 주소로 접근할 수 없어요. 같은 폴더에 다른 파일을 함께 둬도 라우트가 되지 않아요.
+- title: layout은 중첩되고 유지
+  description: layout은 아래 페이지들이 함께 쓰는 틀이에요. 페이지를 옮겨 다녀도 상태가 유지되고 다시 렌더되지 않아요.
+- title: 대괄호와 소괄호 폴더
+  description: '[slug]는 값이 바뀌는 동적 주소이고, (group)처럼 소괄호로 감싼 폴더는 주소에는 나타나지 않고 파일 정리나 레이아웃 묶음에만 써요.'
+analogy: 건물 안내도와 같아요. 층과 호수(폴더)가 주소가 되지만, 문패(page 파일)가 붙어 있는 방만 손님이 들어갈 수 있어요.
+myths:
+- wrong: 폴더만 만들면 그 주소로 접속할 수 있다
+  right: page 또는 route 파일이 추가되기 전까지는 공개된 주소가 아니에요.
+- wrong: 소괄호 폴더 이름도 URL에 들어간다
+  right: (group) 폴더는 정리용이라 URL 경로에 포함되지 않아요. 같은 레이아웃을 쓸 화면을 묶을 때 써요.
+checks:
+- type: ox
+  text: layout은 하위 페이지로 이동할 때마다 다시 렌더되어 상태가 초기화된다.
+  answer: false
+  why: layout은 이동해도 상태를 유지하고 다시 렌더되지 않아요.
+- type: ox
+  text: app 폴더 안에 둔 모든 파일은 자동으로 라우트가 된다.
+  answer: false
+  why: page나 route 파일이 있어야 공개 라우트가 되어서, 다른 파일은 안전하게 같이 둘 수 있어요.
+sources:
+- https://nextjs.org/docs/app/getting-started/layouts-and-pages
+- https://nextjs.org/docs/app/getting-started/project-structure

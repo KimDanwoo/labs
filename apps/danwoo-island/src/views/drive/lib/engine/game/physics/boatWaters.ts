@@ -6,6 +6,7 @@ const POND_REACH = { shoreRatio: 1.15, padding: 2 } as const;
 
 export interface BoatWaterProbe {
   readonly isBoating: boolean;
+  readonly isFlying: boolean;
   readonly x: number;
   readonly z: number;
   readonly elevation: number;
@@ -19,7 +20,8 @@ export function isInPond(x: number, z: number): boolean {
   );
 }
 
-export function shouldBoat({ isBoating, x, z, elevation, seabed }: BoatWaterProbe): boolean {
+export function shouldBoat({ isBoating, isFlying, x, z, elevation, seabed }: BoatWaterProbe): boolean {
+  if (isFlying) return false;
   if (isInPond(x, z)) return false;
   if (elevation > (isBoating ? BOAT_DECK.leave : BOAT_DECK.enter)) return false;
   if (seabed === null) return true;

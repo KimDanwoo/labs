@@ -281,34 +281,7 @@ kbd {
   background: var(--line);
   margin: 0 8px;
 }
-.journal-button {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  background: transparent;
-  font-size: 11px;
-  padding: 10px 0;
-}
-.journal-button b {
-  font-weight: 500;
-  margin-left: 8px;
-}
-.journal-button svg {
-  width: 17px;
-}
-.journal-dots {
-  display: flex;
-  gap: 4px;
-}
-.journal-dots span {
-  height: 6px;
-  width: 6px;
-  border: 1px solid rgb(var(--reed));
-  border-radius: 50%;
-}
-.journal-dots .filled {
-  background: rgb(var(--leaf));
-}
+
 .interact {
   position: absolute;
   left: 50%;
@@ -391,8 +364,7 @@ kbd {
 .mobile-controls {
   display: none;
 }
-.map-dialog,
-.memory-dialog {
+.map-dialog {
   border: 1px solid rgb(var(--cream));
   background: rgb(var(--paper));
   color: rgb(var(--ink));
@@ -437,54 +409,47 @@ dialog::backdrop {
   border: 1px solid rgb(var(--sage) / 0.27);
   border-radius: 14px;
 }
-.discovery-list {
+
+.map-destinations {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px 12px;
-  margin: 24px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-block: 1.25rem;
 }
-.discovery-item {
-  display: flex;
+.map-destination {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 4px 6px;
+  border: 1px solid rgb(var(--sage) / 0.32);
+  border-radius: 8px;
+  background: transparent;
+  color: rgb(var(--ink));
+  text-align: left;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  word-break: keep-all;
 }
-.stamp {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 33px;
-  height: 33px;
-  border: 1px dashed rgb(var(--sage));
-  border-radius: 50%;
-  font: 16px var(--serif);
-  color: rgb(var(--sage));
-}
-.stamp.collected {
-  color: rgb(var(--leaf));
-  border: 1px solid rgb(var(--fern));
+.map-destination:hover {
   background: rgb(var(--mist));
 }
-.discovery-list strong {
-  font-size: 10px;
-  font-weight: 500;
+.map-destination-icon {
+  font-size: 0.9rem;
+  color: rgb(var(--leaf));
 }
-.discovery-list small {
-  display: block;
-  font-size: 8px;
-  color: rgb(var(--reed));
-  margin-top: 4px;
-}
-.discovery-check {
+.map-destination svg {
+  width: 0.75rem;
+  height: 0.75rem;
   color: rgb(var(--fern));
-  font-size: 12px;
-  margin-left: auto;
 }
 .map-footer {
   border-top: 1px solid var(--line);
   padding-top: 18px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 14px;
   font-size: 9px;
   color: rgb(var(--moss));
@@ -502,54 +467,7 @@ dialog::backdrop {
   height: 15px;
   width: 15px;
 }
-.memory-dialog {
-  width: min(420px, calc(100% - 32px));
-  padding: 48px 40px 32px;
-  text-align: center;
-}
-.memory-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-}
-.memory-symbol {
-  display: grid;
-  place-items: center;
-  width: 80px;
-  height: 80px;
-  border: 1px solid rgb(var(--fern));
-  border-radius: 50%;
-  margin: 0 auto 28px;
-  font: 36px var(--serif);
-  color: rgb(var(--leaf));
-  background: rgb(var(--mist));
-}
-.memory-dialog .eyebrow {
-  justify-content: center;
-  font-size: 8px;
-}
-.memory-dialog h2 {
-  font: 700 27px var(--serif);
-  margin: 16px 0 22px;
-}
-.memory-dialog p {
-  font: 15px/2.2 var(--serif);
-  word-break: keep-all;
-  color: rgb(var(--moss));
-}
-.memory-line {
-  display: block;
-  width: 30px;
-  height: 1px;
-  background: rgb(var(--sage));
-  margin: 24px auto 16px;
-}
-.memory-count {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: rgb(var(--reed));
-}
+
 .continue-button {
   display: flex;
   align-items: center;
@@ -630,9 +548,6 @@ dialog::backdrop {
   }
   .location {
     min-width: 170px;
-  }
-  .journal-dots {
-    display: none;
   }
 }
 @media (max-width: 700px) {
@@ -718,16 +633,7 @@ dialog::backdrop {
   .location-marker {
     font-size: 24px;
   }
-  .journal-button {
-    font-size: 9px;
-    gap: 8px;
-  }
-  .journal-button b {
-    margin-left: 5px;
-  }
-  .journal-button svg {
-    width: 14px;
-  }
+
   .keyboard-help {
     display: none;
   }
@@ -809,9 +715,6 @@ dialog::backdrop {
   }
   .dialog-heading h2 {
     font-size: 25px;
-  }
-  .memory-dialog {
-    padding: 40px 28px 28px;
   }
 }
 @media (pointer: coarse) and (min-width: 701px) {
@@ -897,8 +800,7 @@ dialog::backdrop {
   .title-block .eyebrow {
     font-size: 7px;
   }
-  .map-dialog,
-  .memory-dialog {
+  .map-dialog {
     max-height: 90dvh;
   }
 }

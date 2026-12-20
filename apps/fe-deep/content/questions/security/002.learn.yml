@@ -1,0 +1,79 @@
+guess: 은행에 로그인해 둔 채로 낯선 사이트를 열었는데, 그 사이트가 내 이름으로 송금을 요청할 수 있을까요?
+summary: CSRF는 공격자 사이트가 로그인된 사용자의 브라우저를 속여, 신뢰하는 사이트에 원치 않는 요청을 보내게 하는 공격이에요.
+why: 브라우저는 쿠키가 있는 사이트로 요청을 보낼 때 쿠키를 함께 실어 보내요. 서버는 쿠키만 보고 본인이 보낸 요청이라고 믿기 때문에 위조된 요청도 통과할 수 있어요.
+steps:
+  - title: 로그인 상태 만들기
+    description: 사용자가 은행에 로그인하고, 브라우저에 세션 쿠키가 저장돼요.
+  - title: 위조 요청 심기
+    description: 공격자 사이트에 은행으로 보내는 숨겨진 폼이 있고, 페이지가 열리면 폼이 자동으로 제출돼요.
+  - title: 쿠키가 함께 감
+    description: 대응이 없으면 브라우저가 은행에 쿠키를 같이 보내서 은행은 사용자의 정상 요청으로 믿어요.
+  - title: 막는 방법
+    description: SameSite 쿠키, 서버가 발급하는 CSRF 토큰, Origin과 Referer 같은 표준 헤더 검증을 함께 써요.
+analogy: 도장을 훔쳐 쓰는 것과 같아요. 도장(쿠키)이 가방에 있다는 이유만으로 서류를 처리해 주면, 누가 내 손을 빌려 서류를 올려도 구분하지 못해요.
+myths:
+  - wrong: CSRF는 비밀번호를 훔치는 공격이다
+    right: 공격자는 쿠키를 읽지 못해도 돼요. 브라우저가 자동으로 실어 주는 쿠키를 이용해 요청만 위조해요.
+  - wrong: SameSite=Lax 쿠키는 다른 사이트에서 오는 모든 요청에 실리지 않는다
+    right: MDN에 따르면 Lax는 주소창이 바뀌는 최상위 이동이면서 POST 같은 안전하지 않은 메서드가 아닌 요청에는 쿠키를 보내요.
+checks:
+  - type: order
+    prompt: CSRF 공격이 이뤄지는 순서대로 고르세요.
+    items:
+      - 사용자가 은행에 로그인해 세션 쿠키가 저장됨
+      - 사용자가 공격자 사이트를 방문
+      - 공격자 사이트가 은행으로 요청을 자동 제출
+      - 브라우저가 쿠키를 실어 보냄
+  - type: ox
+    text: OWASP는 쿠키 인증을 쓰는 사이트라면 XSS가 없더라도 CSRF 토큰 같은 대응이 여전히 필요하다고 본다.
+    answer: true
+    why: OWASP는 XSS가 CSRF 대응을 무력화할 수 있다고 경고하면서도, 쿠키로 인증하는 웹 앱에는 CSRF 토큰이 여전히 필수라고 설명해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
+  - https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+viz:
+  type: sequence
+  actors:
+    - 브라우저
+    - 은행 서버
+  fact_labels:
+    - 브라우저의 상태
+    - 은행의 판단
+  messages:
+    - direction: right
+      label: POST /login
+      detail: 사용자가 은행에 로그인
+    - direction: left
+      label: 200 OK + Set-Cookie
+      detail: 세션 쿠키 저장
+    - direction: right
+      label: POST /transfer
+      detail: 공격자 사이트의 숨은 폼이 자동 제출 · 쿠키 포함
+    - direction: left
+      label: 200 OK
+      detail: 쿠키가 유효하니 사용자가 보낸 요청으로 믿고 송금 처리
+  frames:
+    - message_count: 0
+      caption: 사용자가 은행에 로그인하려고 해요.
+      facts:
+        - - 로그인 안 함
+        - []
+    - message_count: 2
+      caption: 로그인에 성공해서 브라우저에 세션 쿠키가 남았어요.
+      facts:
+        - - 세션 쿠키 보유
+        - - 로그인한 사용자로 인식
+    - message_count: 3
+      caption: 사용자가 공격자 사이트를 열자 숨겨진 폼이 은행으로 POST를 보내요. 쿠키 대응이 없으면 브라우저가 쿠키를 같이 실어요.
+      facts:
+        - - 세션 쿠키 보유
+          - 공격자 사이트에서 시작한 요청
+        - - 로그인한 사용자로 인식
+    - message_count: 4
+      caption: 은행은 쿠키만 보고 정상 요청이라 믿어서 송금을 처리해요. SameSite나 CSRF 토큰이 있으면 여기서 막혀요.
+      facts:
+        - - 세션 쿠키 보유
+          - 공격자 사이트에서 시작한 요청
+        - - 로그인한 사용자로 인식
+          - 쿠키만 보고 요청 허용

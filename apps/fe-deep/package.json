@@ -12,8 +12,10 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@tanstack/react-query": "catalog:",
     "@repo/fonts": "workspace:*",
+    "@repo/supabase": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@vercel/analytics": "catalog:",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "framer-motion": "catalog:",
@@ -27,7 +29,8 @@
     "rehype-highlight": "catalog:",
     "remark-gfm": "catalog:",
     "tailwind-merge": "catalog:",
-    "yaml": "catalog:"
+    "yaml": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@config/tsconfig": "workspace:*",

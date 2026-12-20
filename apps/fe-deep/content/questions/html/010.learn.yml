@@ -1,0 +1,27 @@
+guess: <article data-index-number="12314">를 자바스크립트에서 읽을 때 이름은 어떻게 쓸까요? dataset.index-number일까요, dataset.indexNumber일까요?
+summary: data-* 속성은 HTML 요소에 사용자 정의 데이터를 붙이는 표준 방법이에요. 자바스크립트에서는 dataset으로 읽고 써요.
+why: 별도 저장소 없이 요소 옆에 작은 값을 붙일 수 있고, CSS에서도 그 값을 쓸 수 있어요.
+steps:
+  - title: HTML에 쓰기
+    description: data- 뒤에 이름을 붙여 속성을 만들어요.
+  - title: dataset으로 읽기
+    description: dataset 객체에서 data- 뒤 이름으로 읽어요. 대시는 카멜케이스로 바뀌어요.
+  - title: CSS에서 쓰기
+    description: 일반 속성이라 attr(data-parent)처럼 생성된 콘텐츠에 쓸 수 있어요.
+analogy: 상자에 붙이는 작은 메모지예요. 내용물과 별개로 상자에 대한 정보를 적어 둬요.
+myths:
+  - wrong: data-* 속성에는 사용자에게 보여 줄 중요한 내용을 넣어도 된다
+    right: 보조 기술이 읽지 못할 수 있고 검색 크롤러가 색인하지 않을 수 있으니, 보이고 접근 가능해야 하는 내용은 넣지 않아요.
+  - wrong: dataset 값은 숫자도 숫자로 돌려준다
+    right: 각 속성은 문자열이에요. 숫자를 넣어도 읽으면 문자열이에요.
+checks:
+  - type: ox
+    text: data-index-number는 dataset.indexNumber로 읽는다.
+    answer: true
+    why: 대시가 카멜케이스로 변환돼요.
+  - type: ox
+    text: data-* 속성에 보여 줘야 하는 핵심 콘텐츠를 넣어도 항상 접근 가능하다.
+    answer: false
+    why: 보조 기술이 data 속성에 접근하지 못할 수 있어요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML/How_to/Use_data_attributes'

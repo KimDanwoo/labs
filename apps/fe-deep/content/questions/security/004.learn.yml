@@ -1,0 +1,34 @@
+guess: 서버가 응답 본문에 더해 헤더로 브라우저에게 "이 페이지는 이런 규칙으로 다뤄 줘"라고 말할 수 있다면, 어떤 규칙을 전하고 싶을까요?
+summary: 보안 헤더는 서버가 응답 헤더로 브라우저에 보안 규칙을 전해서, 브라우저가 그 규칙대로 페이지를 다루게 하는 방법이에요.
+why: 코드만으로는 막기 어려운 일을 브라우저가 대신 막아 줘요. 헤더 몇 줄로 실행할 수 있는 스크립트의 출처를 제한하거나 HTTPS만 쓰게 하는 규칙을 걸 수 있어요.
+steps:
+  - title: CSP
+    description: Content-Security-Policy로 어떤 출처의 리소스를 불러오고 실행할 수 있는지 정해요. XSS를 막는 주요 수단이에요.
+  - title: X-Content-Type-Options
+    description: nosniff를 주면 서버가 알려 준 MIME 타입을 브라우저가 멋대로 바꿔 해석하지 않아요.
+  - title: 프레임 제한
+    description: X-Frame-Options로 다른 사이트가 내 페이지를 iframe에 넣어 클릭재킹하는 것을 막아요. MDN은 더 폭넓은 설정이 가능한 CSP의 frame-ancestors도 안내해요.
+  - title: HSTS
+    description: Strict-Transport-Security는 이 사이트는 앞으로 HTTPS로만 접속하라고 브라우저에 기억시켜요.
+analogy: 건물 출입 규정 안내판과 같아요. 방문자(브라우저)가 들어올 때 안내판을 보고 규칙을 따르게 해서, 직원이 일일이 막지 않아도 돼요.
+myths:
+  - wrong: 보안 헤더만 설정하면 XSS는 완전히 막힌다
+    right: CSP도 설정에 따라 효과가 달라요. MDN은 'unsafe-inline'이 CSP의 목적을 상당 부분 무력화하니 피하라고 경고해요.
+  - wrong: X-Frame-Options만이 iframe 삽입을 막는 방법이다
+    right: MDN은 이 헤더보다 더 포괄적인 방법으로 CSP의 frame-ancestors 지시문을 안내해요.
+checks:
+  - type: ox
+    text: 'X-Content-Type-Options: nosniff는 브라우저가 MIME 타입을 임의로 추측해 바꾸지 않게 한다.'
+    answer: true
+    why: MDN은 Content-Type에 적힌 MIME 타입을 그대로 존중하고 스니핑을 피하게 하는 헤더라고 설명해요.
+  - type: ox
+    text: Strict-Transport-Security는 브라우저가 해당 사이트에 HTTP로 접속하려 할 때 자동으로 HTTPS로 올리게 한다.
+    answer: true
+    why: MDN은 HSTS가 이후의 HTTP 접근을 자동으로 HTTPS로 바꾸게 한다고 설명해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy

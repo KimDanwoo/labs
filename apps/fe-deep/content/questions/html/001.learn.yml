@@ -1,0 +1,30 @@
+guess: 같은 HTML인데 맨 윗줄의 doctype만 빼먹었어요. 브라우저는 새 방식으로 그릴까요, 오래된 방식으로 그릴까요?
+summary: doctype은 문서 맨 위에 쓰는 선언이에요. 이게 있으면 브라우저가 오래된 호환 모드(쿼크 모드) 대신 표준 모드(no-quirks)로 화면을 그려요.
+why: 쿼크 모드는 옛 브라우저로 만든 오래된 사이트가 깨지지 않게 옛 동작을 흉내 내는 모드예요. 새 페이지에서 doctype을 빼먹으면 이 옛 방식으로 그려질 수 있어서, 레이아웃이 예상과 달라질 수 있어요.
+steps:
+  - title: 맨 윗줄에 선언
+    description: 문서 맨 앞에 <!doctype html>을 써요. 현재 HTML 표준이 권하는 가장 간단한 형태예요.
+  - title: 브라우저가 확인
+    description: 브라우저는 문서 시작 부분의 doctype을 보고 어떤 모드로 그릴지 정해요.
+  - title: 모드 결정
+    description: doctype이 있으면 no-quirks(표준) 모드, 없으면 quirks(호환) 모드로 그려요.
+analogy: 설명서 첫 장의 "최신판 기준으로 읽으세요" 표시와 같아요. 표시가 없으면 옛날 판으로 읽을 수 있어요.
+myths:
+  - wrong: doctype은 HTML 버전을 알려 주는 태그다
+    right: 예전 버전의 doctype은 더 긴 의미를 담았지만, 어떤 브라우저도 렌더링 모드를 고르는 것 말고는 쓰지 않았어요. 지금은 <!doctype html> 하나면 돼요.
+  - wrong: <!DOCTYPE html>은 대문자로만 써야 한다
+    right: doctype은 대소문자를 구분하지 않아요. <!doctype html>과 <!DOCTYPE html> 모두 같아요.
+checks:
+  - type: order
+    prompt: doctype이 렌더링에 영향을 주는 순서를 고르세요.
+    items:
+      - 문서 맨 위에 doctype을 쓴다
+      - 브라우저가 doctype을 확인한다
+      - 렌더링 모드(quirks 또는 no-quirks)가 정해진다
+  - type: ox
+    text: doctype이 없는 HTML 문서는 쿼크 모드로 그려질 수 있다.
+    answer: true
+    why: doctype의 목적은 브라우저가 쿼크 모드로 전환되는 것을 막는 거예요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Glossary/Doctype'
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Quirks_mode_and_standards_mode'

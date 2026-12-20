@@ -1,0 +1,29 @@
+guess: "Promise<string>에서 안쪽의 string만 꺼내려면 타입에서는 어떻게 할까요?"
+summary: "infer는 조건부 타입의 참인 쪽에서 비교 중인 타입의 일부를 새 타입 변수에 담아 꺼내는 키워드예요."
+why: "함수의 반환 타입이나 배열 요소 타입처럼 이미 있는 타입의 일부가 필요할 때, 손으로 다시 적지 않고 꺼내 쓸 수 있어요."
+steps:
+  - title: "조건부 타입 안에서 쓰기"
+    description: "infer는 T extends ... ? A : B의 extends 오른쪽에서 써요."
+  - title: "자리에 이름 붙이기"
+    description: "Array<infer Item>처럼 알고 싶은 자리에 infer Item이라고 써요."
+  - title: "맞으면 변수에 담김"
+    description: "T가 그 모양과 맞으면 그 자리의 타입이 Item에 담겨 참인 쪽에서 쓸 수 있어요."
+  - title: "안 맞으면 else"
+    description: "맞지 않으면 거짓인 쪽 타입이 돼요."
+analogy: "택배 상자를 열어서 안에 든 내용물만 꺼내는 것과 같아요. 상자 모양이 맞아야 열 수 있어요."
+myths:
+  - wrong: "infer는 값을 만들어 내는 JavaScript 문법이다"
+    right: "타입 수준에서 쓰는 키워드예요. 값이 아니라 타입을 꺼내요."
+  - wrong: "함수 반환 타입은 infer로 꺼낼 수 없다"
+    right: "(...args) => infer Return 같은 모양을 비교해서 함수의 반환 타입을 꺼낼 수 있어요."
+checks:
+  - type: ox
+    text: "type Flatten<Type> = Type extends Array<infer Item> ? Item : Type에서 Flatten<number[]>는 number이다."
+    answer: true
+    why: "배열 모양과 맞아서 요소 타입이 Item에 담기고 참인 쪽에서 Item을 써요."
+  - type: ox
+    text: "여러 오버로드가 있는 함수의 반환 타입을 infer로 꺼내면 첫 번째 시그니처를 기준으로 한다."
+    answer: false
+    why: "공식 문서는 여러 호출 시그니처가 있으면 마지막 시그니처에서 추론한다고 해요."
+sources:
+  - https://www.typescriptlang.org/docs/handbook/2/conditional-types.html

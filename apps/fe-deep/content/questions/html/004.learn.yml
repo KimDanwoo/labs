@@ -1,0 +1,29 @@
+guess: 탭 A에서 localStorage와 sessionStorage에 값을 저장했어요. 같은 사이트를 새 탭 B로 열면 어느 쪽 값이 보일까요?
+summary: 세 가지 모두 브라우저에 데이터를 저장하지만 수명과 범위, 서버로 보내지는지가 달라요. cookie는 요청마다 서버로 가고, Web Storage는 서버로 가지 않아요.
+why: 목적에 맞게 골라야 해요. 서버가 알아야 하는 값이면 cookie, 브라우저 안에서만 쓰는 값이면 Web Storage가 알맞아요.
+steps:
+  - title: cookie
+    description: 서버가 보내 주면 브라우저가 저장했다가 같은 서버에 요청할 때마다 다시 보내요. 로그인 상태 같은 세션 관리에 쓰여요.
+  - title: localStorage
+    description: origin 단위로 저장돼요. 브라우저를 닫았다 다시 열어도 남아 있어요.
+  - title: sessionStorage
+    description: 탭과 origin 단위로 저장돼요. 탭을 닫으면 그 탭의 데이터가 사라져요.
+analogy: cookie는 가게 갈 때마다 점원에게 내미는 회원 카드이고, localStorage는 집 서랍, sessionStorage는 오늘 가방에만 든 메모예요.
+myths:
+  - wrong: localStorage 값도 요청마다 서버로 전송된다
+    right: Web Storage는 서버로 데이터를 보내지 않아요. 요청마다 가는 건 cookie예요.
+  - wrong: sessionStorage는 같은 사이트의 모든 탭이 공유한다
+    right: 탭마다 따로 가져요. 탭을 닫으면 그 탭의 데이터가 지워져요.
+checks:
+  - type: ox
+    text: localStorage 데이터는 브라우저를 닫았다 다시 열어도 남아 있다.
+    answer: true
+    why: localStorage는 origin 단위로 저장되고 브라우저를 닫아도 유지돼요.
+  - type: ox
+    text: cookie는 서버로 요청을 보낼 때마다 함께 전송될 수 있다.
+    answer: true
+    why: 브라우저는 저장한 cookie를 같은 서버로 보내는 이후 요청에 실어 보내요. 그래서 많이 쓰면 성능에 부담이 될 수 있어요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API'
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies'
+  - 'https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria'

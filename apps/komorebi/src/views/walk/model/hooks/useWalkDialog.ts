@@ -10,7 +10,7 @@ export function useWalkDialog(isBusy: boolean, onFocusScene: () => void) {
     onFocusScene();
   }
   function closeAtlas() {
-    closeDialog(dialog === DIALOG.journal ? DIALOG.journal : DIALOG.map);
+    closeDialog(DIALOG.map);
   }
   function openDialog(next: Dialog) {
     if (!isBusy) setDialog(next);

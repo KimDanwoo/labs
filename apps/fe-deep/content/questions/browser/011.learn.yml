@@ -1,0 +1,32 @@
+guess: 사용자 설정값 하나와, 오프라인에서 보여 줄 수천 건의 데이터를 브라우저에 저장하려 해요. 같은 저장소에 넣어도 될까요?
+summary: 브라우저에는 용도가 다른 저장소가 여럿 있어요. 작은 문자열은 Web Storage, 큰 구조화 데이터는 IndexedDB, 요청과 응답 쌍은 Cache API가 맡아요.
+why: 저장소마다 담을 수 있는 데이터 종류, 동기·비동기 여부, 용량이 달라요. 맞지 않는 저장소를 고르면 화면이 멈추거나 저장이 안 될 수 있어요.
+steps:
+  - title: localStorage
+    description: 문자열 키와 값만 담고, 브라우저를 닫아도 남아 있어요. 동기 방식이라 큰 데이터에는 맞지 않아요.
+  - title: sessionStorage
+    description: 탭 단위로 따로 저장되고, 탭을 닫으면 사라져요. 역시 문자열만 담는 동기 방식이에요.
+  - title: IndexedDB
+    description: 많은 양의 구조화된 데이터와 파일(Blob)까지 담는 비동기 데이터베이스예요. Web Worker에서도 쓸 수 있어요.
+  - title: Cache API
+    description: 요청과 응답 쌍을 오래 보관해요. 자동으로 갱신되거나 만료되지 않고, 지우기 전까지 남아요.
+analogy: 집 정리와 같아요. 자주 보는 쪽지는 냉장고 메모(Web Storage), 많은 서류는 서랍장(IndexedDB), 배달받은 택배 상자 그대로 보관하는 창고(Cache API)에 둬요.
+myths:
+  - wrong: localStorage는 용량 걱정 없이 큰 데이터를 담는 곳이다
+    right: Web Storage는 문자열만 담고, MDN에 따르면 모든 브라우저에서 합쳐 최대 10 MiB이며 localStorage는 최대 5 MiB까지예요. 동기 방식이라 큰 작업에도 맞지 않아요.
+  - wrong: IndexedDB는 localStorage처럼 값을 바로 읽어 쓰는 동기 API다
+    right: IndexedDB 작업은 비동기로 이뤄져서 요청 객체에 이벤트로 결과를 받아요.
+checks:
+  - type: ox
+    text: localStorage와 sessionStorage는 둘 다 동기 방식이다.
+    answer: true
+    why: MDN은 Web Storage가 동기라서 많은 데이터를 다루는 데 조심해야 한다고 설명해요.
+  - type: ox
+    text: sessionStorage에 저장한 값은 같은 출처의 다른 탭에서도 그대로 보인다.
+    answer: false
+    why: sessionStorage는 탭 단위와 출처 단위로 나뉘어 저장돼서, 탭을 닫으면 그 탭의 데이터도 사라져요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API
+  - https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API
+  - https://developer.mozilla.org/en-US/docs/Web/API/Cache
+  - https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria

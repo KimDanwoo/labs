@@ -1,0 +1,36 @@
+guess: HTML에서 div 안에 ul이 있고 그 안에 li가 있어요. 브라우저는 이 포함 관계를 어떤 모양으로 기억할까요?
+summary: DOM은 HTML 문서를 트리 구조로 표현해요. 각 노드가 부모와 자식으로 이어져 있어서 트리 탐색(DFS, BFS)으로 둘러볼 수 있어요.
+why: 요소를 찾고 바꾸는 일이 모두 트리 위에서 이뤄져요. 트리를 알면 DOM 탐색 코드와 React가 화면을 비교하는 방식을 같은 틀로 이해할 수 있어요.
+steps:
+  - title: 문서가 트리가 돼요
+    description: DOM은 문서를 논리적인 트리로 표현하고, 트리의 가지는 노드로 끝나며, 각 노드는 객체예요.
+  - title: 트리를 순회해요
+    description: 깊이 우선(DFS)은 한 가지를 끝까지 내려갔다 올라오고, 너비 우선(BFS)은 같은 깊이의 노드를 먼저 방문해요.
+  - title: React도 트리를 비교해요
+    description: React는 이전 화면과 새 화면의 요소 트리를 비교해 바뀐 부분만 갱신해요.
+  - title: 휴리스틱으로 빠르게 비교해요
+    description: 트리를 정확히 비교하는 알고리즘은 O(n³)이라 느려서, React는 두 가정을 두고 O(n)으로 비교해요. 타입이 다른 요소는 다른 트리를 만든다고 보고, key로 안정된 자식을 알려 줘요.
+analogy: 가계도와 비슷해요. 한 사람에서 자식으로 갈라지고, 가계도에서 특정 사람을 찾을 때 한 줄을 끝까지 따라가거나 세대별로 훑어요.
+myths:
+  - wrong: DOM은 HTML 텍스트를 그대로 저장한 문자열이다
+    right: DOM은 문서를 메모리 안에서 노드 객체로 이어 놓은 트리예요. 메서드로 구조, 스타일, 내용을 바꿀 수 있어요.
+  - wrong: React는 두 트리를 완전히 정확하게 비교해서 바꾼다
+    right: 정확한 비교는 O(n³)이라 너무 비싸요. React는 타입이 다르면 다른 트리, key로 안정된 자식 같은 가정을 두고 O(n)으로 비교해요.
+checks:
+  - type: ox
+    text: React의 트리 비교는 두 가정을 둔 휴리스틱으로 O(n)에 동작한다.
+    answer: true
+    why: 요소 타입이 다르면 다른 트리를 만든다는 가정과 key로 자식의 안정성을 알린다는 가정을 둬요.
+  - type: ox
+    text: DOM 트리는 DFS로만 순회할 수 있다.
+    answer: false
+    why: 트리이므로 DFS와 BFS 둘 다 가능해요. 목적에 따라 골라요.
+  - type: order
+    prompt: 깊이 우선(DFS)으로 div > ul > li를 방문하는 순서대로 골라 보세요.
+    items:
+      - div
+      - ul
+      - li
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Using_the_Document_Object_Model
+  - https://legacy.reactjs.org/docs/reconciliation.html

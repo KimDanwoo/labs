@@ -1,5 +1,12 @@
 import { TIME, WEATHER } from '@views/walk/config/walk';
-import { FIRST_DAY, wakeFromSleep, weatherAfterRest, weatherDelay } from '@views/walk/lib/dayCycle';
+import {
+  FIRST_DAY,
+  nextWeather,
+  SHELTER_RAIN_LIMIT_MS,
+  wakeFromSleep,
+  weatherAfterRest,
+  weatherDelay,
+} from '@views/walk/lib/dayCycle';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -19,4 +26,12 @@ test('random weather has clear and rainy outcomes, with bounded shower duration'
   assert.equal(weatherAfterRest(0.99), WEATHER.clear);
   assert.ok(weatherDelay(WEATHER.rain, 0.99) < weatherDelay(WEATHER.clear, 0));
   assert.ok(weatherDelay(WEATHER.rain, 0) >= 45_000);
+});
+
+test('a shower leaves time to walk to the stream on wet ground before it dries', () => {
+  assert.equal(nextWeather(WEATHER.clear), WEATHER.rain);
+  assert.equal(nextWeather(WEATHER.rain), WEATHER.afterRain);
+  assert.equal(nextWeather(WEATHER.afterRain), WEATHER.clear);
+  assert.ok(SHELTER_RAIN_LIMIT_MS < weatherDelay(WEATHER.rain, 0));
+  assert.ok(weatherDelay(WEATHER.afterRain, 0) > weatherDelay(WEATHER.rain, 1));
 });

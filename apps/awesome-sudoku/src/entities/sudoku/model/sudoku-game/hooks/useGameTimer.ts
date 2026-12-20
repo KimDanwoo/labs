@@ -5,6 +5,7 @@ import { elapsedTicks } from '@entities/sudoku/lib/elapsedTicks';
 import { currentTimeAtom, isCompletedAtom, timerActiveAtom } from '@entities/sudoku/model/store/primitives';
 import { incrementTimerAtom, toggleTimerAtom } from '@entities/sudoku/model/store/timerAtoms';
 import { formatTime } from '@shared/lib/formatTime';
+import { usePageVisible } from '@shared/lib/usePageVisible';
 
 import { TIMER_STATE, TIMER_TICK_MS, type TimerState } from '@entities/sudoku/config/timer';
 
@@ -19,9 +20,10 @@ export function useGameTimer() {
   const isCompleted = useAtomValue(isCompletedAtom);
   const incrementTimer = useSetAtom(incrementTimerAtom);
   const toggleTimer = useSetAtom(toggleTimerAtom);
+  const isPageVisible = usePageVisible();
 
   useEffect(() => {
-    const isTicking = timerActive && !isCompleted;
+    const isTicking = timerActive && !isCompleted && isPageVisible;
     if (!isTicking) return undefined;
     let last = Date.now();
     let carryMs = 0;
@@ -33,7 +35,7 @@ export function useGameTimer() {
       if (elapsed.ticks > 0) incrementTimer(elapsed.ticks);
     }, TIMER_TICK_MS);
     return () => clearInterval(id);
-  }, [timerActive, isCompleted, incrementTimer]);
+  }, [timerActive, isCompleted, isPageVisible, incrementTimer]);
 
   const state = toTimerState(isCompleted, timerActive);
 

@@ -3,7 +3,6 @@ import { WORLD_OBJECTS } from '@views/walk/model/world/objects';
 import {
   CLASSROOM_BOARD,
   HOME_BED,
-  HOME_DESK,
   HOME_WARDROBE,
   type Point,
   type Region,
@@ -30,7 +29,6 @@ const classroomShelf = LANDMARKS.find((place) => place.id === 'classroom')!;
 const PAINTED_TARGETS: Partial<Record<Region, PaintedTarget[]>> = {
   home: [
     { left: 1075, top: 650, right: 1260, bottom: 780, destination: HOME_BED },
-    { left: 558, top: 463, right: 650, bottom: 552, destination: HOME_DESK },
     { left: 1330, top: 290, right: 1490, bottom: 600, destination: HOME_WARDROBE },
   ],
   classroom: [
@@ -56,7 +54,6 @@ const SPOTS = {
   aquarium: { region: REGION.home, point: HOME_AQUARIUM, reach: 3 },
   cat: { region: REGION.coast, point: PIER_CAT, reach: 3 },
   pier: { region: REGION.coast, point: FISHING_PIER, reach: 1.6 },
-  desk: { region: REGION.home, point: HOME_DESK, reach: 4.5 },
   wardrobe: { region: REGION.home, point: HOME_WARDROBE, reach: 4.5 },
   board: { region: REGION.classroom, point: CLASSROOM_BOARD, reach: 4.5 },
 } satisfies Record<string, Spot>;

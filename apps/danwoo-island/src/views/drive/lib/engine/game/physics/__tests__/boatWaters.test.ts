@@ -5,8 +5,8 @@ import { BOAT_SEABED, isInPond, shouldBoat } from '@views/drive/lib/engine/game/
 
 const AFLOAT = 0.4;
 const ON_BRIDGE = 1.2;
-const OPEN_SEA = { x: -94, z: -30, elevation: AFLOAT } as const;
-const POND_CENTER = { x: -17, z: 20, elevation: AFLOAT } as const;
+const OPEN_SEA = { isFlying: false, x: -94, z: -30, elevation: AFLOAT } as const;
+const POND_CENTER = { isFlying: false, x: -17, z: 20, elevation: AFLOAT } as const;
 const BETWEEN = (BOAT_SEABED.enter + BOAT_SEABED.leave) / 2;
 const DEEP = -1.5;
 const DRY = 0;
@@ -37,5 +37,9 @@ describe('shouldBoat', () => {
   it('연못은 깊어도 배가 되지 않는다', () => {
     assert.equal(isInPond(POND_CENTER.x, POND_CENTER.z), true);
     assert.equal(shouldBoat({ isBoating: true, ...POND_CENTER, seabed: DEEP }), false);
+  });
+
+  it('날고 있으면 물 위로 내려와도 배가 되지 않는다', () => {
+    assert.equal(shouldBoat({ isBoating: true, ...OPEN_SEA, isFlying: true, seabed: DEEP }), false);
   });
 });

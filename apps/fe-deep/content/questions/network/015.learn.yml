@@ -1,0 +1,41 @@
+guess: "두 사람이 같은 문서를 열어 각자 고친 뒤 저장하면, 두 사람의 수정이 모두 남을까요?"
+summary: "아무 장치가 없으면 나중에 저장한 사람이 먼저 저장한 사람의 수정을 덮어써요. 버전을 비교해 충돌을 막고, 속성 단위 동기화와 CRDT 같은 병합 방식으로 실시간 협업까지 키워요."
+why: "디자인·문서 편집 서비스에서 수정이 소리 없이 사라지면 신뢰를 잃어요. 충돌을 감지하는 기본부터 실시간 병합까지 어떤 단계가 있는지 알아야 요구사항에 맞게 설계할 수 있어요."
+steps:
+  - title: "같은 버전 불러오기"
+    description: "A와 B가 버전 3의 문서를 각자 열어요."
+  - title: "A가 먼저 저장"
+    description: "A는 If-Match로 버전 3을 보내고, 서버는 버전을 4로 올려요."
+  - title: "B의 저장 거절"
+    description: "B도 버전 3이라고 보내지만 서버는 이미 4라서 412로 거절해요. 덮어쓰기를 막았어요."
+  - title: "다시 불러와 합치기"
+    description: "B는 최신 버전을 받아 자기 변경과 합친 뒤 다시 저장해요."
+  - title: "실시간으로 키우기"
+    description: "변경을 속성 단위로 WebSocket에 바로 보내고, 동시에 바뀐 값은 서버 규칙이나 CRDT로 합쳐요."
+analogy: "공용 화이트보드를 사진 찍어 집에서 고친 뒤 통째로 다시 붙이면, 그사이 다른 사람이 쓴 내용이 사라져요. 붙이기 전에 보드가 그대로인지 확인하는 게 낙관적 잠금, 모두 같은 보드에 바로 쓰는 게 실시간 협업이에요."
+myths:
+  - wrong: "실시간 협업을 하려면 무조건 CRDT를 써야 한다"
+    right: "Figma처럼 서버가 순서를 정하고 속성마다 마지막 값을 쓰는 방식도 있어요. 요구사항에 따라 버전 비교부터 단계적으로 올려요."
+  - wrong: "편집 중에 문서를 잠그는 게 가장 안전한 방법이다"
+    right: "충돌은 막지만 다른 사람이 기다려야 하고, 잠근 채 창을 닫으면 풀리지 않아요. 웹에서는 보통 낙관적 잠금을 기본으로 써요."
+checks:
+  - type: order
+    prompt: "낙관적 잠금으로 갱신 손실을 막는 순서대로 고르세요."
+    items:
+      - "버전과 함께 문서 불러오기"
+      - "If-Match로 불러온 버전을 보내 저장 요청"
+      - "서버가 현재 버전과 비교"
+      - "다르면 412로 거절"
+  - type: ox
+    text: "If-Match에 담긴 ETag가 서버의 현재 ETag와 다르면 서버는 412 Precondition Failed를 돌려준다."
+    answer: true
+    why: "If-Match 조건이 맞지 않으면 요청을 처리하지 않고 412로 응답해요. 덮어쓰기를 막는 장치예요."
+  - type: ox
+    text: "CRDT는 변경이 도착한 순서가 달라도 모든 참여자가 같은 결과에 도달하도록 설계된 자료구조다."
+    answer: true
+    why: "합치는 순서와 상관없이 같은 상태로 수렴하는 게 CRDT의 핵심이에요. 그래서 오프라인 편집에도 강해요."
+sources:
+  - https://www.rfc-editor.org/rfc/rfc9110
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Match
+  - https://www.figma.com/blog/how-figmas-multiplayer-technology-works/
+  - https://docs.yjs.dev/

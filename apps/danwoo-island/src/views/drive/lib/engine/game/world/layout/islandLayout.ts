@@ -1,15 +1,7 @@
 export type Point = readonly [x: number, z: number];
 
 export type AreaKey =
-  | 'achievements'
-  | 'beachGoal'
-  | 'behindTheScene'
-  | 'career'
-  | 'circuit'
-  | 'lab'
-  | 'landing'
-  | 'projects'
-  | 'social';
+  'achievements' | 'beachGoal' | 'behindTheScene' | 'career' | 'circuit' | 'lab' | 'landing' | 'projects' | 'social';
 
 interface IslandShape {
   readonly name: string;

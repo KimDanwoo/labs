@@ -1,0 +1,27 @@
+guess: 높이 200px인 div 안의 자식 div에 vertical-align middle을 줬는데 가운데로 안 가요. 왜 그럴까요?
+summary: vertical-align은 인라인, inline-block, table-cell 요소에만 적용돼요. 한 줄 안에서 인라인 요소의 수직 위치를 맞추거나 표 셀 안 내용을 정렬하는 속성이고, 블록 레벨 요소를 수직 정렬하는 용도가 아니에요.
+why: 이름만 보고 블록 안의 내용을 가운데로 놓는 속성이라고 생각하면 값을 줘도 아무 일이 일어나지 않아요.
+steps:
+  - title: 인라인 요소
+    description: 줄 상자 안에서 인라인 요소의 상자를 수직으로 정렬해요. 예 글줄 속 이미지의 높이 맞추기
+  - title: 표 셀
+    description: 표 셀 안의 내용을 수직으로 정렬해요.
+  - title: 블록 요소
+    description: 블록 레벨 요소에는 vertical-align이 적용되지 않아요.
+analogy: 한 줄로 쓴 글에서 글자들의 높이를 서로 맞추는 도구이지, 큰 상자 안에서 물건을 가운데 놓는 도구가 아니에요.
+myths:
+  - wrong: vertical-align middle을 주면 부모 블록의 세로 중앙에 놓인다
+    right: vertical-align은 인라인, inline-block, table-cell에만 적용돼요. 블록 레벨 요소를 수직 정렬하는 데는 쓸 수 없어요.
+  - wrong: vertical-align은 표 셀에서는 아예 쓸 수 없다
+    right: 표 셀 안 내용의 수직 정렬은 vertical-align의 정식 용도 중 하나예요.
+checks:
+  - type: ox
+    text: display block인 요소에 vertical-align을 주면 부모 안에서 수직 정렬된다.
+    answer: false
+    why: vertical-align은 inline, inline-block, table-cell 요소에만 적용돼요.
+  - type: ox
+    text: vertical-align은 줄 상자 안에서 인라인 요소를 정렬하는 데 쓸 수 있다.
+    answer: true
+    why: 인라인 레벨 요소의 상자를 포함하는 줄 상자 안에서 수직으로 정렬하는 것이 이 속성의 용도예요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/vertical-align

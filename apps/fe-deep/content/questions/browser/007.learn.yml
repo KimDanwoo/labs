@@ -1,0 +1,29 @@
+guess: 이미지가 화면에 보일 때만 불러오고 싶어요. scroll 이벤트로 매번 위치를 계산하는 것과 다른 방법이 있을까요?
+summary: Intersection Observer는 어떤 요소가 화면(또는 지정한 조상 요소)과 겹치는지를 브라우저가 알아서 지켜보다가, 겹침이 바뀔 때만 콜백으로 알려 주는 API예요.
+why: scroll 이벤트로 위치를 직접 계산하면 그 코드가 모두 메인 스레드에서 돌아서 성능 문제가 생길 수 있어요. Intersection Observer는 브라우저가 겹침 확인을 알아서 최적화하고, 우리는 변화가 있을 때만 콜백을 받아요.
+steps:
+  - title: 옵저버 만들기
+    description: 콜백과 옵션(root, rootMargin, threshold)을 넘겨 IntersectionObserver를 만들어요.
+  - title: 대상 등록
+    description: observe로 지켜볼 요소를 등록해요.
+  - title: 겹침 변화 감지
+    description: 요소가 threshold 기준을 넘거나 내려올 때 브라우저가 콜백을 비동기로 불러요.
+  - title: 콜백에서 처리
+    description: entry.isIntersecting으로 보이는지 확인하고 이미지 로드, 다음 페이지 요청, 애니메이션 시작 같은 일을 해요.
+analogy: 경비 카메라가 알림을 주는 것과 같아요. 직접 계속 화면을 쳐다보는 대신, 누군가 구역에 들어오거나 나갈 때만 알림이 와요.
+myths:
+  - wrong: Intersection Observer는 scroll 이벤트를 대신 감시해 주는 도구일 뿐이다
+    right: 스크롤 이벤트와 별개로, 요소의 겹침 변화를 브라우저가 비동기로 계산해 알려줘요. 메인 스레드에서 직접 위치를 계산하지 않아도 돼요.
+  - wrong: threshold 0.5는 화면에 절반이 보일 때만 콜백을 부른다
+    right: 겹침 비율이 0.5를 넘어서거나 내려올 때 양쪽 방향 모두 콜백이 불려요. 보이는지는 entry.isIntersecting 등으로 확인해요.
+checks:
+  - type: ox
+    text: Intersection Observer를 쓰면 요소 위치를 계산하는 코드가 메인 스레드에서 직접 돌지 않아도 된다.
+    answer: true
+    why: 브라우저가 겹침을 비동기로 감시하다가 변화가 있을 때만 콜백을 불러 줘요.
+  - type: ox
+    text: threshold 값을 1.0으로 주면 요소가 100% 보일 때 콜백이 불린다.
+    answer: true
+    why: threshold는 겹침 비율이고, 1.0은 대상이 root 안에 완전히 들어왔을 때예요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API

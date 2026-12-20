@@ -1,0 +1,38 @@
+guess: "같은 데이터를 요청할 때마다 서버에 다시 물어보지 않고, 한 번 받은 건 기억해 두려면 호출하는 코드를 하나하나 고쳐야 할까요?"
+summary: "프록시 패턴은 어떤 객체 앞에 같은 모양의 대리 객체를 세워서, 접근을 가로채 캐싱·검사·기록 같은 일을 대신하는 패턴이에요. JavaScript의 Proxy는 이 일을 언어가 직접 도와주는 도구예요."
+why: "원래 객체를 고치지 않고도 접근할 때 필요한 일을 끼워 넣을 수 있어요. 쓰는 쪽은 대리 객체인지도 모르고 똑같이 써요."
+steps:
+  - title: "같은 모양의 대리 객체 만들기"
+    description: "원래 객체와 똑같은 인터페이스를 가진 대리 객체를 만들어요."
+  - title: "요청을 먼저 받아 처리하기"
+    description: "대리 객체가 먼저 요청을 받아 캐시 확인, 접근 검사, 기록 같은 일을 해요."
+  - title: "필요하면 원래 객체에 넘기기"
+    description: "처리가 끝나면 요청을 원래 객체에게 넘겨요."
+  - title: "JavaScript Proxy로 만들기"
+    description: "new Proxy(target, handler)로 원래 객체와 가로챌 동작을 정해요. handler의 get이나 set 같은 함수로 읽고 쓰는 동작을 바꿔요."
+analogy: "비서와 같아요. 사장님에게 전화하면 비서가 먼저 받아 일정을 확인하고, 필요한 경우에만 연결해요. 걸 때는 똑같이 전화를 걸어요."
+myths:
+  - wrong: "프록시 패턴은 JavaScript의 Proxy 객체가 있어야만 쓸 수 있다"
+    right: "프록시 패턴은 언어와 상관없는 설계 방식이에요. 같은 인터페이스의 대리 클래스를 직접 만들어도 되고, JavaScript Proxy는 그것을 쉽게 해주는 도구 중 하나예요."
+  - wrong: "프록시는 원래 객체와 다른 방식으로 써야 한다"
+    right: "대리 객체는 원래 객체와 같은 인터페이스를 가져서, 쓰는 쪽은 차이를 모르고 똑같이 써요."
+checks:
+  - type: order
+    prompt: "캐시를 가진 프록시로 데이터를 요청할 때, 처음 요청하는 경우의 순서대로 고르세요."
+    items:
+      - "프록시가 요청을 받음"
+      - "캐시에 값이 있는지 확인"
+      - "없으니 원래 객체에 요청"
+      - "받은 값을 캐시에 저장하고 돌려줌"
+  - type: ox
+    text: "JavaScript의 Proxy는 원래 객체(target)의 읽기·쓰기 같은 동작을 handler로 가로채 바꿀 수 있다."
+    answer: true
+    why: "MDN은 Proxy가 target 객체의 기본 동작을 가로채 다시 정의할 수 있게 해주고, 가로챌 동작은 handler 객체로 정한다고 설명해요."
+  - type: ox
+    text: "Vue 3의 reactive는 JavaScript Proxy를 이용해 데이터 변화를 감지한다."
+    answer: true
+    why: "Vue 공식 문서는 reactive가 객체를 Proxy로 감싸 읽을 때 추적하고 바뀔 때 알리는 방식으로 동작한다고 설명해요."
+sources:
+  - https://refactoring.guru/design-patterns/proxy
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy
+  - https://vuejs.org/guide/extras/reactivity-in-depth.html

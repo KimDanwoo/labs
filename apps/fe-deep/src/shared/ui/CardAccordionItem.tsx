@@ -13,6 +13,7 @@ export function CardAccordionItem({ value, trigger, children }: CardAccordionIte
   return (
     <AccordionItem
       value={value}
+      data-accordion-value={value}
       className={`border border-border/60 ${KEEP_LAST_CARD_BOTTOM_BORDER} rounded-xl px-4 shadow-sm`}
     >
       <AccordionTrigger className="hover:no-underline py-4">{trigger}</AccordionTrigger>

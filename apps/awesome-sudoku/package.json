@@ -16,6 +16,10 @@
   },
   "dependencies": {
     "@repo/fonts": "workspace:*",
+    "@repo/supabase": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@vercel/analytics": "catalog:",
+    "botid": "catalog:",
     "clsx": "catalog:",
     "jotai": "catalog:",
     "next": "catalog:",

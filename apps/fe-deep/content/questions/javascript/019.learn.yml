@@ -1,0 +1,33 @@
+guess: 부모 객체에서 상속받은 속성이 있는 객체를 for...in으로 돌리면 상속받은 속성도 나올까요, 자기 것만 나올까요?
+summary: 객체는 이름(키)과 값의 쌍을 모은 것이고, 원시값이 아닌 거의 모든 값이 객체예요. 만드는 법, 훑는 법, 얼리는 법을 알아 두면 좋아요.
+why: 객체는 자바스크립트 데이터의 중심이에요. 어떤 속성이 보이고 어떤 속성이 안 보이는지, 어디까지 얼어붙는지를 알아야 실수가 줄어요.
+steps:
+- title: 만들기
+  description: 리터럴로 만들 수 있고, Object.create(프로토타입)으로 프로토타입을 정해서 만들 수도 있어요.
+- title: 훑어보기
+  description: for...in은 상속받은 열거 가능한 문자열 키까지 돌아요. Object.keys는 자기 자신의 열거 가능한 문자열 키만 돌려줘요.
+- title: Map과 비교
+  description: Map은 객체와 원시값 모두를 키로 쓸 수 있고 넣은 순서를 기억해요.
+- title: 얼리기
+  description: Object.freeze는 속성을 더하거나 지우거나 바꾸지 못하게 해요. 속성 값이 객체이면 그 안은 따로 얼리지 않는 한 바꿀 수 있어요.
+analogy: 서랍이 달린 책상과 같아요. 서랍마다 이름표(키)가 붙어 있고, 상속은 옆 책상 서랍도 열어 볼 수 있게 하는 거예요.
+myths:
+- wrong: Object.freeze를 하면 안쪽 객체까지 모두 얼어요
+  right: 바깥 한 겹만 얼어요. 속성 값이 객체이면 그 안은 바뀔 수 있어요.
+- wrong: Object.keys와 for...in은 똑같이 동작해요
+  right: for...in은 상속받은 열거 가능한 속성도 도는 반면, Object.keys는 자기 자신의 것만 돌려줘요.
+checks:
+- type: ox
+  text: for...in은 상속받은 열거 가능한 문자열 속성도 돈다.
+  answer: true
+  why: MDN은 for...in이 상속된 열거 가능 속성까지 포함해 순회한다고 설명해요.
+- type: ox
+  text: Object.freeze를 쓰면 중첩된 객체까지 모두 얼어붙는다.
+  answer: false
+  why: 속성 값이 객체이면 그 객체도 따로 얼리지 않는 한 수정할 수 있어요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...in
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/create
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map

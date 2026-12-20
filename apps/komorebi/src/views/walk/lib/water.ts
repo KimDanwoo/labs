@@ -9,7 +9,6 @@ const STILL = 'rgb(0, 128, 128)';
 const BOAT_REGION: Region = REGION.coast;
 const EDGE_BLUR = 'blur(2px)';
 const FOAM_URL = '/art/sea-foam.webp';
-const GLITTER_URL = '/art/sea-glitter.webp';
 
 const channel = (value: number) => Math.round(128 + 127 * value);
 
@@ -40,21 +39,7 @@ export function createWaterMaps(loader: THREE.TextureLoader) {
   const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
   blank.needsUpdate = true;
   const foam = { value: blank as THREE.Texture };
-  const glitter = { value: blank as THREE.Texture };
   let isDisposed = false;
-  loader
-    .loadAsync(GLITTER_URL)
-    .then((texture) => {
-      if (isDisposed) {
-        texture.dispose();
-        return;
-      }
-      texture.colorSpace = THREE.NoColorSpace;
-      texture.generateMipmaps = false;
-      texture.minFilter = THREE.LinearFilter;
-      glitter.value = texture;
-    })
-    .catch(() => undefined);
   loader
     .loadAsync(FOAM_URL)
     .then((texture) => {
@@ -75,13 +60,11 @@ export function createWaterMaps(loader: THREE.TextureLoader) {
       return map;
     },
     foam,
-    glitter,
     dispose() {
       isDisposed = true;
       maps.forEach((map) => map.dispose());
       blank.dispose();
       if (foam.value !== blank) foam.value.dispose();
-      if (glitter.value !== blank) glitter.value.dispose();
     },
   };
 }

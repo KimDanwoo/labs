@@ -1,0 +1,84 @@
+guess: 로그인한 사용자를 강제로 로그아웃시켜야 해요. 세션 방식과 JWT 방식 중 어느 쪽이 더 쉬울까요?
+summary: 세션은 서버가 로그인 상태를 저장하고 브라우저는 그 열쇠(세션 ID)만 들고 다니는 방식이고, JWT는 로그인 정보를 서명한 토큰 자체를 들고 다녀 서버가 서명만 확인하는 방식이에요.
+why: 상태를 어디에 두느냐의 선택이에요. 서버에 두면(세션) 언제든 지울 수 있지만 요청마다 저장소를 조회해야 하고, 토큰에 담으면(JWT) 조회 없이 검증해 서버를 늘리기 쉽지만 발급한 토큰을 만료 전에 무효로 만들기 어려워요.
+steps:
+  - title: 세션 로그인
+    description: 서버가 세션 저장소에 로그인 정보를 만들고, 그 ID를 쿠키로 보내요.
+  - title: 세션 요청
+    description: 브라우저가 쿠키로 세션 ID를 보내면 서버가 저장소에서 찾아 누구인지 확인해요.
+  - title: JWT 로그인
+    description: 서버가 사용자 정보와 만료 시간을 담아 비밀 키로 서명한 토큰을 발급해요.
+  - title: JWT 요청
+    description: 브라우저가 토큰을 보내면 서버는 저장소 조회 없이 서명과 만료 시간만 확인해요.
+analogy: 세션은 호텔 카드키와 같아요. 카드엔 번호만 있고 정보는 프런트가 갖고 있어 언제든 정지할 수 있어요. JWT는 도장 찍힌 입장권이라 도장만 보면 통과지만, 이미 나눠 준 표를 회수하기는 어려워요.
+myths:
+  - wrong: JWT의 내용은 암호화돼 있어 안전하다
+    right: 보통의 JWT는 서명만 되어 있고 내용은 Base64URL로 인코딩돼 누구나 읽을 수 있어요. 비밀 정보를 넣으면 안 돼요.
+  - wrong: JWT를 쓰면 쿠키를 쓸 필요가 없고 더 안전하다
+    right: 토큰을 localStorage에 두면 XSS로 탈취될 수 있어요. 어느 방식이든 HttpOnly 쿠키에 담는 편이 XSS에 더 강해요.
+checks:
+  - type: ox
+    text: JWT 방식에서는 서버가 요청마다 세션 저장소를 조회해야 한다.
+    answer: false
+    why: 서명과 만료 시간만 검증하면 돼요. 그래서 저장소 없이도 서버를 늘리기 쉬워요.
+  - type: ox
+    text: 탈취된 JWT는 만료 전에 즉시 무효화하기 어렵다.
+    answer: true
+    why: 서버가 상태를 갖지 않으니, 차단 목록을 따로 두거나 만료를 짧게 하고 재발급 토큰을 함께 써야 해요.
+sources:
+  - https://datatracker.ietf.org/doc/html/rfc7519
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies
+  - https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+viz:
+  type: sequence
+  actors:
+    - 브라우저
+    - 서버
+  fact_labels:
+    - 서버가 기억하는 것
+    - 브라우저가 가진 것
+  messages:
+    - direction: right
+      label: POST /login
+      detail: 아이디·비밀번호
+    - direction: left
+      label: 200 · Set-Cookie
+      detail: 'sid=abc (세션 방식)'
+    - direction: right
+      label: GET /me
+      detail: 'Cookie: sid=abc'
+    - direction: left
+      label: 200 OK
+      detail: 저장소에서 abc를 찾아 사용자 확인
+    - direction: right
+      label: POST /login
+      detail: 아이디·비밀번호 (JWT 방식)
+    - direction: left
+      label: 200 · 토큰
+      detail: '서명된 토큰 eyJ… (만료 15분)'
+    - direction: right
+      label: GET /me
+      detail: 'Authorization: Bearer eyJ…'
+    - direction: left
+      label: 200 OK
+      detail: 서명과 만료만 확인, 저장소 조회 없음
+  frames:
+    - message_count: 0
+      caption: 같은 로그인을 세션 방식과 JWT 방식으로 차례로 해 볼게요.
+      facts:
+        - - 없음
+        - - 없음
+    - message_count: 2
+      caption: 세션 방식에서는 서버가 세션 저장소에 로그인 정보를 만들고, 브라우저에는 번호만 쿠키로 줘요.
+      facts:
+        - - '세션 abc: 사용자 42'
+        - - 'sid=abc'
+    - message_count: 4
+      caption: 요청마다 서버가 저장소에서 abc를 찾아 누구인지 확인해요. 세션을 지우면 즉시 로그아웃돼요.
+    - message_count: 6
+      caption: JWT 방식에서는 서버가 아무것도 저장하지 않고, 사용자 정보와 만료 시간을 서명한 토큰을 줘요.
+      facts:
+        - - 비밀 키만
+        - - '토큰 eyJ… (사용자 42, 15분)'
+    - message_count: 8
+      caption: 서버는 서명만 확인하면 돼서 저장소 조회가 없어요. 대신 이 토큰은 만료 전까지 막기 어려워요.

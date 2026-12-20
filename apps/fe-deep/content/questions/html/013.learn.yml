@@ -1,0 +1,28 @@
+guess: 버튼 하나하나를 클릭할 수 있는 도형으로 그리려면 SVG와 canvas 중 어느 쪽이 DOM 요소로 접근하기 쉬울까요?
+summary: SVG는 XML 기반 벡터 그래픽이라 DOM·CSS와 함께 쓰고, canvas는 자바스크립트로 비트맵에 그려요.
+why: 둘은 만드는 방식이 달라서 확대, 접근성, 요소별 조작 같은 성질이 정반대예요. 용도에 맞게 골라야 해요.
+steps:
+  - title: SVG
+    description: XML 텍스트로 기술하는 벡터 그래픽이에요. 어떤 크기로 확대해도 깨끗하게 그려지고, CSS·DOM·자바스크립트와 함께 써요.
+  - title: canvas
+    description: 자바스크립트로 그림을 그리는 도구예요. canvas 요소는 비트맵일 뿐이라 그려진 개별 객체에 대한 정보를 담지 않아요.
+  - title: 고르기
+    description: 요소별 스타일과 접근성이 필요하면 SVG를, 게임·사진 처리·실시간 영상처럼 직접 그려야 하면 canvas를 고려해요.
+analogy: SVG는 레고 블록으로 만든 그림이라 블록마다 만질 수 있고, canvas는 물감으로 칠한 캔버스라 칠한 뒤에는 한 장이에요.
+myths:
+  - wrong: canvas에 그린 글자도 스크린 리더가 읽어 준다
+    right: canvas 내용은 시맨틱 HTML처럼 접근성 도구에 노출되지 않아요. 중요한 내용은 접근 가능한 마크업을 함께 둬야 해요.
+  - wrong: SVG도 확대하면 흐려진다
+    right: SVG는 벡터라서 어떤 크기로도 품질 손실 없이 그려져요.
+checks:
+  - type: ox
+    text: canvas에 그린 내용은 시맨틱 HTML처럼 접근성 도구에 노출된다.
+    answer: false
+    why: canvas는 비트맵이라 그려진 객체 정보가 없고 접근성 도구에 노출되지 않아요.
+  - type: ox
+    text: SVG는 크기를 키워도 품질 손실 없이 그려진다.
+    answer: true
+    why: SVG는 벡터 이미지라서 어떤 크기에서도 깨끗하게 렌더링돼요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/SVG'
+  - 'https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API'

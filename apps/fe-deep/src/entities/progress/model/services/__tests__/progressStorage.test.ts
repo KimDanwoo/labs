@@ -1,17 +1,24 @@
-import { localDateKey } from '@entities/progress/lib/progressDates';
-import { getStudyHeatmap, updateQuestionProgress } from '@entities/progress/model/services/progressRecords';
-import { getLocalProgress, saveLocalProgress } from '@entities/progress/model/services/progressStorage';
+import { getLocalProgress, getStudyHeatmap, recordReview } from '@entities/progress/model/services/progressRecords';
+import { getProgressStore, saveProgressStore } from '@entities/progress/model/services/progressStorage';
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 
-function mockBrowserStorage(t: TestContext, values: Map<string, string>) {
+const NEW_KEY = 'fe-deep-known';
+const LEGACY_KEY = 'fe-interview-progress';
+const REVIEWED = new Date(2026, 9, 1, 12).toISOString();
+const LEGACY = JSON.stringify({ 'q-1': { status: 'mastered', last_reviewed: REVIEWED } });
+
+function mockBrowserStorage(t: TestContext, values: Map<string, string>, isBlocked = false) {
   const names = ['window', 'localStorage'];
   const previous = names.map((name) => ({ name, descriptor: Object.getOwnPropertyDescriptor(globalThis, name) }));
   Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
     value: {
-      getItem: (key: string) => values.get(key) ?? null,
+      getItem: (key: string) => {
+        if (isBlocked) throw new Error('blocked');
+        return values.get(key) ?? null;
+      },
       setItem: (key: string, value: string) => values.set(key, value),
     },
   });
@@ -23,41 +30,49 @@ function mockBrowserStorage(t: TestContext, values: Map<string, string>) {
   });
 }
 
-test('local progress remains safe on the server without browser storage', () => {
-  assert.deepEqual(getLocalProgress(), {});
-  assert.doesNotThrow(() => saveLocalProgress({}));
+test('progress stays safe on the server without browser storage', () => {
+  assert.deepEqual(getProgressStore(), { version: 1, questions: {}, activity: {} });
+  assert.doesNotThrow(() => saveProgressStore({ version: 1, questions: {}, activity: {} }));
 });
 
-test('legacy progress migrates locally and heatmaps preserve its reviewed day', (t) => {
+test('legacy progress migrates once: its study days stay, "알았어요" starts over, and the old key is left alone', (t) => {
+  const values = new Map([[LEGACY_KEY, LEGACY]]);
+  mockBrowserStorage(t, values);
+
+  assert.equal(getLocalProgress()['q-1']?.is_known, false);
+  assert.deepEqual(getStudyHeatmap(), { '2026-10-01': 1 });
+  assert.equal(values.get(LEGACY_KEY), LEGACY);
+  assert.ok(values.has(NEW_KEY));
+
+  values.set(LEGACY_KEY, JSON.stringify({ 'q-9': { status: 'learning', last_reviewed: REVIEWED } }));
+  assert.equal(getLocalProgress()['q-9'], undefined);
+});
+
+test('a corrupted new store is repaired to empty instead of bringing legacy progress back', (t) => {
   const values = new Map([
-    ['fe-interview-progress', JSON.stringify({ 'q-1': { status: 'mastered', last_reviewed: '2026-10-01T12:00:00Z' } })],
+    [LEGACY_KEY, LEGACY],
+    [NEW_KEY, '{broken'],
   ]);
   mockBrowserStorage(t, values);
-  const progress = getLocalProgress();
-  const migrated = progress['q-1']!;
-  assert.equal(migrated.question_id, 'q-1');
-  assert.equal(migrated.easiness_factor, 2.5);
-  assert.equal(migrated.status, 'mastered');
-  assert.deepEqual(getStudyHeatmap(progress), { [localDateKey(new Date('2026-10-01T12:00:00Z'))]: 1 });
-  assert.equal(JSON.parse(values.get('fe-interview-progress')!)['q-1'].question_id, 'q-1');
+  assert.deepEqual(getLocalProgress(), {});
+  assert.deepEqual(JSON.parse(values.get(NEW_KEY) ?? ''), { version: 1, questions: {}, activity: {} });
+});
+
+test('blocked storage reads as empty without migrating or writing anything', (t) => {
+  const values = new Map([[LEGACY_KEY, LEGACY]]);
+  mockBrowserStorage(t, values, true);
+  assert.deepEqual(getLocalProgress(), {});
+  assert.equal(values.has(NEW_KEY), false);
 });
 
 test('a broken saved entry does not wipe the other records when a card is studied', (t) => {
-  const kept = {
-    question_id: 'q-1',
-    status: 'learning',
-    correct_count: 1,
-    wrong_count: 0,
-    last_reviewed: '2026-11-18T09:00:00.000Z',
-    easiness_factor: 2.5,
-    interval: 1,
-    repetition: 0,
-    next_review: '2026-11-19',
-  };
-  const values = new Map([['fe-interview-progress', JSON.stringify({ 'q-1': kept, 'q-2': null })]]);
+  const kept = { question_id: 'q-1', is_known: false, recheck_count: 0, next_check: null, last_reviewed: REVIEWED };
+  const values = new Map([
+    [NEW_KEY, JSON.stringify({ version: 1, questions: { 'q-1': kept, 'q-2': null }, activity: {} })],
+  ]);
   mockBrowserStorage(t, values);
-  updateQuestionProgress('q-9', true);
-  const saved = JSON.parse(values.get('fe-interview-progress')!);
-  assert.deepEqual(Object.keys(saved).sort(), ['q-1', 'q-9']);
-  assert.deepEqual(saved['q-1'], kept);
+  recordReview('q-9', true);
+  const saved = JSON.parse(values.get(NEW_KEY) ?? '');
+  assert.deepEqual(Object.keys(saved.questions).sort(), ['q-1', 'q-9']);
+  assert.deepEqual(saved.questions['q-1'], kept);
 });

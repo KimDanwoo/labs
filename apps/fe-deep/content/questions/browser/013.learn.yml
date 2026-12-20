@@ -1,0 +1,29 @@
+guess: 작은 이미지를 data URL로 HTML에 바로 넣는다는데, 이미지 같은 바이너리가 어떻게 글자로 들어갈 수 있을까요?
+summary: Base64는 바이너리 데이터를 ASCII 글자 64개로만 바꿔 쓰는 인코딩이에요. 암호화가 아니라서 누구나 원래대로 되돌릴 수 있어요.
+why: 이메일이나 data URL처럼 ASCII 텍스트만 안전하게 지나가는 곳에 바이너리를 실어 보내야 할 때 써요.
+steps:
+  - title: 3바이트씩 묶기
+    description: 입력을 3바이트(24비트)씩 끊어요.
+  - title: 6비트씩 나누기
+    description: 24비트를 6비트 조각 4개로 나눠요. 한 조각은 0부터 63까지의 수예요.
+  - title: 글자표에 대응
+    description: 각 수를 A-Z, a-z, 0-9, +, / 중 하나로 바꿔요. 길이가 3의 배수가 아니면 =로 채워요.
+  - title: 크기 커짐
+    description: 3바이트가 4글자가 되어서 결과가 보통 원본보다 약 3분의 1 커져요.
+analogy: 점자나 모스 부호와 같아요. 내용을 숨기는 게 아니라 다른 통로(글자만 지나는 길)로 보내기 위해 표기법만 바꾼 거예요. 표를 알면 누구나 되돌릴 수 있어요.
+myths:
+  - wrong: Base64로 바꾸면 내용이 암호화되어 안전하다
+    right: Base64는 누구나 되돌릴 수 있는 인코딩일 뿐이에요. 비밀번호 같은 값을 숨기는 용도로 쓰면 안 돼요.
+  - wrong: Base64로 바꾸면 용량이 줄어든다
+    right: 오히려 약 3분의 1 커져요. 3바이트가 4글자로 바뀌기 때문이에요.
+checks:
+  - type: ox
+    text: Base64로 인코딩한 문자열은 비밀번호처럼 민감한 값을 숨기는 데 쓸 수 있다.
+    answer: false
+    why: 누구나 즉시 원래대로 되돌릴 수 있는 인코딩이라 보안 기능이 없어요.
+  - type: ox
+    text: Base64로 인코딩하면 보통 원본보다 크기가 커진다.
+    answer: true
+    why: 3바이트가 4개의 글자로 바뀌어 약 3분의 1 커져요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Glossary/Base64

@@ -1,0 +1,28 @@
+guess: "입력창의 값을 React가 가지고 있을까요, 브라우저(DOM)가 가지고 있을까요?"
+summary: "제어 컴포넌트는 React state가 입력값을 관리하고, 비제어 컴포넌트는 DOM이 값을 관리해서 React는 필요할 때 ref로 읽어요."
+why: "입력할 때마다 값에 반응해야 하는지, 제출할 때만 읽으면 되는지에 따라 알맞은 방식이 달라요."
+steps:
+  - title: "제어 컴포넌트"
+    description: "input에 value를 state로 주고, onChange에서 state를 갱신해요. 값의 출처는 React state 하나예요."
+  - title: "비제어 컴포넌트"
+    description: "초기값은 defaultValue로 주고, 값은 DOM이 들고 있어요. 필요할 때 ref로 읽어요."
+  - title: "고르는 기준"
+    description: "입력마다 검사하거나 값을 가공해야 하면 제어 방식을, 제출 때만 값이 필요하면 비제어 방식을 써요."
+analogy: "제어는 비서가 모든 메모를 받아 적는 것과 같고, 비제어는 본인이 메모지를 들고 있다가 필요할 때 꺼내 보여 주는 것과 같아요."
+myths:
+  - wrong: "input에 value만 주면 알아서 입력이 된다"
+    right: "value를 주면 제어 컴포넌트가 되고, onChange로 state를 갱신해 줘야 입력이 반영돼요. 없으면 읽기 전용이에요."
+  - wrong: "제어와 비제어는 필요하면 중간에 바꿔도 된다"
+    right: "하나의 input이 살아 있는 동안 제어와 비제어를 오갈 수 없어요. value가 undefined에서 문자열로 바뀌면 경고가 나요."
+checks:
+  - type: ox
+    text: "input에 value만 주고 onChange를 주지 않으면 사용자가 입력해도 값이 바뀌지 않는다."
+    answer: true
+    why: "value를 받는 input은 제어 컴포넌트이고, onChange가 state를 바꿔 주지 않으면 읽기 전용 필드가 돼요."
+  - type: ox
+    text: "초기값만 지정하고 싶을 때는 defaultValue를 쓰면 비제어 input이 된다."
+    answer: true
+    why: "defaultValue는 비제어 input의 초기값을 정하는 props예요."
+sources:
+  - https://react.dev/reference/react-dom/components/input
+  - https://react.dev/learn/sharing-state-between-components

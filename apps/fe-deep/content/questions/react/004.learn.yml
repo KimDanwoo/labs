@@ -1,0 +1,32 @@
+guess: "모달 열림 여부와 로그인 사용자 정보를 똑같은 도구로 관리하면 될까요?"
+summary: "상태는 어디서 얼마나 쓰이는지, 얼마나 복잡한지에 따라 도구를 골라요. 한 컴포넌트 안이면 useState나 useReducer, 멀리 있는 컴포넌트에 전달하려면 Context나 외부 라이브러리를 써요."
+why: "도구를 잘못 고르면 props를 줄줄이 내리거나, 자주 바뀌는 값 때문에 많은 컴포넌트가 다시 렌더링되기 쉬워요. 상태의 범위와 성격을 먼저 따지면 선택이 쉬워져요."
+steps:
+  - title: "한 컴포넌트에서만 쓰는 상태"
+    description: "모달 열림이나 입력값처럼 범위가 좁고 단순하면 useState가 가장 알맞아요."
+  - title: "변경 규칙이 복잡한 상태"
+    description: "여러 상태가 얽히거나 바꾸는 방식이 많으면 useReducer로 변경 로직을 한곳에 모아요."
+  - title: "여러 컴포넌트가 읽는 값"
+    description: "테마나 로그인 정보처럼 깊은 곳에서 필요한 값은 Context로 props를 거치지 않고 전달해요."
+  - title: "공유가 필요하면 먼저 끌어올리기"
+    description: "가까운 컴포넌트끼리 나눠 쓰는 상태는 가장 가까운 공통 부모로 끌어올려 props로 내려요. 이게 번거로울 만큼 멀어졌을 때 Context를 써요."
+analogy: "물건을 보관하는 곳과 같아요. 자주 쓰는 펜은 책상 위에, 가족이 함께 쓰는 물건은 거실 선반에 두듯이 쓰는 범위에 맞는 자리에 상태를 놓아요."
+myths:
+  - wrong: "상태는 전부 Context에 넣어서 전역으로 관리하면 편하다"
+    right: "Context 값이 바뀌면 그 Context를 쓰는 컴포넌트가 다시 렌더링돼요. 자주 바뀌는 복잡한 상태를 전부 넣는 건 조심해야 해요."
+  - wrong: "useReducer는 useState와 완전히 다른 새로운 상태를 만든다"
+    right: "둘 다 컴포넌트의 로컬 상태예요. useReducer는 action과 reducer로 변경 로직을 한곳에 모으는 방식이 다를 뿐이에요."
+checks:
+  - type: ox
+    text: "한 컴포넌트 안에서만 쓰는 단순한 입력값은 useState로 충분하다."
+    answer: true
+    why: "범위가 좁고 로직이 단순하면 useState가 가장 알맞아요."
+  - type: ox
+    text: "Context는 props 전달 단계를 줄여 주지만, 값이 바뀌면 그 값을 쓰는 컴포넌트가 다시 렌더링된다."
+    answer: true
+    why: "Context는 깊은 곳까지 값을 전달하는 도구이고, 값이 바뀌면 구독하는 컴포넌트가 다시 렌더링돼요."
+sources:
+  - https://react.dev/learn/managing-state
+  - https://react.dev/learn/extracting-state-logic-into-a-reducer
+  - https://react.dev/learn/sharing-state-between-components
+  - https://react.dev/learn/passing-data-deeply-with-context

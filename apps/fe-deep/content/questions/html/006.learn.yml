@@ -1,0 +1,29 @@
+guess: 마우스를 못 쓰는 사람이 이 페이지를 키보드로만 쓴다고 해요. 링크에 포커스를 두고 어떤 키를 누르면 이동할까요?
+summary: 웹 접근성은 장애가 있는 사람뿐 아니라 가능한 한 많은 사람이 사이트를 쓸 수 있게 만드는 일이에요. 설계 초기부터 함께 고려해야 해요.
+why: 접근성은 모바일 사용자 같은 다른 사용자에게도 도움이 되고, 나라에 따라 법적 요구사항이 되기도 해요. 나중에 덧붙이면 훨씬 비싸요.
+steps:
+  - title: 의미 있는 HTML
+    description: 제목, 링크, 버튼처럼 역할에 맞는 요소를 써요. 링크는 포커스된 상태에서 Enter로 실행돼요.
+  - title: 네이티브 우선
+    description: 같은 일을 하는 HTML 요소가 있으면 ARIA를 덧붙이기보다 그 요소를 먼저 써요.
+  - title: 대비 확인
+    description: '일반 텍스트의 명도 대비는 최소 4.5:1이고, 큰 글자는 3:1이에요(WCAG 2.2).'
+analogy: 건물에 계단만 두지 않고 경사로와 엘리베이터도 두는 것과 같아요. 휠체어 이용자뿐 아니라 유모차를 끄는 사람에게도 편해요.
+myths:
+  - wrong: 접근성은 장애인만을 위한 기능이다
+    right: 모바일 기기 사용자 등 여러 사람에게 도움이 되고 사용성과 SEO에도 이로워요.
+  - wrong: 접근성은 완성한 뒤 마지막에 붙이면 된다
+    right: 처음부터 프로젝트에 넣어야 해요. 나중에 덧붙이는 방식은 권장되지 않아요.
+checks:
+  - type: ox
+    text: 접근성은 프로젝트를 끝낸 뒤 마지막에 덧붙이는 것이 좋다.
+    answer: false
+    why: 프로젝트 시작부터 고려해야 한다고 MDN이 설명해요.
+  - type: ox
+    text: 'WCAG 2.2에서 일반 텍스트의 최소 명도 대비는 4.5:1이다.'
+    answer: true
+    why: '큰 글자는 3:1을 요구해요.'
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/What_is_accessibility'
+  - 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA'
+  - 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html'

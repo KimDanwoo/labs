@@ -18,6 +18,7 @@ import { InteractiveButtons } from '@views/drive/lib/engine/game/inputs/interact
 import { Keyboard } from '@views/drive/lib/engine/game/inputs/keyboard';
 import { Nipple } from '@views/drive/lib/engine/game/inputs/nipple';
 import { Pointer } from '@views/drive/lib/engine/game/inputs/pointer';
+import { TripleTapDetector } from '@views/drive/lib/engine/game/inputs/tripleTapDetector';
 import { Wheel } from '@views/drive/lib/engine/game/inputs/wheel';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 import { ObservableSet } from '@views/drive/lib/engine/game/utilities/observableSet';
@@ -36,6 +37,7 @@ export class Inputs {
   readonly keyboard = new Keyboard();
   readonly gamepad = new Gamepad();
   readonly pointer = new Pointer(this.game.canvasElement);
+  readonly tripleTap = new TripleTapDetector(this.pointer);
   readonly wheel = new Wheel();
   readonly interactiveButtons = new InteractiveButtons();
   readonly nipple = new Nipple();

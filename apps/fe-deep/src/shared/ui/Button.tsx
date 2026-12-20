@@ -2,7 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { Slot } from 'radix-ui';
 import type { ComponentProps } from 'react';
 
-import { PRIMARY_BUTTON } from '@shared/config/primaryVariant';
+import { PRIMARY_BUTTON, SELECTED_SURFACE } from '@shared/config/primaryVariant';
 import { cn } from '@shared/lib/cn';
 
 const buttonVariants = cva(
@@ -12,6 +12,7 @@ const buttonVariants = cva(
       variant: {
         default: PRIMARY_BUTTON,
         primary: PRIMARY_BUTTON,
+        selected: SELECTED_SURFACE,
         destructive:
           'bg-error text-white hover:bg-error/90 focus-visible:ring-error/20 dark:focus-visible:ring-error/40 dark:bg-error/60',
         outline:

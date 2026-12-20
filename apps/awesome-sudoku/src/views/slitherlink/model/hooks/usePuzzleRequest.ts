@@ -11,9 +11,14 @@ export const usePuzzleRequest = (state: GameState, dispatch: Dispatch<GameAction
     let isCancelled = false;
     requestPuzzle(level)
       .catch(() => requestPuzzle(level))
-      .then((puzzle) => {
-        if (!isCancelled) dispatch({ type: GAME_ACTION.LOADED, requestId, puzzle });
-      });
+      .then(
+        (puzzle) => {
+          if (!isCancelled) dispatch({ type: GAME_ACTION.LOADED, requestId, puzzle });
+        },
+        () => {
+          if (!isCancelled) dispatch({ type: GAME_ACTION.FAILED, requestId });
+        },
+      );
     return () => {
       isCancelled = true;
     };

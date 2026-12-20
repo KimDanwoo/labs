@@ -1,8 +1,8 @@
 import { DIFFICULTY_VALUES } from '@entities/question/model/constants/constants';
-import type { Category, Difficulty, FollowUp, Question } from '@entities/question/model/types/types';
+import { fail, isRecord, type UnknownRecord } from '@entities/question/model/server/contentReader';
+import type { Category, Difficulty, FollowUp, Question, QuestionGuide } from '@entities/question/model/types/types';
 import { parse } from 'yaml';
 
-type UnknownRecord = Record<string, unknown>;
 export type CategoryEntry = Omit<Category, 'order_num' | 'question_count'>;
 
 interface QuestionFileMeta {
@@ -12,14 +12,7 @@ interface QuestionFileMeta {
 }
 
 const FRONTMATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
-
-function fail(source: string, message: string): never {
-  throw new Error(`${source}: ${message}`);
-}
-
-function isRecord(value: unknown): value is UnknownRecord {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+const GUIDE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function readString(record: UnknownRecord, key: string, source: string): string {
   const value = record[key];
@@ -65,6 +58,20 @@ function readFollowUps(record: UnknownRecord, source: string): FollowUp[] {
   });
 }
 
+function readGuide(record: UnknownRecord, source: string): QuestionGuide | undefined {
+  const value = record.guide;
+  if (value === undefined) return undefined;
+  const guideSource = `${source} guide`;
+  if (!isRecord(value)) fail(guideSource, 'slug·title·description을 가진 객체여야 한다.');
+  const slug = readString(value, 'slug', guideSource);
+  if (!GUIDE_SLUG.test(slug)) fail(guideSource, 'slug는 소문자·숫자·하이픈만 쓴다.');
+  return {
+    slug,
+    title: readString(value, 'title', guideSource),
+    description: readString(value, 'description', guideSource),
+  };
+}
+
 export function parseCategories(raw: string, source: string): CategoryEntry[] {
   const value: unknown = parse(raw);
   if (!Array.isArray(value)) fail(source, '카테고리 목록이어야 한다.');
@@ -91,6 +98,8 @@ export function parseQuestionFile(raw: string, { source, categoryId, orderNum }:
   const answer = body.trim();
   if (!answer) fail(source, '본문(답변)이 비어 있다.');
 
+  const guide = readGuide(data, source);
+
   return {
     id: readString(data, 'id', source),
     category_id: categoryId,
@@ -103,5 +112,6 @@ export function parseQuestionFile(raw: string, { source, categoryId, orderNum }:
     show_in_daily: readBoolean(data, 'show_in_daily', source),
     show_in_flashcard: readBoolean(data, 'show_in_flashcard', source),
     follow_ups: readFollowUps(data, source),
+    ...(guide && { guide }),
   };
 }

@@ -1,0 +1,30 @@
+guess: 같은 ...이 배열에서 [...a, ...b]로도 쓰이고, 함수 매개변수에서 function f(...args)로도 쓰여요. 두 곳에서 하는 일이 같을까요?
+summary: '...은 쓰이는 자리에 따라 달라요. 펼치는 자리면 스프레드, 매개변수나 구조 분해에서 나머지를 모으는 자리면 레스트예요.'
+why: 배열이나 객체를 합치고 복사하고, 개수가 정해지지 않은 인자를 받는 일을 짧게 쓸 수 있어요.
+steps:
+- title: 스프레드
+  description: 배열이나 문자열 같은 이터러블을 펼쳐서 인자나 배열 요소 자리에 넣어요. 객체도 펼쳐서 새 객체에 속성을 복사해요.
+- title: 레스트
+  description: 함수의 남은 인자를 모아 배열로 받아요. 레스트 매개변수는 맨 마지막에만 쓸 수 있어요.
+- title: 얕은 복사
+  description: 스프레드로 배열이나 객체를 복사하면 한 단계만 복사해요. 안쪽 객체는 같은 참조를 써요.
+- title: 객체 스프레드
+  description: 객체 스프레드는 자기 자신의 열거 가능한 속성만 복사하고 프로토타입은 복사하지 않아요.
+analogy: 여행 가방과 같아요. 스프레드는 가방을 열어 물건을 펼쳐 놓는 일, 레스트는 흩어진 물건을 가방 하나에 담는 일이에요.
+myths:
+- wrong: '...은 언제나 펼치는 문법이에요'
+  right: 쓰는 자리에 따라 펼치면 스프레드, 모으면 레스트예요.
+- wrong: 스프레드로 복사하면 깊은 복사가 돼요
+  right: 한 단계만 복사하는 얕은 복사예요.
+checks:
+- type: ox
+  text: 레스트 매개변수는 함수의 매개변수 목록에서 맨 마지막에만 쓸 수 있다.
+  answer: true
+  why: MDN은 rest 매개변수가 마지막 매개변수여야 한다고 설명해요.
+- type: ox
+  text: 스프레드로 객체를 복사하면 프로토타입까지 함께 복사된다.
+  answer: false
+  why: MDN은 한 번의 스프레드가 비열거 속성과 프로토타입은 복사하지 않는 얕은 복사라고 설명해요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/rest_parameters

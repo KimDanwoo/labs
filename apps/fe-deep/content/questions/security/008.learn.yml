@@ -1,0 +1,29 @@
+guess: 내가 쓰는 패키지 하나에서 보안 문제가 발견되면 그 사실을 어떻게 가장 빨리 알 수 있을까요?
+summary: 프론트엔드 프로젝트는 수많은 npm 패키지에 기대고 있어요. 의존성 보안 관리는 그 패키지들의 알려진 취약점을 찾아내 고치는 일이에요.
+why: 내가 짠 코드가 안전해도 가져다 쓴 패키지에 취약점이 있으면 내 사이트도 위험해요. 자동으로 찾아서 알려 주는 체계가 있어야 놓치지 않아요.
+steps:
+  - title: 취약점 검사
+    description: npm audit은 프로젝트의 의존성 정보를 레지스트리에 보내 알려진 취약점 보고서를 받아요.
+  - title: 자동 고침 시도
+    description: npm audit fix는 가능한 수정 방법을 적용해요. 자동으로 못 고치는 취약점은 사람이 직접 살펴야 해요.
+  - title: CI에서 확인
+    description: audit은 취약점이 있으면 기본으로 0이 아닌 종료 코드를 내요. CI에서 --audit-level로 기준 심각도를 정할 수 있어요.
+  - title: 꾸준히 업데이트
+    description: 새 취약점은 계속 발견되니 검사를 일회성으로 두지 않고 정기적으로 반복해요.
+analogy: 가게 식자재 리콜 확인과 같아요. 재료에 문제가 있다는 공지가 오면 내 창고에 그 재료가 있는지 확인하고 교체해요. 공지를 놓치면 문제를 모른 채 쓰게 돼요.
+myths:
+  - wrong: npm audit fix를 돌리면 모든 취약점이 자동으로 해결된다
+    right: npm 문서는 일부 취약점은 자동으로 고칠 수 없어서 직접 확인하고 조치해야 한다고 설명해요.
+  - wrong: 취약점은 한 번 점검하면 끝이다
+    right: 새 취약점은 계속 발견돼요. 그래서 CI에 넣어 계속 점검하는 편이 안전해요.
+checks:
+  - type: ox
+    text: npm audit은 기본적으로 취약점이 하나라도 발견되면 0이 아닌 종료 코드로 끝난다.
+    answer: true
+    why: npm 문서는 CI에서 --audit-level로 실패 기준이 되는 최소 심각도를 정할 수 있다고 안내해요.
+  - type: ox
+    text: npm audit fix는 모든 취약점을 사람 개입 없이 고친다.
+    answer: false
+    why: 일부는 수동 점검과 조치가 필요하다고 npm 문서가 설명해요.
+sources:
+  - https://docs.npmjs.com/cli/v10/commands/npm-audit

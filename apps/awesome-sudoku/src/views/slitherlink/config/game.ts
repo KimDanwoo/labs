@@ -13,6 +13,7 @@ export const GAME_PHASE = {
   GENERATING: 'generating',
   PLAYING: 'playing',
   SOLVED: 'solved',
+  FAILED: 'failed',
 } as const;
 
 export const STROKE_MODE = {
@@ -23,6 +24,8 @@ export const STROKE_MODE = {
 export const GAME_ACTION = {
   GENERATE: 'generate',
   LOADED: 'loaded',
+  FAILED: 'failed',
+  RESTORE: 'restore',
   TAP_EDGE: 'tapEdge',
   STROKE_BEGIN: 'strokeBegin',
   STROKE_TO: 'strokeTo',
@@ -46,3 +49,8 @@ export const LEVEL_LABEL: Record<SlitherlinkLevel, string> = {
 };
 
 export const LEVEL_OPTIONS: readonly SlitherlinkLevel[] = Object.values(SLITHERLINK_LEVEL);
+
+export const LEVEL_TAB_CLASS =
+  'h-[42px] justify-center rounded-[11px] bg-transparent text-[15px] aria-selected:bg-surface-primary aria-selected:text-text-primary dark:aria-selected:bg-border-medium';
+
+export const WORKER_TIMEOUT_MS = 30_000;

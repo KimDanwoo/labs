@@ -1,0 +1,27 @@
+guess: 바깥 그리드 안에 카드를 넣고 그 카드 안에 또 그리드를 만들었더니, 안쪽 칸이 바깥 열과 맞지 않아요. 안쪽 그리드가 바깥 열을 그대로 따르게 할 수 있을까요?
+summary: Subgrid는 중첩된 그리드가 자기 트랙을 따로 만들지 않고 부모 그리드의 트랙을 그대로 쓰게 하는 기능이에요. grid-template-columns나 grid-template-rows에 subgrid 값을 써요.
+why: 중첩 그리드는 원래 부모 트랙과 상관없이 자기 칸을 만들어서 안쪽 요소가 바깥 칸에 정렬되지 않아요. subgrid를 쓰면 안쪽도 바깥 그리드 선에 맞출 수 있어요.
+steps:
+  - title: 부모 그리드에서 칸 차지
+    description: 자식이 부모 그리드의 여러 트랙에 걸치게 배치해요.
+  - title: subgrid 선언
+    description: 자식에서 grid-template-columns를 subgrid로 쓰면 자식이 걸친 부모 열 트랙과 같은 크기의 열을 가져요.
+  - title: 행에도 적용
+    description: grid-template-rows에도 subgrid를 쓸 수 있어요. 이름 붙인 선과 간격도 이어받을 수 있어요.
+analogy: 각자 따로 줄을 긋던 공책들이 하나의 큰 모눈종이 줄을 같이 쓰게 되는 것과 같아요.
+myths:
+  - wrong: subgrid의 트랙 크기는 자식이 자기 마음대로 정한다
+    right: subgrid의 트랙 크기는 부모 그리드가 정해요. 다만 내용 크기에 따라 자동 크기 트랙이 늘어날 수는 있어요.
+  - wrong: subgrid는 열에만 쓸 수 있다
+    right: grid-template-rows에도 subgrid를 쓸 수 있어요.
+checks:
+  - type: ox
+    text: grid-template-columns에 subgrid를 쓰면 자식이 걸친 부모 열 트랙과 같은 크기의 열을 갖는다.
+    answer: true
+    why: 자식 그리드의 트랙 크기를 부모 그리드가 정해서 부모 열과 같은 크기가 돼요.
+  - type: ox
+    text: subgrid는 부모 그리드의 간격(gap)을 상속하지만 다른 값으로 덮어쓸 수는 없다.
+    answer: false
+    why: 간격은 상속되지만 gap 값으로 덮어쓸 수 있어요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Subgrid

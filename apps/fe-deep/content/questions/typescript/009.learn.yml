@@ -1,0 +1,29 @@
+guess: "'onClick', 'onFocus' 같은 문자열 이름을 타입 단계에서 자동으로 만들 수 있을까요?"
+summary: "템플릿 리터럴 타입은 문자열 리터럴 타입을 조합해 새 문자열 타입을 만드는 기능이에요. 유니온을 넣으면 가능한 모든 조합이 만들어져요."
+why: "이벤트 이름이나 ID 규칙처럼 정해진 모양의 문자열을 타입으로 제한할 수 있어요. 규칙을 어긴 문자열은 컴파일 에러로 알려줘요."
+steps:
+  - title: "문자열 타입 조합"
+    description: "`hello ${World}`처럼 리터럴 타입을 끼워 넣으면 새 문자열 리터럴 타입이 돼요."
+  - title: "유니온이면 모든 조합"
+    description: "끼워 넣은 자리에 유니온이 있으면 가능한 모든 문자열이 만들어져요."
+  - title: "문자열 조작 타입"
+    description: "Uppercase, Lowercase, Capitalize, Uncapitalize로 대소문자를 바꿔요."
+  - title: "조합 수 주의"
+    description: "유니온끼리 곱해지는 구조라서 큰 유니온은 조합이 매우 많아질 수 있어요."
+analogy: "이름표 틀 같아요. 틀에 들어갈 단어 목록을 주면 가능한 이름표를 전부 찍어 내요."
+myths:
+  - wrong: "템플릿 리터럴 타입은 실행할 때 문자열을 만들어 낸다"
+    right: "타입 수준의 기능이에요. 값이 이 타입에 맞는지 검사하는 용도예요."
+  - wrong: "유니온을 넣어도 하나의 문자열 타입만 나온다"
+    right: "유니온의 모든 멤버가 조합돼서 가능한 문자열 전부의 유니온이 나와요."
+checks:
+  - type: ox
+    text: "`${Lang}_${Id}`에 Lang이 3개, Id가 4개의 유니온이면 12가지 문자열 타입이 만들어진다."
+    answer: true
+    why: "유니온이 있는 각 자리가 곱해져서 가능한 조합 전체가 만들어져요."
+  - type: ox
+    text: "Capitalize<'hello, world'>는 'Hello, world'이다."
+    answer: true
+    why: "Capitalize는 첫 글자만 대문자로 바꿔요."
+sources:
+  - https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html

@@ -1,0 +1,87 @@
+guess: Postman에서는 잘 되는 DELETE 요청이 브라우저에서만 OPTIONS 요청을 먼저 보내는 이유는 뭘까요?
+summary: 다른 출처로 단순하지 않은 요청을 보내기 전에, 브라우저가 OPTIONS로 서버에 먼저 허락을 받는 과정이에요.
+why: 브라우저는 다른 출처의 응답을 페이지가 함부로 읽지 못하게 막아요. DELETE처럼 서버 데이터를 바꿀 수 있는 요청은 보내는 것만으로도 영향이 생기니, 서버가 이 출처와 메서드·헤더를 허용하는지 실제 요청 전에 확인해요.
+steps:
+  - title: 단순 요청인지 판단
+    description: 메서드가 GET·HEAD·POST이고, 헤더와 Content-Type이 허용 목록 안이면 단순 요청이라 preflight 없이 바로 보내요.
+  - title: OPTIONS 보내기
+    description: 단순 요청이 아니면 Origin, Access-Control-Request-Method, Access-Control-Request-Headers를 담아 OPTIONS를 먼저 보내요.
+  - title: 서버의 허락
+    description: 서버가 2xx 응답에 Access-Control-Allow-Origin, -Methods, -Headers로 허용 범위를 알려줘요. Access-Control-Max-Age가 있으면 그 시간 동안 결과를 캐시하는데, 브라우저마다 상한이 있어서 Chromium은 최대 2시간, Firefox는 최대 24시간까지만 캐시해요.
+  - title: 실제 요청
+    description: 허용 범위에 맞으면 실제 DELETE를 보내요. 맞지 않으면 실제 요청을 보내지 않고 CORS 에러를 내요.
+analogy: 건물 출입과 같아요. 짐을 들고 들어가기 전에 경비(브라우저)가 관리실(서버)에 전화해 이 방문자와 이 짐을 들여도 되는지 먼저 묻고, 허락이 나야 들어가요. 경비가 없는 뒷문(Postman, curl)에는 이 확인이 없어요.
+myths:
+  - wrong: preflight는 서버를 보호하는 보안 장치다
+    right: 브라우저가 지키는 규칙이라 브라우저 밖의 도구에는 적용되지 않아요. 서버는 따로 인증과 권한 검사를 해야 해요.
+  - wrong: POST 요청은 언제나 preflight가 없다
+    right: Content-Type이 application/json이거나 Authorization 같은 헤더를 붙이면 POST도 preflight가 일어나요.
+checks:
+  - type: order
+    prompt: 다른 출처로 DELETE를 보낼 때 일어나는 순서대로 고르세요.
+    items:
+      - OPTIONS 요청
+      - 서버가 허용 헤더로 응답
+      - 브라우저가 허용 범위 확인
+      - 실제 DELETE 요청
+  - type: ox
+    text: Content-Type이 application/json인 다른 출처 POST 요청은 preflight가 일어난다.
+    answer: true
+    why: 단순 요청에 허용되는 Content-Type은 application/x-www-form-urlencoded, multipart/form-data, text/plain뿐이라 OPTIONS로 먼저 확인해요.
+  - type: ox
+    text: preflight가 실패해도 실제 요청은 서버에 전달된다.
+    answer: false
+    why: 허락을 받지 못하면 브라우저는 실제 요청을 보내지 않아요.
+sources:
+  - https://fetch.spec.whatwg.org/#http-cors-protocol
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Max-Age
+viz:
+  type: sequence
+  actors:
+    - 브라우저
+    - API 서버
+  fact_labels:
+    - 브라우저의 판단
+    - 요청 정보
+  messages:
+    - direction: right
+      label: OPTIONS /api/users
+      detail: 'Origin: https://frontend.com · 보낼 메서드: DELETE · 보낼 헤더: Authorization'
+    - direction: left
+      label: 204 No Content
+      detail: 허용 출처·메서드·헤더 · Max-Age 86400
+    - direction: right
+      label: DELETE /api/users
+      detail: 실제 요청
+    - direction: left
+      label: 200 OK
+      detail: 응답 + 허용 출처 헤더
+  frames:
+    - message_count: 0
+      caption: frontend.com 페이지가 다른 출처의 API로 Authorization 헤더를 붙인 DELETE를 보내려 해요. 단순 요청이 아니에요.
+      facts:
+        - - 단순 요청 아님
+        - - 'DELETE · Authorization 헤더'
+          - 출처가 다름
+    - message_count: 1
+      caption: 실제 요청 전에 OPTIONS로 이 메서드와 헤더를 보내도 되는지 물어요. 이게 preflight예요.
+    - message_count: 2
+      caption: 서버가 이 출처와 DELETE, Authorization 헤더를 허용한다고 답해요. Max-Age 동안은 같은 확인을 생략하지만, Chromium은 86400을 받아도 2시간까지만 기억해요.
+      facts:
+        - - 단순 요청 아님
+          - 허용 범위 안 ✓
+          - Max-Age 동안 캐시
+        - - 'DELETE · Authorization 헤더'
+          - 출처가 다름
+    - message_count: 3
+      caption: 허락을 받았으니 실제 DELETE를 보내요.
+    - message_count: 4
+      caption: 응답에도 허용 출처 헤더가 있어서 브라우저가 응답을 자바스크립트에 넘겨줘요.
+      facts:
+        - - 단순 요청 아님
+          - 허용 범위 안 ✓
+          - Max-Age 동안 캐시
+          - 응답 전달 ✓
+        - - 'DELETE · Authorization 헤더'
+          - 출처가 다름

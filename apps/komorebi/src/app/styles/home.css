@@ -10,12 +10,7 @@
 .map-landmark-icon {
   fill: rgb(var(--forest));
 }
-.map-landmark.is-collected circle {
-  fill: rgb(var(--forest));
-}
-.map-landmark.is-collected .map-landmark-icon {
-  fill: rgb(var(--cream));
-}
+
 .map-landmark-label {
   fill: rgb(var(--cream));
   stroke: rgb(var(--ink));

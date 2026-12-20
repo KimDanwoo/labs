@@ -11,10 +11,24 @@ import { isIndoors } from '@views/walk/model/world/world';
 import * as THREE from 'three';
 
 const WARMTH_EPSILON = 0.002;
+const ROAD_DRYING_RATE = 0.55;
 const WARMTH_BY_TIME = { day: 0, evening: 1, night: 0.35 } satisfies Record<TimeOfDay, number>;
 
 const easeLight = (current: number, target: number, lambda: number, dt: number) =>
   settle(THREE.MathUtils.damp(current, target, lambda, dt), target, WARMTH_EPSILON);
+
+function easeAtmosphere(state: WalkState, dt: number): boolean {
+  const targetWarmth = WARMTH_BY_TIME[state.timeOfDay];
+  const targetDarkness = state.timeOfDay === TIME.night ? 1 : 0;
+  const targetWetness = state.weather === WEATHER.rain ? 1 : 0;
+  const targetMoisture = state.weather === WEATHER.afterRain ? 1 : 0;
+  state.warmth = easeLight(state.warmth, targetWarmth, 2, dt);
+  state.darkness = easeLight(state.darkness, targetDarkness, 2, dt);
+  state.wetness = easeLight(state.wetness, targetWetness, 1.5, dt);
+  state.roadMoisture = easeLight(state.roadMoisture, targetMoisture, ROAD_DRYING_RATE, dt);
+  const isLightChanging = state.warmth !== targetWarmth || state.darkness !== targetDarkness;
+  return isLightChanging || state.wetness !== targetWetness || state.roadMoisture !== targetMoisture;
+}
 
 function updateForegrounds(
   state: WalkState,
@@ -59,27 +73,19 @@ export function createWorldMotion({ container, state, parts }: SceneContext) {
     targetMarker,
   } = parts;
   function placeMarkers() {
+    const shouldShowLandmarks = !state.isObserving && !state.sleeping;
     markers.forEach((marker, i) => {
       const point = DESTINATIONS[i]!;
-      marker.visible = point.region === state.region && !state.sleeping;
+      marker.visible = point.region === state.region && shouldShowLandmarks;
       marker.position.y =
         sceneY(point.z) + 2 + (state.reducedMotion ? 0 : Math.sin(state.sceneryTime * 1.5 + i) * 0.17);
     });
-    portalVisuals.update(state.region);
-    targetMarker.visible = state.route.length > 0;
-    if (state.route.length) {
+    portalVisuals.update(state.isObserving ? null : state.region);
+    targetMarker.visible = state.route.length > 0 && state.greetingId === null;
+    if (targetMarker.visible) {
       const target = state.route[state.route.length - 1]!;
       targetMarker.position.set(sceneX(target.x), sceneY(target.z) + 0.5, 1);
     }
-  }
-  function easeAtmosphere(dt: number) {
-    const targetWarmth = WARMTH_BY_TIME[state.timeOfDay];
-    const targetDarkness = state.timeOfDay === TIME.night ? 1 : 0;
-    const targetWetness = state.weather === WEATHER.rain ? 1 : 0;
-    state.warmth = easeLight(state.warmth, targetWarmth, 2, dt);
-    state.darkness = easeLight(state.darkness, targetDarkness, 2, dt);
-    state.wetness = easeLight(state.wetness, targetWetness, 1.5, dt);
-    return state.warmth !== targetWarmth || state.darkness !== targetDarkness || state.wetness !== targetWetness;
   }
   function paintBackground(dt: number, size: number) {
     state.transition = Math.min(1, state.transition + dt * 1.8);
@@ -87,22 +93,24 @@ export function createWorldMotion({ container, state, parts }: SceneContext) {
     background.uniforms.walker!.value.set((child.position.x + 60) / 120, (child.position.y + 40 + 1.8 * size) / 80);
     background.uniforms.rain!.value = isIndoors(state.region) ? 0 : state.wetness;
     background.uniforms.outdoorRain!.value = state.wetness;
+    background.uniforms.afterRain!.value = state.roadMoisture;
     background.uniforms.time!.value = state.reducedMotion ? 0 : state.sceneryTime;
     background.uniforms.evening!.value = state.warmth;
     background.uniforms.fade!.value = state.transition;
   }
-  function animateLife(worldDt: number, isResting: boolean) {
+  function animateLife({ worldDt, actorDt, isResting }: { worldDt: number; actorDt: number; isResting: boolean }) {
     const isRaining = state.wetness > 0.5;
     fireflies.update(state.sceneryTime, isIndoors(state.region) ? 0 : state.darkness, state.reducedMotion);
     nightLights.update(state.region, state.darkness, state.sceneryTime, state.reducedMotion);
     placeEffects.update(worldDt);
-    rain.update(
-      worldDt,
-      isIndoors(state.region) ? 0 : state.wetness,
-      camera.position,
-      state.reducedMotion,
-      state.darkness,
-    );
+    rain.update({
+      dt: worldDt,
+      level: isIndoors(state.region) ? 0 : state.wetness,
+      camera: camera.position,
+      isStill: state.reducedMotion,
+      darkness: state.darkness,
+      region: state.region,
+    });
     life.update({
       region: state.region,
       dt: worldDt,
@@ -140,6 +148,7 @@ export function createWorldMotion({ container, state, parts }: SceneContext) {
     schoolmates.update({
       region: state.region,
       dt: state.paused ? 0 : worldDt,
+      actorDt,
       darkness: state.darkness,
       isStill: state.reducedMotion,
       isRaining,
@@ -149,5 +158,5 @@ export function createWorldMotion({ container, state, parts }: SceneContext) {
     updateForegrounds(state, container, parts, isResting);
     character.setLight(state.darkness, lampGlowAt(state.region, state.position));
   }
-  return { placeMarkers, easeAtmosphere, paintBackground, animateLife };
+  return { placeMarkers, easeAtmosphere: (dt: number) => easeAtmosphere(state, dt), paintBackground, animateLife };
 }

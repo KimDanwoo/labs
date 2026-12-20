@@ -1,0 +1,30 @@
+guess: 화살표 함수와 일반 함수를 객체의 메서드로 썼어요. 메서드 안에서 this.name을 읽으면 어느 쪽이 객체의 name을 읽을까요?
+summary: 화살표 함수는 자기 this, arguments, super가 없어요. this는 만들어진 곳의 바깥 것을 그대로 써요. 또 new로 부를 수 없어요.
+why: 콜백 안에서 바깥의 this를 쓰고 싶을 때는 편하고, 객체 메서드나 생성자로 쓸 때는 맞지 않아요. 언제 쓸지 가려야 해요.
+steps:
+- title: this
+  description: 일반 함수의 this는 부르는 방식으로 정해지고, 화살표 함수의 this는 만들어진 곳의 바깥 this예요.
+- title: arguments와 super
+  description: 화살표 함수에는 자기 arguments와 super가 없어요. 나머지 매개변수 ...args를 써요.
+- title: new와 generator
+  description: new로 부르면 TypeError가 나고, yield를 쓰거나 제너레이터로 만들 수도 없어요.
+- title: 메서드로는 부적합
+  description: MDN은 화살표 함수를 메서드로 쓰지 않는 게 좋다고 말해요.
+analogy: 대리인과 같아요. 일반 함수는 자기 이름으로 일하고, 화살표 함수는 자기가 속한 바깥 함수의 이름을 빌려 일해요.
+myths:
+- wrong: 화살표 함수는 일반 함수를 짧게 쓴 것일 뿐이에요
+  right: this, arguments, super가 없고 new로 부를 수 없다는 차이가 있어요.
+- wrong: call로 화살표 함수의 this를 바꿀 수 있어요
+  right: 화살표 함수는 this가 없어서 호출 방식으로 바꿀 수 없어요.
+checks:
+- type: ox
+  text: 화살표 함수는 new로 호출하면 TypeError가 난다.
+  answer: true
+  why: 화살표 함수는 생성자로 쓸 수 없고 new로 부르면 TypeError예요.
+- type: ox
+  text: 화살표 함수에도 자기만의 arguments 객체가 있다.
+  answer: false
+  why: 화살표 함수에는 자기 arguments가 없어서 나머지 매개변수를 써요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this

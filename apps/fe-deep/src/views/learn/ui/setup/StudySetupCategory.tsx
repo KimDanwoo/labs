@@ -1,11 +1,13 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/Select';
 
-import { ALL_CATEGORIES } from '@views/learn/model/constants/study';
+import { ALL_CATEGORIES, STUDY_SCOPE } from '@views/learn/model/constants/study';
 import { useStudySetupContext } from '@views/learn/model/hooks/useStudySetupContext';
 import { FieldLabel } from '@views/learn/ui/setup/FieldLabel';
 
 export function StudySetupCategory() {
   const { categories, isLoadingCategories, settings, changeSettings } = useStudySetupContext();
+
+  if (settings.scope === STUDY_SCOPE.custom) return null;
 
   return (
     <div>

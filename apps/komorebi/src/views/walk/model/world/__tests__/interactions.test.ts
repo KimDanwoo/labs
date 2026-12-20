@@ -6,9 +6,9 @@ import { CLASSROOM_BOARD, HOME_BED, HOME_DESK } from '@views/walk/model/world/wo
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-test('solid home furniture routes to usable floor instead of sending the child into it', () => {
+test('tapping the bed routes to the usable floor and the desk has no action', () => {
   assert.equal(interactionDestination({ x: 1160 / 15.36, z: 720 / 10.24 }, 'home'), HOME_BED);
-  assert.equal(interactionDestination({ x: 600 / 15.36, z: 500 / 10.24 }, 'home'), HOME_DESK);
+  assert.equal(interactionDestination({ x: 600 / 15.36, z: 500 / 10.24 }, 'home'), null);
   for (const target of [HOME_BED, HOME_DESK]) {
     assert.ok(canWalk(target.x, target.z, 'home'));
     assert.ok(findRoute({ x: 36, z: 70 }, target, 'home').length > 0);

@@ -1,0 +1,50 @@
+guess: "AI가 화면에 그릴 컴포넌트를 JSON으로 알려주는데, 갑자기 우리가 만든 적 없는 'script' 타입을 보내면 어떻게 될까요?"
+summary: "AI가 만든 데이터는 사용자 입력처럼 믿지 않고, 스키마 검증과 미리 등록한 컴포넌트만 그리는 방식으로 여러 겹으로 막아요."
+why: "AI는 없는 컴포넌트 이름이나 엉뚱한 값, 심하면 악성 코드가 담긴 내용을 만들 수 있어요. 그대로 화면에 그리면 화면이 깨지거나 보안 사고로 이어져요."
+steps:
+  - title: "형식을 정해서 받기"
+    description: "자유 문장 대신 도구 호출이나 JSON 스키마 같은 구조화 출력으로 정해진 모양을 요청해요."
+  - title: "받은 값 검증하기"
+    description: "모델이 형식을 지킨다고 믿지 않고 zod 같은 도구로 런타임에 다시 검사해요. safeParse는 실패해도 예외를 던지지 않고 결과 객체로 알려줘요."
+  - title: "등록된 것만 그리기"
+    description: "컴포넌트 이름과 실제 컴포넌트를 짝지은 목록을 만들어 두고, 목록에 있는 타입만 렌더해요. 없는 타입은 그리지 않아요."
+  - title: "범위 제한과 격리"
+    description: "배열 길이, 문자열 길이, URL 스킴을 제한하고 블록마다 Error Boundary로 감싸요. 한 블록이 터져도 나머지는 살아 있어요."
+analogy: "공항 보안 검색대와 같아요. 신분증 확인, 짐 검사, 탑승구 확인을 차례로 거치고 하나라도 걸리면 통과시키지 않아요. 한 겹이 뚫려도 다음 겹이 막아요."
+myths:
+  - wrong: "구조화 출력을 요청했으니 따로 검증하지 않아도 된다"
+    right: "요청과 보장은 달라요. OWASP도 모델 출력을 다른 사용자 입력처럼 신뢰하지 말고 검증하라고 해요."
+  - wrong: "AI가 만든 HTML이나 마크다운은 그냥 보여줘도 괜찮다"
+    right: "React 문서도 믿을 수 없는 내용을 dangerouslySetInnerHTML에 넣으면 코드가 실행되는 보안 구멍이 된다고 경고해요. HTML이 꼭 필요하면 새니타이저를 거쳐야 해요."
+checks:
+  - type: order
+    prompt: "AI가 준 UI 데이터를 안전하게 그리는 순서대로 고르세요."
+    items:
+      - "구조화 출력으로 형식을 요청"
+      - "zod로 받은 값을 검증"
+      - "등록된 컴포넌트 목록에서 찾아 렌더"
+      - "Error Boundary로 감싸 실패를 격리"
+  - type: ox
+    text: "zod의 safeParse는 검증에 실패하면 예외를 던진다."
+    answer: false
+    why: "safeParse는 success 여부가 담긴 결과 객체를 돌려줘요. 예외를 던지는 쪽은 parse예요. AI 출력 검증 실패는 예상된 상황이라 safeParse가 어울려요."
+  - type: ox
+    text: "AI 출력은 사용자 입력과 같은 수준으로 의심해야 한다."
+    answer: true
+    why: "OWASP는 모델을 다른 사용자처럼 취급하는 제로 트러스트 접근으로 출력을 검증하라고 해요."
+sources:
+  - https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/
+  - https://zod.dev/basics
+  - https://react.dev/reference/react-dom/components/common
+  - https://react.dev/reference/react/Component
+viz:
+  type: flow
+  steps:
+    - label: "구조화 출력"
+      caption: "AI에게 정해진 JSON 모양으로 답하도록 요청해요."
+    - label: "zod 검증"
+      caption: "받은 값이 스키마에 맞는지 다시 확인해요. 실패하면 대체 화면을 보여줘요."
+    - label: "등록된 컴포넌트만 렌더"
+      caption: "목록에 없는 타입은 그리지 않아요. script 같은 타입은 여기서 멈춰요."
+    - label: "Error Boundary"
+      caption: "그리다 터져도 그 블록만 오류 화면으로 바꾸고 나머지 대화는 유지해요."

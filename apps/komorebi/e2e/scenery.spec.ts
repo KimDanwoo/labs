@@ -1,11 +1,21 @@
-import { expect, test } from '@playwright/test';
+import { type ConsoleMessage, expect, test } from '@playwright/test';
 
-test('every region keeps animating at rest without shader errors', async ({ page }) => {
+const originOf = (url: string): string => (URL.canParse(url) ? new URL(url).origin : '');
+
+const isFromApp = (message: ConsoleMessage, appOrigin: string): boolean => {
+  const { url } = message.location();
+  return url === '' || originOf(url) === appOrigin;
+};
+
+test('every region keeps animating at rest without shader errors', async ({ page, baseURL }) => {
   test.setTimeout(240_000);
+  if (!baseURL) throw new Error('scenery e2e needs baseURL to tell app console errors from third-party ones');
+  const appOrigin = new URL(baseURL).origin;
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    const isAppError = message.type() === 'error' && isFromApp(message, appOrigin);
+    if (isAppError) errors.push(message.text());
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.loading')).toHaveCount(0, { timeout: 20_000 });
@@ -20,10 +30,7 @@ test('every region keeps animating at rest without shader errors', async ({ page
   ];
   for (const [region, name] of destinations) {
     await page.getByRole('button', { name: '산책 지도 열기' }).click();
-    const guide =
-      region === 'shops'
-        ? page.locator('.discovery-guide').last()
-        : page.locator('.discovery-guide, .home-guide').filter({ hasText: name! });
+    const guide = page.locator('.map-destination, .home-guide').filter({ hasText: name! });
     await guide.click();
     await expect(page.locator('.landscape')).toHaveAttribute('data-region', region!, { timeout: 35_000 });
     if (region === 'home') {

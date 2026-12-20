@@ -2,12 +2,15 @@ import { DIFFICULTY_CONFIG, DIFFICULTY_VALUES } from '@entities/question';
 import { Button } from '@shared/ui/Button';
 
 import { selectedVariant } from '@views/learn/lib/selectedVariant';
+import { STUDY_SCOPE } from '@views/learn/model/constants/study';
 import { useStudySetupContext } from '@views/learn/model/hooks/useStudySetupContext';
 import { FieldLabel } from '@views/learn/ui/setup/FieldLabel';
 
 export function StudySetupDifficulty() {
   const { settings, changeSettings, toggleDifficulty } = useStudySetupContext();
   const selected = settings.difficulties;
+
+  if (settings.scope === STUDY_SCOPE.custom) return null;
 
   return (
     <div>

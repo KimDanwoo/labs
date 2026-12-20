@@ -1,0 +1,50 @@
+guess: HTML은 다 받았는데 CSS 파일이 아직 오는 중이에요. 브라우저는 일단 글자부터 화면에 그릴까요?
+summary: 브라우저는 HTML로 DOM을, CSS로 CSSOM을 만들고, 둘을 합친 렌더 트리로 위치와 크기를 계산(레이아웃)한 뒤 칠하고(페인트) 레이어를 겹쳐(합성) 화면을 만들어요.
+why: 화면에 무엇을 어떤 모양으로 그릴지 알려면 구조(DOM)와 스타일(CSSOM)이 모두 있어야 해요. 그래서 CSS는 렌더링을 막는 리소스이고, CSS를 늦게 받으면 첫 화면도 늦어져요. 이 경로 전체를 줄이는 것이 첫 화면 최적화의 핵심이에요.
+steps:
+  - title: DOM 만들기
+    description: HTML을 위에서부터 읽어 태그를 노드 트리로 바꿔요. 동기 script를 만나면 내려받아 실행할 때까지 파싱을 멈춰요.
+  - title: CSSOM 만들기
+    description: CSS를 읽어 어떤 규칙이 어떤 요소에 적용되는지 트리로 정리해요. 다 만들어질 때까지 렌더링을 미뤄요.
+  - title: 렌더 트리와 레이아웃
+    description: 화면에 보이는 노드만 골라 스타일을 붙이고(display:none은 빠져요), 각 요소의 위치와 크기를 계산해요.
+  - title: 페인트와 합성
+    description: 글자·색·테두리를 레이어별로 칠하고, 레이어들을 겹쳐 화면 한 장을 만들어요.
+analogy: 집 짓기와 같아요. 설계도(DOM)와 마감재 목록(CSSOM)을 합쳐 시공도(렌더 트리)를 만들고, 치수를 재고(레이아웃), 칠하고(페인트), 완성된 방들을 조립해요(합성).
+myths:
+  - wrong: display:none인 요소도 렌더 트리에 들어간다
+    right: 렌더 트리에는 화면에 보이는 노드만 들어가요. 다만 visibility:hidden은 자리를 차지하니 들어가요.
+  - wrong: CSS는 HTML 파싱을 막는다
+    right: CSS는 렌더링을 막아요. 다만 CSS 뒤의 동기 script는 CSSOM을 기다리므로 결과적으로 파싱이 늦어질 수 있어요.
+checks:
+  - type: order
+    prompt: 첫 화면이 그려지는 순서대로 고르세요.
+    items:
+      - DOM·CSSOM 만들기
+      - 렌더 트리 만들기
+      - 레이아웃
+      - 페인트
+      - 합성
+  - type: ox
+    text: defer 속성이 있는 script는 HTML 파싱을 멈추지 않는다.
+    answer: true
+    why: defer 스크립트는 병렬로 내려받고 파싱이 끝난 뒤 실행해요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/Performance/Critical_rendering_path
+  - https://web.dev/articles/critical-rendering-path/render-tree-construction
+  - https://developer.chrome.com/blog/inside-browser-part3
+viz:
+  type: flow
+  steps:
+    - label: HTML → DOM
+      caption: HTML을 읽어 노드 트리를 만들어요. 동기 script를 만나면 실행이 끝날 때까지 파싱이 멈춰요.
+    - label: CSS → CSSOM
+      caption: CSS 규칙을 트리로 정리해요. CSSOM이 완성될 때까지 화면을 그리지 않아요.
+    - label: 렌더 트리
+      caption: DOM과 CSSOM을 합쳐 화면에 보일 노드만 남겨요. display:none은 여기서 빠져요.
+    - label: 레이아웃
+      caption: 뷰포트 크기를 기준으로 각 요소의 위치와 크기를 계산해요.
+    - label: 페인트
+      caption: 글자·색·이미지·그림자를 레이어별로 어떤 순서로 칠할지 기록하고 칠해요.
+    - label: 합성
+      caption: 레이어들을 겹쳐 화면 한 장을 만들어요. 이 단계는 컴포지터 스레드가 맡아요.

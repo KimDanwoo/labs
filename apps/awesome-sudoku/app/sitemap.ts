@@ -1,8 +1,11 @@
 import type { MetadataRoute } from 'next';
 
-const BASE_URL = 'https://sudoku.danwoo.dev';
-const PATHS = ['', '/killer', '/slitherlink'];
+import { PRIVACY_PATH } from '@shared/config/privacy';
+
+import { GAME_LIST, SITE_URL } from '@entities/game-catalog';
+
+const SITEMAP_PATHS = ['/', ...GAME_LIST.map(([, game]) => game.href), PRIVACY_PATH];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PATHS.map((path) => ({ url: `${BASE_URL}${path}`, lastModified: new Date(), priority: path ? 0.8 : 1.0 }));
+  return SITEMAP_PATHS.map((path) => ({ url: new URL(path, SITE_URL).href }));
 }

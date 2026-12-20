@@ -4,7 +4,7 @@
 
   /* gray 램프 — 공유는 gray를 semantic 값에 인라인하고 --gray-* 변수를 노출하지 않는다.
      프딥은 표면 미세조정에 gray 스텝을 직접 참조하므로 여기서 자립적으로 정의한다.
-     값은 공유 팔레트(hue 264)와 동일 + 프딥 전용 추가 스텝(25/75/850/950). */
+     값은 공유 팔레트(hue 264)와 동일 + 프딥 전용 추가 스텝(25/75). */
   --gray-25: oklch(0.995 0.001 264);
   --gray-50: oklch(0.985 0.002 264);
   --gray-75: oklch(0.975 0.004 264);
@@ -16,9 +16,7 @@
   --gray-600: oklch(0.4 0.012 264);
   --gray-700: oklch(0.3 0.015 264);
   --gray-800: oklch(0.2 0.018 264);
-  --gray-850: oklch(0.145 0.018 264);
   --gray-900: oklch(0.12 0.015 264);
-  --gray-950: oklch(0.115 0.015 264);
 
   --teal-500: oklch(0.6 0.118 185);
   --teal-400: oklch(0.696 0.17 162);
@@ -62,16 +60,18 @@
 }
 
 .dark {
-  --color-background: var(--gray-950);
-  --color-card: var(--gray-850);
-  --color-popover: var(--gray-850);
+  --brand-chroma: 0.45;
+
+  --color-background: oklch(0.18 0 0);
+  --color-card: oklch(0.21 0 0);
+  --color-popover: oklch(0.21 0 0);
 
   --chart-2: var(--teal-400);
   --chart-3: var(--yellow-500);
   --chart-4: var(--purple-500);
   --chart-5: var(--orange-500);
 
-  --sidebar: var(--gray-900);
+  --sidebar: oklch(0.19 0 0);
   --sidebar-border: var(--white-10);
 
   --heat-1: oklch(39.3% 0.095 152.535);

@@ -1,0 +1,41 @@
+{
+  "name": "@repo/supabase",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./authState": "./src/authState.ts",
+    "./browser": "./src/browser.ts",
+    "./claims": "./src/claims.ts",
+    "./cookieOptions": "./src/cookieOptions.ts",
+    "./env": "./src/env.ts",
+    "./react": "./src/react.ts",
+    "./routes": "./src/routes.ts",
+    "./server": "./src/server.ts",
+    "./sites": "./src/sites.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test \"src/**/__tests__/*.test.ts\""
+  },
+  "dependencies": {
+    "@supabase/ssr": "catalog:",
+    "@supabase/supabase-js": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@config/tsconfig": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:"
+  }
+}

@@ -1,0 +1,30 @@
+guess: 이메일 칸이 비어 있는데 required가 붙은 폼을 JS 없이 제출하면 어떻게 될까요? 서버까지 갈까요?
+summary: HTML5는 required, pattern 같은 속성으로 자바스크립트 없이도 기본 유효성 검사를 해줘요. 이는 제출 전에 사용자에게 빨리 알려 주는 첫 단계예요.
+why: 잘못된 값을 서버까지 보냈다 돌려받으면 시간이 걸려요. 브라우저가 먼저 잡아 주면 사용자가 바로 고칠 수 있어요.
+steps:
+  - title: required
+    description: 값이 비어 있으면 폼을 제출할 수 없게 해요.
+  - title: pattern
+    description: 정규식에 맞지 않으면 patternMismatch로 판정해요. text, tel, email, url, password, search 입력에서 쓸 수 있어요.
+  - title: ':invalid로 표시'
+    description: '검사를 통과하지 못한 폼 요소는 :invalid 선택자로 스타일을 줄 수 있어요.'
+analogy: 우체국 창구 직원이 접수 전에 빈칸이 있는지 먼저 확인해 주는 것과 같아요.
+myths:
+  - wrong: 클라이언트 검사만 해도 안전하다
+    right: 클라이언트 검증은 보안 수단이 될 수 없어요. 서버에서도 항상 검증해야 해요.
+  - wrong: 붉은색 테두리만 있어도 오류를 충분히 알린 것이다
+    right: 색맹인 사용자는 색만으로 상태를 구분하지 못할 수 있어요. 색 말고 다른 표시도 함께 써야 해요.
+checks:
+  - type: ox
+    text: 클라이언트 쪽 유효성 검사를 하면 서버 쪽 검증은 생략해도 된다.
+    answer: false
+    why: 클라이언트 검증은 철저한 보안 수단이 아니라서 서버에서도 검증해야 해요.
+  - type: ox
+    text: required 속성이 있으면 값이 비어 있는 입력은 폼이 제출되지 않는다.
+    answer: true
+    why: required는 값을 입력해야 폼을 제출할 수 있다는 뜻이에요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation'
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/required'
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/pattern'
+  - 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:invalid'

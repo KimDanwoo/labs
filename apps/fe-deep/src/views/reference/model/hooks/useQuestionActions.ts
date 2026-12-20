@@ -3,10 +3,9 @@
 import {
   SERVER_SNAPSHOT,
   getSnapshot,
-  isMasteredStatus,
-  markQuestionLearned,
   subscribe,
   toggleQuestionBookmark,
+  toggleQuestionKnown,
 } from '@views/reference/model/store/questionActionsStore';
 import { useCallback, useSyncExternalStore } from 'react';
 
@@ -18,12 +17,12 @@ export function useQuestionActions(questionId: string) {
   );
 
   const handleBookmarkToggle = useCallback(() => toggleQuestionBookmark(questionId), [questionId]);
-  const handleMarkLearned = useCallback(() => markQuestionLearned(questionId), [questionId]);
+  const handleKnownToggle = useCallback(() => toggleQuestionKnown(questionId), [questionId]);
 
   return {
     isBookmarked: state.isBookmarked,
-    isMastered: isMasteredStatus(state.status),
+    isKnown: state.isKnown,
     handleBookmarkToggle,
-    handleMarkLearned,
+    handleKnownToggle,
   };
 }

@@ -25,7 +25,10 @@ export function useAmbience(onUnavailable: () => void) {
     setIsOn(false);
   }
   const handleVisibility = useEffectEvent(() => {
-    if (document.hidden) stop();
+    const ambience = audio.current;
+    if (!ambience) return;
+    const change = document.hidden ? ambience.pause() : ambience.resume();
+    change.catch(stop);
   });
   useEffect(() => {
     document.addEventListener('visibilitychange', handleVisibility);

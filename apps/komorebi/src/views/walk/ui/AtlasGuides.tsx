@@ -5,7 +5,7 @@ import { Icon } from '@views/walk/ui/Icon';
 import { WalkMap } from '@views/walk/ui/WalkMap';
 
 export function AtlasGuides() {
-  const { isReady, status, collection, guideTo } = useWalkContext();
+  const { isReady, status, guideTo } = useWalkContext();
   return (
     <>
       {[HOME_AQUARIUM, PIER_CAT].map((place) => (
@@ -18,7 +18,7 @@ export function AtlasGuides() {
           <Icon name="arrow" />
         </button>
       ))}
-      <WalkMap region={status.region} position={status} visited={collection.visited} />
+      <WalkMap region={status.region} position={status} />
       <button className="home-guide" onClick={() => guideTo(HOME.id)} disabled={!isReady}>
         <Icon name="home" />
         <span>

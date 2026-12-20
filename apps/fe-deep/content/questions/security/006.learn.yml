@@ -1,0 +1,96 @@
+guess: 로그인 쿠키가 있는데, 악성 스크립트가 document.cookie로 그 값을 읽어 가려 해요. 어떤 속성 하나면 막을 수 있을까요?
+summary: Secure는 HTTPS에서만 보내게 하고, HttpOnly는 자바스크립트가 읽지 못하게 하고, SameSite는 다른 사이트에서 시작된 요청에 쿠키를 붙일지 정해요.
+why: 쿠키는 브라우저가 자동으로 붙여 보내서 편하지만, 그 자동성 때문에 도청(평문 전송), 탈취(XSS), 위조 요청(CSRF)의 표적이 돼요. 세 속성은 각각 이 세 위험을 하나씩 막아요.
+steps:
+  - title: Secure
+    description: HTTPS 요청에만 쿠키를 보내요. 같은 와이파이에서 평문 HTTP를 엿봐도 쿠키가 보이지 않아요.
+  - title: HttpOnly
+    description: document.cookie로 읽을 수 없어요. XSS가 일어나도 세션 쿠키를 훔쳐 가지 못해요.
+  - title: SameSite=Lax
+    description: 다른 사이트에서 시작된 요청에는 쿠키를 붙이지 않되, 링크를 눌러 최상위로 이동하는 GET에는 붙여요. 지정하지 않으면 크롬은 Lax로 취급해요.
+  - title: Strict와 None
+    description: Strict는 다른 사이트에서 온 이동에도 붙이지 않고, None은 항상 붙이되 Secure가 꼭 함께 있어야 해요.
+analogy: 출입증 관리 규칙과 같아요. Secure는 잠긴 통로로만 들고 다니기, HttpOnly는 주머니 속에 넣어 남이 못 꺼내게 하기, SameSite는 남이 시킨 심부름엔 출입증을 내밀지 않기예요.
+myths:
+  - wrong: HttpOnly를 쓰면 XSS가 막힌다
+    right: 쿠키를 읽어 가는 것만 막아요. 악성 스크립트는 여전히 그 페이지에서 사용자 대신 요청을 보낼 수 있어서 XSS 자체를 막아야 해요.
+  - wrong: SameSite=Lax면 CSRF를 완전히 막는다
+    right: 다른 사이트에서 오는 POST 같은 요청은 막지만, GET으로 상태를 바꾸는 API나 같은 사이트의 하위 도메인에서 오는 공격은 막지 못해요.
+checks:
+  - type: ox
+    text: SameSite=None 쿠키는 Secure 속성이 없으면 브라우저가 거부한다.
+    answer: true
+    why: 다른 사이트 요청에도 붙는 쿠키라 반드시 HTTPS에서만 쓰도록 강제해요.
+  - type: ox
+    text: HttpOnly 쿠키도 fetch 요청에는 자동으로 함께 보내진다.
+    answer: true
+    why: HttpOnly는 JS가 읽는 것만 막아요. 요청에 붙는 것은 그대로예요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies
+  - https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
+  - https://web.dev/articles/samesite-cookies-explained
+viz:
+  type: board
+  columns:
+    - id: scene
+      title: 상황
+    - id: cookie
+      title: 'sid 쿠키 (Secure; HttpOnly; SameSite=Lax)'
+    - id: guard
+      title: 지켜 준 속성
+  frames:
+    - caption: 내 사이트에서 HTTPS로 요청해요. 평소처럼 쿠키가 함께 가요.
+      columns:
+        scene:
+          - text: my.app에서 https 요청
+            mark: hot
+        cookie:
+          - text: 보냄
+            mark: new
+        guard:
+          - text: 없음 (정상 사용)
+            mark: empty
+    - caption: 누군가 평문 http 주소로 유도했어요. 쿠키가 아예 실리지 않아 엿봐도 보이지 않아요.
+      columns:
+        scene:
+          - text: http로 요청 (평문)
+            mark: hot
+        cookie:
+          - text: 안 보냄
+            mark: bad
+        guard:
+          - text: Secure
+            mark: new
+    - caption: XSS로 들어온 스크립트가 document.cookie를 읽으려 해요. 빈 문자열만 돌아와요.
+      columns:
+        scene:
+          - text: 악성 스크립트가 document.cookie 읽기
+            mark: hot
+        cookie:
+          - text: 읽을 수 없음
+            mark: bad
+        guard:
+          - text: HttpOnly
+            mark: new
+    - caption: evil.com 페이지가 숨겨진 폼으로 my.app에 POST를 보내요. 다른 사이트에서 시작된 요청이라 쿠키가 빠져요.
+      columns:
+        scene:
+          - text: evil.com에서 my.app으로 POST
+            mark: hot
+        cookie:
+          - text: 안 보냄
+            mark: bad
+        guard:
+          - text: SameSite=Lax
+            mark: new
+    - caption: 검색 결과의 링크를 눌러 my.app으로 이동해요. 최상위 GET 이동이라 Lax는 쿠키를 보내 로그인이 유지돼요. Strict였다면 안 보내요.
+      columns:
+        scene:
+          - text: 다른 사이트의 링크로 이동 (GET)
+            mark: hot
+        cookie:
+          - text: 보냄
+            mark: new
+        guard:
+          - text: Lax는 허용, Strict는 차단
+            mark: changed

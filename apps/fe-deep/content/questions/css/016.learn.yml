@@ -1,0 +1,29 @@
+guess: a:hover와 a::before는 콜론 개수만 다른 게 아니에요. 둘 중 HTML에 없던 새 요소를 하나 더 만드는 것처럼 동작하는 건 어느 쪽일까요?
+summary: 가상 클래스는 요소가 특정 상태일 때(예 hover, 첫 번째 자식) 그 요소를 고르는 선택자고, 가상 요소는 문서에 새 요소를 추가한 것처럼 보고 스타일을 주는 선택자예요. ::before와 ::after는 content 속성과 함께 내용을 넣어요.
+why: 둘을 헷갈리면 상태를 고를 건지, 새 내용을 만들 건지 구분하지 못해서 규칙이 의도대로 동작하지 않아요.
+steps:
+  - title: 가상 클래스
+    description: 콜론 하나로 시작하는 키워드(:hover)예요. 요소가 특정 상태일 때 마치 그 상태용 클래스를 붙인 것처럼 고르고, 불필요한 클래스를 줄여 줘요.
+  - title: 가상 요소
+    description: 콜론 두 개(::before)로 쓰고, 문서에 새 요소를 추가한 것처럼 스타일을 줘요.
+  - title: 내용 만들기
+    description: ::before와 ::after는 content 속성과 함께 써서 요소 앞뒤에 내용을 넣어요. 빈 문자열을 넣고 크기와 배경을 주면 도형도 만들 수 있어요.
+  - title: 같이 쓰기
+    description: article p:first-child::first-line처럼 가상 클래스와 가상 요소를 이어 쓸 수 있어요.
+analogy: 가상 클래스는 이미 있는 사람에게 지금 상태 이름표(서 있는 사람, 손든 사람)를 붙여 고르는 거예요. 가상 요소는 없던 사람을 한 명 더 만들어 세우는 거예요.
+myths:
+  - wrong: ::before로 넣은 글자는 HTML 본문 글자와 똑같이 접근성에 안전하다
+    right: MDN은 CSS로 넣은 글자가 일부 스크린 리더에서 접근할 수 없고 나중에 찾아 고치기도 어렵다고 해요. 스크린 리더에 읽히지 않아도 되는 장식에 쓰는 게 적절해요.
+  - wrong: 가상 요소는 가상 클래스와 이름만 다르고 같은 개념이다
+    right: 가상 클래스는 요소의 상태를 고르고, 가상 요소는 새 요소를 추가한 것처럼 취급해서 스타일을 줘요.
+checks:
+  - type: ox
+    text: :hover는 가상 클래스이고 ::before는 가상 요소이다.
+    answer: true
+    why: 콜론 하나로 시작하는 :hover는 상태를 고르는 가상 클래스이고, ::before는 새 요소를 추가한 것처럼 다루는 가상 요소예요.
+  - type: ox
+    text: ::before와 ::after는 문서의 실제 요소를 그대로 고르는 선택자이다.
+    answer: false
+    why: 가상 요소는 문서에 새 요소를 추가한 것처럼 보고 스타일을 줘요.
+sources:
+  - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Pseudo_classes_and_elements

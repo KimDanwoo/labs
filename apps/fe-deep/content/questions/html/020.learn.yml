@@ -1,0 +1,27 @@
+guess: 링크를 target="_blank"로 새 탭에 열면, 새 탭의 페이지가 원래 탭을 조작할 수 있을까요? 요즘 브라우저에서는 어떨까요?
+summary: <a>는 href로 웹 페이지, 파일, 이메일, 같은 페이지의 위치 등 URL이 가리키는 곳으로 가는 링크를 만들어요.
+why: 링크는 웹의 기본 연결이에요. 어떤 목적지를 어떻게 안내하느냐에 따라 사용성과 접근성이 달라져요.
+steps:
+  - title: href
+    description: '이동할 주소를 써요. mailto:와 tel: 같은 주소도 가능해요.'
+  - title: target과 rel
+    description: target="_blank"는 보통 새 탭을 열어요. 이때 rel="noopener"와 같은 동작이 암묵적으로 적용돼요.
+  - title: download
+    description: 다운로드로 처리해요. 같은 출처 URL 등에서만 동작해요.
+analogy: 안내 표지판이에요. "여기를 클릭" 대신 가려는 곳의 이름이 적혀 있어야 길을 찾기 쉬워요.
+myths:
+  - wrong: '링크처럼 보이게 하려면 <a href="#">를 버튼으로 써도 된다'
+    right: 'MDN은 href에 #나 javascript:void(0)를 넣어 가짜 버튼으로 쓰는 것을 오용이라 하고, 복사·드래그·새 탭 열기에서 문제가 생긴다고 해요.'
+  - wrong: download 속성은 어떤 URL에도 동작한다
+    right: '같은 출처 URL, 같은 출처 blob, data: 스킴에서만 동작해요.'
+checks:
+  - type: ox
+    text: target="_blank"는 rel="noopener"와 같은 동작을 암묵적으로 제공한다.
+    answer: true
+    why: window.opener가 설정되지 않아요.
+  - type: ox
+    text: <a>의 링크 글자는 "여기" 같은 짧은 말이면 충분하다.
+    answer: false
+    why: 링크 내용은 목적지를 알려 줘야 해요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a'

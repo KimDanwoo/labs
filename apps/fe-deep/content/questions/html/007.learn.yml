@@ -1,0 +1,29 @@
+guess: my-card 같은 새 태그를 만들고 그 안의 CSS가 바깥 페이지 CSS와 섞이지 않게 하려면, 프레임워크가 꼭 필요할까요?
+summary: Web Components는 기능이 안에 감싸진 재사용 가능한 커스텀 요소를 만드는 웹 표준 기술 묶음이에요. 핵심은 custom elements, shadow DOM, template·slot 세 가지예요.
+why: 이름과 스타일이 충돌할 위험을 줄이면서 같은 요소를 여러 곳에서 다시 쓰려고 만든 표준이에요.
+steps:
+  - title: custom element 등록
+    description: 클래스에 동작을 쓰고 customElements.define()으로 태그 이름을 등록해요.
+  - title: shadow DOM 붙이기
+    description: 필요하면 attachShadow()로 캡슐화된 그림자 DOM을 붙이고 그 안에 자식과 이벤트를 넣어요.
+  - title: template와 slot
+    description: template와 slot으로 화면에 바로 안 보이는 마크업 틀을 만들고, 만든 요소 안에서 복제해 써요.
+analogy: 부품 상자에 담긴 조립식 부품이에요. 내부 구조를 감싸 두어서 어디에 끼워도 다른 부품과 엉키지 않아요.
+myths:
+  - wrong: Web Components를 쓰려면 프레임워크가 필요하다
+    right: 브라우저가 지원하는 웹 표준 API들이라 따로 프레임워크 없이 쓸 수 있어요.
+  - wrong: shadow DOM은 자바스크립트를 실행하는 기능이다
+    right: 요소의 DOM과 스타일을 캡슐화하는 방법이에요.
+checks:
+  - type: order
+    prompt: Web Components를 만드는 흐름을 순서대로 고르세요.
+    items:
+      - customElements.define()으로 요소를 등록한다
+      - attachShadow()로 shadow DOM을 붙인다
+      - template와 slot으로 구조를 만든다
+  - type: ox
+    text: Web Components의 세 가지 핵심 기술에는 custom elements, shadow DOM, template·slot이 있다.
+    answer: true
+    why: MDN이 이 세 가지를 주요 기술로 소개해요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Web/API/Web_components'

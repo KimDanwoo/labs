@@ -4,7 +4,7 @@ import { interactPrompt, WALK_TO_PROMPT, walkToPrompt } from './prompts';
 
 async function guideTo(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: '산책 지도 열기' }).click();
-  await page.locator('.discovery-guide').filter({ hasText: name }).click();
+  await page.locator('.map-destination').filter({ hasText: name }).click();
 }
 
 async function openBoard(page: Page): Promise<void> {
@@ -36,7 +36,7 @@ test('school friends walk and pause, and classroom chalk survives leaving and re
   const paused = await landscape.getAttribute('data-schoolmate-positions');
   await page.waitForTimeout(500);
   await expect(landscape).toHaveAttribute('data-schoolmate-positions', paused ?? '');
-  await page.locator('.discovery-guide').filter({ hasText: '여름방학의 우리 교실' }).click();
+  await page.locator('.map-destination').filter({ hasText: '여름방학의 우리 교실' }).click();
   await expect(landscape).toHaveAttribute('data-region', 'hallway', { timeout: 15_000 });
   await expect(landscape).toHaveAttribute('data-schoolmates', '2');
   await expect(landscape).toHaveAttribute('data-region', 'classroom', { timeout: 15_000 });

@@ -1,0 +1,31 @@
+guess: 검색창에 글자를 칠 때마다 요청을 보내는데, 앞선 요청이 늦게 도착해서 화면이 덮어씌워져요. 보낸 요청을 중간에 멈출 수 있을까요?
+summary: AbortController는 fetch 같은 비동기 작업을 중간에 취소하게 해 주는 도구예요. 컨트롤러가 abort()를 부르면 연결된 signal을 쓰는 작업이 멈춰요.
+why: Promise 자체에는 취소 기능이 없어서, 낡은 요청의 결과가 뒤늦게 화면을 덮거나 필요 없는 요청이 계속 도는 문제를 이것으로 막아요.
+steps:
+- title: 컨트롤러와 신호
+  description: new AbortController()를 만들고, 취소 신호인 controller.signal을 fetch의 옵션으로 넘겨요.
+- title: 취소하기
+  description: controller.abort()를 부르면 fetch가 AbortError라는 이름의 에러로 거절돼요.
+- title: 에러 구분하기
+  description: 취소로 생긴 에러는 오류가 아니라 의도한 일이니, catch에서 이름을 보고 구분해서 처리해요.
+- title: 시간 제한
+  description: AbortSignal.timeout()으로 일정 시간이 지나면 자동으로 중단되는 신호를 만들 수 있어요. 이때는 TimeoutError로 거절돼요.
+analogy: 택배 주문 취소와 같아요. 이미 보낸 주문을 취소 버튼으로 되돌리면, 배송사(fetch)는 더 이상 진행하지 않아요.
+myths:
+- wrong: Promise를 취소하는 기능이 Promise에 들어 있어요
+  right: Promise 자체에는 취소 방법이 없어요. 대신 아래에서 도는 작업을 AbortController로 멈춰요.
+- wrong: 시간 제한으로 끊긴 fetch도 AbortError로 거절돼요
+  right: AbortSignal.timeout으로 끊기면 TimeoutError로 거절돼요.
+checks:
+- type: ox
+  text: Promise 자체에는 취소하는 기능이 없다.
+  answer: true
+  why: MDN은 Promise에 취소를 위한 기본 규약이 없고 AbortController 같은 방법으로 아래 작업을 취소한다고 설명해요.
+- type: ox
+  text: abort()를 부르면 진행 중이던 fetch는 AbortError로 거절된다.
+  answer: true
+  why: fetch Promise가 AbortError라는 이름의 DOMException으로 거절돼요.
+sources:
+- https://developer.mozilla.org/en-US/docs/Web/API/AbortController
+- https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal
+- https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise

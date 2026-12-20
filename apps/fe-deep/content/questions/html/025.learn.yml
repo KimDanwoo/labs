@@ -1,0 +1,29 @@
+guess: 같은 바이트 묶음도 어떤 인코딩으로 읽느냐에 따라 다른 글자가 될까요?
+summary: 문자 인코딩은 바이트와 텍스트를 이어 주는 규칙이에요. HTML에서는 보통 <meta charset="utf-8">로 UTF-8을 선언해요.
+why: 브라우저가 바이트를 올바른 글자로 풀려면 어떤 규칙으로 읽을지 알려 줘야 해요.
+steps:
+  - title: UTF-8 선언
+    description: HTML5 문서의 meta charset 값은 UTF-8만 유효해요.
+  - title: 위치 지키기
+    description: 선언이 들어 있는 요소는 문서 시작 1024바이트 안에 완전히 들어와야 해요.
+  - title: 문자 참조와 구분
+    description: '&lt; 같은 문자 참조와는 다른 개념이에요. 인코딩 선언은 문자 참조로 쓰면 안 돼요.'
+analogy: 암호 해독표예요. 같은 숫자 묶음도 어떤 해독표를 쓰느냐에 따라 다른 글자가 돼요.
+myths:
+  - wrong: HTML 인코딩은 한 가지 의미뿐이다
+    right: 문자 인코딩과 문자 참조(이스케이프)처럼 서로 다른 개념이 있어요.
+  - wrong: meta charset은 문서 어디에 둬도 된다
+    right: 선언은 문서 시작 1024바이트 안에 완전히 들어와야 해요.
+checks:
+  - type: ox
+    text: 문자 인코딩은 바이트를 텍스트로 해석하는 규칙이다.
+    answer: true
+    why: MDN이 그렇게 정의해요.
+  - type: ox
+    text: meta charset 선언은 문자 참조로 써도 된다.
+    answer: false
+    why: 사양은 문자 참조나 이스케이프 없이 써야 한다고 해요.
+sources:
+  - 'https://developer.mozilla.org/en-US/docs/Glossary/Character_encoding'
+  - 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta'
+  - 'https://html.spec.whatwg.org/multipage/semantics.html'
