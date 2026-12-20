@@ -1,189 +1,197 @@
-import {
-  atan,
-  attribute,
-  cameraPosition,
-  Fn,
-  mix,
-  mod,
-  modelWorldMatrix,
-  rotateUV,
-  step,
-  texture,
-  uniform,
-  uniformArray,
-  varying,
-  vec2,
-  vec3,
-  vertexIndex,
-} from 'three/tsl';
+import gsap from 'gsap';
+import { attribute, color, cos, Fn, If, mix, positionLocal, renderGroup, sin, uniform, varying, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { MeshDefaultMaterial } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
-import { QUALITY } from '@views/drive/lib/engine/game/quality';
+import { QUALITY, type QualityLevel } from '@views/drive/lib/engine/game/quality';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
+import { prefersReducedMotion } from '@views/drive/lib/engine/game/utilities/reducedMotion';
+import { PITCH_EASE_SECONDS } from '@views/drive/lib/engine/game/view/viewConfig';
+import { swayOffset, upNormal } from '@views/drive/lib/engine/game/world/floraNodes';
+import {
+  cellCount,
+  fieldSize,
+  GRASS_CELL,
+  isCellInField,
+  LOW_SHARE,
+  LUSH,
+  plantCell,
+  shownTufts,
+  terrainGrass,
+  TUFT_STRIDE,
+} from '@views/drive/lib/engine/game/world/grassField';
+import { patchNoise, TURF_EDGE, turfColor, turfCover } from '@views/drive/lib/engine/game/world/groundNodes';
+import { ISLAND_COLORS } from '@views/drive/lib/engine/game/world/islandMaterials';
+import { bladeIndexCount, TUFT, TUFT_REACH, tuftGeometry } from '@views/drive/lib/engine/game/world/tuftGeometry';
 
-const SUBDIVISIONS_BY_QUALITY = { [QUALITY.high]: 200, [QUALITY.low]: 140 } as const;
-const SURFACE_IDEAL = 2000;
-const BLADE = { width: 0.22, height: 0.48, heightRandomness: 0.55, lean: 0.9 } as const;
-const SHADE = { base: [0.56, 0.72, 0.7], tip: [1.32, 1.26, 0.9] } as const;
-const PATCH = { scale: 0.045, lush: [0.84, 0.98, 0.95], sunlit: [1.16, 1.1, 0.8] } as const;
-const SPRIG = { root: 0.35, overlap: 0.05, shortTip: 0.7 } as const;
-const LEAF_SHAPE = [-SPRIG.root, 0, -1, 1, SPRIG.overlap, 0, -SPRIG.overlap, 0, 1, SPRIG.shortTip, SPRIG.root, 0];
-const LEAF_VERTICES = LEAF_SHAPE.length / 2;
-const OVERFLOW_GROWTH = { initial: 0.5, resized: 0.4 } as const;
-const HIDDEN_THRESHOLD = 0.1;
-const HIDDEN_LIFT = 100;
-const HEIGHT_NOISE_SCALE = 0.0321;
+const FADE_START = 0.92;
+const GROW_FROM = 0.3;
+const SIZE = { fringe: 0.62, sparse: 0.55, full: 1.3, jitter: 0.35, low: 1.2 } as const;
+const EDGE_BAND = 0.14;
+const SHOW_SOFT = 0.1;
+const TIP = { color: ISLAND_COLORS.leafTip, mix: 0.32, from: 0.35, tone: 0.08 } as const;
+const YAW_TURNS = 7;
+const JITTER_SALT = 13.7;
+const WIND_SCALE = 1.5;
+const TRAMPLE = 0.85;
 const THROTTLE_ORDER = 2;
+const FULL_TURN = Math.PI * 2;
 
-function surfaceOverflow(size: number): number {
-  return Math.max(0, size * size - SURFACE_IDEAL) / SURFACE_IDEAL;
+interface GrassCell {
+  readonly x: number;
+  readonly z: number;
+  readonly tufts: number;
+  readonly mesh: THREE.Mesh<THREE.InstancedBufferGeometry, MeshDefaultMaterial>;
 }
 
-function bladeGeometry(size: number, fragmentSize: number, subdivisions: number): THREE.BufferGeometry {
-  const count = subdivisions * subdivisions;
-  const position = new Float32Array(count * LEAF_VERTICES * 2);
-  const heightRandomness = new Float32Array(count * LEAF_VERTICES);
-  for (let x = 0; x < subdivisions; x += 1) {
-    const fragmentX = (x / subdivisions - 0.5) * size + fragmentSize * 0.5;
-    for (let z = 0; z < subdivisions; z += 1) {
-      const fragmentZ = (z / subdivisions - 0.5) * size + fragmentSize * 0.5;
-      const blade = x * subdivisions + z;
-      const positionX = fragmentX + (Math.random() - 0.5) * fragmentSize;
-      const positionZ = fragmentZ + (Math.random() - 0.5) * fragmentSize;
-      const randomness = Math.random();
-      for (let vertex = 0; vertex < LEAF_VERTICES; vertex += 1) {
-        position.set([positionX, positionZ], (blade * LEAF_VERTICES + vertex) * 2);
-        heightRandomness[blade * LEAF_VERTICES + vertex] = randomness;
-      }
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1);
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 2));
-  geometry.setAttribute('heightRandomness', new THREE.Float32BufferAttribute(heightRandomness, 1));
+function cellGeometry(
+  template: THREE.BufferGeometry,
+  tufts: Float32Array,
+  center: THREE.Vector3,
+): THREE.InstancedBufferGeometry {
+  const geometry = new THREE.InstancedBufferGeometry();
+  geometry.setIndex(template.index);
+  for (const [name, shared] of Object.entries(template.attributes)) geometry.setAttribute(name, shared);
+  geometry.setAttribute('tuft', new THREE.InstancedBufferAttribute(tufts, TUFT_STRIDE));
+  geometry.instanceCount = tufts.length / TUFT_STRIDE;
+  geometry.boundingSphere = new THREE.Sphere(center, GRASS_CELL.size * Math.SQRT1_2 + TUFT_REACH);
   return geometry;
 }
 
 export class Grass {
-  readonly #center = uniform(new THREE.Vector2());
-  readonly #size: THREE.UniformNode<'float', number>;
-  readonly #bladeWidth: THREE.UniformNode<'float', number>;
-  readonly #bladeHeight: THREE.UniformNode<'float', number>;
-  #subdivisions: number;
-  #fragmentSize: number;
-  readonly #mesh: THREE.Mesh;
+  readonly #center = uniform(new THREE.Vector2()).setGroup(renderGroup);
+  readonly #radius = uniform(1).setGroup(renderGroup);
+  readonly #growth = uniform(0).setGroup(renderGroup);
+  readonly #share = uniform(1).setGroup(renderGroup);
+  readonly #extraBlades = uniform(1).setGroup(renderGroup);
+  readonly #focus = { x: 0, z: 0 };
+  readonly #field = new THREE.Group();
+  readonly #cells: GrassCell[] = [];
 
   constructor() {
     const game = getGame();
-    const size = game.view.optimalArea.radius * 2;
-    const overflow = surfaceOverflow(size);
-    this.#subdivisions = SUBDIVISIONS_BY_QUALITY[game.quality.level];
-    this.#fragmentSize = size / this.#subdivisions;
-    this.#size = uniform(size);
-    this.#bladeWidth = uniform(this.#widthScale() * BLADE.width * (1 + overflow * OVERFLOW_GROWTH.initial));
-    this.#bladeHeight = uniform(BLADE.height * (1 + overflow * OVERFLOW_GROWTH.initial));
-
-    this.#mesh = new THREE.Mesh(bladeGeometry(size, this.#fragmentSize, this.#subdivisions), this.#material());
-    this.#mesh.frustumCulled = false;
-    this.#mesh.receiveShadow = true;
-    game.scene.add(this.#mesh);
+    const material = this.#material();
+    const template = tuftGeometry();
+    const grassAt = terrainGrass(game.texture('terrainTexture').image);
+    const half = cellCount() / 2;
+    for (let z = -half; z < half; z += 1) {
+      for (let x = -half; x < half; x += 1) {
+        const tufts = plantCell({ x, z }, grassAt);
+        if (tufts.length === 0) continue;
+        const center = new THREE.Vector3((x + 0.5) * GRASS_CELL.size, 0, (z + 0.5) * GRASS_CELL.size);
+        const mesh = new THREE.Mesh(cellGeometry(template, tufts, center), material);
+        mesh.name = 'beachGrass';
+        mesh.receiveShadow = true;
+        mesh.matrixAutoUpdate = false;
+        this.#cells.push({ x, z, tufts: tufts.length / TUFT_STRIDE, mesh });
+      }
+    }
+    this.#field.name = 'grassField';
+    this.#field.matrixAutoUpdate = false;
+    this.#field.add(...this.#cells.map(({ mesh }) => mesh));
+    game.scene.add(this.#field);
+    this.#applyQuality(game.quality.level, 0);
+    this.#resize();
 
     game.ticker.events.on('tick', () => this.update(), TICK_ORDER.grass);
     game.viewport.events.on('throttleChange', () => this.#resize(), THROTTLE_ORDER);
-    game.quality.events.on('change', (level) => {
-      this.#subdivisions = SUBDIVISIONS_BY_QUALITY[level];
-      this.#resize();
-    });
-  }
-
-  #widthScale(): number {
-    return SUBDIVISIONS_BY_QUALITY[QUALITY.high] / this.#subdivisions;
+    game.quality.events.on('change', (level) => this.#applyQuality(level, PITCH_EASE_SECONDS));
   }
 
   #resize(): void {
-    const size = getGame().view.optimalArea.radius * 2;
-    const overflow = surfaceOverflow(size);
-    this.#size.value = size;
-    this.#fragmentSize = size / this.#subdivisions;
-    this.#bladeWidth.value = this.#widthScale() * BLADE.width * (1 + overflow * OVERFLOW_GROWTH.resized);
-    this.#bladeHeight.value = BLADE.height * (1 + overflow * OVERFLOW_GROWTH.resized);
-    this.#mesh.geometry.dispose();
-    this.#mesh.geometry = bladeGeometry(size, this.#fragmentSize, this.#subdivisions);
+    this.#radius.value = fieldSize(getGame().view.optimalArea.radius) / 2;
+  }
+
+  #applyQuality(level: QualityLevel, seconds: number): void {
+    const isLow = level === QUALITY.low;
+    const duration = prefersReducedMotion() ? 0 : seconds;
+    if (!isLow) this.#draw(QUALITY.high);
+    const ease = { duration, ease: 'sine.inOut', overwrite: true } as const;
+    gsap.to(this.#extraBlades, { ...ease, value: isLow ? 0 : 1 });
+    gsap.to(this.#share, { ...ease, value: isLow ? LOW_SHARE : 1, onComplete: () => this.#draw(level) });
+  }
+
+  #draw(level: QualityLevel): void {
+    const isLow = level === QUALITY.low;
+    const share = isLow ? LOW_SHARE + SHOW_SOFT : 1;
+    const indices = bladeIndexCount(isLow ? TUFT.lowBlades : TUFT.blades);
+    for (const { mesh, tufts } of this.#cells) {
+      mesh.geometry.instanceCount = shownTufts(tufts, share);
+      mesh.geometry.setDrawRange(0, indices);
+    }
   }
 
   #material(): MeshDefaultMaterial {
     const game = getGame();
-    const leafShape = uniformArray<'float'>(LEAF_SHAPE, 'float');
-    const shapeIndex = vertexIndex.toFloat().mod(LEAF_VERTICES).mul(2);
-    const tipness = varying(leafShape.element(shapeIndex.add(1)));
-    const wind = varying(vec2());
-    const bladePosition = varying(vec2());
-    const heightRandomness = uniform(BLADE.heightRandomness);
-
-    const terrainData = game.terrain.terrainNode(bladePosition);
-    const grassAmount = terrainData.g;
-    const hidden = step(terrainData.g.sub(0.4), HIDDEN_THRESHOLD);
+    const tuft = attribute('tuft', 'vec4');
+    const blade = attribute('blade', 'vec4');
+    const ground = tuft.xy;
+    const cover = turfCover(game.terrain.terrainNode(ground).g, ground);
+    const shade = varying(blade.y);
+    const tone = varying(blade.z);
+    const root = varying(turfColor(cover, ground, patchNoise(ground)));
+    const tip = mix(root, color(TIP.color), TIP.mix).mul(tone.mul(TIP.tone).add(1));
 
     const material = new MeshDefaultMaterial({
-      colorNode: game.terrain
-        .colorNode(terrainData)
-        .mul(mix(vec3(...SHADE.base), vec3(...SHADE.tip), tipness))
-        .mul(
-          mix(
-            vec3(...PATCH.lush),
-            vec3(...PATCH.sunlit),
-            texture(game.noises.perlin, bladePosition.mul(PATCH.scale)).r,
-          ),
-        ),
-      normalNode: vec3(0, 1, 0),
+      side: THREE.DoubleSide,
+      colorNode: mix(root, tip, shade.smoothstep(TIP.from, 1)).rgb,
+      normalNode: upNormal(),
       hasWater: false,
       hasLightBounce: false,
-      shadowNode: tipness.oneMinus().mul(grassAmount),
     });
 
     material.positionNode = Fn(() => {
-      const loopPosition = attribute('position', 'vec2').sub(this.#center);
-      const halfSize = this.#size.mul(0.5);
-      loopPosition.x.assign(mod(loopPosition.x.add(halfSize), this.#size).sub(halfSize));
-      loopPosition.y.assign(mod(loopPosition.y.add(halfSize), this.#size).sub(halfSize));
-
-      const position3 = vec3(loopPosition.x, 0, loopPosition.y).add(vec3(this.#center.x, 0, this.#center.y));
-      const worldPosition = modelWorldMatrix.mul(position3);
-      bladePosition.assign(worldPosition.xz);
-
-      const heightVariation = texture(game.noises.perlin, bladePosition.mul(HEIGHT_NOISE_SCALE)).r.add(0.5);
-      const height = this.#bladeHeight
-        .mul(heightRandomness.mul(attribute('heightRandomness', 'float')).add(heightRandomness.oneMinus()))
-        .mul(heightVariation)
-        .mul(grassAmount);
-      const lean = attribute('heightRandomness', 'float').sub(0.5).mul(BLADE.lean).mul(tipness);
-      const shape = vec3(
-        leafShape.element(shapeIndex).add(lean).mul(this.#bladeWidth).mul(grassAmount),
-        tipness.mul(height),
-        0,
+      const terrainData = game.terrain.terrainNode(ground);
+      const seed = tuft.w;
+      const inside = cover.smoothstep(TURF_EDGE.level, TURF_EDGE.level + EDGE_BAND);
+      const lushSize = mix(SIZE.sparse, SIZE.full, tuft.z.smoothstep(...LUSH.dense));
+      const isTurf = cover.step(TURF_EDGE.level);
+      const jitter = seed.mul(JITTER_SALT).fract().sub(0.5).mul(SIZE.jitter).add(1);
+      const upright = terrainData.a.mul(TRAMPLE).oneMinus();
+      const shown = this.#share.sub(seed).div(SHOW_SOFT).add(1).clamp(0, 1);
+      const reach = ground.sub(this.#center).length();
+      const inField = reach.smoothstep(this.#radius.mul(FADE_START), this.#radius).oneMinus();
+      const extra = mix(1, this.#extraBlades, blade.w).mul(mix(SIZE.low, 1, this.#extraBlades));
+      const size = mix(SIZE.fringe, lushSize, inside)
+        .mul(isTurf)
+        .mul(jitter)
+        .mul(upright)
+        .mul(shown)
+        .mul(inField)
+        .mul(this.#growth)
+        .mul(extra)
+        .toVar();
+      const yaw = seed.mul(FULL_TURN * YAW_TURNS);
+      const turn = vec3(
+        positionLocal.x.mul(cos(yaw)).sub(positionLocal.z.mul(sin(yaw))),
+        positionLocal.y,
+        positionLocal.x.mul(sin(yaw)).add(positionLocal.z.mul(cos(yaw))),
       );
-      const vertexPosition = position3.add(shape);
-
-      const angleToCamera = atan(worldPosition.z.sub(cameraPosition.z), worldPosition.x.sub(cameraPosition.x)).add(
-        -Math.PI * 0.5,
-      );
-      vertexPosition.xz.assign(rotateUV(vertexPosition.xz, angleToCamera, worldPosition.xz));
-      wind.assign(game.wind.offsetNode(worldPosition.xz).mul(tipness).mul(height).mul(2));
-      vertexPosition.addAssign(vec3(wind.x, 0, wind.y));
-      vertexPosition.y.addAssign(hidden.mul(HIDDEN_LIFT));
-      return vertexPosition;
+      const planted = vec3(ground.x, 0, ground.y).add(turn.mul(size)).toVar();
+      If(size.greaterThan(0), () => {
+        planted.addAssign(swayOffset(ground, blade.x.mul(size), seed, WIND_SCALE));
+      });
+      return planted;
     })();
     return material;
   }
 
-  setVisible(isVisible: boolean): void {
-    this.#mesh.visible = isVisible;
-  }
-
   update(): void {
-    const { position } = getGame().view.optimalArea;
-    this.#center.value.set(position.x, position.z);
+    const { view } = getGame();
+    const isFlying = view.overview.amount > 0;
+    const { x, z } = isFlying ? view.focusPoint.smoothedPosition : view.optimalArea.position;
+    this.#center.value.set(x, z);
+    this.#focus.x = x;
+    this.#focus.z = z;
+    this.#growth.value = 1 - THREE.MathUtils.smoothstep(view.overview.amount, 0, GROW_FROM);
+    const isGrowing = this.#growth.value > 0;
+    this.#field.visible = isGrowing;
+    if (!isGrowing) return;
+    const radius = this.#radius.value;
+    for (let index = 0; index < this.#cells.length; index += 1) {
+      const cell = this.#cells[index];
+      if (cell) cell.mesh.visible = isCellInField(cell, this.#focus, radius);
+    }
   }
 }

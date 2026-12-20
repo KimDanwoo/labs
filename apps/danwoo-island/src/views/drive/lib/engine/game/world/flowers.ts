@@ -1,54 +1,41 @@
 import { alea } from 'seedrandom';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { color, Fn, hash, instanceIndex, mix, positionLocal, step, uniform, vec3 } from 'three/tsl';
+import { color, Fn, hash, instanceIndex, mix, positionLocal, select, step, uv } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { MeshDefaultMaterial } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
-import { applyInstanceMatrix } from '@views/drive/lib/engine/game/utilities/instanceMatrix';
+import { dropFromOverviewOnLow } from '@views/drive/lib/engine/game/view/overviewLod';
+import { swayOffset, upNormal } from '@views/drive/lib/engine/game/world/floraNodes';
+import { blossomGeometry } from '@views/drive/lib/engine/game/world/flowerGeometry';
+import { ISLAND_COLORS } from '@views/drive/lib/engine/game/world/islandMaterials';
+import { ISLAND_SCATTER, type ScatterPlacement } from '@views/drive/lib/engine/game/world/layout/islandScatter';
 
-const rng = alea('flowers');
-const CLUSTER = { minCount: 3, extraCount: 8, spread: 3, minScale: 0.6, scaleRange: 0.4 } as const;
-const PETALS = 8;
-const PETAL_SIZE = 0.08;
-const PETAL_DROP = 0.75;
-const SHADOW_OFFSET = 0.25;
-const UP = new THREE.Vector3(0, 1, 0);
-export const BLOSSOMS = { plumeria: '#fff2d6', hibiscus: '#f0786a', orchid: '#f59ac0', allamanda: '#ffd25a' } as const;
+const CLUSTER = { count: 3, spread: 2.6, minScale: 0.8, scaleRange: 0.7, tilt: 0.6 } as const;
+export const BLOSSOMS = {
+  plumeria: ISLAND_COLORS.cream,
+  hibiscus: ISLAND_COLORS.coral,
+  orchid: ISLAND_COLORS.orchid,
+  allamanda: ISLAND_COLORS.sunny,
+} as const;
 const BLOSSOM_SHARE = { bright: 0.45, allamanda: 0.7, orchid: 0.5 } as const;
 const BLOSSOM_SEED = { pale: 7, bright: 13 } as const;
+const THROAT = { color: ISLAND_COLORS.mango, from: 0.1, to: 0.55 } as const;
+const STEM_COLOR = ISLAND_COLORS.leafDeep;
+const WIND_SCALE = 0.6;
+const FULL_TURN = Math.PI * 2;
 
-function clusterMatrices(references: readonly THREE.Object3D[]): THREE.Matrix4[] {
-  return references.flatMap(({ position: center }) => {
-    const count = CLUSTER.minCount + Math.floor(rng() * CLUSTER.extraCount);
-    return Array.from({ length: count }, () => {
+function clusterMatrices(placements: readonly ScatterPlacement[]): THREE.Matrix4[] {
+  const random = alea('flowers');
+  return placements.flatMap(([x, z]) =>
+    Array.from({ length: CLUSTER.count }, () => {
       const object = new THREE.Object3D();
-      object.rotation.y = Math.PI * 2 * rng();
-      object.position.set(
-        center.x + (rng() - 0.5) * CLUSTER.spread,
-        center.y,
-        center.z + (rng() - 0.5) * CLUSTER.spread,
-      );
-      object.scale.setScalar(CLUSTER.minScale + rng() * CLUSTER.scaleRange);
+      object.position.set(x + (random() - 0.5) * CLUSTER.spread, 0, z + (random() - 0.5) * CLUSTER.spread);
+      object.rotation.set(random() * CLUSTER.tilt, random() * FULL_TURN, 0, 'YXZ');
+      object.scale.setScalar(CLUSTER.minScale + random() * CLUSTER.scaleRange);
       object.updateMatrix();
       return object.matrix;
-    });
-  });
-}
-
-function petal(): THREE.PlaneGeometry {
-  const plane = new THREE.PlaneGeometry(PETAL_SIZE, PETAL_SIZE);
-  const direction = new THREE.Vector3().setFromSpherical(
-    new THREE.Spherical(1, Math.PI * 0.2 * rng(), Math.PI * 2 * rng()),
+    }),
   );
-  const position = direction.clone().setLength(1 + (rng() - 0.5) * 0.5);
-  position.y -= PETAL_DROP;
-  const matrix = new THREE.Matrix4();
-  matrix.lookAt(direction, new THREE.Vector3(), UP);
-  matrix.setPosition(position);
-  matrix.scale(new THREE.Vector3(1, 1, 1).setScalar(1 + (Math.random() - 0.5)));
-  plane.applyMatrix4(matrix);
-  return plane;
 }
 
 function blossomColor(): THREE.Node<'vec3'> {
@@ -62,42 +49,32 @@ function blossomColor(): THREE.Node<'vec3'> {
     color(BLOSSOMS.orchid),
     step(BLOSSOM_SHARE.orchid, hash(instanceIndex.add(BLOSSOM_SEED.bright))),
   );
-  return mix(pale, bright, step(BLOSSOM_SHARE.bright, hash(instanceIndex))).rgb;
+  const petal = mix(pale, bright, step(BLOSSOM_SHARE.bright, hash(instanceIndex)));
+  const blossom = mix(color(THROAT.color), petal, uv().y.smoothstep(THROAT.from, THROAT.to));
+  return select(uv().y.lessThan(0), color(STEM_COLOR), blossom).rgb;
 }
 
 export class Flowers {
-  constructor() {
-    const game = getGame();
-    const matrices = clusterMatrices(game.model('flowersReferencesModel').scene.children);
-    const geometry = mergeGeometries(Array.from({ length: PETALS }, petal));
-    geometry.deleteAttribute('uv');
-
-    const instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(matrices.length * 16), 16);
-    instanceMatrix.setUsage(THREE.StaticDrawUsage);
-    for (const [index, matrix] of matrices.entries()) matrix.toArray(instanceMatrix.array, index * 16);
-
-    const mesh = new THREE.Mesh(geometry, this.#material(instanceMatrix));
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mesh.count = matrices.length;
-    mesh.frustumCulled = false;
-    game.scene.add(mesh);
-  }
-
-  #material(instanceMatrix: THREE.InstancedBufferAttribute): MeshDefaultMaterial {
-    const game = getGame();
+  constructor(placements: readonly ScatterPlacement[] = ISLAND_SCATTER.flowers) {
+    const matrices = clusterMatrices(placements);
     const material = new MeshDefaultMaterial({
       side: THREE.DoubleSide,
       colorNode: blossomColor(),
+      normalNode: upNormal(),
       hasWater: false,
+      hasLightBounce: false,
     });
-    material.receivedShadowPositionNode = positionLocal.add(game.lighting.directionUniform.mul(uniform(SHADOW_OFFSET)));
-    const wind = game.wind.offsetNode(positionLocal.xz);
-    const multiplier = positionLocal.y.clamp(0, 1).mul(1);
     material.positionNode = Fn(() => {
-      applyInstanceMatrix(instanceMatrix);
-      return positionLocal.add(vec3(wind.x, 0, wind.y).mul(multiplier));
+      const weight = uv().y.add(1).clamp(0, 1);
+      return positionLocal.add(swayOffset(positionLocal.xz, weight, hash(instanceIndex), WIND_SCALE));
     })();
-    return material;
+
+    const mesh = new THREE.InstancedMesh(blossomGeometry(), material, matrices.length);
+    for (const [index, matrix] of matrices.entries()) mesh.setMatrixAt(index, matrix);
+    mesh.computeBoundingSphere();
+    mesh.name = 'groundFlowers';
+    mesh.receiveShadow = true;
+    dropFromOverviewOnLow(mesh);
+    getGame().scene.add(mesh);
   }
 }

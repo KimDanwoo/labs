@@ -1,18 +1,21 @@
+import content from '../../src/views/drive/lib/engine/data/danwoo';
 import {
   AREA_ANCHORS,
+  BOTTLE_SPOTS,
   BRIDGES,
   INTRO_RING,
   introRingCenter,
   PONDS,
   RESPAWN_POINTS,
   respawnPosition,
+  WORLD_SIZE,
   type AreaKey,
   type BridgeSpan,
   type Point,
   type RespawnPoint,
 } from '../../src/views/drive/lib/engine/game/world/layout/islandLayout';
 import { ISLAND_SCATTER } from '../../src/views/drive/lib/engine/game/world/layout/islandScatter';
-import { boxDistance, landDistance, trackClearance, zoneBox } from './fields';
+import { boxDistance, bridgeDistance, landDistance, trackClearance, zoneBox } from './fields';
 
 type Box = readonly [from: Point, to: Point];
 
@@ -27,6 +30,11 @@ const BRIDGE_WET_SHARE = 0.4;
 const RESPAWN_SHORE = 6;
 const RESPAWN_TRACK_ROOM = 2;
 const RESPAWN_PROP_ROOM = 3;
+const BOTTLE_SHORE = { from: -1.5, to: 0.5 } as const;
+const BOTTLE_TRACK_ROOM = 8;
+const BOTTLE_REACH = 2.5;
+const BRIDGE_HALF_WIDTH = 2.5;
+const HALF_WORLD = WORLD_SIZE / 2;
 
 const zones = Object.entries(AREA_ANCHORS) as [AreaKey, (typeof AREA_ANCHORS)[AreaKey]][];
 const STANDING = ['palms', 'jungle', 'rocks', 'lights', 'lanterns', 'crates'] as const;
@@ -136,6 +144,66 @@ function bridgeProblems(): string[] {
   );
 }
 
+const cellKey = ([x, z]: Point): string => `${Math.round(x)},${Math.round(z)}`;
+const isPassable = (point: Point): boolean => landDistance(point) >= 0 || bridgeDistance(point) < BRIDGE_HALF_WIDTH;
+const isInWorld = ([x, z]: Point): boolean => Math.abs(x) <= HALF_WORLD && Math.abs(z) <= HALF_WORLD;
+
+function reachableCells(start: Point): Set<string> {
+  const first: Point = [Math.round(start[0]), Math.round(start[1])];
+  const reached = new Set([cellKey(first)]);
+  const queue: Point[] = [first];
+  for (let cell = queue.shift(); cell; cell = queue.shift()) {
+    const [x, z] = cell;
+    const neighbours: Point[] = [
+      [x + STEP, z],
+      [x - STEP, z],
+      [x, z + STEP],
+      [x, z - STEP],
+    ];
+    for (const next of neighbours) {
+      const isOpen = isInWorld(next) && !reached.has(cellKey(next)) && isPassable(next);
+      if (!isOpen) continue;
+      reached.add(cellKey(next));
+      queue.push(next);
+    }
+  }
+  return reached;
+}
+
+function isNearReached([x, z]: Point, reached: Set<string>): boolean {
+  return cells([
+    [x - BOTTLE_REACH, z - BOTTLE_REACH],
+    [x + BOTTLE_REACH, z + BOTTLE_REACH],
+  ]).some((cell) => reached.has(cellKey(cell)));
+}
+
+function reachProblems(): string[] {
+  const reached = reachableCells(respawnPosition(RESPAWN_POINTS.beachStart));
+  const respawns = Object.entries(RESPAWN_POINTS)
+    .filter(([, respawn]) => !reached.has(cellKey(respawnPosition(respawn))))
+    .map(([name]) => `리스폰 ${name}: 출발점에서 닿지 않음`);
+  const bottles = BOTTLE_SPOTS.filter((spot) => !isNearReached(spot, reached)).map(
+    (spot) => `유리병 [${spot.join(', ')}]: 출발점에서 닿지 않음`,
+  );
+  return [...respawns, ...bottles];
+}
+
+function bottleProblems(): string[] {
+  const isOffShore = (spot: Point): boolean =>
+    landDistance(spot) < BOTTLE_SHORE.from || landDistance(spot) > BOTTLE_SHORE.to;
+  return [
+    ...BOTTLE_SPOTS.filter(isOffShore).map(
+      (spot) => `유리병 [${spot.join(', ')}]: 물가가 아님 (${landDistance(spot).toFixed(1)}m)`,
+    ),
+    ...BOTTLE_SPOTS.filter((spot) => trackClearance(spot) < BOTTLE_TRACK_ROOM).map(
+      (spot) => `유리병 [${spot.join(', ')}]: 트랙에서 ${BOTTLE_TRACK_ROOM}m 안`,
+    ),
+    BOTTLE_SPOTS.length < content.projects.length
+      ? `유리병 ${BOTTLE_SPOTS.length}개 < 프로젝트 ${content.projects.length}개`
+      : '',
+  ];
+}
+
 function layoutProblems(): string[] {
   return [
     ...zones.flatMap(([name]) => [...zoneProblems(name), ...runUpProblems(name)]),
@@ -143,6 +211,8 @@ function layoutProblems(): string[] {
     ...spacingProblems(),
     ...pondProblems(),
     ...bridgeProblems(),
+    ...bottleProblems(),
+    ...reachProblems(),
   ].filter(Boolean);
 }
 

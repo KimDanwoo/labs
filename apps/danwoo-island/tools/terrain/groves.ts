@@ -3,6 +3,7 @@ import {
   type Point,
   WORLD_SIZE,
 } from '../../src/views/drive/lib/engine/game/world/layout/islandLayout';
+import { arrivalGarden } from './arrivalGarden';
 import {
   bridgeDistance,
   landDistance,
@@ -16,7 +17,7 @@ import { random } from './random';
 
 const SEED = 20261118;
 const HALF_WORLD = WORLD_SIZE / 2;
-const GROVE = { spacing: 11, jitter: 0.8, inland: 4, track: 5, pad: 4, respawn: 8, bridge: 8, trail: 7 } as const;
+const GROVE = { spacing: 13.5, jitter: 0.8, inland: 4, track: 5, pad: 4, respawn: 8, bridge: 8, trail: 7 } as const;
 export const GROVE_RADIUS = 6;
 
 const hasRoom = (point: Point): boolean =>
@@ -75,6 +76,8 @@ function openGlades(): Point[] {
 
 export const GLADES: readonly Point[] = openGlades();
 
+const GRASSY_SPOTS: readonly Point[] = [...GLADES, ...arrivalGarden('glades')];
+
 export function gladeDistance(point: Point): number {
-  return Math.min(...GLADES.map(([x, z]) => Math.hypot(point[0] - x, point[1] - z)));
+  return Math.min(...GRASSY_SPOTS.map(([x, z]) => Math.hypot(point[0] - x, point[1] - z)));
 }

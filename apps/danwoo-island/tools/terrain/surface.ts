@@ -1,9 +1,19 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
-import { type Point, WORLD_SIZE } from '../../src/views/drive/lib/engine/game/world/layout/islandLayout';
-import { landDistance, objectDistance, smoothstep, trackClearance, trailDistance } from './fields';
-import { GLADE_RADIUS, GROVE_RADIUS, gladeDistance, groveDistance } from './groves';
+import {
+  AREA_ANCHORS,
+  type Point,
+  RESPAWN_POINTS,
+  respawnPosition,
+} from '../../src/views/drive/lib/engine/game/world/layout/islandLayout';
+import {
+  boxDistance,
+  landDistance,
+  objectDistance,
+  smoothstep,
+  trackClearance,
+  trailDistance,
+  zoneBox,
+} from './fields';
+import { GLADE_RADIUS, gladeDistance, GROVE_RADIUS, groveDistance } from './groves';
 import { ragged, valueNoise } from './noise';
 
 const BEACH = { inland: 1.5, offshore: -4 } as const;
@@ -17,33 +27,20 @@ const GLADE_FRINGE = 1.5;
 const TRAIL = { clearance: 1.6, edge: 1.2 } as const;
 const TRAIL_EDGE = { cell: 3, reach: 0.6 } as const;
 const PAVED = { shoulder: 2.5, edge: 1.5 } as const;
+const PLAZA = { clearance: 4.6, edge: 1.4 } as const;
+const MEADOW = zoneBox(AREA_ANCHORS.career.placed, AREA_ANCHORS.career.bounds);
+const MEADOW_FRINGE = 3;
+const PLAZA_ARRIVALS = [
+  RESPAWN_POINTS.projects,
+  RESPAWN_POINTS.career,
+  RESPAWN_POINTS.behindTheScene,
+  RESPAWN_POINTS.lab,
+  RESPAWN_POINTS.social,
+  RESPAWN_POINTS.achievements,
+].map(respawnPosition);
 
-interface Grayscale {
-  readonly size: number;
-  readonly values: Uint8Array;
-}
-
-function readGrayscale(file: string): Grayscale {
-  const bytes = readFileSync(file);
-  const header = bytes.subarray(0, 32).toString('ascii').split(/\s+/);
-  const size = Number(header[1]);
-  const offset = bytes.length - size * size;
-  return { size, values: new Uint8Array(bytes.subarray(offset)) };
-}
-
-const GRASS_MASK = readGrayscale(path.resolve(import.meta.dirname, 'grassMask.pgm'));
-
-function sampleMask({ size, values }: Grayscale, [x, z]: Point): number {
-  const u = Math.min(size - 1, Math.max(0, (x / WORLD_SIZE + 0.5) * size - 0.5));
-  const v = Math.min(size - 1, Math.max(0, (z / WORLD_SIZE + 0.5) * size - 0.5));
-  const x0 = Math.floor(u);
-  const z0 = Math.floor(v);
-  const x1 = Math.min(size - 1, x0 + 1);
-  const z1 = Math.min(size - 1, z0 + 1);
-  const at = (column: number, row: number): number => (values[row * size + column] ?? 0) / 255;
-  const top = at(x0, z0) + (at(x1, z0) - at(x0, z0)) * (u - x0);
-  const bottom = at(x0, z1) + (at(x1, z1) - at(x0, z1)) * (u - x0);
-  return top + (bottom - top) * (v - z0);
+function plazaDistance([x, z]: Point): number {
+  return Math.min(...PLAZA_ARRIVALS.map(([plazaX, plazaZ]) => Math.hypot(x - plazaX, z - plazaZ)));
 }
 
 function grassCover(point: Point, land: number): number {
@@ -53,7 +50,9 @@ function grassCover(point: Point, land: number): number {
   const tufts = smoothstep(TUFTS.from, TUFTS.to, valueNoise(point, TUFTS.cell));
   const gladeEdge = gladeDistance(point) + ragged(point, GLADE_EDGE);
   const glade = smoothstep(GLADE_RADIUS + GLADE_FRINGE, GLADE_RADIUS, gladeEdge);
-  return Math.max(sampleMask(GRASS_MASK, point), grove, glade, tufts) * coast;
+  const meadowEdge = boxDistance(point, ...MEADOW) + ragged(point, CLEARING_EDGE);
+  const meadow = smoothstep(MEADOW_FRINGE, 0, meadowEdge);
+  return Math.max(grove, glade, tufts, meadow) * coast;
 }
 
 export interface TerrainSample {
@@ -75,6 +74,7 @@ export function sampleTerrain(point: Point): TerrainSample {
       GRASS.padClearance,
       GRASS.padClearance + GRASS.edge,
       objectDistance(point) + ragged(point, CLEARING_EDGE),
-    );
+    ) *
+    smoothstep(PLAZA.clearance, PLAZA.clearance + PLAZA.edge, plazaDistance(point) + ragged(point, CLEARING_EDGE));
   return { paved, grass, depth };
 }
