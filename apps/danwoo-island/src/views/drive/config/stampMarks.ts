@@ -49,6 +49,10 @@ export const STAMP_MARKS: Readonly<Record<string, StampMarkShape>> = {
     glyph: 'M32 17c6 6 8 10 8 14a8 8 0 0 1-16 0c0-3 2-5 4-8 1 3 2 4 4 4 0-4-1-6 0-10z M22 46l20-5 M22 41l20 5',
   },
   controls: { frame: 'ticket', glyph: 'M28 20h8v8h8v8h-8v8h-8v-8h-8v-8h8z' },
+  ebbIslet: {
+    frame: 'ring',
+    glyph: 'M28.5 43l1.5-17h4l1.5 17 M27 26h10 M29.5 26v-4h5v4 M32 22v-3 M17 47q3.75-3 7.5 0t7.5 0 7.5 0 7.5 0',
+  },
   [SEAL_MARK]: {
     frame: 'ring',
     glyph: 'M32 17l4.4 9.4 10.3 1.2-7.6 7 2 10.2-9.1-5.1-9.1 5.1 2-10.2-7.6-7 10.3-1.2z',

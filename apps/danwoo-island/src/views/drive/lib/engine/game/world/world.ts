@@ -4,6 +4,7 @@ import { areaSteps, type Areas } from '@views/drive/lib/engine/game/world/areas/
 import { buildCircuitJumps } from '@views/drive/lib/engine/game/world/circuitJumps';
 import { CircuitTrack } from '@views/drive/lib/engine/game/world/circuitTrack';
 import { Confetti } from '@views/drive/lib/engine/game/world/confetti';
+import { EbbIslet } from '@views/drive/lib/engine/game/world/ebbIslet';
 import { ExplosiveCrates } from '@views/drive/lib/engine/game/world/explosiveCrates';
 import { Fireballs } from '@views/drive/lib/engine/game/world/fireballs';
 import { Floor } from '@views/drive/lib/engine/game/world/floor';
@@ -51,6 +52,7 @@ export class World {
   poleLights: PoleLights | null = null;
   lanterns: Lanterns | null = null;
   circuitTrack: CircuitTrack | null = null;
+  ebbIslet: EbbIslet | null = null;
   areas: Areas | null = null;
 
   async populate(): Promise<void> {
@@ -102,6 +104,9 @@ export class World {
       () => {
         placeShoreRocks();
         placeIslandBridges();
+      },
+      () => {
+        this.ebbIslet = new EbbIslet();
       },
       () => {
         this.circuitTrack = new CircuitTrack();
