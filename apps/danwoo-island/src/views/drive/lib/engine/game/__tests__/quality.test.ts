@@ -113,6 +113,17 @@ describe('Quality.observeFrame', () => {
     assert.equal(phone.level, QUALITY.low);
     assert.equal(chosen.level, QUALITY.low);
   });
+
+  it('자동으로 돌리면 기기 기본 품질로 돌아가고 다시 프레임을 보고 낮춘다', () => {
+    const quality = new Quality(DESKTOP, isShown);
+    const run = clock();
+    quality.changeLevel(QUALITY.low);
+    quality.useAutomatic();
+    assert.equal(quality.level, QUALITY.high);
+    run(quality, FAST, 10);
+    run(quality, SLOW, 7);
+    assert.equal(quality.level, QUALITY.low);
+  });
 });
 
 describe('Quality.observeFrame 일시 정지', () => {

@@ -98,14 +98,23 @@ export function initialLevel({ userAgent, maxTouchPoints }: DeviceHints): Qualit
 export class Quality {
   readonly events = new Events<{ change: [QualityLevel] }>();
   level: QualityLevel;
+  readonly #initial: QualityLevel;
   #isChosen = false;
   #isLowered = false;
   readonly #watch = createFrameWatch();
   readonly #isHidden: () => boolean;
 
   constructor(hints: DeviceHints = navigator, isHidden: () => boolean = () => document.hidden) {
-    this.level = initialLevel(hints);
+    this.#initial = initialLevel(hints);
+    this.level = this.#initial;
     this.#isHidden = isHidden;
+  }
+
+  useAutomatic(): void {
+    this.#isChosen = false;
+    this.#isLowered = false;
+    Object.assign(this.#watch, createFrameWatch());
+    this.#apply(this.#initial);
   }
 
   changeLevel(level: QualityLevel = QUALITY.high): void {

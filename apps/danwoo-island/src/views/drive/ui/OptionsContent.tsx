@@ -2,6 +2,7 @@ import { LineIcon } from '@views/drive/ui/LineIcon';
 import { OptionRow } from '@views/drive/ui/OptionRow';
 import { OriginalCredits } from '@views/drive/ui/OriginalCredits';
 import { PaintSelect } from '@views/drive/ui/PaintSelect';
+import { QualitySelect } from '@views/drive/ui/QualitySelect';
 
 export function OptionsContent() {
   return (
@@ -19,11 +20,8 @@ export function OptionsContent() {
             <LineIcon name="soundOff" className="icon audio-off" />
           </button>
         </OptionRow>
-        <OptionRow label="그래픽 품질" hint="색이 채워진 쪽이 지금 품질이에요">
-          <button type="button" className="js-quality-toggle quality-toggle btn">
-            <span className="quality-option is-high">높음</span>
-            <span className="quality-option is-low">낮음</span>
-          </button>
+        <OptionRow label="그래픽 품질" hint="자동은 기기와 프레임에 맞춰 골라요">
+          <QualitySelect />
         </OptionRow>
         <OptionRow label="차가 끼었어요" hint="가까운 출발 지점으로 옮겨요">
           <button type="button" className="js-respawn btn">
