@@ -10,6 +10,7 @@ const GUESS_WORD_DATA_FILES = ['./data/guess-word/**/*'];
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  experimental: { agentUpgrade: false },
   transpilePackages: ['@repo/supabase'],
   outputFileTracingIncludes: {
     '/api/guess-word': GUESS_WORD_DATA_FILES,

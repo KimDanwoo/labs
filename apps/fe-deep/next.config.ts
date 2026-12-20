@@ -9,6 +9,7 @@ const securityHeaders = createSecurityHeaders({ sources: { 'connect-src': SUPABA
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  experimental: { agentUpgrade: false },
   transpilePackages: ['@repo/supabase'],
   async headers() {
     return [
