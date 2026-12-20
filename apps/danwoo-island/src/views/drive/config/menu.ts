@@ -14,6 +14,8 @@ export const BLOG_URL = 'https://danwoo.dev/';
 
 export const ORIGIN_URL = 'https://github.com/brunosimon/folio-2025';
 
+export const QUALITY_CHOICE = { auto: 'auto', high: 'high', low: 'low' } as const;
+
 export const PAINT_OPTIONS = [
   { value: 'coral', label: '코랄' },
   { value: 'black', label: '검정' },

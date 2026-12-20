@@ -4,10 +4,13 @@ import { QUALITY, type QualityLevel } from '@views/drive/lib/engine/game/quality
 const RESIZE_SETTLE_MS = 400;
 const COMPACT_MAX_WIDTH = 760;
 const PIXEL_BUDGET = {
-  compact: { [QUALITY.high]: 1_500_000, [QUALITY.low]: 1_500_000 },
+  compact: { [QUALITY.high]: 1_500_000, [QUALITY.low]: 900_000 },
   regular: { [QUALITY.high]: 4_000_000, [QUALITY.low]: 2_000_000 },
 } satisfies Record<string, Record<QualityLevel, number>>;
-const MAX_PIXEL_RATIO = { compact: 1.5, regular: 2 } as const;
+const MAX_PIXEL_RATIO = {
+  compact: { [QUALITY.high]: 1.5, [QUALITY.low]: 1.25 },
+  regular: { [QUALITY.high]: 2, [QUALITY.low]: 2 },
+} satisfies Record<string, Record<QualityLevel, number>>;
 
 export class Viewport {
   readonly events = new Events<{ change: []; throttleChange: [] }>();
@@ -38,7 +41,7 @@ export class Viewport {
     const isCompact = matchMedia('(pointer: coarse)').matches || width < COMPACT_MAX_WIDTH;
     const size = isCompact ? 'compact' : 'regular';
     const budgetRatio = Math.sqrt(PIXEL_BUDGET[size][this.#quality] / Math.max(1, width * height));
-    this.pixelRatioMax = Math.min(MAX_PIXEL_RATIO[size], budgetRatio);
+    this.pixelRatioMax = Math.min(MAX_PIXEL_RATIO[size][this.#quality], budgetRatio);
     this.pixelRatio = Math.min(this.pixelRatioPure, this.pixelRatioMax);
   }
 

@@ -197,29 +197,6 @@ html.is-audio-muted .audio-toggle .audio-off {
   display: block;
 }
 
-.quality-toggle {
-  gap: 0;
-  padding: var(--s-1);
-}
-
-.quality-option {
-  color: var(--ink-muted);
-  border-radius: var(--r-chip);
-  align-items: center;
-  height: calc(var(--hit) - var(--s-3));
-  padding: 0 var(--s-3);
-  transition:
-    background-color var(--dur-state) var(--ease),
-    color var(--dur-state) var(--ease);
-  display: flex;
-}
-
-.quality-toggle[data-level='high'] .is-high,
-.quality-toggle[data-level='low'] .is-low {
-  color: var(--on-lagoon);
-  background: var(--lagoon);
-}
-
 .btn.is-armed {
   color: var(--stamp-core);
   border-color: var(--stamp-core);

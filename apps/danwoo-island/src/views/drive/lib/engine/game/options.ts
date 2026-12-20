@@ -1,6 +1,6 @@
-import { PASSPORT_PAINT } from '@views/drive/config/menu';
+import { PASSPORT_PAINT, QUALITY_CHOICE } from '@views/drive/config/menu';
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
-import { QUALITY } from '@views/drive/lib/engine/game/quality';
+import { QUALITY, type QualityLevel } from '@views/drive/lib/engine/game/quality';
 import { bindConfirmPress } from '@views/drive/lib/engine/game/utilities/confirmPress';
 import { requireElement } from '@views/drive/lib/engine/game/utilities/requireElement';
 import { readStored, writeStored } from '@views/drive/lib/engine/game/utilities/storage';
@@ -10,10 +10,11 @@ type PaintName = (typeof PAINTS)[number];
 const DEFAULT_PAINT: PaintName = 'coral';
 const PAINT_STORAGE_KEY = 'danwoo-island-paint';
 const PASSPORT_RESET = '도장 지우기';
-const QUALITY_STATE = {
-  [QUALITY.high]: { name: 'high', label: '지금 그래픽 품질은 높음이에요. 누르면 낮음으로 바꿔요' },
-  [QUALITY.low]: { name: 'low', label: '지금 그래픽 품질은 낮음이에요. 누르면 높음으로 바꿔요' },
-} as const;
+const QUALITY_LABEL = { [QUALITY.high]: '높음', [QUALITY.low]: '낮음' } as const;
+const CHOSEN_LEVEL: Readonly<Record<string, QualityLevel>> = {
+  [QUALITY_CHOICE.high]: QUALITY.high,
+  [QUALITY_CHOICE.low]: QUALITY.low,
+};
 
 function isPaintName(value: unknown): value is PaintName {
   return PAINTS.some((paint) => paint === value);
@@ -58,15 +59,17 @@ export class Options {
 
   #bindQuality(): void {
     const { quality } = getGame();
-    const element = this.#find('.js-quality-toggle');
+    const select = requireElement(this.#element, '.js-quality-select', HTMLSelectElement);
+    const automatic = requireElement(select, `option[value="${QUALITY_CHOICE.auto}"]`, HTMLOptionElement);
     const renderLabel = (): void => {
-      const { name, label } = QUALITY_STATE[quality.level];
-      element.dataset.level = name;
-      element.setAttribute('aria-label', label);
+      automatic.textContent = `자동 · ${QUALITY_LABEL[quality.level]}`;
     };
     renderLabel();
-    element.addEventListener('click', () => {
-      quality.changeLevel(quality.level === QUALITY.high ? QUALITY.low : QUALITY.high);
+    select.addEventListener('change', () => {
+      const level = CHOSEN_LEVEL[select.value];
+      if (level === undefined) quality.useAutomatic();
+      else quality.changeLevel(level);
+      renderLabel();
     });
     quality.events.on('change', renderLabel);
   }

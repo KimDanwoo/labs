@@ -69,6 +69,9 @@ const FONT_FACES = ['400 24px MaruBuri', '700 24px MaruBuri'];
 const FONT_SAMPLE = '섬 여행 Aa1';
 
 export class Game extends GameRegistry {
+  #loadingProgress = 0;
+  #isIntroShown = false;
+
   constructor() {
     super();
     bindGame(this);
@@ -94,18 +97,20 @@ export class Game extends GameRegistry {
   }
 
   async #start(): Promise<void> {
-    await this.#startBoot();
+    const rapier = loadRapier();
+    const { drive } = await this.#startBoot();
     this.#startIntro();
-    await this.#startDrive();
+    await this.#startDrive(drive, rapier);
   }
 
-  async #startBoot(): Promise<void> {
+  async #startBoot(): Promise<{ drive: Promise<Resources> }> {
     const domElement = this.provide('domElement', requireElement(document, '.game', HTMLElement));
     this.provide('canvasElement', requireElement(domElement, '.js-canvas', HTMLCanvasElement));
     document.documentElement.classList.add('is-started');
 
     this.provide('scene', new THREE.Scene());
     const resourcesLoader = this.provide('resourcesLoader', new ResourcesLoader());
+    const drive = this.#loadDrive(resourcesLoader);
     this.provide('quality', new Quality());
     this.provide('ticker', new Ticker());
     this.provide('time', new Time());
@@ -125,6 +130,21 @@ export class Game extends GameRegistry {
     await rendering.setRenderer();
 
     this.provide('resources', await resourcesLoader.load(introResources()));
+    return { drive };
+  }
+
+  async #loadDrive(loader: ResourcesLoader): Promise<Resources> {
+    const fonts = FONT_FACES.map((face) => document.fonts.load(face, FONT_SAMPLE));
+    const resources = loader.load(driveResources(), (remaining, total) => {
+      this.#showLoadingProgress(1 - remaining / total);
+    });
+    const [loaded] = await Promise.all([resources, ...fonts]);
+    return loaded;
+  }
+
+  #showLoadingProgress(ratio: number): void {
+    this.#loadingProgress = ratio;
+    if (this.#isIntroShown) this.world.updateLoadingProgress(ratio);
   }
 
   #startIntro(): void {
@@ -147,14 +167,12 @@ export class Game extends GameRegistry {
     this.provide('objects', new Objects());
     this.provide('explosions', new Explosions());
     this.provide('world', new World());
+    this.#isIntroShown = true;
+    this.world.updateLoadingProgress(this.#loadingProgress);
   }
 
-  async #startDrive(): Promise<void> {
-    const fontsReady = Promise.all(FONT_FACES.map((face) => document.fonts.load(face, FONT_SAMPLE)));
-    const resourcesReady = this.resourcesLoader.load(driveResources(), (remaining, total) => {
-      this.world.updateLoadingProgress(1 - remaining / total);
-    });
-    const [loadedResources, rapier] = await Promise.all([resourcesReady, loadRapier(), fontsReady]);
+  async #startDrive(drive: Promise<Resources>, rapierLoad: Promise<GameSystems['RAPIER']>): Promise<void> {
+    const [loadedResources, rapier] = await Promise.all([drive, rapierLoad]);
 
     setStartupStage(STARTUP.graphics);
     showPreparingCard();
