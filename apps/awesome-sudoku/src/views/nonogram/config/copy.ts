@@ -1,0 +1,30 @@
+export const NONOGRAM_COPY = {
+  boardLabel: (size: number) => `노노그램 판 ${size}×${size}`,
+  cellLabel: (row: number, col: number, state: string) => `${row}행 ${col}열, ${state}`,
+  rowClueLabel: (row: number) => `${row}행 단서`,
+  colClueLabel: (col: number) => `${col}열 단서`,
+  modeGroup: '표시 방법',
+  modeHint: '오른쪽 클릭이나 X 키는 언제든 X로 표시해요.',
+  levelGroup: '난이도',
+  levelHint: '난이도를 바꾸면 새 퍼즐이 시작돼요.',
+  timerLabel: '걸린 시간',
+  undo: '되돌리기',
+  redo: '다시하기',
+  hint: '힌트',
+  hintLabel: (remaining: number) => `힌트, ${remaining}번 남음`,
+  newGame: '새 게임',
+  resultTitle: '모든 줄을 맞췄어요!',
+  resultTime: '완료 시간',
+  resultNext: '다음 판',
+  confirmTitle: '새 게임을 시작할까요?',
+  confirmMessage: '지금 칠한 칸은 저장되지 않고 사라져요.',
+  confirmKeep: '계속하기',
+  ruleTitle: '노노그램 규칙',
+  ruleCaption: '숫자만큼 이어진 칸을 칠해 판을 채워요',
+} as const;
+
+export const NONOGRAM_RULES = [
+  '줄 옆의 숫자는 그 줄에서 이어서 칠할 칸의 길이예요. 숫자 순서대로 놓이고, 덩어리 사이에는 빈칸이 하나 이상 있어요.',
+  '칸을 누르면 칠해지고, 다시 누르면 지워져요. 끌면 한 줄을 이어서 칠해요.',
+  '칠하지 않을 칸은 X로 표시해 두면 헷갈리지 않아요. 모든 줄의 숫자를 맞추면 끝나요.',
+] as const;

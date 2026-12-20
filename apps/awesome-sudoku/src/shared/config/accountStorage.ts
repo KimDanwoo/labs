@@ -10,6 +10,7 @@ export const GAME_SLOT = {
 
 export const SAVED_GAME_KEY = {
   SLITHERLINK: 'slitherlink:game',
+  NONOGRAM: 'nonogram:game',
   GOMOKU: 'gomoku:game',
   WALLS: 'walls:game',
   GOSTOP_HAND: 'gostop:hand',

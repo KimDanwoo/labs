@@ -2,7 +2,7 @@ export const SITE_NAME = '미니게임';
 export const SITE_URL = 'https://game.danwoo.dev';
 export const SITE_HEADLINE = '잠깐의 여유, 미니게임 한 판';
 export const SITE_TITLE = '미니게임 · 무료 퍼즐과 보드게임';
-export const SITE_DESCRIPTION = '스도쿠, 오목, 슬리더링크와 매일 새로운 단어 퍼즐을 설치 없이 바로 즐겨요.';
+export const SITE_DESCRIPTION = '스도쿠, 오목, 슬리더링크, 노노그램과 매일 새로운 단어 퍼즐을 설치 없이 바로 즐겨요.';
 
 export const GAMES = {
   sudoku: {
@@ -25,6 +25,13 @@ export const GAMES = {
     category: '논리 퍼즐',
     title: '슬리더링크 · 숫자에 맞춰 고리 잇기',
     description: '숫자만큼 칸의 변을 따라 선을 그어 고리 하나를 완성해요.',
+  },
+  nonogram: {
+    href: '/nonogram',
+    name: '노노그램',
+    category: '논리 퍼즐',
+    title: '노노그램 · 숫자 단서로 칸 칠하기',
+    description: '줄마다 적힌 숫자만큼 이어진 칸을 칠해 판을 채워요.',
   },
   gomoku: {
     href: '/gomoku',
@@ -64,5 +71,15 @@ export const GAMES = {
 } as const;
 
 export type GameId = keyof typeof GAMES;
-const GAME_IDS = ['sudoku', 'killer', 'slitherlink', 'gomoku', 'walls', 'gostop', 'lotto', 'guess'] as const;
+const GAME_IDS = [
+  'sudoku',
+  'killer',
+  'slitherlink',
+  'nonogram',
+  'gomoku',
+  'walls',
+  'gostop',
+  'lotto',
+  'guess',
+] as const;
 export const GAME_LIST = GAME_IDS.map((id) => [id, GAMES[id]] as const);
