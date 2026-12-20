@@ -1,24 +1,23 @@
-import type { SlitherlinkLevel } from '@views/slitherlink/model/types/slitherlink';
 import { useCallback, useMemo, useState } from 'react';
 
-export interface NewGameConfirm {
+export interface NewGameConfirm<Level> {
   isOpen: boolean;
-  level: SlitherlinkLevel;
-  request: (level: SlitherlinkLevel) => void;
+  level: Level;
+  request: (level: Level) => void;
   accept: () => void;
   dismiss: () => void;
 }
 
-export const useNewGameConfirm = (
+export const useNewGameConfirm = <Level>(
   isInProgress: boolean,
-  currentLevel: SlitherlinkLevel,
-  startGame: (level: SlitherlinkLevel) => void,
-): NewGameConfirm => {
+  currentLevel: Level,
+  startGame: (level: Level) => void,
+): NewGameConfirm<Level> => {
   const [isOpen, setIsOpen] = useState(false);
   const [level, setLevel] = useState(currentLevel);
 
   const request = useCallback(
-    (target: SlitherlinkLevel) => {
+    (target: Level) => {
       if (!isInProgress) {
         startGame(target);
         return;

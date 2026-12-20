@@ -1,12 +1,12 @@
 import { SAVED_GAME_KEY } from '@shared/config/accountStorage';
+import { useElapsedSeconds } from '@shared/lib/useElapsedSeconds';
+import { useNewGameConfirm, type NewGameConfirm } from '@shared/lib/useNewGameConfirm';
 import { useSavedGame } from '@shared/lib/useSavedGame';
 import { EDGE } from '@views/slitherlink/config/board';
 import { SLITHERLINK_DIFFICULTY } from '@views/slitherlink/config/difficulty';
 import { GAME_ACTION, GAME_PHASE, INITIAL_LEVEL } from '@views/slitherlink/config/game';
 import { JUDGEMENT } from '@views/slitherlink/config/judgement';
 import { parseSavedSlitherlink, savedSlitherlinkOf } from '@views/slitherlink/lib/savedGame';
-import { useElapsedSeconds } from '@views/slitherlink/model/hooks/useElapsedSeconds';
-import { useNewGameConfirm, type NewGameConfirm } from '@views/slitherlink/model/hooks/useNewGameConfirm';
 import { usePuzzleRequest } from '@views/slitherlink/model/hooks/usePuzzleRequest';
 import { createInitialState, gameReducer } from '@views/slitherlink/model/reducer/gameReducer';
 import type { SavedSlitherlink } from '@views/slitherlink/model/types/game';
@@ -28,7 +28,7 @@ export interface SlitherlinkGame {
   canUndo: boolean;
   canRedo: boolean;
   canHint: boolean;
-  confirm: NewGameConfirm;
+  confirm: NewGameConfirm<SlitherlinkLevel>;
   tapEdge: (edge: number) => void;
   beginStroke: (vertex: number) => void;
   strokeTo: (vertex: number) => void;
