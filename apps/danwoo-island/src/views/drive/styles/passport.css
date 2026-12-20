@@ -1,0 +1,537 @@
+/* 도장 그림: 장소마다 정해진 기울기, 고르지 않은 잉크, 테두리를 도는 이름 */
+.stamp-mark {
+  color: var(--ink-muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: var(--dimmed);
+  flex: none;
+  width: var(--stamp);
+  height: var(--stamp);
+  overflow: visible;
+}
+
+.stamp-mark .stamp-mark-frame {
+  stroke-dasharray: 3 3.5;
+}
+
+.stamp-mark.is-stamped {
+  color: var(--stamp-ink);
+  stroke-width: 2.3;
+}
+
+.stamp-mark-rim-path {
+  stroke: none;
+}
+
+.stamp-mark-rim {
+  fill: currentColor;
+  stroke: none;
+  letter-spacing: var(--track-keycap);
+  font-size: var(--fs-keycap);
+  font-weight: var(--fw-bold);
+}
+
+.stamp-mark.is-stamped .stamp-mark-frame {
+  stroke-dasharray: none;
+}
+
+.stamp-mark.is-stamped.is-core {
+  color: var(--stamp-core);
+}
+
+/* 도장이 찍히는 순간 */
+.stamp-toast-region {
+  pointer-events: none;
+  width: min(var(--panel-width) - var(--hit) * 2, 100% - var(--hud-inset) * 2);
+  margin-inline: auto;
+  position: absolute;
+  inset: var(--hud-top) 0 auto;
+}
+
+html:is(.input-filter-menu, .input-filter-modal) .stamp-toast-region {
+  display: none;
+}
+
+.stamp-toast {
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  animation: rise-in var(--dur-enter) var(--ease) backwards;
+  display: flex;
+}
+
+.stamp-toast-mark {
+  position: relative;
+}
+
+.stamp-toast-mark .stamp-mark {
+  width: calc(var(--well) - var(--s-2));
+  height: calc(var(--well) - var(--s-2));
+  animation: stamp-land var(--dur-stamp) var(--ease-stamp) backwards;
+}
+
+.stamp-toast-mark::after {
+  content: '';
+  border: var(--line-bold) solid var(--stamp-ink);
+  border-radius: var(--r-round);
+  opacity: 0;
+  animation: stamp-ring var(--dur-stamp) var(--ease-stamp) var(--dur-state) backwards;
+  position: absolute;
+  inset: var(--s-1);
+}
+
+.stamp-toast:is(.is-issued, .is-reset, .is-blocked) .stamp-toast-mark::after {
+  display: none;
+}
+
+@keyframes stamp-land {
+  from {
+    opacity: 0;
+    scale: 2.6;
+    translate: 0 calc(var(--well) * -1);
+  }
+  45% {
+    scale: 0.84;
+    translate: 0 0;
+  }
+  70% {
+    scale: 1.07;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes stamp-ring {
+  from {
+    opacity: 0.75;
+    scale: 0.5;
+  }
+  to {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+@media (width <= 720px) {
+  .stamp-toast-region {
+    width: auto;
+    margin: 0;
+    inset: var(--hud-row) calc(var(--hud-inset) + var(--hit) + var(--s-2) + env(safe-area-inset-right)) auto
+      calc(var(--hud-inset) + env(safe-area-inset-left));
+  }
+
+  .game:has(.stamp-toast) .notifications:not(.is-hints) {
+    translate: 0 calc(var(--well) + var(--s-6) + var(--s-3));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp-toast-mark .stamp-mark,
+  .stamp-toast-mark::after {
+    animation: none;
+  }
+}
+
+/* 지도 안 여권 수첩 */
+.passport-book {
+  width: min(var(--panel-wide), 100% - var(--s-4) * 2);
+  max-height: calc(100dvh - var(--hud-row) - var(--s-2) - var(--s-4) - env(safe-area-inset-bottom));
+  animation: rise-in var(--dur-enter) var(--ease) backwards;
+  position: absolute;
+  top: calc(var(--hud-row) + var(--s-2));
+  left: 50%;
+  translate: -50% 0;
+}
+
+.passport-page {
+  flex-direction: column;
+  gap: var(--s-4);
+  display: flex;
+}
+
+.passport-slots {
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--thumb) * 2), 1fr));
+  gap: var(--s-3);
+  list-style: none;
+  display: grid;
+}
+
+.passport-slot-button {
+  text-align: center;
+  background: none;
+  border-color: transparent;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: var(--s-2);
+  display: flex;
+  position: relative;
+}
+
+.passport-slot .stamp-mark {
+  width: var(--thumb);
+  height: var(--thumb);
+}
+
+.passport-slot:not(.is-stamped) .stamp-mark-frame {
+  display: none;
+}
+
+.passport-slot:not(.is-stamped) .passport-slot-button::before {
+  content: '';
+  border: var(--line-bold) dotted var(--paper-edge);
+  border-radius: var(--r-round);
+  width: var(--thumb);
+  height: var(--thumb);
+  position: absolute;
+  top: var(--s-2);
+  left: 50%;
+  translate: -50% 0;
+}
+
+.passport-slot-name {
+  margin-top: var(--s-1);
+  font-weight: var(--fw-bold);
+}
+
+.passport-slot.is-stamped .passport-slot-date {
+  color: var(--stamp-ink);
+}
+
+.passport-slot.is-stamped .passport-slot-note {
+  color: var(--ink);
+}
+
+/* 3분 요약: 상자 없이 왼쪽 코랄 줄 하나 */
+.passport-summary {
+  border-left: var(--line) solid var(--stamp-core);
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-1) 0 var(--s-1) var(--s-4);
+  display: flex;
+}
+
+.passport-summary.is-locked {
+  border-left: var(--line) dashed var(--paper-edge);
+}
+
+.passport-summary-title {
+  color: var(--stamp-core);
+}
+
+.passport-summary.is-locked .passport-summary-title {
+  color: var(--ink-muted);
+}
+
+.passport-sketch {
+  gap: var(--s-2);
+  margin: var(--s-2) 0 0;
+  display: grid;
+}
+
+.passport-sketch-art {
+  width: 100%;
+  max-height: calc(var(--thumb) * 3);
+  overflow: visible;
+}
+
+.passport-sketch-coast {
+  fill: var(--paper-raised);
+  stroke: var(--ink-muted);
+  stroke-width: var(--line);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.passport-sketch-spot {
+  fill: var(--paper);
+  stroke: var(--paper-edge);
+  stroke-width: var(--line-bold);
+  stroke-dasharray: var(--s-1) calc(var(--s-1) / 2);
+  vector-effect: non-scaling-stroke;
+}
+
+.passport-sketch-spot[data-core='true'] {
+  stroke: var(--stamp-core);
+}
+
+.passport-sketch-spot[data-stamped='true'] {
+  fill: var(--stamp-ink);
+  stroke: var(--stamp-ink);
+  stroke-dasharray: none;
+}
+
+.passport-sketch-spot[data-core='true'][data-stamped='true'] {
+  fill: var(--stamp-core);
+  stroke: var(--stamp-core);
+}
+
+.passport-summary-heading {
+  margin-top: var(--s-2);
+  font-weight: var(--fw-bold);
+}
+
+.passport-keywords {
+  color: var(--stamp-core);
+  font-weight: var(--fw-bold);
+}
+
+.passport-teaser-projects {
+  font-weight: var(--fw-bold);
+}
+
+.passport-summary-links {
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  display: flex;
+}
+
+.passport-project-scope {
+  font-size: var(--fs-secondary);
+  line-height: var(--lh-secondary);
+}
+
+.passport-projects {
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--thumb) * 3), 1fr));
+  gap: var(--s-3);
+  list-style: none;
+  display: grid;
+}
+
+.passport-posts {
+  gap: var(--s-3);
+  list-style: none;
+  display: grid;
+}
+
+.passport-project {
+  align-items: center;
+  gap: var(--s-3);
+  height: 100%;
+  display: flex;
+}
+
+.passport-project-image {
+  object-fit: cover;
+  border-radius: var(--r-chip);
+  flex: none;
+  width: calc(var(--thumb) * 1.5);
+  height: var(--thumb);
+  display: block;
+}
+
+.passport-project-body {
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+  display: flex;
+}
+
+.passport-project-title {
+  align-items: center;
+  gap: var(--s-1);
+  display: flex;
+}
+
+.passport-seal {
+  text-align: center;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-6) var(--s-2);
+  display: flex;
+}
+
+.passport-seal .stamp-mark {
+  width: calc(var(--stamp) * 1.5);
+  height: calc(var(--stamp) * 1.5);
+}
+
+.passport-seal-text {
+  max-width: 34ch;
+}
+
+/* 완주: 마지막 장에 도장 열다섯 개가 겹쳐 찍힌다 */
+.passport-finale {
+  flex-direction: column;
+  gap: var(--s-6);
+  display: flex;
+}
+
+.passport-finale-head {
+  text-align: center;
+}
+
+.passport-finale-stamps {
+  --cell: var(--stamp);
+  grid-template-columns: repeat(auto-fill, var(--cell));
+  width: min(100%, var(--cell) * 5 + var(--s-4) * 2);
+  margin-inline: auto;
+  grid-auto-rows: var(--cell);
+  justify-content: center;
+  padding: var(--s-6) var(--s-4);
+  list-style: none;
+  display: grid;
+}
+
+.passport-finale-stamp {
+  place-self: center;
+  position: relative;
+  animation: stamp-land var(--dur-stamp) var(--ease-stamp) backwards;
+}
+
+.passport-finale-foot {
+  border-top: var(--edge);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--s-6);
+  padding-top: var(--s-4);
+  display: flex;
+}
+
+.passport-signature {
+  color: var(--stamp-ink);
+  flex-direction: column;
+  gap: var(--s-1);
+  display: flex;
+}
+
+.passport-signature .label {
+  border-top: var(--line) solid var(--ink-muted);
+  padding-top: var(--s-1);
+}
+
+.passport-signature-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--line-bold);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  width: calc(var(--stamp) * 2);
+  height: calc(var(--stamp) / 2);
+  animation: sign var(--dur-stamp) var(--ease) calc(var(--dur-stamp) * 2) backwards;
+}
+
+@keyframes sign {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.passport-paint {
+  align-items: center;
+  gap: var(--s-3);
+  display: flex;
+}
+
+.passport-paint-swatch .stamp-mark {
+  width: calc(var(--well) - var(--s-2));
+  height: calc(var(--well) - var(--s-2));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passport-finale-stamp,
+  .passport-signature-line {
+    animation: none;
+  }
+}
+
+/* 넓은 화면: 펼친 수첩 두 쪽, 가운데 접힌 자리 */
+@media (width > 720px) and (height > 500px) {
+  .passport-page {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--s-4) calc(var(--panel-pad) * 2);
+    display: grid;
+  }
+
+  .passport-page > * {
+    grid-column: span 2;
+  }
+
+  .passport-page > :only-child {
+    grid-column: 1 / -1;
+  }
+
+  .passport-page .passport-slots {
+    grid-template-columns: subgrid;
+  }
+
+  .passport-page:has(.passport-slots) {
+    background:
+      linear-gradient(var(--paper-edge), var(--paper-edge)) center / var(--line) 100% no-repeat,
+      linear-gradient(90deg, transparent calc(50% - var(--s-6)), var(--rule) 50%, transparent calc(50% + var(--s-6)));
+  }
+}
+
+@media (width <= 720px), (height <= 500px) {
+  .passport-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .passport-slot-note {
+    display: none;
+  }
+
+  .passport-projects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .passport-finale-stamps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    gap: var(--s-4) var(--s-2);
+    width: 100%;
+    padding: var(--s-2) 0;
+  }
+
+  .passport-finale-stamp {
+    text-align: center;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-1);
+    min-width: 0;
+    display: flex;
+    position: static;
+  }
+
+  .passport-finale-stamp .stamp-mark {
+    width: min(100%, var(--well) + var(--s-4));
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .passport-finale-stamp .stamp-mark-rim {
+    display: none;
+  }
+
+  .passport-finale-name {
+    color: var(--ink-muted);
+    font-size: var(--fs-keycap);
+    line-height: var(--lh-subhead);
+    clip-path: none;
+    white-space: normal;
+    width: auto;
+    height: auto;
+    margin: 0;
+    position: static;
+    overflow: visible;
+  }
+}
+
+@media (width <= 520px) {
+  .passport-project {
+    align-items: flex-start;
+  }
+
+  .passport-project-image {
+    width: var(--thumb);
+  }
+}
