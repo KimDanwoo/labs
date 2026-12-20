@@ -1,0 +1,332 @@
+/* 서킷: 달리는 동안의 표시와 결과 한 장 */
+.circuit-hud {
+  --fs-count: calc(var(--fs-display) * 6);
+  --fs-count-go: calc(var(--fs-display) * 2);
+  z-index: 4;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.circuit-hud.is-active {
+  display: block;
+}
+
+html:is(.input-filter-menu, .input-filter-modal) .circuit-hud {
+  visibility: hidden;
+}
+
+.circuit-hud-status {
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--s-2);
+  width: fit-content;
+  height: var(--hit);
+  margin-inline: auto;
+  padding: 0 var(--s-4);
+  display: flex;
+  position: absolute;
+  inset: var(--hud-top) 0 auto;
+}
+
+.circuit-hud-progress {
+  color: var(--ink-muted);
+}
+
+.circuit-hud-progress {
+  text-align: end;
+  min-width: 5ch;
+}
+
+.circuit-hud-clock {
+  border-left: var(--edge);
+  min-width: 8ch;
+  padding-left: var(--s-3);
+}
+
+.circuit-hud-best {
+  color: var(--ink-muted);
+  white-space: nowrap;
+  border-left: var(--edge);
+  padding-left: var(--s-3);
+  font-size: var(--fs-secondary);
+}
+
+.circuit-hud-status.is-final .label {
+  display: none;
+}
+
+.circuit-hud-split {
+  opacity: 0;
+  align-items: center;
+  width: fit-content;
+  height: var(--hit);
+  margin-inline: auto;
+  padding: 0 var(--s-4);
+  display: flex;
+  position: absolute;
+  inset: var(--hud-row) 0 auto;
+}
+
+[data-state='ahead'],
+[data-state='behind'] {
+  color: var(--on-lagoon);
+  border-color: transparent;
+}
+
+[data-state='ahead'] {
+  background: var(--lagoon);
+}
+
+[data-state='behind'] {
+  background: var(--stamp-core);
+}
+
+.circuit-hud-split.is-active {
+  animation:
+    rise-in var(--dur-enter) var(--ease) backwards,
+    fade-out var(--dur-enter) var(--ease) var(--hold-split) forwards;
+  opacity: 1;
+}
+
+.circuit-hud-count {
+  opacity: 0;
+  text-align: center;
+  position: absolute;
+  inset: 66% 0 auto;
+  translate: 0 -50%;
+}
+
+.circuit-hud-count-label {
+  color: var(--stamp-core);
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-text-stroke: calc(var(--s-1) * 3) var(--paper);
+  paint-order: stroke fill;
+  filter: var(--shadow-cut);
+  font-size: var(--fs-count);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  display: inline-block;
+}
+
+.circuit-hud-count[data-kind='ready'] .circuit-hud-count-label {
+  border: calc(var(--s-1) * 2) double var(--stamp-core);
+  border-radius: var(--r-round);
+  background: var(--paper);
+  -webkit-text-stroke: 0;
+  place-items: center;
+  width: calc(var(--fs-count) * 1.25);
+  height: calc(var(--fs-count) * 1.25);
+  display: inline-grid;
+}
+
+.circuit-hud-count[data-kind='go'] .circuit-hud-count-label {
+  color: var(--on-lagoon);
+  -webkit-text-stroke: 0;
+  background: var(--lagoon);
+  border-radius: var(--r-card);
+  padding: var(--s-3) var(--s-6);
+  font-size: var(--fs-count-go);
+  box-shadow: var(--shadow);
+}
+
+.circuit-hud-count.is-active {
+  animation: fade-out var(--dur-enter) var(--ease) var(--hold-count) forwards;
+  opacity: 1;
+}
+
+.circuit-hud-count.is-active .circuit-hud-count-label {
+  animation: count-pop var(--dur-pop) var(--ease) backwards;
+}
+
+@keyframes count-pop {
+  from {
+    opacity: 0;
+    scale: var(--pop-from);
+  }
+}
+
+.circuit-hud-reset {
+  pointer-events: auto;
+  touch-action: none;
+  font-size: var(--fs-secondary);
+  display: none;
+  position: absolute;
+  bottom: var(--hud-bottom);
+  left: 50%;
+  overflow: hidden;
+  translate: -50% 0;
+}
+
+.circuit-hud.is-timing .circuit-hud-reset {
+  display: inline-flex;
+}
+
+.circuit-hud-reset-fill {
+  transform-origin: 0 50%;
+  background: var(--paper-edge);
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+}
+
+.circuit-hud-reset.is-holding .circuit-hud-reset-fill {
+  transition: transform var(--circuit-hold) linear;
+  transform: scaleX(1);
+}
+
+.circuit-hud-reset > :not(.circuit-hud-reset-fill) {
+  position: relative;
+}
+
+.circuit-hud-reset .keycap {
+  display: none;
+}
+
+html.is-mode-mouse-keyboard .circuit-hud-reset .is-keyboard,
+html.is-mode-gamepad .circuit-hud-reset .is-gamepad {
+  display: inline-block;
+}
+
+/* 메뉴의 서킷 쪽 */
+.circuit-best {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  display: flex;
+}
+
+.racing-buttons {
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  display: none;
+}
+
+.racing-buttons.is-active {
+  display: flex;
+}
+
+/* 결과 한 장 */
+.overlay:has(.circuit-end.is-displayed) {
+  align-items: end;
+  padding-bottom: calc(var(--hud-bottom) + var(--hit) + var(--s-3));
+}
+
+.circuit-sheet {
+  flex-flow: row wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3) var(--s-6);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.circuit-end-title {
+  border-radius: var(--r-chip);
+  width: fit-content;
+}
+
+.circuit-end.is-new-best .circuit-end-title {
+  background: var(--sun);
+  padding: 0 var(--s-2);
+}
+
+.circuit-end-time {
+  font-size: var(--fs-display);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-display);
+}
+
+.circuit-result {
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  display: grid;
+}
+
+.circuit-result dd {
+  text-align: right;
+  border-radius: var(--r-chip);
+  padding: 0 var(--s-2);
+  font-weight: var(--fw-bold);
+}
+
+.circuit-end-actions {
+  gap: var(--s-2);
+  display: flex;
+}
+
+/* 카운트다운과 달리는 동안: 도장 알림을 접고(지도 막힘 안내만 기록 아래 작게), 터치에서는 키보드 힌트를 감춘다 */
+.game:has(.circuit-hud.is-active) .stamp-toast-region {
+  top: calc(var(--hud-row) + var(--hit) + var(--s-2));
+}
+
+.game:has(.circuit-hud.is-active) .stamp-toast-region:not(:has(.is-blocked)) {
+  display: none;
+}
+
+.game:has(.circuit-hud.is-active) .stamp-toast.is-blocked {
+  width: fit-content;
+  margin-inline: auto;
+  padding-block: var(--s-2);
+}
+
+.game:has(.circuit-hud.is-active) .stamp-toast.is-blocked .stamp-toast-mark {
+  display: none;
+}
+
+/* 터치 기기에서 아직 손가락을 대기 전(키보드 모드)에도 키보드 힌트 대신 터치 안내를 보인다 */
+@media (pointer: coarse) {
+  html.is-mode-mouse-keyboard .circuit-hud-reset .is-keyboard,
+  html.is-mode-mouse-keyboard .menu-section p.for-keys {
+    display: none;
+  }
+
+  html.is-mode-mouse-keyboard .menu-section p.for-touch {
+    display: block;
+  }
+}
+
+@media (width > 520px) {
+  .circuit-hud-status,
+  .circuit-hud-split {
+    margin-inline: 0;
+    left: auto;
+    right: calc(var(--hud-inset) + var(--hit) + var(--s-2) + env(safe-area-inset-right));
+  }
+}
+
+@media (width <= 520px) {
+  .circuit-hud-status {
+    top: var(--hud-row-2);
+  }
+
+  .circuit-hud-status:has(.circuit-hud-best:not([hidden])) > .label {
+    display: none;
+  }
+
+  .circuit-hud-split {
+    top: calc(var(--hud-row-2) + var(--hit) + var(--s-2));
+  }
+
+  body:has(.circuit-hud.is-active) .island-identity {
+    visibility: hidden;
+  }
+
+  .circuit-sheet {
+    width: 100%;
+  }
+
+  .circuit-end-actions {
+    flex: 1 1 100%;
+  }
+
+  .circuit-end-actions .btn {
+    flex: 1;
+  }
+}

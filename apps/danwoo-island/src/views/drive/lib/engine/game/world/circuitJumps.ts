@@ -16,8 +16,12 @@ const SAMPLE_SPACING = 0.5;
 const TAKEOFF = { length: 9, height: 1.8 } as const;
 const LANDING = { length: 8, height: 1 } as const;
 const KICKER = { length: 3, height: 0.45, tail: 0.6 } as const;
-const PALETTE_SLOT = { red: 16, lagoon: 3 } as const;
-const LAGOON_STRIPES = new Map([[PALETTE_SLOT.red, PALETTE_SLOT.lagoon]]);
+const PALETTE_SLOT = { red: 16, lagoon: 3, olive: 2, tar: 22, terracotta: 14 } as const;
+const RAMP_REPAINT = new Map([
+  [PALETTE_SLOT.red, PALETTE_SLOT.lagoon],
+  [PALETTE_SLOT.olive, PALETTE_SLOT.terracotta],
+  [PALETTE_SLOT.tar, PALETTE_SLOT.terracotta],
+]);
 
 type Profile = (along: number) => number;
 
@@ -111,7 +115,7 @@ function rampModel(model: IslandModelKey, { point, forward }: TrackSample): THRE
     .makeTranslation(point[0], 0, point[1])
     .multiply(new THREE.Matrix4().makeRotationY(heading));
   const mesh = islandModelMesh(model, matrix);
-  repaintSlots(mesh.geometry, LAGOON_STRIPES);
+  repaintSlots(mesh.geometry, RAMP_REPAINT);
   return mesh;
 }
 

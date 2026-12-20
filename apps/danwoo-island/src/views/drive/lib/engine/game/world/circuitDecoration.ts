@@ -9,8 +9,15 @@ import {
 import { hongsalmun } from '@views/drive/lib/engine/game/world/circuitGates';
 import { bannerStand, dancerChest, tentPole } from '@views/drive/lib/engine/game/world/circuitStands';
 import { createParts } from '@views/drive/lib/engine/game/world/islandGeometry';
+import { islandMaterial, PALETTE_SLOTS } from '@views/drive/lib/engine/game/world/islandMaterials';
 import { islandModelMesh } from '@views/drive/lib/engine/game/world/islandModels';
 import { type MeshComponent, removeComponents } from '@views/drive/lib/engine/game/world/meshComponents';
+
+type SlotOf = (component: MeshComponent) => number;
+
+function isLens(component: MeshComponent, slotOf: SlotOf): boolean {
+  return CIRCUIT_DECORATION.startLights.containsBox(component.box) && slotOf(component) === CIRCUIT_DECORATION.lensSlot;
+}
 
 function classifyDecoration({ box }: MeshComponent): DecorationKind {
   const center = box.getCenter(new THREE.Vector3());
@@ -38,17 +45,40 @@ function startLightFrame(): THREE.Mesh {
   return islandModelMesh('startLightFrame', new THREE.Matrix4().makeTranslation(center));
 }
 
+function paletteSlotOf(geometry: THREE.BufferGeometry, index: readonly number[]): SlotOf {
+  const uv = geometry.getAttribute('uv');
+  return ({ offsets: [first = 0] }) => Math.floor(uv.getX(index[first] ?? 0) * PALETTE_SLOTS);
+}
+
+function lensGlass(
+  source: THREE.BufferGeometry,
+  lenses: readonly MeshComponent[],
+  index: readonly number[],
+): THREE.Mesh {
+  const geometry = source.clone();
+  geometry.setIndex(lenses.flatMap(({ offsets }) => offsets.flatMap((offset) => index.slice(offset, offset + 3))));
+  const mesh = new THREE.Mesh(geometry, islandMaterial('signalGlass'));
+  mesh.name = 'startLightLenses';
+  return mesh;
+}
+
 export function reshapeCircuitDecoration(model: THREE.Object3D): void {
   const decoration = model.getObjectByName('Cube088');
   if (!(decoration instanceof THREE.Mesh)) return;
+  const index = Array.from(decoration.geometry.index?.array ?? [], Number);
+  const slotOf = paletteSlotOf(decoration.geometry, index);
   const parts = createParts();
-  const removed = removeComponents(decoration, (component) => classifyDecoration(component) !== 'keep');
+  const removed = removeComponents(
+    decoration,
+    (component) => isLens(component, slotOf) || classifyDecoration(component) !== 'keep',
+  );
   for (const component of removed) {
     if (classifyDecoration(component) === 'tentLeg') tentPole(parts, component.box);
   }
+  const lenses = removed.filter((component) => isLens(component, slotOf));
   byeotgari(parts);
   dancerChest(parts);
   bannerStand(parts);
   hongsalmun(parts);
-  decoration.add(parts.build(), startLightFrame());
+  decoration.add(parts.build(), startLightFrame(), lensGlass(decoration.geometry, lenses, index));
 }

@@ -120,7 +120,7 @@ function batdam(parts: Parts, container: THREE.Object3D): void {
       const y = -size.y / 2 + rowHeight * (row + 0.5);
       for (let index = 0; index < count; index += 1) {
         const z = -size.z / 2 + length * (index + 0.5) + (row % 2) * length * 0.25;
-        const name: PartName = random() > 0.5 ? 'basalt' : 'basaltDark';
+        const name: PartName = random() > 0.5 ? 'dune' : 'duneShade';
         const width = size.x * (0.8 + random() * 0.2);
         const height = rowHeight * (0.85 + random() * 0.2);
         const rotation = [random() * 0.2 - 0.1, random() * 0.3 - 0.15, random() * 0.2 - 0.1] as const;

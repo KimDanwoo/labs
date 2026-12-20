@@ -3,18 +3,26 @@ import type * as THREE from 'three/webgpu';
 
 import type { Area } from '@views/drive/lib/engine/game/world/areas/area';
 import {
-  COUNTDOWN_INTERVAL,
-  type CircuitSounds,
+  COUNT_IN,
+  GO_LABEL,
+  LIGHT_COUNT,
   LIGHT_STEP,
   startingLightsMesh,
+  type CircuitSounds,
+  type CountMode,
 } from '@views/drive/lib/engine/game/world/areas/circuitConfig';
+import type { CountKind } from '@views/drive/lib/engine/game/world/areas/circuitHud';
+
+type CountListener = (label: string, kind: CountKind) => void;
 
 export class CircuitLights {
   readonly #lights: { mesh: THREE.Mesh; red: THREE.Material; green: THREE.Material; baseZ: number };
-  readonly #countdown: gsap.core.Timeline;
-  #onGreenLight: (() => void) | null = null;
+  readonly #sounds: CircuitSounds;
+  readonly #onCount: CountListener;
+  #countdown: gsap.core.Timeline | null = null;
+  #isPaused = false;
 
-  constructor(game: Area['game'], reference: THREE.Object3D, sounds: CircuitSounds) {
+  constructor(game: Area['game'], reference: THREE.Object3D, sounds: CircuitSounds, onCount: CountListener) {
     const mesh = startingLightsMesh(reference);
     const { materials } = game;
     this.#lights = {
@@ -23,45 +31,50 @@ export class CircuitLights {
       green: materials.get('emissiveGreenRadialGradient'),
       baseZ: mesh.position.z,
     };
-    this.#countdown = this.#createCountdown(sounds);
-  }
-
-  #createCountdown(sounds: CircuitSounds): gsap.core.Timeline {
-    const lights = this.#lights;
-    const step = (count: number) => () => {
-      sounds.countdown.play();
-      lights.mesh.position.z = lights.baseZ + LIGHT_STEP * count;
-    };
-    const timeline = gsap.timeline({ paused: true });
-    timeline.add(() => {
-      lights.mesh.visible = true;
-      step(1)();
-    });
-    timeline.add(gsap.delayedCall(COUNTDOWN_INTERVAL, step(2)));
-    timeline.add(gsap.delayedCall(COUNTDOWN_INTERVAL, step(3)));
-    timeline.add(
-      gsap.delayedCall(COUNTDOWN_INTERVAL, () => {
-        sounds.go.play();
-        lights.mesh.material = lights.green;
-        this.#onGreenLight?.();
-      }),
-    );
-    timeline.add(gsap.delayedCall(COUNTDOWN_INTERVAL, () => {}));
-    return timeline;
+    this.#sounds = sounds;
+    this.#onCount = onCount;
   }
 
   reset(): void {
+    this.#countdown?.kill();
+    this.#countdown = null;
     this.#lights.mesh.visible = false;
     this.#lights.mesh.material = this.#lights.red;
   }
 
-  start(onGreenLight: () => void): void {
-    this.#onGreenLight = onGreenLight;
-    this.#countdown.seek(0);
-    this.#countdown.play();
+  start(mode: CountMode, onGreenLight: () => void): void {
+    this.reset();
+    const lights = this.#lights;
+    const { steps, interval } = COUNT_IN[mode];
+    const firstLit = LIGHT_COUNT - steps.length + 1;
+    const timeline = gsap.timeline({ paused: this.#isPaused });
+    for (const [index, label] of steps.entries()) {
+      timeline.call(
+        () => {
+          lights.mesh.visible = true;
+          lights.mesh.position.z = lights.baseZ + LIGHT_STEP * (firstLit + index);
+          this.#sounds.countdown.play();
+          this.#onCount(label, 'ready');
+        },
+        [],
+        index * interval,
+      );
+    }
+    timeline.call(
+      () => {
+        lights.mesh.material = lights.green;
+        this.#sounds.go.play();
+        this.#onCount(GO_LABEL, 'go');
+        onGreenLight();
+      },
+      [],
+      steps.length * interval,
+    );
+    this.#countdown = timeline;
   }
 
-  pause(): void {
-    this.#countdown.pause();
+  setPaused(isPaused: boolean): void {
+    this.#isPaused = isPaused;
+    this.#countdown?.paused(isPaused);
   }
 }
