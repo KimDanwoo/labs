@@ -35,6 +35,7 @@ export class OptimalArea {
     base: new THREE.Vector2(),
     offseted: new THREE.Vector2(),
   }));
+  readonly corners: readonly THREE.Vector2[] = this.quad2.map(({ offseted }) => offseted);
   readonly #raycaster = new THREE.Raycaster();
   readonly #floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
@@ -55,7 +56,9 @@ export class OptimalArea {
   }
 
   follow(focus: THREE.Vector3, smoothedFocus: THREE.Vector3): void {
-    this.position.copy(this.basePosition).add(new THREE.Vector3(smoothedFocus.x, 0, smoothedFocus.z));
+    this.position.copy(this.basePosition);
+    this.position.x += smoothedFocus.x;
+    this.position.z += smoothedFocus.z;
     for (const point of this.quad2) point.offseted.set(point.base.x + focus.x, point.base.y + focus.z);
   }
 
