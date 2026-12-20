@@ -33,8 +33,13 @@ const GAME_BOARD = {
   killer: 'table[role="grid"]',
   gomoku: '[aria-label="오목판"]',
   slitherlink: 'svg[aria-label^="슬리더링크 판"]',
+  nonogram: '[aria-label^="노노그램 판"]',
   walls: '[aria-label="담쌓기 판"]',
   guess: 'main form',
+};
+const GAME_READY_PART = {
+  slitherlink: 'text',
+  nonogram: 'p span',
 };
 
 async function captureGame(page, id, href) {
@@ -47,7 +52,8 @@ async function captureGame(page, id, href) {
       .getByText(/^[1-9]$/u)
       .first()
       .waitFor({ state: 'visible' });
-  if (id === 'slitherlink') await board.locator('text').first().waitFor({ state: 'visible' });
+  const readyPart = GAME_READY_PART[id];
+  if (readyPart) await board.locator(readyPart).first().waitFor({ state: 'visible' });
   if (id === 'gomoku') {
     const center = await board.evaluate((element) => Math.floor(element.children.length / 2));
     await board.getByRole('button').nth(center).click();

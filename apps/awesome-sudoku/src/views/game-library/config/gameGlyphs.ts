@@ -31,6 +31,15 @@ export const GAME_GLYPHS: Record<GameId, readonly GlyphShape[]> = {
     { tag: 'circle', attrs: { cx: 12, cy: 18.5, r: 1.3, ...FILLED } },
     { tag: 'circle', attrs: { cx: 5.5, cy: 12, r: 1.3, ...FILLED } },
   ],
+  nonogram: [
+    BOARD_FRAME,
+    { tag: 'rect', attrs: { x: 6.5, y: 6.5, width: 4.5, height: 4.5, rx: 1, ...FILLED } },
+    { tag: 'rect', attrs: { x: 13, y: 13, width: 4.5, height: 4.5, rx: 1, ...FILLED } },
+    {
+      tag: 'path',
+      attrs: { d: 'm13.6 7.1 3.3 3.3M16.9 7.1l-3.3 3.3M7.1 13.6l3.3 3.3M10.4 13.6l-3.3 3.3', strokeWidth: 1.5 },
+    },
+  ],
   gomoku: [
     { tag: 'path', attrs: { d: 'M3.5 8h17M3.5 16h17M8 3.5v17M16 3.5v17', strokeWidth: 1.5, opacity: 0.5 } },
     { tag: 'circle', attrs: { cx: 8, cy: 8, r: 3.3, ...FILLED } },

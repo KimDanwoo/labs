@@ -1,5 +1,5 @@
+import { MS_PER_SECOND, TIMER_TICK_MS } from '@shared/config/time';
 import { usePageVisible } from '@shared/lib/usePageVisible';
-import { MS_PER_SECOND, TIMER_TICK_MS } from '@views/slitherlink/config/timer';
 import { useEffect, useState } from 'react';
 
 export const useElapsedSeconds = (isRunning: boolean, resetKey: object | null, startSeconds: number): number => {
