@@ -2,7 +2,7 @@ import { color, float, Fn, frontFacing, If, max, mix, normalWorld, positionWorld
 import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
-import { discardOverVehicle } from '@views/drive/lib/engine/game/world/vehicleSeeThrough';
+import { cutAroundVehicle } from '@views/drive/lib/engine/game/world/vehicleSeeThrough';
 
 type ColorNode = THREE.Node<'vec3'>;
 type FloatNode = THREE.Node<'float'>;
@@ -26,6 +26,7 @@ export interface MeshDefaultMaterialOptions {
   normalNode?: THREE.Node<'vec3'>;
   alphaNode?: FloatNode;
   shadowNode?: FloatNode;
+  emissiveNode?: ColorNode;
 }
 
 interface Features {
@@ -45,12 +46,16 @@ const WATERLINE_COLOR = '#ffffff';
 export function revealNode(outputColor: ColorNode): ColorNode {
   const { reveal } = getGame();
   return Fn(([base]: [ColorNode]): ColorNode => {
-    const distanceToCenter = reveal.distanceFrom(positionWorld.xz).toVar();
-    distanceToCenter.greaterThan(reveal.distance).discard();
+    const revealed = base.rgb.toVar();
+    If(reveal.isParting, () => {
+      const distanceToCenter = reveal.distanceFrom(positionWorld.xz).toVar();
+      distanceToCenter.greaterThan(reveal.distance).discard();
 
-    const revealMix = distanceToCenter.smoothstep(reveal.distance.sub(reveal.thickness), reveal.distance);
-    const revealColor = reveal.color.mul(reveal.intensity);
-    return mix(base.rgb, revealColor, revealMix);
+      const revealMix = distanceToCenter.smoothstep(reveal.distance.sub(reveal.thickness), reveal.distance);
+      const revealColor = reveal.color.mul(reveal.intensity);
+      revealed.assign(mix(base.rgb, revealColor, revealMix));
+    });
+    return revealed;
   })(outputColor);
 }
 
@@ -79,6 +84,7 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial {
   readonly #normalNode: THREE.Node<'vec3'>;
   readonly #alphaNode: FloatNode;
   readonly #shadowNode: FloatNode;
+  readonly #emissiveNode: ColorNode;
   readonly #catchedShadow = float(1).toVar();
 
   constructor(options: MeshDefaultMaterialOptions = {}) {
@@ -90,6 +96,7 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial {
     this.#normalNode = options.normalNode ?? normalWorld;
     this.#alphaNode = options.alphaNode ?? float(1);
     this.#shadowNode = options.shadowNode ?? float(0);
+    this.#emissiveNode = options.emissiveNode ?? vec3(0);
 
     this.normalNode = this.#normalNode;
     if (this.#features.hasDropShadows) this.receivedShadowNode = this.#catchShadow();
@@ -160,10 +167,13 @@ export class MeshDefaultMaterial extends THREE.MeshLambertNodeMaterial {
       outputColor.assign(mix(outputColor, shadowColor, shadowMix));
     }
 
+    outputColor.addAssign(baseColor.rgb.mul(lighting.local.lightNode(positionWorld, normal)));
+    outputColor.addAssign(this.#emissiveNode);
+
     if (hasFog) outputColor.assign(fog.strength.mix(outputColor, fog.color));
 
     this.#alphaNode.lessThan(this.alphaTest).discard();
-    if (hasSeeThrough) discardOverVehicle();
+    if (hasSeeThrough) outputColor.assign(cutAroundVehicle(outputColor));
 
     if (hasReveal) outputColor.assign(revealNode(outputColor));
 

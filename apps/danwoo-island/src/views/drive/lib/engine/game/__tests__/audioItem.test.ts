@@ -12,12 +12,15 @@ import {
 interface FakePlayer extends SoundPlayer {
   calls: string[];
   isPlaying: boolean;
+  loadState: 'unloaded' | 'loading' | 'loaded';
 }
 
 function fakePlayer(log: string[] = []): FakePlayer {
   const player: FakePlayer = {
     calls: log,
     isPlaying: false,
+    loadState: 'loaded',
+    state: () => player.loadState,
     once: () => player,
     load: () => player.calls.push('load'),
     play: () => player.calls.push('play'),
@@ -54,8 +57,11 @@ function testHost(): TestHost {
   return host;
 }
 
+let pathCount = 0;
+
 function addItem(group: AudioGroup, host: SoundHost, options: Partial<SoundOptions> = {}): AudioItem {
-  const item = new AudioItem({ path: 'sounds/test.mp3', ...options }, group, host);
+  pathCount += 1;
+  const item = new AudioItem({ path: `sounds/test-${String(pathCount)}.mp3`, ...options }, group, host);
   group.items.push(item);
   return item;
 }
@@ -86,6 +92,38 @@ describe('AudioItem.play', () => {
     assert.deepEqual(host.log, ['load', 'onPlay:3:false:-1', 'play', 'onPlay:5:true:0', 'play']);
   });
 
+  it('불러오기 전에는 재생 요청을 하나만 대기시킨다', () => {
+    const host = testHost();
+    const item = addItem(new AudioGroup(), host, { antiSpam: 0 });
+    const player = host.players[0];
+    if (player) player.loadState = 'loading';
+    item.play();
+    item.play();
+    item.play();
+    assert.deepEqual(player?.calls, ['load', 'play']);
+  });
+
+  it('불러오기에 실패하면 멈춘 소리로 두고 다시 불러오지 않는다', () => {
+    const host = testHost();
+    const failed: (() => void)[] = [];
+    host.createPlayer = () => {
+      const player = fakePlayer(host.log);
+      player.loadState = 'loading';
+      player.once = (event, callback) => {
+        if (event === 'loaderror') failed.push(callback);
+        return player;
+      };
+      host.players.push(player);
+      return player;
+    };
+    const item = addItem(new AudioGroup(), host, { antiSpam: 0 });
+    item.play();
+    failed[0]?.();
+    item.play();
+    assert.deepEqual(host.log, ['load', 'play']);
+    assert.equal(item.playing, false);
+  });
+
   it('antiSpam 0이면 매번 재생한다', () => {
     const host = testHost();
     const item = addItem(new AudioGroup(), host, { antiSpam: 0 });
@@ -94,11 +132,40 @@ describe('AudioItem.play', () => {
     assert.deepEqual(host.players[0]?.calls, ['load', 'play', 'play']);
   });
 
-  it('시작된 뒤 만든 autoplay 소리는 바로 불러온다', () => {
+  it('만들 때는 불러오지 않고, 재생하면 재생 중인 소리로 알린다', () => {
     const host = testHost();
+    const played: AudioItem[] = [];
+    host.onPlay = (item) => played.push(item);
     const item = addItem(new AudioGroup(), host, { autoplay: true });
-    assert.equal(item.playing, true);
-    assert.deepEqual(host.players[0]?.calls, ['load']);
+    assert.equal(item.playing, false);
+    assert.equal(item.isEager, false);
+    assert.deepEqual(host.players[0]?.calls, []);
+    item.play();
+    assert.deepEqual(played, [item]);
+    assert.equal(item.isSilent, false);
+  });
+
+  it('같은 파일을 쓰는 두 소리는 앞의 것이 끝난 뒤에 불러온다', async () => {
+    const host = testHost();
+    const loaded: (() => void)[] = [];
+    host.createPlayer = () => {
+      const player = fakePlayer(host.log);
+      player.once = (event, callback) => {
+        if (event === 'load') loaded.push(callback);
+        return player;
+      };
+      host.players.push(player);
+      return player;
+    };
+    const group = new AudioGroup();
+    const first = addItem(group, host, { path: 'sounds/shared.mp3' });
+    const second = addItem(group, host, { path: 'sounds/shared.mp3' });
+    void first.load();
+    void second.load();
+    assert.deepEqual(host.log, ['load']);
+    loaded[0]?.();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(host.log, ['load', 'load']);
   });
 });
 

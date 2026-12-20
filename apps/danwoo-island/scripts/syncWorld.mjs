@@ -16,7 +16,7 @@ import {
   WORLD_DIRECTORY,
 } from './worldPaths.mjs';
 import { WORLD_COMMIT } from './worldSource.mjs';
-import { REQUIRED_STATIC_FILES, isUnusedStatic } from './worldStaticFiles.mjs';
+import { REQUIRED_STATIC_FILES, STATIC_FILTER_KEY, isUnusedStatic } from './worldStaticFiles.mjs';
 import { acquireLock, releaseLock } from './worldSyncLock.mjs';
 import { readText } from './worldText.mjs';
 
@@ -95,6 +95,7 @@ const overrides = collectOverrides();
 const content = { source: portfolio.source, assets: [...portfolio.assets, ...overrides] };
 const stamp = createHash('sha256')
   .update(SYNC_FORMAT_VERSION)
+  .update(STATIC_FILTER_KEY)
   .update(WORLD_COMMIT)
   .update(portfolio.hash)
   .update(hashAssets(overrides))

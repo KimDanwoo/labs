@@ -14,6 +14,8 @@ interface InstancedPart {
   instance: THREE.InstancedMesh;
 }
 
+const placed = new THREE.Matrix4();
+
 function referencesFromChildren(children: readonly THREE.Object3D[]): InstanceReference[] {
   return children.map((child) => {
     const reference: InstanceReference = new THREE.Object3D();
@@ -76,14 +78,16 @@ export class InstancedGroup {
 
   update(): void {
     let hasUpdated = false;
-    for (const [index, reference] of this.references.entries()) {
+    for (let index = 0; index < this.references.length; index += 1) {
+      const reference = this.references[index];
+      if (!reference) continue;
       const isUnchanged = !this.needsUpdate && !reference.needsUpdate;
       if (isUnchanged) continue;
       hasUpdated = true;
       reference.needsUpdate = false;
       reference.updateMatrixWorld();
       for (const { localMatrix, instance } of this.meshes) {
-        instance.setMatrixAt(index, localMatrix.clone().premultiply(reference.matrixWorld));
+        instance.setMatrixAt(index, placed.multiplyMatrices(reference.matrixWorld, localMatrix));
       }
     }
     if (hasUpdated) {

@@ -3,13 +3,17 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PROFILE_PARAGRAPHS } from '../../hub/src/views/home/model/constants/profileContent.ts';
+import { COPYRIGHT } from '../../hub/src/views/home/config/page.ts';
+import { HEADLINE_KEYWORDS, PROFILE_PARAGRAPHS } from '../../hub/src/views/home/model/constants/profileContent.ts';
 import { PROJECTS } from '../../hub/src/views/home/model/constants/projects.ts';
 import { TRACKS } from '../../soundlab/src/entities/track/model/constants/tracks.ts';
 
 const HUB_ROOT = fileURLToPath(new URL('../../hub/', import.meta.url));
 const FONT_ROOT = fileURLToPath(new URL('../../../packages/fonts/fonts/', import.meta.url));
 const LAB_URL = 'https://lab.danwoo.dev/';
+const PROFILE_LINE_COUNT = 2;
+const COPYRIGHT_PREFIX = /^©\s*\d{4}\s*/;
+const OWNER_NAME = requireOwnerName(COPYRIGHT);
 const FONT_SUBSETS = ['latin', 'ko-common', 'symbols'];
 const PROJECT_IMAGE_PATH = /^\/projects\/[a-z0-9-]+\.webp$/;
 const SOUNDCLOUD_HOST = 'soundcloud.com';
@@ -72,6 +76,34 @@ function collectAssets() {
   ];
 }
 
+function requireText(value, field) {
+  const isText = typeof value === 'string' && value.trim().length > 0;
+  if (!isText) throw new Error(`허브 데이터의 ${field}이(가) 비어 있습니다.`);
+  return value.trim();
+}
+
+function requireTexts(values, field) {
+  const isList = Array.isArray(values) && values.length > 0;
+  if (!isList) throw new Error(`허브 데이터의 ${field} 목록이 비어 있습니다.`);
+  return values.map((value) => requireText(value, field));
+}
+
+function requireOwnerName(copyright) {
+  const name = copyright.replace(COPYRIGHT_PREFIX, '').trim();
+  if (name.length === 0) throw new Error('허브 저작권 문구에서 이름을 찾지 못했습니다.');
+  return name;
+}
+
+function isNameless(text) {
+  return !text.includes(OWNER_NAME);
+}
+
+function firstSentence(paragraph) {
+  const text = paragraph.map((part) => (typeof part === 'string' ? part : part.label)).join('');
+  const end = text.indexOf('. ');
+  return end === -1 ? text : text.slice(0, end + 1);
+}
+
 function buildContent() {
   const links = PROFILE_PARAGRAPHS.flat().filter((part) => typeof part === 'object');
   const resume = links.find((part) => part.label === '이력서');
@@ -79,11 +111,15 @@ function buildContent() {
   return {
     labUrl: validateUrl(LAB_URL),
     resumeUrl: validateUrl(resume.href),
+    keywords: requireTexts(HEADLINE_KEYWORDS, '소개 키워드').filter(isNameless),
+    profile: PROFILE_PARAGRAPHS.map(firstSentence).filter(isNameless).slice(0, PROFILE_LINE_COUNT),
     projects: PROJECTS.map((project) => ({
-      title: project.title,
+      title: requireText(project.title, '프로젝트 제목'),
       titleSmall: [project.title],
       url: validateUrl(project.href),
-      attributes: { role: 'Creator' },
+      description: requireText(project.description, `${project.title} 설명`),
+      scope: requireTexts(project.scope, `${project.title} 작업 범위`),
+      attributes: { role: '기획·개발' },
       distinctions: [],
       images: [path.basename(project.image)],
     })),
@@ -96,7 +132,9 @@ function buildContent() {
 }
 
 export function preparePortfolioContent() {
-  const source = `import type { WorldContent } from './worldContent';\n\nexport default ${JSON.stringify(buildContent(), null, 2)} satisfies WorldContent;\n`;
+  const content = JSON.stringify(buildContent(), null, 2);
+  if (!isNameless(content)) throw new Error('섬 콘텐츠에 실명이 들어 있습니다. 허브 데이터를 확인하세요.');
+  const source = `import type { WorldContent } from './worldContent';\n\nexport default ${content} satisfies WorldContent;\n`;
   const assets = collectAssets();
   const fingerprint = createHash('sha256').update(source);
   for (const asset of assets) fingerprint.update(asset.destination).update(readFileSync(asset.source));

@@ -6,15 +6,24 @@ import { worldAsset } from '@views/drive/config/worldAsset';
 import { registerAmbients } from '@views/drive/lib/engine/game/ambientSounds';
 import {
   CAMERA_DEPTH_SCALE,
+  EARSHOT_MARGIN,
   IS_IOS,
+  LAZY_SOUND_RULES,
   MAX_PARALLEL_LOADS,
   MUTE_KEY,
+  MUTE_NOTICE_DURATION,
   type MusicOwner,
   RATE_RANGE,
   SONGS,
   SONG_NOTICE_DURATION,
   SONG_VOLUME,
+  SOUND_SCAN_INTERVAL,
+  type SoundRule,
   closestTo,
+  isEagerSound,
+  isIdleSound,
+  matchesRule,
+  muteNotice,
   nowPlayingNotice,
   scheduleIdle,
 } from '@views/drive/lib/engine/game/audioConfig';
@@ -29,6 +38,12 @@ import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 import { clamp, remapClamp } from '@views/drive/lib/engine/game/utilities/maths';
 import { WORLD_CONFIG } from '@views/drive/lib/engine/worldConfig';
 
+function isInEarshot(item: AudioItem, listener: THREE.Vector3): boolean {
+  if (item.distanceFade === null) return false;
+  const closest = closestTo(item.positions ?? [], listener);
+  return closest !== null && closest.distance < item.distanceFade + EARSHOT_MARGIN;
+}
+
 export class Audio {
   readonly events = new Events<{ muteChange: [isMuted: boolean]; backgroundChange: [isBackground: boolean] }>();
   readonly groups = new Map<string, AudioGroup>();
@@ -40,10 +55,15 @@ export class Audio {
   musicOwner: MusicOwner = 'island';
   isBackground = false;
   #globalRate = 1;
+  readonly #active = new Set<AudioItem>();
+  readonly #dormant = new Set<AudioItem>();
+  #pendingRules: readonly SoundRule[] = LAZY_SOUND_RULES;
+  #nextScan = 0;
   readonly #soundHost: SoundHost = {
     isInitiated: () => this.initiated,
     elapsed: () => getGame().ticker.elapsed,
     createPlayer: (options) => new Howl(options),
+    onPlay: (item) => this.#active.add(item),
   };
 
   constructor() {
@@ -54,21 +74,27 @@ export class Audio {
   }
 
   init(): void {
+    if (this.initiated) return;
     registerAmbients(this);
     registerOneOffs(this);
     this.initiated = true;
     this.#startPlaylist();
-    for (const group of this.groups.values()) {
-      for (const item of group.items) {
-        const shouldAutoplay = item.autoplay && !item.playing;
-        if (shouldAutoplay) item.play();
-      }
-    }
-    this.#preloadEager();
+    const items = this.#items();
+    for (const item of items) this.#startLoop(item);
+    this.#queueLoad(items.filter((item) => item.isEager));
+    this.#queueLoad(items.filter((item) => isIdleSound(item.path)));
   }
 
-  #preloadEager(): void {
-    this.#queueLoad([...this.groups.values()].flatMap(({ items }) => items).filter((item) => item.isEager));
+  #items(): AudioItem[] {
+    return [...this.groups.values()].flatMap(({ items }) => items);
+  }
+
+  #startLoop(item: AudioItem): void {
+    if (!item.autoplay) return;
+    const canWait =
+      !item.isEager && (item.distanceFade !== null || this.#pendingRules.some((rule) => matchesRule(rule, item.path)));
+    if (canWait) this.#dormant.add(item);
+    else item.play();
   }
 
   #queueLoad(items: readonly AudioItem[]): void {
@@ -92,10 +118,12 @@ export class Audio {
     const groupName = options.group ?? 'all';
     const group = this.groups.get(groupName) ?? new AudioGroup();
     this.groups.set(groupName, group);
-    const item = new AudioItem(options, group, this.#soundHost);
+    const preload = options.preload ?? isEagerSound(options.path);
+    const item = new AudioItem({ ...options, preload }, group, this.#soundHost);
     group.items.push(item);
-    const shouldLoadEagerly = this.initiated && item.isEager;
-    if (shouldLoadEagerly) this.#queueLoad([item]);
+    if (!this.initiated) return item;
+    this.#startLoop(item);
+    if (item.isEager) this.#queueLoad([item]);
     return item;
   }
 
@@ -110,7 +138,7 @@ export class Audio {
   }
 
   preloadMusic(): void {
-    if (WORLD_CONFIG.music) this.#ensurePlaylist().preload();
+    if (WORLD_CONFIG.music) scheduleIdle(() => this.#ensurePlaylist().preload());
   }
 
   #ensurePlaylist(): Playlist {
@@ -121,7 +149,11 @@ export class Audio {
       delay: (seconds, callback) => gsap.delayedCall(seconds, callback),
       playDiscChange: () => this.groups.get('discChange')?.play(),
       announce: (songName) =>
-        getGame().notifications.show(nowPlayingNotice(songName), { type: 'song', duration: SONG_NOTICE_DURATION }),
+        getGame().notifications.show(nowPlayingNotice(songName), {
+          type: 'song',
+          duration: SONG_NOTICE_DURATION,
+          key: songName,
+        }),
       now: () => Date.now(),
     });
     return this.playlist;
@@ -135,7 +167,9 @@ export class Audio {
     const { inputs } = getGame();
     inputs.addActions([MUTE_KEY]);
     inputs.events.on('mute', (action) => {
-      if (action.active) this.mute.toggle();
+      if (!action.active) return;
+      this.mute.toggle();
+      getGame().notifications.show(muteNotice(this.mute.active), { isUrgent: true, duration: MUTE_NOTICE_DURATION });
     });
     window.addEventListener('blur', () => this.#setBackground(true));
     window.addEventListener('focus', () => this.#setBackground(false));
@@ -156,11 +190,51 @@ export class Audio {
   }
 
   update(): void {
-    const { time } = getGame();
+    const { time, ticker } = getGame();
     this.#globalRate = time.scale / time.defaultScale;
-    for (const group of this.groups.values()) {
-      for (const item of group.items) this.#updateItem(item);
+    for (const item of this.#active) {
+      this.#updateItem(item);
+      if (item.isSilent) this.#active.delete(item);
     }
+    const isScanDue = this.initiated && ticker.elapsed >= this.#nextScan;
+    if (!isScanDue) return;
+    this.#nextScan = ticker.elapsed + SOUND_SCAN_INTERVAL;
+    this.#wakeNearbyLoops();
+    this.#applyDueRules();
+  }
+
+  preloadAround(destination: THREE.Vector3): void {
+    if (!this.initiated) return;
+    const dueRules = this.#pendingRules.filter((rule) => rule.when(destination));
+    const isNeededThere = (item: AudioItem): boolean =>
+      isInEarshot(item, destination) || dueRules.some((rule) => matchesRule(rule, item.path));
+    for (const item of this.#items().filter(isNeededThere)) void item.load();
+  }
+
+  #wakeNearbyLoops(): void {
+    const { position } = getGame().player;
+    for (const item of this.#dormant) {
+      if (isInEarshot(item, position)) this.#wake(item);
+    }
+  }
+
+  readonly #isRuleDue = (rule: SoundRule): boolean => rule.when(getGame().player.position);
+
+  #applyDueRules(): void {
+    const isAnyDue = this.#pendingRules.some(this.#isRuleDue);
+    if (!isAnyDue) return;
+    const due = this.#pendingRules.filter(this.#isRuleDue);
+    this.#pendingRules = this.#pendingRules.filter((rule) => !due.includes(rule));
+    const matching = this.#items().filter((item) => due.some((rule) => matchesRule(rule, item.path)));
+    for (const item of matching) {
+      if (this.#dormant.has(item)) this.#wake(item);
+      else void item.load();
+    }
+  }
+
+  #wake(item: AudioItem): void {
+    this.#dormant.delete(item);
+    item.play();
   }
 
   #updateItem(item: AudioItem): void {

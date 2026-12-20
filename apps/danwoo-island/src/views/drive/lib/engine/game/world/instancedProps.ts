@@ -3,7 +3,6 @@ import type * as THREE from 'three/webgpu';
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { InstancedGroup } from '@views/drive/lib/engine/game/instancedGroup';
 import type { ColliderDescription, CollisionHandler } from '@views/drive/lib/engine/game/physics/physicsTypes';
-import { pushOutOfShowerBay } from '@views/drive/lib/engine/game/world/showerBay';
 
 interface InstancedPropsOptions {
   modelName: string;
@@ -37,7 +36,6 @@ export class InstancedProps {
 
     const shadows = hasOwnShadows ? {} : { castShadow: false, receiveShadow: false };
     for (const reference of references) {
-      pushOutOfShowerBay(reference.position);
       game.objects.add(
         { model: reference, updateMaterials: false, parent: null, ...shadows },
         {

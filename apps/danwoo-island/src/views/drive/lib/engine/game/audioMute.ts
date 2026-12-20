@@ -1,5 +1,7 @@
 import { Howler } from 'howler';
 
+import { readStored, writeStored } from '@views/drive/lib/engine/game/utilities/storage';
+
 const STORAGE_KEY = 'soundToggle';
 const MUTED_VALUE = '1';
 const UNMUTED_VALUE = '0';
@@ -11,7 +13,7 @@ export class AudioMute {
 
   constructor(onChange: (isMuted: boolean) => void) {
     this.#onChange = onChange;
-    if (localStorage.getItem(STORAGE_KEY) === MUTED_VALUE) this.activate();
+    if (readStored(STORAGE_KEY) === MUTED_VALUE) this.activate();
   }
 
   toggle(): void {
@@ -32,7 +34,7 @@ export class AudioMute {
   #apply(isMuted: boolean): void {
     Howler.mute(isMuted);
     this.active = isMuted;
-    localStorage.setItem(STORAGE_KEY, isMuted ? MUTED_VALUE : UNMUTED_VALUE);
+    writeStored(STORAGE_KEY, isMuted ? MUTED_VALUE : UNMUTED_VALUE);
     document.documentElement.classList.toggle(MUTED_CLASS, isMuted);
     this.#onChange(isMuted);
   }

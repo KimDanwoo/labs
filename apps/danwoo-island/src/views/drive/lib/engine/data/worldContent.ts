@@ -2,6 +2,8 @@ export interface ProjectContent {
   title: string;
   titleSmall: string[];
   url: string;
+  description: string;
+  scope: string[];
   attributes: { role: string };
   distinctions: string[];
   images: string[];
@@ -31,6 +33,8 @@ export interface JukeboxTrack {
 export interface WorldContent {
   labUrl: string;
   resumeUrl: string;
+  keywords: string[];
+  profile: string[];
   projects: ProjectContent[];
   lab: LabContent[];
   social: SocialLink[];

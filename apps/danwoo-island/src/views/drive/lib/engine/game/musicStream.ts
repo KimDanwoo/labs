@@ -32,7 +32,7 @@ export class MusicStream {
 
   constructor(options: MusicStreamOptions) {
     this.#options = options;
-    this.#element.preload = 'auto';
+    this.#element.preload = 'metadata';
     this.#element.addEventListener('canplay', options.onLoad);
     this.#element.addEventListener('error', options.onLoadError);
     this.#element.addEventListener('ended', options.onEnd);

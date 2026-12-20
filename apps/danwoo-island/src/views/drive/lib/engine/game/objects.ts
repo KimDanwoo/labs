@@ -17,7 +17,11 @@ import {
   surfaceOverrides,
 } from '@views/drive/lib/engine/game/objectColliders';
 import type { Physical, PhysicalDescription } from '@views/drive/lib/engine/game/physics/physicsTypes';
+import { isReference } from '@views/drive/lib/engine/game/references';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
+import { describeObject, findMovedStatic, freezeMatrices } from '@views/drive/lib/engine/game/world/staticMatrices';
+
+const STATIC_CHECK_FRAMES = 30;
 
 function snapStaticVisual(object: WorldObject, physicalDescription: PhysicalDescription): void {
   const { visual, physical } = object;
@@ -32,6 +36,7 @@ function syncVisual(object: WorldObject, visual: ObjectVisual, body: Physical['b
   object.needsUpdate = false;
   visual.object3D.position.copy(body.translation());
   visual.object3D.quaternion.copy(body.rotation());
+  visual.object3D.updateMatrix();
   markInstanceDirty(visual.object3D);
 }
 
@@ -42,6 +47,7 @@ function sleepIfFar(body: Physical['body'], isFar: boolean): void {
 
 export class Objects {
   readonly list = new Map<number, WorldObject>();
+  readonly #frozen: THREE.Object3D[] = [];
   #key = 0;
   readonly #roundedView = { x: 0, z: 0 };
 
@@ -138,7 +144,43 @@ export class Objects {
     if (isDetached) visual.parent?.add(visual.object3D);
     visual.object3D.position.copy(initialState.position);
     visual.object3D.quaternion.copy(initialState.rotation);
+    visual.object3D.updateMatrix();
     markInstanceDirty(visual.object3D);
+  }
+
+  freezeStatic(roots: readonly THREE.Object3D[]): void {
+    for (const root of roots) freezeMatrices(root, isReference, this.#frozen);
+  }
+
+  freezeVisuals(): void {
+    const { scene, ticker } = getGame();
+    const frozen = this.#frozen;
+    for (const { visual, physical } of this.list.values()) {
+      const isPlaced = visual && physical && visual.object3D.parent === scene;
+      if (!isPlaced) continue;
+      const isMovedByPhysics = physical.type !== 'fixed';
+      const roots = isMovedByPhysics ? visual.object3D.children : [visual.object3D];
+      for (const root of roots) freezeMatrices(root, isReference, frozen);
+    }
+    scene.updateMatrixWorld(true);
+    scene.matrixAutoUpdate = false;
+    if (process.env.NODE_ENV === 'development') this.#watchStatic(frozen, ticker);
+  }
+
+  #watchStatic(
+    frozen: readonly THREE.Object3D[],
+    ticker: { wait: (frames: number, callback: () => void) => void },
+  ): void {
+    const reported = new WeakSet<THREE.Object3D>();
+    const check = (): void => {
+      for (const object of findMovedStatic(frozen)) {
+        if (reported.has(object)) continue;
+        reported.add(object);
+        reportError(new Error(`Static object moved without updateMatrix(): ${describeObject(object)}`));
+      }
+      ticker.wait(STATIC_CHECK_FRAMES, check);
+    };
+    check();
   }
 
   resetAll(): void {
@@ -163,6 +205,8 @@ export class Objects {
 
   update(): void {
     const game = getGame();
+    const isFrozen = !game.has('physics') || game.physics.isPaused;
+    if (isFrozen) return;
     const { focusPoint } = game.view;
     const roundedX = Math.round(focusPoint.position.x);
     const roundedZ = Math.round(focusPoint.position.z);

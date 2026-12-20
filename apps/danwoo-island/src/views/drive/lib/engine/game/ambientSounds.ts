@@ -6,6 +6,7 @@ import {
   CRICKETS_VOLUME,
   FIRE_FADE_DISTANCE,
   randomNearbyPosition,
+  wavesVolume,
 } from '@views/drive/lib/engine/game/audioConfig';
 import { AudioItem } from '@views/drive/lib/engine/game/audioItem';
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
@@ -136,12 +137,7 @@ export function registerWeather(audio: Audio): void {
     loop: true,
     volume: 0,
     onPlaying: (item) => {
-      const halfSize = game.terrain.size / 2;
-      const distanceToSide = Math.min(
-        halfSize - Math.abs(game.player.position.x),
-        halfSize - Math.abs(game.player.position.z),
-      );
-      item.volume = remapClamp(distanceToSide, [0, 40], [1, 0.1]) ** 2 * 0.7;
+      item.volume = wavesVolume();
     },
   });
 }
@@ -156,32 +152,30 @@ function firstReferencePosition(area: ReferencedArea | undefined, name: string):
 }
 
 function registerOvenFires(audio: Audio, areas: ReturnType<typeof getGame>['world']['areas']): void {
-  const ovens = [
-    firstReferencePosition(areas?.cookie, 'spawner'),
-    firstReferencePosition(areas?.projects, 'oven'),
-  ].filter((position): position is THREE.Vector3 => position !== undefined);
-  if (ovens.length === 0) return;
+  const oven = firstReferencePosition(areas?.projects, 'oven');
+  if (!oven) return;
   audio.register({
     group: 'ovenFire',
     path: 'sounds/fire/Mountain Audio - Fire Burning in a Wood Stove 1.mp3',
     autoplay: true,
     loop: true,
     volume: 0.8,
-    positions: ovens,
+    positions: oven,
     distanceFade: FIRE_FADE_DISTANCE,
   });
 }
 
 function registerCampfire(audio: Audio, areas: ReturnType<typeof getGame>['world']['areas']): void {
-  const campfire = firstReferencePosition(areas?.lab, 'fire');
-  if (!campfire) return;
+  const fires = [firstReferencePosition(areas?.lab, 'fire'), firstReferencePosition(areas?.landing, 'bonfireHashes')];
+  const positions = fires.filter((position) => position !== undefined);
+  if (!positions.length) return;
   audio.register({
     group: 'campfire',
     path: 'sounds/fire/Fire Burning.mp3',
     autoplay: true,
     loop: true,
     volume: 1,
-    positions: [campfire],
+    positions,
     distanceFade: FIRE_FADE_DISTANCE,
   });
 }

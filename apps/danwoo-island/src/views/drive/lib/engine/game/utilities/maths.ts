@@ -10,7 +10,7 @@ interface Circle {
 
 type Range = readonly [number, number];
 
-const TAU = 2 * Math.PI;
+export const TAU = 2 * Math.PI;
 
 export function clamp(input: number, min: number, max: number): number {
   return Math.max(min, Math.min(input, max));
@@ -41,62 +41,33 @@ export function smallestAngle(current: number, target: number): number {
   return safeMod(target - current + Math.PI, TAU) - Math.PI;
 }
 
-export function segmentCircleIntersection(start: Point2, end: Point2, { center, radius }: Circle): Point2[] {
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const fx = start.x - center.x;
-  const fy = start.y - center.y;
-  const a = dx * dx + dy * dy;
-  const b = 2 * (fx * dx + fy * dy);
-  const c = fx * fx + fy * fy - radius * radius;
-  const discriminant = b * b - 4 * a * c;
-  if (discriminant < 0) return [];
-
-  const root = Math.sqrt(discriminant);
-  const near = (-b - root) / (2 * a);
-  const far = (-b + root) / (2 * a);
-  const isOnSegment = (t: number): boolean => t >= 0 && t <= 1;
-  const pointAt = (t: number): Point2 => ({ x: start.x + t * dx, y: start.y + t * dy });
-
-  const intersections: Point2[] = [];
-  if (isOnSegment(near)) intersections.push(pointAt(near));
-  const shouldAddFar = isOnSegment(far) && discriminant !== 0;
-  if (shouldAddFar) intersections.push(pointAt(far));
-  return intersections;
-}
-
 function dist(a: Point2, b: Point2): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-function closestOnSegment(start: Point2, end: Point2, point: Point2): Point2 {
+function segmentTouchesCircle(start: Point2, end: Point2, { center, radius }: Circle): boolean {
   const dx = end.x - start.x;
   const dy = end.y - start.y;
-  const t = ((point.x - start.x) * dx + (point.y - start.y) * dy) / (dx * dx + dy * dy);
-  if (t < 0) return start;
-  if (t > 1) return end;
-  return { x: start.x + t * dx, y: start.y + t * dy };
+  const along = clamp(((center.x - start.x) * dx + (center.y - start.y) * dy) / (dx * dx + dy * dy), 0, 1);
+  return Math.hypot(start.x + along * dx - center.x, start.y + along * dy - center.y) <= radius;
 }
 
-function segmentTouchesCircle(start: Point2, end: Point2, { center, radius }: Circle): boolean {
-  return dist(closestOnSegment(start, end, center), center) <= radius;
-}
-
-function edgesOf(polygon: readonly Point2[]): [Point2, Point2][] {
-  return polygon.map((point, index) => [point, polygon[(index + 1) % polygon.length] ?? point]);
-}
-
-function pointInPolygon(point: Point2, polygon: readonly Point2[]): boolean {
-  return edgesOf(polygon).reduce((inside, [current, next]) => {
-    const crossesY = current.y > point.y !== next.y > point.y;
-    const crossX = ((next.x - current.x) * (point.y - current.y)) / (next.y - current.y) + current.x;
-    const isCrossingLeft = crossesY && point.x < crossX;
-    return isCrossingLeft ? !inside : inside;
-  }, false);
+function crossesLeftOf(point: Point2, current: Point2, next: Point2): boolean {
+  const crossesY = current.y > point.y !== next.y > point.y;
+  const crossX = ((next.x - current.x) * (point.y - current.y)) / (next.y - current.y) + current.x;
+  return crossesY && point.x < crossX;
 }
 
 export function circleIntersectsPolygon(circle: Circle, polygon: readonly Point2[]): boolean {
-  if (polygon.some((point) => dist(point, circle.center) <= circle.radius)) return true;
-  if (edgesOf(polygon).some(([start, end]) => segmentTouchesCircle(start, end, circle))) return true;
-  return pointInPolygon(circle.center, polygon);
+  let isInside = false;
+  for (let index = 0; index < polygon.length; index += 1) {
+    const current = polygon[index];
+    const next = polygon[(index + 1) % polygon.length];
+    if (!current) continue;
+    if (!next) continue;
+    if (dist(current, circle.center) <= circle.radius) return true;
+    if (segmentTouchesCircle(current, next, circle)) return true;
+    if (crossesLeftOf(circle.center, current, next)) isInside = !isInside;
+  }
+  return isInside;
 }

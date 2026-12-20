@@ -3,6 +3,7 @@ import type { ClosingManager } from '@views/drive/lib/engine/game/closingManager
 import type { DayCycles } from '@views/drive/lib/engine/game/cycles/dayCycles';
 import type { YearCycles } from '@views/drive/lib/engine/game/cycles/yearCycles';
 import type { Explosions } from '@views/drive/lib/engine/game/explosions';
+import type { FirstVisitGuide } from '@views/drive/lib/engine/game/firstVisitGuide';
 import type { Fog } from '@views/drive/lib/engine/game/fog';
 import type { Inputs } from '@views/drive/lib/engine/game/inputs/inputs';
 import type { InteractivePoints } from '@views/drive/lib/engine/game/interactivePoints';
@@ -17,6 +18,7 @@ import type { Notifications } from '@views/drive/lib/engine/game/notifications';
 import type { Objects } from '@views/drive/lib/engine/game/objects';
 import type { Options } from '@views/drive/lib/engine/game/options';
 import type { Overlay } from '@views/drive/lib/engine/game/overlay';
+import type { Passport } from '@views/drive/lib/engine/game/passport';
 import type { Physics } from '@views/drive/lib/engine/game/physics/physics';
 import type { PhysicsVehicle } from '@views/drive/lib/engine/game/physics/physicsVehicle';
 import type { Player } from '@views/drive/lib/engine/game/player';
@@ -29,7 +31,6 @@ import type { Reveal } from '@views/drive/lib/engine/game/reveal';
 import type { Terrain } from '@views/drive/lib/engine/game/terrain';
 import type { Ticker } from '@views/drive/lib/engine/game/ticker';
 import type { Time } from '@views/drive/lib/engine/game/time';
-import type { Title } from '@views/drive/lib/engine/game/title';
 import type { Tracks } from '@views/drive/lib/engine/game/tracks';
 import type { View } from '@views/drive/lib/engine/game/view';
 import type { Viewport } from '@views/drive/lib/engine/game/viewport';
@@ -55,12 +56,14 @@ export interface GameSystems {
   inputs: Inputs;
   audio: Audio;
   notifications: Notifications;
+  hints: Notifications;
   rayCursor: RayCursor;
   viewport: Viewport;
   modals: Modals;
   menu: Menu;
   rendering: Rendering;
   resources: Resources;
+  passport: Passport;
   options: Options;
   respawns: Respawns;
   view: View;
@@ -86,12 +89,22 @@ export interface GameSystems {
   interactivePoints: InteractivePoints;
   konamiCode: KonamiCode;
   map: WorldMap;
-  title: Title;
   overlay: Overlay;
+  guide: FirstVisitGuide;
 }
 
-export async function loadRapier(): Promise<Rapier> {
+let rapierLoading: Promise<Rapier> | null = null;
+
+async function importRapier(): Promise<Rapier> {
   const rapier = await import('@dimforge/rapier3d-compat');
   await rapier.init();
   return rapier;
+}
+
+export function loadRapier(): Promise<Rapier> {
+  rapierLoading ??= importRapier().catch((error: unknown) => {
+    rapierLoading = null;
+    throw error;
+  });
+  return rapierLoading;
 }

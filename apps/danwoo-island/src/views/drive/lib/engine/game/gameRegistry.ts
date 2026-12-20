@@ -8,6 +8,10 @@ export class GameRegistry {
     return value;
   }
 
+  has(key: keyof GameSystems): boolean {
+    return this.#systems[key] !== undefined;
+  }
+
   protected require<K extends keyof GameSystems>(key: K): GameSystems[K] {
     const value = this.#systems[key];
     if (value === undefined) throw new Error(`Game.${key} is not ready`);
@@ -62,6 +66,10 @@ export class GameRegistry {
     return this.require('notifications');
   }
 
+  get hints(): GameSystems['hints'] {
+    return this.require('hints');
+  }
+
   get rayCursor(): GameSystems['rayCursor'] {
     return this.require('rayCursor');
   }
@@ -84,6 +92,10 @@ export class GameRegistry {
 
   get resources(): GameSystems['resources'] {
     return this.require('resources');
+  }
+
+  get passport(): GameSystems['passport'] {
+    return this.require('passport');
   }
 
   get options(): GameSystems['options'] {
@@ -186,11 +198,11 @@ export class GameRegistry {
     return this.require('map');
   }
 
-  get title(): GameSystems['title'] {
-    return this.require('title');
-  }
-
   get overlay(): GameSystems['overlay'] {
     return this.require('overlay');
+  }
+
+  get guide(): GameSystems['guide'] {
+    return this.require('guide');
   }
 }
