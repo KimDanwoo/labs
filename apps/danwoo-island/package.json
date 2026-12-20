@@ -11,7 +11,10 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test \"src/**/__tests__/*.test.ts\""
+    "test": "node --import tsx --test \"src/**/__tests__/*.test.ts\" \"scripts/__tests__/*.test.mjs\"",
+    "perf:budget": "node --import tsx scripts/perfBudget.mjs",
+    "perf:walk": "node scripts/perfWalk.mjs",
+    "perf:load": "node scripts/perfLoad.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "catalog:",
