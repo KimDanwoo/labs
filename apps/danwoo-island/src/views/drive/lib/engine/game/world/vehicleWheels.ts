@@ -2,11 +2,12 @@ import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { Track } from '@views/drive/lib/engine/game/tracks';
-import { remapClamp } from '@views/drive/lib/engine/game/utilities/maths';
+import { TAU } from '@views/drive/lib/engine/game/utilities/maths';
+import { createParts } from '@views/drive/lib/engine/game/world/islandGeometry';
 import {
   type Antenna,
-  ANTENNA_TARGET,
   MIRRORED_WHEELS,
+  PINWHEEL,
   type VisualWheel,
   WHEEL_COUNT,
   WHEEL_EASING,
@@ -58,6 +59,10 @@ export function updateWheels(wheels: readonly VisualWheel[], steering: number): 
   }
 }
 
+const SUSPENSION = { rest: 0.5, shortest: 0.001 } as const;
+
+const suspensionStretch = (wheelY: number): number => Math.max(Math.abs(wheelY) - SUSPENSION.rest, SUSPENSION.shortest);
+
 type PhysicalWheel = ReturnType<typeof getGame>['physicalVehicle']['wheels']['items'][number];
 
 function placeWheel(wheel: VisualWheel, physicalWheel: PhysicalWheel, deltaScaled: number): void {
@@ -65,34 +70,38 @@ function placeWheel(wheel: VisualWheel, physicalWheel: PhysicalWheel, deltaScale
   wheel.container.position.x = physicalWheel.basePosition.x;
   wheel.container.position.y += (wheelY - wheel.container.position.y) * WHEEL_EASING * deltaScaled;
   wheel.container.position.z = physicalWheel.basePosition.z;
-  if (wheel.suspension) wheel.suspension.scale.y = Math.abs(wheel.container.position.y) - 0.5;
+  if (wheel.suspension) wheel.suspension.scale.y = suspensionStretch(wheel.container.position.y);
   if (physicalWheel.contactPoint) {
     wheel.groundTrack.update(new THREE.Vector3().copy(physicalWheel.contactPoint), physicalWheel.inContact);
   }
 }
 
-export function createAntenna(object: THREE.Object3D | undefined): Antenna | null {
-  if (!object) return null;
-  const game = getGame();
-  const head = game.model('vehicle').scene.getObjectByName('antennaHead');
-  const headAxle = head?.children[0];
-  const headReference = object.getObjectByName('antennaHeadReference');
-  if (!head) throw new Error('Antenna parts are missing');
-  if (!headAxle) throw new Error('Antenna parts are missing');
-  if (!headReference) throw new Error('Antenna parts are missing');
-  game.materials.updateObject(head);
-  game.scene.add(head);
-  return { object, head, headAxle, headReference };
+export function createAntenna(chassis: THREE.Object3D): Antenna {
+  const mast = createParts();
+  mast.rod('iron', PINWHEEL.mastRadius, PINWHEEL.base, PINWHEEL.top);
+  const blades = createParts();
+  PINWHEEL.blades.forEach((shade, index) => {
+    blades.prism(
+      shade,
+      0,
+      PINWHEEL.bladeWidth,
+      PINWHEEL.radius,
+      {
+        scale: [PINWHEEL.thickness, 1, 1],
+        position: [0, PINWHEEL.radius / 2, PINWHEEL.bladeWidth / 2],
+        matrix: new THREE.Matrix4().makeRotationX((index / PINWHEEL.blades.length) * TAU),
+      },
+      PINWHEEL.bladeSides,
+    );
+  });
+  blades.prism('iron', PINWHEEL.hub, PINWHEEL.hub, PINWHEEL.hubDepth, { rotation: [0, 0, TAU / 4] });
+  const spinner = blades.build();
+  spinner.position.set(...PINWHEEL.top);
+  chassis.add(mast.build(), spinner);
+  return { spinner };
 }
 
-export function updateAntenna(antenna: Antenna | null, chassis: THREE.Object3D): void {
-  if (!antenna) return;
+export function updateAntenna({ spinner }: Antenna): void {
   const { physicalVehicle: vehicle, ticker } = getGame();
-  const { object, head, headAxle, headReference } = antenna;
-  const angle = Math.atan2(ANTENNA_TARGET.x - vehicle.position.x, ANTENNA_TARGET.z - vehicle.position.z);
-  object.rotation.y = angle - chassis.rotation.y;
-  headReference.getWorldPosition(head.position);
-  head.lookAt(ANTENNA_TARGET);
-  const speed = remapClamp(ANTENNA_TARGET.distanceTo(vehicle.position), [50, 5], [1, 10]);
-  headAxle.rotation.z += ticker.deltaScaled * speed;
+  spinner.rotation.x += ticker.deltaScaled * (PINWHEEL.idleSpin + vehicle.forwardSpeed * PINWHEEL.speedSpin);
 }

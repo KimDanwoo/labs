@@ -10,7 +10,7 @@ import {
   addRear,
   addSurfRack,
   createPartsBuilder,
-  shadedMaterial,
+  vehicleShadeMaterial,
   wheelAssembly,
 } from '@views/drive/lib/engine/game/world/boxyVehicleParts';
 
@@ -40,7 +40,7 @@ export interface VehicleParts {
   box: (name: PartName, size: Triple, position: Triple, options?: BoxOptions) => void;
   cylinder: (name: PartName, radius: number, depth: number, position: Triple) => void;
   ring: (name: PartName, radius: number, tube: number, position: Triple) => void;
-  build: (materials: Record<PartName, THREE.Material>) => THREE.Group;
+  build: (materials: Record<PartName, THREE.Material | string>) => THREE.Group;
 }
 
 interface BoxyVehicle {
@@ -75,14 +75,14 @@ export function createBoxyVehicle(original: THREE.Object3D): BoxyVehicle {
   const blink = new THREE.MeshBasicMaterial({ name: 'emissiveOrangeRadialGradient' });
   const chassis = parts.build({
     bodyPainted: new THREE.MeshBasicMaterial({ name: 'redGradient' }),
-    trim: shadedMaterial('#2c3438'),
-    cream: shadedMaterial('#fff1d6'),
-    board: shadedMaterial('#27b6cc'),
-    metal: shadedMaterial('#9aa8ae'),
+    trim: '#2c3438',
+    cream: '#fff1d6',
+    board: '#27b6cc',
+    metal: '#9aa8ae',
     glass,
     headlights: headlight,
-    amber: shadedMaterial('#ea9c32'),
-    redLens: shadedMaterial('#9f2433'),
+    amber: '#ea9c32',
+    redLens: '#9f2433',
     blinkerLeft: blink,
     blinkerRight: blink,
     stopLights: blink,
@@ -94,7 +94,10 @@ export function createBoxyVehicle(original: THREE.Object3D): BoxyVehicle {
   const materials = new Set(
     meshes
       .map((mesh) => mesh.material)
-      .filter((material): material is THREE.Material => material instanceof THREE.Material && material !== headlight),
+      .filter(
+        (material): material is THREE.Material =>
+          material instanceof THREE.Material && material !== headlight && material !== vehicleShadeMaterial(),
+      ),
   );
   const model = new THREE.Group();
   model.name = 'islandBoxySUV';

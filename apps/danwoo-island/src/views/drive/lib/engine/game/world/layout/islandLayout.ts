@@ -2,18 +2,14 @@ export type Point = readonly [x: number, z: number];
 
 export type AreaKey =
   | 'achievements'
-  | 'altar'
   | 'beachGoal'
   | 'behindTheScene'
   | 'career'
   | 'circuit'
-  | 'cookie'
   | 'lab'
   | 'landing'
   | 'projects'
-  | 'social'
-  | 'timeMachine'
-  | 'toilet';
+  | 'social';
 
 interface IslandShape {
   readonly name: string;
@@ -41,65 +37,31 @@ export const WORLD_SIZE = 192;
 export const TRACK = {
   width: 10,
   centerline: [
-    [11.1, 0.2],
-    [10.8, -10.6],
-    [10.0, -21.5],
-    [8.2, -31.8],
-    [3.7, -42.2],
-    [-6.4, -49.1],
-    [-17.1, -50.0],
-    [-27.5, -49.2],
-    [-39.2, -49.2],
-    [-49.6, -53.0],
-    [-55.1, -61.1],
-    [-53.4, -72.0],
-    [-44.6, -78.2],
-    [-34.3, -80.1],
-    [-24.3, -79.8],
-    [-12.5, -79.1],
-    [-0.7, -77.6],
-    [9.7, -75.8],
-    [19.7, -75.9],
-    [31.3, -77.2],
-    [41.1, -80.2],
-    [52.7, -82.2],
-    [62.5, -80.5],
-    [70.8, -74.4],
-    [72.5, -63.4],
-    [68.3, -53.3],
-    [58.8, -47.5],
-    [51.2, -39.4],
-    [51.4, -29.5],
-    [59.1, -21.7],
-    [66.5, -14.9],
-    [75.8, -7.6],
-    [80.9, 1.4],
-    [79.2, 11.2],
-    [71.6, 17.5],
-    [61.7, 20.6],
-    [53.4, 28.4],
-    [53.2, 39.1],
-    [62.8, 44.8],
-    [72.4, 47.5],
-    [78.8, 55.7],
-    [74.5, 66.2],
-    [65.2, 71.5],
-    [53.9, 72.1],
-    [42.9, 72.2],
-    [31.3, 74.1],
-    [24.0, 67.3],
-    [23.7, 57.4],
-    [21.8, 47.3],
-    [18.7, 36.0],
-    [16.9, 25.1],
-    [16.8, 13.9],
-    [11.4, 5.6],
+    [52, 40],
+    [52, 20],
+    [52, 0],
+    [51, -20],
+    [53, -40],
+    [56, -58],
+    [62, -70],
+    [71, -74],
+    [79, -69],
+    [82, -56],
+    [81, -40],
+    [80, -20],
+    [80, 0],
+    [81, 20],
+    [80, 38],
+    [79.5, 54],
+    [75, 64],
+    [66, 67.5],
+    [57, 64.5],
+    [52.5, 56],
   ],
-  waterJump: { from: [2, -10.5], to: [22, -7.5] },
+  waterJump: { from: [72, -15], to: [94, -12] },
   kickers: [
-    [51.5, -22.25],
-    [61.5, 24],
-    [66.5, 46.5],
+    [52, -30],
+    [81, -42],
   ],
 } as const satisfies {
   width: number;
@@ -112,16 +74,11 @@ export const ISLANDS: readonly IslandShape[] = [
   {
     name: 'circuit',
     outline: [
-      [13.8, -93.8],
-      [19.2, -93.8],
-      [22.8, -89.2],
-      [29.8, -85.2],
-      [34.8, -85.2],
-      [34.8, -90.2],
-      [36.2, -91.2],
-      [38.8, -91.2],
-      [40.8, -88.8],
-      [42.8, -88.8],
+      [16, -68],
+      [26, -67],
+      [35, -71],
+      [42, -80],
+      [46, -88],
       [52.8, -93.2],
       [67.8, -92.2],
       [68.2, -93.8],
@@ -143,17 +100,9 @@ export const ISLANDS: readonly IslandShape[] = [
       [82.8, -55.8],
       [84.8, -52.2],
       [84.8, -46.8],
-      [79.8, -42.2],
-      [75.8, -41.2],
-      [75.2, -37.2],
-      [73.8, -36.2],
-      [67.8, -36.8],
-      [64.2, -35.2],
-      [62.8, -34.2],
-      [62.8, -31.8],
-      [68.8, -27.2],
-      [73.8, -26.8],
-      [83.2, -21.8],
+      [87.5, -40],
+      [88, -30],
+      [86.5, -22],
       [88.8, -15.8],
       [89.8, -10.2],
       [92.2, -5.8],
@@ -163,11 +112,8 @@ export const ISLANDS: readonly IslandShape[] = [
       [92.2, 17.2],
       [84.8, 22.8],
       [85.2, 29.2],
-      [73.2, 31.2],
-      [70.8, 33.8],
-      [72.8, 36.8],
-      [78.2, 36.8],
-      [81.8, 40.8],
+      [88, 34],
+      [87.5, 39],
       [86.8, 43.8],
       [89.8, 47.8],
       [88.8, 53.8],
@@ -193,21 +139,15 @@ export const ISLANDS: readonly IslandShape[] = [
       [36.8, 79.2],
       [34.8, 74.2],
       [32.2, 73.2],
-      [29.8, 69.8],
+      [24, 74],
+      [8, 60],
       [9.2, 52.8],
       [8.8, 37.2],
       [3.8, 20.2],
-      [4.2, 6.2],
-      [6.2, 1.2],
-      [2.8, -2.2],
-      [2.8, -4.2],
-      [5.8, -6.8],
-      [8.8, -5.8],
-      [16.2, -6.8],
-      [18.8, -5.8],
-      [19.8, -9.8],
-      [17.8, -11.8],
-      [2.8, -11.8],
+      [-2, 16],
+      [-5, 6],
+      [-5, -2],
+      [-3, -11.8],
       [0.8, -13.2],
       [-0.2, -16.8],
       [-5.8, -21.8],
@@ -235,8 +175,8 @@ export const ISLANDS: readonly IslandShape[] = [
       [-28.2, -91.8],
       [-21.2, -92.2],
       [-2.2, -89.8],
-      [6.2, -92.2],
-      [11.8, -91.2],
+      [4, -84],
+      [8, -74],
     ],
   },
   {
@@ -459,6 +399,24 @@ export const TRAILS: readonly (readonly Point[])[] = [
     [-43.6, 75],
     [-39, 74.5],
   ],
+  [
+    [22, -1],
+    [8, 3],
+    [-4, 4],
+  ],
+  [
+    [24, -24],
+    [26, -38],
+  ],
+  [
+    [36, -4],
+    [46, 12],
+  ],
+  [
+    [-19, -69],
+    [-23, -56],
+    [-31, -45],
+  ],
 ];
 
 interface Pond {
@@ -470,8 +428,11 @@ export const PONDS: readonly Pond[] = [
   { center: [-17, 20], radius: 6 },
   { center: [-82, 54], radius: 4.5 },
   { center: [-78, -44], radius: 4.5 },
-  { center: [62, 2], radius: 6.5 },
-  { center: [50, 56], radius: 6 },
+  { center: [18, 40], radius: 5 },
+  { center: [72, 84], radius: 4.5 },
+  { center: [-40, -62], radius: 7 },
+  { center: [-6, -62], radius: 6 },
+  { center: [6, -47], radius: 5.5 },
 ];
 
 interface Lagoon {
@@ -489,22 +450,18 @@ export interface RespawnPoint {
 
 export const RESPAWN_POINTS = {
   achievements: { area: 'achievements', offset: [-2, -10.5], rotation: -1.57 },
-  altar: { area: 'altar', offset: [-0.6, 13.3], rotation: 1.12 },
-  beachStart: { area: 'landing', offset: [-0.5, 2.5], rotation: -1.15 },
+  beachStart: { area: 'landing', offset: [-9.05, 5.53], rotation: 2.615 },
   behindTheScene: { area: 'behindTheScene', offset: [-1.8, -0.2], rotation: -0.19 },
   bonfire: { area: 'landing', offset: [4.9, 5.7], rotation: -2.2 },
   beachGoal: { area: 'beachGoal', offset: [9.5, 1.75], rotation: 3.14 },
   career: { area: 'career', offset: [0, 11.4], rotation: 1.57 },
   circuit: { area: 'circuit', offset: [0.7, 15.4], rotation: 0.04 },
   controls: { area: 'landing', offset: [-1, -6.5], rotation: 0 },
-  cookie: { area: 'cookie', offset: [2.8, 1.6], rotation: 2.92 },
   jukebox: { area: 'beachGoal', offset: [23.5, -12], rotation: 3.14 },
   lab: { area: 'lab', offset: [-7, 7], rotation: 1.57 },
   landing: { area: 'landing', offset: [-10.7, -0.5], rotation: -0.23 },
   projects: { area: 'projects', offset: [1, 7.7], rotation: 1.16 },
   social: { area: 'social', offset: [0, -11.5], rotation: -1.57 },
-  timeMachine: { area: 'timeMachine', offset: [-3.4, -2.3], rotation: 0 },
-  toilet: { area: 'toilet', offset: [5.2, 2.3], rotation: -2.89 },
 } as const satisfies Record<string, RespawnPoint>;
 
 export const AREA_ANCHORS: Readonly<Record<AreaKey, AreaAnchor>> = {
@@ -516,26 +473,32 @@ export const AREA_ANCHORS: Readonly<Record<AreaKey, AreaAnchor>> = {
   },
   achievements: { original: [70.75, 8.9], placed: [27, -48], bounds: [-5, -7, 5, 7] },
   social: { original: [29, -25.2], placed: [-41, 18], bounds: [-8.8, -8.6, 11.6, 8.8] },
-  projects: { original: [34.8, 9.9], placed: [53, -63], bounds: [-4.6, -3.6, 5.6, 4.1] },
+  projects: { original: [34.8, 9.9], placed: [-20, -80], bounds: [-4.6, -3.6, 5.6, 4.1] },
   lab: { original: [12.3, 15.55], placed: [-9.5, -3], bounds: [-4.5, -4.8, 4.5, 2.9] },
-  cookie: { original: [12.8, 34.75], placed: [-59, 55], bounds: [-4.0, -4.8, 4.0, 4.8] },
-  career: { original: [26.3, -1.75], placed: [-76.5, 29], bounds: [-4.3, -4.9, 4.3, 8.8] },
-  behindTheScene: { original: [50.65, -11.3], placed: [-77.5, 77.5], bounds: [-4.3, -5.8, 4.2, 5.8] },
-  timeMachine: { original: [-55.15, -67.3], placed: [2, -62], bounds: [-0.6, -2.3, 2.1, 2.5] },
+  career: { original: [26.3, -1.75], placed: [24, -12], bounds: [-14, -14, 14, 14] },
+  behindTheScene: { original: [50.65, -11.3], placed: [36, 72], bounds: [-4.3, -5.8, 4.2, 5.8] },
   landing: { original: [50.2, 38.3], placed: [-28.5, 73], bounds: [-10.6, -10.1, 10.7, 9.8] },
-  toilet: { original: [65.75, 63.7], placed: [7, 77], bounds: [-4.5, -3.7, 3.9, 5.7] },
-  altar: { original: [75.35, -27.35], placed: [38, -3], bounds: [-6.8, -7.6, 6.8, 7.5] },
-  circuit: { original: [-11.3, -0.5], placed: [18.2, 33.8], bounds: [-20.5, -11.7, 16.4, 33.9], rotation: 0.204 },
+  circuit: { original: [-11.3, -0.5], placed: [50.25, 22], bounds: [-20.5, -11.7, 16.4, 34.5] },
 };
+
+export const BOTTLE_SPOTS: readonly Point[] = [
+  [-22, -92.5],
+  [-45.5, -90.5],
+  [-92, -30],
+  [-74, 18.5],
+  [-45, 90],
+  [9.5, 92],
+  [84, -86],
+  [-32, 35.5],
+];
 
 export function respawnPosition({ area, offset }: RespawnPoint): Point {
   const { placed } = AREA_ANCHORS[area];
   return [placed[0] + offset[0], placed[1] + offset[1]];
 }
 
-export const INTRO_RING = { offset: [0.6, -2], radius: 3.5 } as const satisfies { offset: Point; radius: number };
+export const INTRO_RING = { center: [-28.4, 73.5], radius: 3.5 } as const satisfies { center: Point; radius: number };
 
 export function introRingCenter(): Point {
-  const [x, z] = respawnPosition(RESPAWN_POINTS.beachStart);
-  return [x + INTRO_RING.offset[0], z + INTRO_RING.offset[1]];
+  return INTRO_RING.center;
 }

@@ -1,10 +1,13 @@
-import { color, Fn, min, mix, positionLocal, positionWorld, smoothstep, texture, uniform, uv, vec3 } from 'three/tsl';
+import { color, float, Fn, If, min, mix, positionLocal, positionWorld, smoothstep, uniform, uv, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { MeshDefaultMaterial } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
 import type { Physical } from '@views/drive/lib/engine/game/physics/physicsTypes';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
+import { groundColor, patchNoise } from '@views/drive/lib/engine/game/world/groundNodes';
+import { ISLAND_COLORS } from '@views/drive/lib/engine/game/world/islandMaterials';
+import { ShoreGlow } from '@views/drive/lib/engine/game/world/shoreGlow';
 
 const CELL_SIZE = 1.5;
 const EDGE_FADE = 20;
@@ -13,8 +16,8 @@ const DEPTH_SCALE = -1.5;
 const BED_ROCK = { halfHeight: 0.5, halfWidth: 6 } as const;
 const THROTTLE_ORDER = 2;
 const DECK = {
-  high: '#ecd1a2',
-  low: '#c29a70',
+  high: ISLAND_COLORS.deckLight,
+  low: ISLAND_COLORS.deckDark,
   plankWidth: 0.55,
   plankRatio: 5,
   seam: 0.05,
@@ -23,6 +26,8 @@ const DECK = {
   patchFrequency: 0.03,
 } as const;
 const HASH = { scale: 12.9898, spread: 43758.5453 } as const;
+const WATER_SHADE = { from: 0.04, to: 0.2 } as const;
+const OPEN_SEA = { from: 0.2, to: 0.6, low: 0.84, range: 0.32 } as const;
 
 function pseudoRandom(value: THREE.Node<'float'>): THREE.Node<'float'> {
   return value.mul(HASH.scale).sin().mul(HASH.spread).fract();
@@ -40,7 +45,12 @@ function planeGeometry(size: number, subdivisions: number): THREE.PlaneGeometry 
   return geometry;
 }
 
-function terrainHeights(geometry: THREE.BufferGeometry): { rows: number; heights: Float32Array } {
+interface TerrainHeights {
+  readonly rows: number;
+  readonly heights: Float32Array;
+}
+
+function terrainHeights(geometry: THREE.BufferGeometry): TerrainHeights {
   const position = geometry.attributes.position;
   if (!position) throw new Error('Terrain geometry has no positions');
   const total = position.count;
@@ -58,8 +68,10 @@ function terrainHeights(geometry: THREE.BufferGeometry): { rows: number; heights
 export class Floor {
   readonly physical: Physical;
   readonly #mesh: THREE.Mesh;
+  #terrain: TerrainHeights = { rows: 0, heights: new Float32Array() };
   readonly #bedRock: Physical;
   #isBedRockEnabled = false;
+  readonly #shoreGlow = new ShoreGlow();
 
   constructor() {
     const game = getGame();
@@ -82,9 +94,14 @@ export class Floor {
     const terrainData = game.terrain.terrainNode(positionWorld.xz);
     const deckHighColor = uniform(color(DECK.high));
     const deckLowColor = uniform(color(DECK.low));
+    const patch = patchNoise(positionWorld.xz);
     const colorNode = Fn(() => {
-      const baseColor = game.terrain.colorNode(terrainData);
-      const deckNoise = texture(game.noises.perlin, positionWorld.xz.mul(DECK.patchFrequency)).r;
+      const base = game.terrain.sandNode(terrainData).toVar();
+      const ground = groundColor({ base, terrainData, position: positionWorld.xz, patch });
+      const deckNoise = float(0).toVar();
+      If(terrainData.r.greaterThan(0), () => {
+        deckNoise.assign(game.noises.sample(game.noises.perlin, positionWorld.xz.mul(DECK.patchFrequency)).r);
+      });
       const deck = positionWorld.xz.div(DECK.plankWidth);
       const row = deck.y.floor();
       const along = deck.x.div(DECK.plankRatio).add(pseudoRandom(row));
@@ -95,13 +112,17 @@ export class Floor {
       const seam = smoothstep(DECK.seam, edge.fwidth().add(DECK.seam), edge);
       const shade = seam.mul(plankTone.mul(DECK.toneRange).add(1 - DECK.toneRange));
       const deckColor = mix(deckLowColor, deckHighColor, shade);
-      return mix(baseColor, deckColor, terrainData.r.mul(deckNoise)).rgb;
+      const wet = smoothstep(WATER_SHADE.from, WATER_SHADE.to, terrainData.b);
+      const openSea = smoothstep(OPEN_SEA.from, OPEN_SEA.to, terrainData.b);
+      const swell = mix(float(1), patch.mul(OPEN_SEA.range).add(OPEN_SEA.low), openSea);
+      const shaded = ground.mul(mix(1, game.lighting.seaShade, wet)).mul(swell);
+      return mix(shaded, deckColor, terrainData.r.mul(deckNoise)).rgb;
     })();
 
     const material = new MeshDefaultMaterial({
       colorNode,
+      emissiveNode: this.#shoreGlow.floorNode(terrainData, positionWorld.xz, patch),
       normalNode: vec3(0, 1, 0),
-      shadowNode: terrainData.g,
       hasWater: false,
       hasLightBounce: false,
       wireframe: false,
@@ -132,7 +153,8 @@ export class Floor {
     const game = getGame();
     const terrainMesh = game.model('terrainModel').scene.children[0];
     if (!(terrainMesh instanceof THREE.Mesh)) throw new Error('Terrain mesh is missing');
-    const { rows, heights } = terrainHeights(terrainMesh.geometry);
+    this.#terrain = terrainHeights(terrainMesh.geometry);
+    const { rows, heights } = this.#terrain;
     const { size } = game.terrain;
     const { physical } = game.objects.add(null, {
       type: 'fixed',
@@ -150,8 +172,17 @@ export class Floor {
     return physical;
   }
 
+  heightAt(x: number, z: number): number {
+    const { rows, heights } = this.#terrain;
+    const extent = getGame().terrain.size;
+    const cell = (value: number): number =>
+      THREE.MathUtils.clamp(Math.round((value / extent + 0.5) * (rows - 1)), 0, rows - 1);
+    return heights[cell(z) + cell(x) * rows] ?? 0;
+  }
+
   update(): void {
     const { view, player, terrain, water } = getGame();
+    this.#shoreGlow.update();
     this.#mesh.position.x = Math.round(view.optimalArea.position.x / CELL_SIZE) * CELL_SIZE;
     this.#mesh.position.z = Math.round(view.optimalArea.position.z / CELL_SIZE) * CELL_SIZE;
 

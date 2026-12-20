@@ -66,8 +66,8 @@ function postImage(url: string): HTMLElement {
   image.loading = 'lazy';
   return createElement('span', 'blog-post-media', [image]);
 }
-export function postCard(post: LatestPost, order: number): HTMLElement {
-  const link = createElement('a', 'blog-post');
+export function postCard(post: LatestPost): HTMLElement {
+  const link = createElement('a', 'blog-post card');
   link.href = post.url;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
@@ -79,7 +79,5 @@ export function postCard(post: LatestPost, order: number): HTMLElement {
       createElement('p', 'blog-post-description', [post.description]),
     ]),
   );
-  const item = createElement('li', '', [link]);
-  item.style.setProperty('--order', String(order));
-  return item;
+  return createElement('li', '', [link]);
 }

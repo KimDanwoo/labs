@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
-import { LATEST_POSTS_ENDPOINT, parseLatestPostsResponse } from '@entities/blog';
+import { LATEST_POSTS_ENDPOINT, parseLatestPostsResponse, type LatestPost } from '@entities/blog';
 
 import { createElement } from '@views/drive/lib/engine/game/utilities/createElement';
 import { paintBoard, paperPosition } from '@views/drive/lib/engine/game/world/areas/blogBoardPaint';
@@ -73,6 +73,10 @@ export class BlogBoard {
     );
     screen.frustumCulled = false;
     this.#render();
+  }
+
+  get posts(): readonly LatestPost[] {
+    return postsOf(this.#state);
   }
 
   get isReady(): boolean {
@@ -155,9 +159,9 @@ export class BlogBoard {
   #renderPanel(): void {
     const message = statusText(this.#state);
     if (message) {
-      this.#listElement.replaceChildren(createElement('li', 'blog-status', [message]));
+      this.#listElement.replaceChildren(createElement('li', 'blog-status label', [message]));
       return;
     }
-    this.#listElement.replaceChildren(...postsOf(this.#state).map((post, order) => postCard(post, order)));
+    this.#listElement.replaceChildren(...postsOf(this.#state).map((post) => postCard(post)));
   }
 }

@@ -20,3 +20,8 @@ export function placedInArea(area: AreaKey, point: THREE.Vector3): THREE.Vector3
     .applyQuaternion(areaQuaternion(area))
     .add(new THREE.Vector3(placed[0], 0, placed[1]));
 }
+
+export function placedAtOffset(area: AreaKey, [x, y, z]: readonly [number, number, number]): THREE.Vector3 {
+  const { original } = AREA_ANCHORS[area];
+  return placedInArea(area, new THREE.Vector3(original[0] + x, y, original[1] + z));
+}

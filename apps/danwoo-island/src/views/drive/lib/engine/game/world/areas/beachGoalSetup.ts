@@ -6,7 +6,9 @@ import { remapClamp } from '@views/drive/lib/engine/game/utilities/maths';
 import { Area } from '@views/drive/lib/engine/game/world/areas/area';
 import { BALL, type Ball, requireBody } from '@views/drive/lib/engine/game/world/areas/beachGoalConfig';
 import { PITCH } from '@views/drive/lib/engine/game/world/areas/beachGoalRules';
-import { findChildMatching } from '@views/drive/lib/engine/game/world/structureKit';
+import { createParts } from '@views/drive/lib/engine/game/world/islandGeometry';
+import { removeComponents } from '@views/drive/lib/engine/game/world/meshComponents';
+import { findChild, findChildMatching, requireMesh } from '@views/drive/lib/engine/game/world/structureKit';
 
 const BALL_REFERENCE = 'ballPhysicalDynamic';
 const BALL_COLLIDER = /^ball/i;
@@ -38,6 +40,46 @@ export function registerBeachGoalSounds(area: Area): { goal: AudioItem; bump: Au
       },
     }),
   };
+}
+
+const OLD_BUTTON = { meshes: ['Plane043', 'Plane042'], anchor: [-12.3, 0, 1.6], reach: 1.3 } as const;
+const BUOY_POST = {
+  post: { radius: 0.12, height: 1.25 },
+  rope: { radius: 0.145, height: 0.09, at: [0.4, 1.02] },
+  float: { radius: 0.36, detail: 1, band: 0.38, bandHeight: 0.12 },
+} as const;
+
+function buoyPost(): THREE.Group {
+  const { post, rope, float } = BUOY_POST;
+  const top = post.height + float.radius * (1 / 2);
+  const parts = createParts();
+  parts.prism('bamboo', post.radius, post.radius, post.height, { position: [0, post.height / 2, 0] });
+  for (const y of rope.at) parts.prism('thatchRope', rope.radius, rope.radius, rope.height, { position: [0, y, 0] });
+  parts.add('bunting2', new THREE.IcosahedronGeometry(float.radius, float.detail), { position: [0, top, 0] });
+  parts.prism('bunting4', float.band, float.band, float.bandHeight, { position: [0, top, 0] });
+  const group = parts.build();
+  group.name = 'restartBuoyPost';
+  return group;
+}
+
+export function rebuildRestartPost(model: THREE.Object3D): void {
+  model.updateMatrixWorld(true);
+  const [first] = OLD_BUTTON.meshes;
+  const anchor = requireMesh(findChild(model, first)).localToWorld(new THREE.Vector3(...OLD_BUTTON.anchor));
+  const base = new THREE.Box3();
+  for (const name of OLD_BUTTON.meshes) {
+    const mesh = requireMesh(findChild(model, name));
+    const local = mesh.worldToLocal(anchor.clone());
+    const removed = removeComponents(mesh, ({ box }) => {
+      const center = box.getCenter(new THREE.Vector3());
+      return Math.hypot(center.x - local.x, center.z - local.z) < OLD_BUTTON.reach;
+    });
+    for (const { box } of removed) base.union(box.clone().applyMatrix4(mesh.matrix));
+  }
+  if (base.isEmpty()) return;
+  const post = buoyPost();
+  base.getCenter(post.position).setY(base.min.y);
+  model.add(post);
 }
 
 function toWorld(area: Area, local: THREE.Vector3): THREE.Vector3 {

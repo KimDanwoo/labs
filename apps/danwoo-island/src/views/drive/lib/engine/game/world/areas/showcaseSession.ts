@@ -1,54 +1,47 @@
 import gsap from 'gsap';
-import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import type { Action } from '@views/drive/lib/engine/game/inputs/inputTypes';
-import type { BlackBoard } from '@views/drive/lib/engine/game/world/areas/showcaseBlackBoard';
+import { focusInside, rememberFocus } from '@views/drive/lib/engine/game/utilities/focusReturn';
+import { requireElement } from '@views/drive/lib/engine/game/utilities/requireElement';
+import type { CinematicShot } from '@views/drive/lib/engine/game/view/cinematic';
 import { fadeShades, type Shades } from '@views/drive/lib/engine/game/world/areas/showcaseVisuals';
 
 export type ShowcaseState = 'closed' | 'opening' | 'open' | 'closing';
 
-interface CinematicOffsets {
-  readonly position: THREE.Vector3;
-  readonly target: THREE.Vector3;
-}
-
 interface ShowcaseSessionOptions {
-  readonly anchor: THREE.Vector3;
-  readonly offsets: CinematicOffsets;
+  readonly shot: () => CinematicShot;
   readonly shades: Shades;
-  readonly blackBoard: BlackBoard;
   readonly setIntersectsActive: (isActive: boolean) => void;
 }
 
 interface ShowcaseControls {
   readonly isOpen: () => boolean;
-  readonly previous: () => void;
-  readonly next: () => void;
   readonly openUrl: () => void;
   readonly close: () => void;
 }
 
 const TRANSITION_DURATION = 1.5;
 const RECOVER_POINTS_DELAY = 1;
-const SHOWCASE_BUTTONS = ['previous', 'next', 'open', 'close'];
+const HUD_BUTTON = '.js-showcase-button';
+const HUD_CAPTION = '.js-showcase-caption';
+const HUD = '.js-showcase-controls';
+const FOCUS_AFTER_CLOSE = '.js-map-trigger';
+const FOCUS_ON_OPEN = '.js-showcase-button[data-name="open"]';
 
 export class ShowcaseSession {
   #state: ShowcaseState = 'closed';
   #transition: gsap.core.Tween | null = null;
   readonly #game = getGame();
-  readonly #position: THREE.Vector3;
-  readonly #target: THREE.Vector3;
+  readonly #shot: () => CinematicShot;
   readonly #shades: Shades;
-  readonly #blackBoard: BlackBoard;
+  readonly #hud = requireElement(document, HUD, HTMLElement);
   readonly #setIntersectsActive: (isActive: boolean) => void;
+  #returnFocus: () => void = () => undefined;
 
-  constructor({ anchor, offsets, shades, blackBoard, setIntersectsActive }: ShowcaseSessionOptions) {
-    const ground = new THREE.Vector3(anchor.x, 0, anchor.z);
-    this.#position = ground.clone().add(offsets.position);
-    this.#target = ground.clone().add(offsets.target);
+  constructor({ shot, shades, setIntersectsActive }: ShowcaseSessionOptions) {
+    this.#shot = shot;
     this.#shades = shades;
-    this.#blackBoard = blackBoard;
     this.#setIntersectsActive = setIntersectsActive;
   }
 
@@ -83,23 +76,25 @@ export class ShowcaseSession {
     const { inputs, view, interactivePoints, physicalVehicle, audio } = this.#game;
     inputs.filters.delete('wandering');
     inputs.filters.add('cinematic');
-    view.cinematic.start(this.#position, this.#target);
+    view.cinematic.start(this.#shot());
     interactivePoints.temporaryHide();
     fadeShades(this.#shades, 'open');
-    this.#blackBoard.resume();
     this.#setIntersectsActive(true);
     physicalVehicle.deactivate();
     inputs.interactiveButtons.clearItems();
-    inputs.interactiveButtons.addItems(SHOWCASE_BUTTONS);
     audio.groups.get('click')?.play(true);
+    this.#returnFocus = rememberFocus(this.#hud, requireElement(document, FOCUS_AFTER_CLOSE, HTMLElement));
+    focusInside(this.#hud, this.#hud.querySelector<HTMLElement>(FOCUS_ON_OPEN));
   }
 
   close(): void {
     if (this.isHidden) return;
     this.#transitionTo('closing', 'closed');
     const { inputs, view, interactivePoints, physicalVehicle, audio } = this.#game;
-    inputs.filters.delete('cinematic');
-    inputs.filters.add('wandering');
+    const hasHudFocus = this.#hud.contains(document.activeElement);
+    const wasCinematic = inputs.filters.delete('cinematic');
+    if (wasCinematic) inputs.filters.add('wandering');
+    if (hasHudFocus) this.#returnFocus();
     view.cinematic.end();
     fadeShades(this.#shades, 'close');
     gsap.delayedCall(RECOVER_POINTS_DELAY, () => interactivePoints.recover());
@@ -110,32 +105,26 @@ export class ShowcaseSession {
   }
 }
 
-export function bindShowcaseInputs({ isOpen, previous, next, openUrl, close }: ShowcaseControls): void {
+export function bindShowcaseInputs({ isOpen, openUrl, close }: ShowcaseControls): void {
   const { inputs } = getGame();
-  const whenActive = (handler: () => void) => (action: Action) => {
-    if (action.active) handler();
-  };
-  inputs.events.on('left', whenActive(previous));
-  inputs.events.on('right', whenActive(next));
-  inputs.events.on('forward', (action: Action) => {
-    const isPreviousPress = action.active && !action.activeKeys.has('Gamepad.r2');
-    if (isPreviousPress) previous();
-  });
-  inputs.events.on('backward', (action: Action) => {
-    const isNextPress = action.active && !action.activeKeys.has('Gamepad.l2');
-    if (isNextPress) next();
-  });
   inputs.events.on('interact', (action: Action) => {
     const shouldOpenUrl = !action.active && isOpen();
     if (shouldOpenUrl) openUrl();
   });
 
-  const whenOpen = (handler: () => void) => () => {
-    if (isOpen()) handler();
+  const handlers: Record<string, () => void> = { open: openUrl, close };
+  const hud = requireElement(document, HUD, HTMLElement);
+  for (const button of hud.querySelectorAll<HTMLButtonElement>(HUD_BUTTON)) {
+    const handler = handlers[button.dataset.name ?? ''];
+    button.addEventListener('click', () => {
+      if (isOpen()) handler?.();
+    });
+  }
+}
+
+export function showcaseCaption(): (text: string) => void {
+  const caption = requireElement(document, HUD_CAPTION, HTMLElement);
+  return (text) => {
+    caption.textContent = text;
   };
-  const buttons = inputs.interactiveButtons.events;
-  buttons.on('previous', whenOpen(previous));
-  buttons.on('next', whenOpen(next));
-  buttons.on('open', whenOpen(openUrl));
-  buttons.on('close', whenOpen(close));
 }

@@ -3,11 +3,12 @@ import { Fn, texture, uv, vec4 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
 import { revealNode } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
+import type { NeonSign } from '@views/drive/lib/engine/game/world/areas/beachGoalBoards';
 import { createParts, type Parts } from '@views/drive/lib/engine/game/world/islandGeometry';
+import { repaintSlots } from '@views/drive/lib/engine/game/world/islandMaterials';
 import { islandModelMesh } from '@views/drive/lib/engine/game/world/islandModels';
 import { placedInArea } from '@views/drive/lib/engine/game/world/layout/areaPlacement';
 import { removeComponents, type MeshComponent } from '@views/drive/lib/engine/game/world/meshComponents';
-import { surfboardSize } from '@views/drive/lib/engine/game/world/shoreStructures';
 import {
   CUBOID,
   cuboidFrame,
@@ -20,16 +21,15 @@ import {
   type Frame,
 } from '@views/drive/lib/engine/game/world/structureKit';
 
-const NEON_GAIN = 1.6;
 const GOAL_SIGN = { scale: 0.65, poleBottom: 5.3 } as const;
 
-function neonMaterial(neonTexture: THREE.Texture): THREE.MeshBasicNodeMaterial {
+function neonMaterial({ texture: neonTexture, gain }: NeonSign): THREE.MeshBasicNodeMaterial {
   neonTexture.colorSpace = THREE.SRGBColorSpace;
   const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
   material.outputNode = Fn(() => {
     const sample = texture(neonTexture, uv());
     discardOverVehicle();
-    return vec4(revealNode(sample.rgb.mul(NEON_GAIN)), 1);
+    return vec4(revealNode(sample.rgb.mul(gain)), 1);
   })();
   material.fog = false;
   material.userData.prevent = true;
@@ -60,15 +60,15 @@ export function removeLaneMarks(model: THREE.Object3D): void {
   });
 }
 
-export function rebuildBeachGoalSign(model: THREE.Object3D, signTexture: THREE.Texture): void {
+export function rebuildBeachGoalSign(model: THREE.Object3D, neonSign: NeonSign): void {
   findChild(model, 'sign001').removeFromParent();
   removeOldSignArt(model, findChild(model, 'sign002'));
   const sign = swapForGroup(findChild(model, 'sign002'));
   const parts = createParts();
-  parts.box('neonBoard', [4.0, 2.05, 0.12], { position: [0.05, -0.04, -0.08] });
+  parts.box('paperEdge', [4.0, 2.05, 0.12], { position: [0.05, -0.04, -0.08] });
   for (const side of [-1, 1]) parts.box('bamboo', [0.14, 4.4, 0.14], { position: [side * 1.6, -3.1, -0.12] });
   const group = parts.build();
-  const neon = new THREE.Mesh(new THREE.PlaneGeometry(3.86, 1.9), neonMaterial(signTexture));
+  const neon = new THREE.Mesh(new THREE.PlaneGeometry(3.86, 1.9), neonMaterial(neonSign));
   neon.name = 'neon';
   neon.position.set(0.05, -0.04, 0.0);
   group.add(neon);
@@ -104,6 +104,11 @@ function timberPile(parts: Parts, { size, matrix }: Frame): void {
 }
 
 const GENERATOR_SURFBOARD_HEIGHT = 2.6;
+const SURFBOARD_PROPORTION = { width: 0.27, depth: 0.15 } as const;
+
+function surfboardSize(height: number): THREE.Vector3 {
+  return new THREE.Vector3(height * SURFBOARD_PROPORTION.width, height, height * SURFBOARD_PROPORTION.depth);
+}
 
 function rebuildGenerator(generator: THREE.Object3D): void {
   removeVisualMeshes(generator);
@@ -142,13 +147,26 @@ export function rebuildBuildingSite(model: THREE.Object3D): void {
 }
 
 const WATERFALL_LIP_GROUND = placedInArea('achievements', new THREE.Vector3(69.665, 0, 7.29));
+const ROCK_SLOT = { umber: 5, graphite: 6, sandstone: 13, driftwood: 11 } as const;
+const SUNLIT_ROCK = new Map([
+  [ROCK_SLOT.umber, ROCK_SLOT.sandstone],
+  [ROCK_SLOT.graphite, ROCK_SLOT.driftwood],
+]);
+
+function sunlitRock(mesh: THREE.Mesh): THREE.Mesh {
+  repaintSlots(mesh.geometry, SUNLIT_ROCK);
+  return mesh;
+}
 
 export function rebuildWaterfallCliff(model: THREE.Object3D): void {
   findChild(model, 'Cube089').removeFromParent();
   model.updateMatrixWorld(true);
   const anchor = model.worldToLocal(WATERFALL_LIP_GROUND.clone());
   const matrix = new THREE.Matrix4().makeTranslation(anchor);
-  model.add(islandModelMesh('waterfallCliff', matrix), islandModelMesh('waterfallBasin', matrix));
+  model.add(
+    sunlitRock(islandModelMesh('waterfallCliff', matrix)),
+    sunlitRock(islandModelMesh('waterfallBasin', matrix)),
+  );
 }
 
 const PILLAR = { base: 0.42, size: new THREE.Vector3(0.9, 3.2, 0.9), carvingDepth: 0.25, crownStart: 1 } as const;

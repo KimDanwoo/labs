@@ -4,23 +4,21 @@ import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import type { Intersect } from '@views/drive/lib/engine/game/rayCursor';
+import { linkPill } from '@views/drive/lib/engine/game/world/areas/showcaseButtons';
 import {
-  applyTextMaterial,
   childStartingWith,
   type Direction,
   firstChild,
   highlightTextMaterial,
-  type HoverMaterials,
   type Shades,
   showcaseTextCanvas,
   TEXT_DENSITY,
 } from '@views/drive/lib/engine/game/world/areas/showcaseVisuals';
 
 const FLIP = { duration: 1, ease: 'power2.in', settleEase: 'back.out(2)' } as const;
-const TITLE_CANVAS = { fontSize: 0.4, width: 4, height: 0.6 } as const;
-const URL_CANVAS = { fontSize: 0.23, width: 4, height: 0.2 } as const;
+const URL_CANVAS = { fontSize: 0.23, width: 4, height: 0.2, fitWidth: 1.8 } as const;
 const URL_FLIP_DELAY = 0.3;
-const PANEL_PADDING = 0.2;
+const PANEL_PADDING = 0.4;
 const PROTOCOL = /https?:\/\//;
 
 class FlipSign {
@@ -60,33 +58,18 @@ class FlipSign {
   }
 }
 
-export class TitleSign {
-  readonly #flip: FlipSign;
-  readonly #canvas = showcaseTextCanvas(TITLE_CANVAS);
-  readonly #getTitle: () => string;
-
-  constructor(group: THREE.Object3D, shades: Shades, getTitle: () => string) {
-    const inner = firstChild(group);
-    this.#flip = new FlipSign(inner, 0);
-    this.#getTitle = getTitle;
-    applyTextMaterial(childStartingWith(inner, 'text'), this.#canvas.texture, shades);
-  }
-
-  update(direction: Direction): void {
-    this.#flip.flip(direction, () => this.#canvas.updateText(this.#getTitle()));
-  }
-}
-
 export class UrlSign {
   readonly highlight = uniform(0);
   readonly #flip: FlipSign;
   readonly #canvas = showcaseTextCanvas(URL_CANVAS);
+  readonly #resizePill: (width: number) => void;
   readonly #panel: THREE.Object3D;
   readonly #getUrl: () => string;
 
   constructor({ group, shades, getUrl }: { group: THREE.Object3D; shades: Shades; getUrl: () => string }) {
     const inner = firstChild(group);
     this.#flip = new FlipSign(inner, URL_FLIP_DELAY);
+    this.#resizePill = linkPill(childStartingWith(inner, 'panel'), this.highlight);
     this.#panel = childStartingWith(inner, 'panel');
     this.#getUrl = getUrl;
 
@@ -99,10 +82,14 @@ export class UrlSign {
   }
 
   update(direction: Direction): void {
-    this.#flip.flip(direction, () => {
-      this.#canvas.updateText(this.#getUrl().replace(PROTOCOL, ''));
-      this.#panel.scale.x = this.#canvas.getMeasure().width / TEXT_DENSITY + PANEL_PADDING;
-    });
+    this.#flip.flip(direction, () => this.show());
+  }
+
+  show(): void {
+    this.#canvas.updateText(this.#getUrl().replace(PROTOCOL, ''));
+    const width = this.#canvas.getMeasure().width / TEXT_DENSITY + PANEL_PADDING;
+    this.#panel.scale.x = width;
+    this.#resizePill(width);
   }
 
   open(): void {
@@ -128,33 +115,5 @@ export function urlSignIntersect(sign: UrlSign, intersectMesh: THREE.Object3D): 
     onLeave: () => {
       sign.highlight.value = 0;
     },
-  });
-}
-
-export function sphereIntersect(reference: THREE.Object3D): THREE.Sphere {
-  return new THREE.Sphere(reference.getWorldPosition(new THREE.Vector3()), reference.scale.x);
-}
-
-export function hoverArrow({
-  arrow,
-  shape,
-  hover,
-  onClick,
-}: {
-  arrow: THREE.Object3D;
-  shape: THREE.Sphere;
-  hover: HoverMaterials;
-  onClick: () => void;
-}): Intersect {
-  const setMaterial = (material: THREE.Material): void => {
-    if (arrow instanceof THREE.Mesh) arrow.material = material;
-  };
-  setMaterial(hover.inactive);
-  return getGame().rayCursor.addIntersect({
-    active: false,
-    shape,
-    onClick,
-    onEnter: () => setMaterial(hover.active),
-    onLeave: () => setMaterial(hover.inactive),
   });
 }

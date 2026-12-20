@@ -1,6 +1,7 @@
-import { color, Fn, mix, texture, uniform, vec2 } from 'three/tsl';
+import { color, Fn, max, mix, renderGroup, texture, uniform, vec2, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
+import { FRAME_UNIFORMS } from '@views/drive/lib/engine/game/frameUniforms';
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 
@@ -17,6 +18,7 @@ const GRADIENT = [
   { stop: 0.9, value: '#14658b' },
 ] as const;
 const GRASS_COLOR = '#6cbf47';
+const OPEN_SEA = { fadeFrom: 0.46, depth: 1 } as const;
 
 function gradientTexture(): THREE.Texture {
   const canvas = document.createElement('canvas');
@@ -39,26 +41,32 @@ export class Terrain {
   readonly size = SIZE;
   readonly subdivision = SUBDIVISION;
   readonly colors = GRADIENT;
-  readonly grassColorUniform = uniform(color(GRASS_COLOR));
-  readonly #tracksDelta = uniform(vec2(0));
+  readonly grassColorUniform = uniform(color(GRASS_COLOR)).setGroup(renderGroup);
+  readonly #tracksDelta = FRAME_UNIFORMS.tracksDelta;
   readonly #gradient = gradientTexture();
 
   readonly terrainNode = Fn(([position]: [Vec2Node]): Vec4Node => {
     const { tracks } = this.game;
-    const data = texture(this.game.texture('terrainTexture'), position.div(SUBDIVISION).div(UV_SCALE).add(0.5));
+    const coordinate = position.div(SUBDIVISION).div(UV_SCALE).add(0.5);
+    const data = texture(this.game.texture('terrainTexture'), coordinate);
+    const offshore = coordinate.sub(0.5).abs();
+    const beyond = max(offshore.x, offshore.y).smoothstep(OPEN_SEA.fadeFrom, 0.5);
+    data.rgb.assign(mix(data.rgb, vec3(0, 0, OPEN_SEA.depth), beyond));
     const groundTrack = texture(
       tracks.renderTarget.texture,
       position.sub(-tracks.halfSize).sub(this.#tracksDelta).div(tracks.size),
     );
-    data.g.mulAssign(groundTrack.r.oneMinus());
+    data.a.assign(groundTrack.r.clamp(0, 1));
     return data;
   });
 
-  readonly colorNode = Fn(([terrainData]: [Vec4Node]): THREE.Node<'vec3'> => {
-    const baseColor = texture(this.#gradient, vec2(0, terrainData.b.oneMinus()));
-    baseColor.assign(mix(baseColor, this.grassColorUniform, terrainData.g));
-    return baseColor.rgb;
-  });
+  readonly sandNode = (terrainData: Vec4Node): THREE.Node<'vec3'> =>
+    texture(this.#gradient, vec2(0, terrainData.b.oneMinus())).rgb;
+
+  readonly colorNode = Fn(
+    ([terrainData]: [Vec4Node]): THREE.Node<'vec3'> =>
+      mix(this.sandNode(terrainData), this.grassColorUniform, terrainData.g).rgb,
+  );
 
   constructor() {
     this.game.ticker.events.on('tick', () => this.update(), TICK_ORDER.terrain);

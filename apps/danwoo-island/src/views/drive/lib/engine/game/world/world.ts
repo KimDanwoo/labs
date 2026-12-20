@@ -1,6 +1,6 @@
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
-import { type Areas, createAreas } from '@views/drive/lib/engine/game/world/areas/areas';
-import { Bushes } from '@views/drive/lib/engine/game/world/bushes';
+import { yieldToMain } from '@views/drive/lib/engine/game/utilities/yieldToMain';
+import { areaSteps, type Areas } from '@views/drive/lib/engine/game/world/areas/areas';
 import { buildCircuitJumps } from '@views/drive/lib/engine/game/world/circuitJumps';
 import { CircuitTrack } from '@views/drive/lib/engine/game/world/circuitTrack';
 import { Confetti } from '@views/drive/lib/engine/game/world/confetti';
@@ -20,12 +20,16 @@ import { RainLines } from '@views/drive/lib/engine/game/world/rainLines';
 import {
   placeShoreRocks,
   plantScatteredTrees,
+  plumeriaSpots,
   replantScatteredModels,
 } from '@views/drive/lib/engine/game/world/scatterPlanting';
 import { pruneShadowCasters } from '@views/drive/lib/engine/game/world/shadowCasters';
+import { Shrubs } from '@views/drive/lib/engine/game/world/shrubs';
 import { VisualVehicle } from '@views/drive/lib/engine/game/world/visualVehicle';
 import { WaterSurface } from '@views/drive/lib/engine/game/world/waterSurface';
 import { WindPetals } from '@views/drive/lib/engine/game/world/windPetals';
+
+type Step = () => void;
 
 export class World {
   readonly grid = new Grid();
@@ -40,7 +44,7 @@ export class World {
   rain: RainLines | null = null;
   lightnings: Lightnings | null = null;
   fireballs: Fireballs | null = null;
-  bushes: Bushes | null = null;
+  shrubs: Shrubs | null = null;
   islandTrees: IslandTrees | null = null;
   flowers: Flowers | null = null;
   explosiveCrates: ExplosiveCrates | null = null;
@@ -49,29 +53,72 @@ export class World {
   circuitTrack: CircuitTrack | null = null;
   areas: Areas | null = null;
 
-  populate(): void {
-    this.visualVehicle = new VisualVehicle(getGame().model('vehicle').scene);
-    this.floor = new Floor();
-    this.waterSurface = new WaterSurface();
-    this.grass = new Grass();
-    this.windPetals = new WindPetals();
-    this.confetti = new Confetti();
-    this.rain = new RainLines();
-    this.lightnings = new Lightnings();
-    this.fireballs = new Fireballs();
-    replantScatteredModels();
-    this.bushes = new Bushes();
-    this.islandTrees = plantScatteredTrees();
-    this.flowers = new Flowers();
-    this.explosiveCrates = new ExplosiveCrates();
-    this.poleLights = new PoleLights();
-    this.lanterns = new Lanterns();
-    placeShoreRocks();
-    placeIslandBridges();
-    this.circuitTrack = new CircuitTrack();
-    buildCircuitJumps();
-    this.areas = createAreas();
-    pruneShadowCasters(getGame().scene);
+  async populate(): Promise<void> {
+    const areas: Areas = {};
+    for (const step of [...this.#scenerySteps(), ...areaSteps(areas), ...this.#finishingSteps(areas)]) {
+      step();
+      await yieldToMain();
+    }
+  }
+
+  #scenerySteps(): Step[] {
+    return [
+      () => {
+        this.visualVehicle = new VisualVehicle(getGame().model('vehicle').scene);
+      },
+      () => {
+        this.floor = new Floor();
+      },
+      () => {
+        this.waterSurface = new WaterSurface();
+      },
+      () => {
+        this.grass = new Grass();
+      },
+      () => {
+        this.windPetals = new WindPetals(plumeriaSpots());
+      },
+      () => {
+        this.confetti = new Confetti();
+        this.rain = new RainLines();
+        this.lightnings = new Lightnings();
+        this.fireballs = new Fireballs();
+      },
+      replantScatteredModels,
+      () => {
+        this.shrubs = new Shrubs();
+      },
+      () => {
+        this.islandTrees = plantScatteredTrees();
+      },
+      () => {
+        this.flowers = new Flowers();
+      },
+      () => {
+        this.explosiveCrates = new ExplosiveCrates();
+        this.poleLights = new PoleLights();
+        this.lanterns = new Lanterns();
+      },
+      () => {
+        placeShoreRocks();
+        placeIslandBridges();
+      },
+      () => {
+        this.circuitTrack = new CircuitTrack();
+      },
+      buildCircuitJumps,
+    ];
+  }
+
+  #finishingSteps(areas: Areas): Step[] {
+    const game = getGame();
+    return [
+      () => {
+        this.areas = areas;
+        pruneShadowCasters(game.scene, game.quality);
+      },
+      () => game.objects.freezeVisuals(),
+    ];
   }
 
   updateLoadingProgress(ratio: number): void {
@@ -85,10 +132,9 @@ export class World {
   }
 
   refreshAfterReset(): void {
-    const { beachGoal, cookie, social } = this.areas ?? {};
+    const { beachGoal, social } = this.areas ?? {};
     this.explosiveCrates?.reset();
     beachGoal?.restart();
-    cookie?.refreshAfterReset();
     social?.refreshAfterReset();
     if (this.lanterns) this.lanterns.instancedGroup.needsUpdate = true;
   }

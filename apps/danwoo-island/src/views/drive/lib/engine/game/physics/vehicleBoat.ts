@@ -40,8 +40,7 @@ export class VehicleBoat {
   #update(step: PhysicsStep): void {
     if (!this.#body.isEnabled()) return;
     const { x, y, z } = this.#body.translation();
-    const isFlying = getGame().physicalVehicle.flight.isActive;
-    this.isActive = shouldBoat({ isBoating: this.isActive, isFlying, x, z, elevation: y, seabed: this.#seabed(x, z) });
+    this.isActive = shouldBoat({ isBoating: this.isActive, x, z, elevation: y, seabed: this.#seabed(x, z) });
     if (!this.isActive) return;
 
     this.#quaternion.copy(this.#body.rotation());

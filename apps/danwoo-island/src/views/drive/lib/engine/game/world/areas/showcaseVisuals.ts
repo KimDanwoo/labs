@@ -5,6 +5,7 @@ import * as THREE from 'three/webgpu';
 
 import { MeshDefaultMaterial } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
 import { TextCanvas } from '@views/drive/lib/engine/game/textCanvas';
+import { fitToScreenShare, mipmapped } from '@views/drive/lib/engine/game/textureSetups';
 
 export type Direction = 'previous' | 'next';
 
@@ -29,6 +30,7 @@ interface TextCanvasSize {
   readonly width: number;
   readonly height: number;
   readonly lineHeight?: number;
+  readonly fitWidth?: number;
 }
 
 export const TEXT_DENSITY = 200;
@@ -60,7 +62,7 @@ function textColor(): THREE.Node<'vec3'> {
   return color(TEXT_COLOR).rgb;
 }
 
-export function showcaseTextCanvas({ fontSize, width, height, lineHeight }: TextCanvasSize): TextCanvas {
+export function showcaseTextCanvas({ fontSize, width, height, lineHeight, fitWidth }: TextCanvasSize): TextCanvas {
   return new TextCanvas({
     fontFamily: 'MaruBuri',
     fontWeight: '700',
@@ -70,6 +72,7 @@ export function showcaseTextCanvas({ fontSize, width, height, lineHeight }: Text
     density: TEXT_DENSITY,
     align: 'center',
     lineHeight,
+    fitWidth,
   });
 }
 
@@ -132,12 +135,14 @@ export function createHoverMaterials(shades: Shades): HoverMaterials {
   return { inactive, active };
 }
 
-export function configureImageTexture(map: THREE.Texture): void {
+export const SHOWCASE_IMAGE_SCREEN_SHARE = 0.37;
+export const MINI_IMAGE_SCREEN_SHARE = 0.15;
+
+export function configureImageTexture(map: THREE.Texture, screenShare = SHOWCASE_IMAGE_SCREEN_SHARE): void {
   map.colorSpace = THREE.SRGBColorSpace;
   map.flipY = false;
-  map.magFilter = THREE.LinearFilter;
-  map.minFilter = THREE.LinearFilter;
-  map.generateMipmaps = false;
+  mipmapped(map);
+  fitToScreenShare(map, screenShare);
 }
 
 export function swingPendulum([first, second]: readonly THREE.Object3D[]): void {

@@ -3,21 +3,19 @@ import { smallestAngle } from '@views/drive/lib/engine/game/utilities/maths';
 
 export class StuckDetector {
   active = false;
-  #samples: [distance: number, duration: number][] = [];
+  readonly #distances: number[] = [];
+  readonly #durations: number[] = [];
   #distance = 0;
   #duration = 0;
 
   accumulate(distance: number, duration: number): void {
-    this.#samples.unshift([distance, duration]);
-    this.#distance = 0;
-    this.#duration = 0;
-    for (const [index, [sampleDistance, sampleDuration]] of this.#samples.entries()) {
-      if (this.#duration >= STUCK.duration) {
-        this.#samples.splice(index);
-        break;
-      }
-      this.#distance += sampleDistance;
-      this.#duration += sampleDuration;
+    this.#distances.push(distance);
+    this.#durations.push(duration);
+    this.#distance += distance;
+    this.#duration += duration;
+    while (this.#duration - (this.#durations[0] ?? Infinity) >= STUCK.duration) {
+      this.#distance -= this.#distances.shift() ?? 0;
+      this.#duration -= this.#durations.shift() ?? 0;
     }
   }
 

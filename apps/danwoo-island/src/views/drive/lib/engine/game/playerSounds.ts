@@ -12,7 +12,7 @@ import { clamp, remapClamp } from '@views/drive/lib/engine/game/utilities/maths'
 import type { Player } from '@views/drive/lib/engine/game/player';
 
 export function registerPlayerSounds(): PlayerSounds {
-  const { audio, inputs } = getGame();
+  const { audio } = getGame();
   return {
     suspensions: audio.register({
       path: 'sounds/vehicle/suspensions/Robotic_Lifeforms_2_-_Air_Source_-_Piston_Studio_Chair_07.mp3',
@@ -23,16 +23,6 @@ export function registerPlayerSounds(): PlayerSounds {
       onPlay: (item, count) => {
         item.volume = 0.3 + numberOrZero(count) * 0.08;
         item.rate = 0.9 + Math.random() * 0.2;
-      },
-    }),
-    honk: audio.register({
-      path: 'sounds/vehicle/honk/Car Horn Long 4.mp3',
-      autoplay: true,
-      loop: true,
-      volume: 0.4,
-      antiSpam: 0.1,
-      onPlaying: (item) => {
-        item.volume = inputs.actions.get('honk')?.active ? 0.5 : 0;
       },
     }),
     spring1: audio.register({

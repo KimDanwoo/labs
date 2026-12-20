@@ -1,7 +1,10 @@
+import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
+import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { TextCanvas } from '@views/drive/lib/engine/game/textCanvas';
 import { Area } from '@views/drive/lib/engine/game/world/areas/area';
+import { ISLAND_COLORS } from '@views/drive/lib/engine/game/world/islandMaterials';
 import { isClearOfVehicleSight } from '@views/drive/lib/engine/game/world/vehicleSeeThrough';
 
 const SCORE = {
@@ -17,13 +20,18 @@ const OLD_FACE_PARTS = ['discs', 'crosses', 'labelStrike'] as const;
 const SIGN = {
   font: '700 92px "MaruBuri"',
   size: { width: 512, height: 252 },
-  board: '#2a2230',
-  glow: 18,
   lines: [
-    { text: '비치볼', color: '#f47f75', y: 0.3 },
-    { text: '골 넣기', color: '#49bdc5', y: 0.72 },
+    { text: '비치볼', y: 0.3, day: ISLAND_COLORS.stampCore, night: ISLAND_COLORS.coral },
+    { text: '골 넣기', y: 0.72, day: ISLAND_COLORS.inkLagoon, night: ISLAND_COLORS.sunny },
   ],
+  day: { board: ISLAND_COLORS.paper, glow: 0, gain: 0.94 },
+  night: { board: ISLAND_COLORS.ink, glow: 18, gain: 1.6 },
 } as const;
+
+export interface NeonSign {
+  readonly texture: THREE.Texture;
+  readonly gain: THREE.UniformNode<'float', number>;
+}
 
 export interface Scoreboard {
   readonly group: THREE.Object3D;
@@ -65,33 +73,39 @@ export function createScoreboard(area: Area): Scoreboard {
   return { group, write };
 }
 
-function paintSign(context: CanvasRenderingContext2D): void {
+function paintSign(context: CanvasRenderingContext2D, isLit: boolean): void {
   const { width, height } = SIGN.size;
-  context.fillStyle = SIGN.board;
+  const look = isLit ? SIGN.night : SIGN.day;
+  context.fillStyle = look.board;
   context.fillRect(0, 0, width, height);
   context.font = SIGN.font;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.shadowBlur = SIGN.glow;
+  context.shadowBlur = look.glow;
   for (const line of SIGN.lines) {
-    context.fillStyle = line.color;
-    context.shadowColor = line.color;
+    const ink = isLit ? line.night : line.day;
+    context.fillStyle = ink;
+    context.shadowColor = ink;
     context.fillText(line.text, width / 2, height * line.y);
   }
 }
 
-export function beachGoalSignTexture(): THREE.Texture {
+export function beachGoalSign(): NeonSign {
   const canvas = document.createElement('canvas');
   canvas.width = SIGN.size.width;
   canvas.height = SIGN.size.height;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('2D canvas is not supported');
   const texture = new THREE.CanvasTexture(canvas);
+  const gain = uniform(SIGN.day.gain);
+  const { local } = getGame().lighting;
   const repaint = (): void => {
-    paintSign(context);
+    paintSign(context, local.isLit);
+    gain.value = local.isLit ? SIGN.night.gain : SIGN.day.gain;
     texture.needsUpdate = true;
   };
   repaint();
+  local.events.on('lit', repaint);
   void document.fonts.load(SIGN.font).then(repaint);
-  return texture;
+  return { texture, gain };
 }

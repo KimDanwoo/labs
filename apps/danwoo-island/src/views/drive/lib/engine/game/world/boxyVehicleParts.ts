@@ -1,8 +1,9 @@
-import { gradientColor } from '@views/drive/lib/engine/game/materials';
 import { MeshDefaultMaterial } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
 import type { PartName, VehicleParts } from '@views/drive/lib/engine/game/world/boxyVehicle';
+import { paintColor } from '@views/drive/lib/engine/game/world/islandMaterials';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { attribute } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
 const HALF_TURN = Math.PI / 2;
@@ -12,10 +13,16 @@ const ROUND_SEGMENTS = 24;
 const PAINT_UV = { offsetX: 1.6, width: 3.2, top: 0.76, height: 1.4 } as const;
 const WHEEL_GUARD = /^wheelGuard/;
 const WHEEL_CONTAINER = /^wheelContainer/;
-export function shadedMaterial(shade: string): MeshDefaultMaterial {
-  const material = new MeshDefaultMaterial({ colorNode: gradientColor(shade, shade) });
-  material.userData.prevent = true;
-  return material;
+let vehicleShade: MeshDefaultMaterial | null = null;
+export function vehicleShadeMaterial(): MeshDefaultMaterial {
+  if (vehicleShade) return vehicleShade;
+  vehicleShade = new MeshDefaultMaterial({ colorNode: attribute('color', 'vec3') });
+  vehicleShade.userData.prevent = true;
+  return vehicleShade;
+}
+export function shadedMesh(geometry: THREE.BufferGeometry, shade: string): THREE.Mesh {
+  paintColor(geometry, shade);
+  return new THREE.Mesh(geometry, vehicleShadeMaterial());
 }
 function paintUv(geometry: THREE.BufferGeometry): void {
   const positions = geometry.attributes.position;
@@ -62,7 +69,8 @@ export function createPartsBuilder(): VehicleParts {
       for (const part of geometries) part.dispose();
       if (!geometry) throw new Error(`차량 부품을 합치지 못했습니다: ${name}`);
       if (name === 'bodyPainted') paintUv(geometry);
-      const mesh = new THREE.Mesh(geometry, materials[name]);
+      const look = materials[name];
+      const mesh = typeof look === 'string' ? shadedMesh(geometry, look) : new THREE.Mesh(geometry, look);
       mesh.name = name;
       chassis.add(mesh);
     }

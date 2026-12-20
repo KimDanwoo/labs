@@ -1,17 +1,19 @@
-import gsap from 'gsap';
 import { float, Fn, instancedArray, step, uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
 import { INPUT_MODE, type InputMode } from '@views/drive/lib/engine/game/inputs/inputTypes';
+import { BONFIRE_POINT_TEXT } from '@views/drive/lib/engine/game/islandPlaces';
 import { Area } from '@views/drive/lib/engine/game/world/areas/area';
+import { Campfire } from '@views/drive/lib/engine/game/world/areas/campfire';
 import { replaceBonfireBase } from '@views/drive/lib/engine/game/world/islandStructures';
 import { rebuildVillageProps } from '@views/drive/lib/engine/game/world/islandVillage';
 import { rebuildKeyboardDeck, rebuildKiosk } from '@views/drive/lib/engine/game/world/villageStructures';
 
 const EMBERS = { count: 30, elevation: 5, size: 0.5, segments: 8, hideAt: 0.8, hideLift: 100 } as const;
-const BURN_DELAY = 2;
 const EMBER_BOUNDS = { centerY: 2, radius: 2, delayFrames: 2 } as const;
 const TIME_SPEED = 0.1;
+const POINT_REACH = { kiosk: 3.9, controls: 3.1 } as const;
+const RESET_POINT_FROM_FIRE = new THREE.Vector3(-0.3, 0, 2.3);
 const CONTROLS_TAB: Record<InputMode, string> = {
   [INPUT_MODE.gamepad]: 'gamepad',
   [INPUT_MODE.mouseKeyboard]: 'mouse-keyboard',
@@ -38,6 +40,7 @@ function removeNameLetters(model: THREE.Object3D): void {
 
 export class LandingArea extends Area {
   readonly #localTime = uniform(0);
+  #campfire: Campfire | null = null;
 
   constructor(model: THREE.Object3D) {
     super(model);
@@ -70,9 +73,10 @@ export class LandingArea extends Area {
       text: '지도',
       align: 'right',
       state: 'concealed',
+      reach: POINT_REACH.kiosk,
       onInteract: () => {
         this.game.inputs.interactiveButtons.clearItems();
-        this.game.modals.open('map');
+        this.game.map.open();
       },
       ...this.#interactButtons(),
     });
@@ -85,6 +89,7 @@ export class LandingArea extends Area {
       text: '조작법',
       align: 'right',
       state: 'concealed',
+      reach: POINT_REACH.controls,
       onInteract: () => {
         inputs.interactiveButtons.clearItems();
         menu.open('controls');
@@ -129,33 +134,33 @@ export class LandingArea extends Area {
   #createBonfire(): void {
     const position = this.requireReference('bonfireHashes').position;
     const embers = this.#createEmbers(position);
-    const burn = this.requireReference('bonfireBurn');
-    burn.visible = false;
+    this.requireReference('bonfireBurn').visible = false;
+    this.#campfire = new Campfire(position);
+    embers.visible = true;
+    this.game.ticker.wait(EMBER_BOUNDS.delayFrames, () => {
+      const bounds = embers.geometry.boundingSphere;
+      if (!bounds) return;
+      bounds.center.y = EMBER_BOUNDS.centerY;
+      bounds.radius = EMBER_BOUNDS.radius;
+    });
 
     this.game.interactivePoints.create({
-      position: this.requireReference('bonfireInteractivePoint').position,
-      text: '초기화',
+      position: this.#resetPointPosition(position),
+      text: BONFIRE_POINT_TEXT,
       align: 'right',
       state: 'concealed',
-      onInteract: () => {
-        this.game.reset();
-        gsap.delayedCall(BURN_DELAY, () => {
-          embers.visible = true;
-          burn.visible = true;
-          this.game.ticker.wait(EMBER_BOUNDS.delayFrames, () => {
-            const bounds = embers.geometry.boundingSphere;
-            if (!bounds) return;
-            bounds.center.y = EMBER_BOUNDS.centerY;
-            bounds.radius = EMBER_BOUNDS.radius;
-          });
-          this.game.audio.groups.get('campfire')?.items[0]?.positions?.push(position);
-        });
-      },
+      onInteract: () => this.game.reset(),
       ...this.#interactButtons(),
     });
   }
 
+  #resetPointPosition(fire: THREE.Vector3): THREE.Vector3 {
+    const { y } = this.requireReference('bonfireInteractivePoint').position;
+    return new THREE.Vector3(fire.x, y, fire.z).add(RESET_POINT_FROM_FIRE);
+  }
+
   override update(): void {
     this.#localTime.value += this.game.ticker.deltaScaled * TIME_SPEED;
+    this.#campfire?.update(this.game.ticker.elapsedScaled);
   }
 }

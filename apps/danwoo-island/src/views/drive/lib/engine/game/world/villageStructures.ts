@@ -17,29 +17,6 @@ import {
 import { texture } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
-export function rebuildProjectsGate(model: THREE.Object3D): void {
-  replaceVisual(model, 'Cube065', () => {
-    const parts = createParts();
-    const ground = -0.13;
-    const top = 3.75;
-    for (const [x, z] of [
-      [-2.25, 0],
-      [2.25, 0],
-      [4.6, 1.5],
-    ] as const) {
-      pillar(parts, 'wood', { x, z, bottom: ground, top, radius: 0.22 });
-    }
-    parts.box('woodDark', [5.6, 0.3, 0.4], { position: [0, top - 0.1, 0] });
-    parts.box('woodDark', [2.4, 0.22, 0.3], { position: [3.45, top - 0.6, 0.75], rotation: [0, -0.57, 0] });
-    return parts
-      .build()
-      .add(
-        palmRoof({ center: [0, top + 0.18, 0], width: 6.0, depth: 2.2, height: 0.7 }),
-        palmRoof({ center: [4.6, top - 0.3, 1.5], width: 1.4, depth: 1.4, height: 0.45 }),
-      );
-  });
-}
-
 export function rebuildLabGate(model: THREE.Object3D): void {
   replaceVisual(model, 'Cube003', () => {
     const parts = createParts();
@@ -73,10 +50,12 @@ function boardScreen(board: Frame, screen: THREE.Texture, segments: number): Not
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'boardScreen';
   mesh.receiveShadow = true;
+  board.matrix
+    .clone()
+    .multiply(new THREE.Matrix4().makeTranslation(0, GUIDE_BOARD.screenY * boardHeight, GUIDE_BOARD.screenFront))
+    .decompose(mesh.position, mesh.quaternion, mesh.scale);
+  mesh.updateMatrix();
   mesh.matrixAutoUpdate = false;
-  mesh.matrix
-    .copy(board.matrix)
-    .multiply(new THREE.Matrix4().makeTranslation(0, GUIDE_BOARD.screenY * boardHeight, GUIDE_BOARD.screenFront));
   return mesh;
 }
 
@@ -145,18 +124,4 @@ export function rebuildKiosk(model: THREE.Object3D, mapTexture: THREE.Texture): 
     'physicalFixed009',
     (container) => noticeBoard(cuboidFrame(findChild(container, 'cuboid018')), mapTexture).group,
   );
-}
-const SNACK_SHACK = {
-  size: new THREE.Vector3(3.4, 5.1, 3.1),
-  center: [-0.8, 0.75, -0.45],
-  pole: { x: 4.71, z: 0.22, bottom: -1.8, top: 2.5 },
-} as const;
-
-export function rebuildCookieCart(model: THREE.Object3D): void {
-  const container = findChild(model, 'cookiePhysicalFixed');
-  findChild(container, 'Cube135').removeFromParent();
-  const { size, center, pole } = SNACK_SHACK;
-  const parts = createParts();
-  parts.rod('woodDark', 0.11, [pole.x, pole.bottom, pole.z], [pole.x, pole.top, pole.z], 6);
-  container.add(parts.build(), islandModelMesh('snackShack', new THREE.Matrix4().makeTranslation(...center), size));
 }

@@ -21,7 +21,7 @@ export const LINK_MODELS = new Map<string, string>([
   ['이력서', 'mail'],
   ['Danwoo Lab', 'x'],
 ]);
-export const LINK_ELEVATION = 1;
+export const LINK_ELEVATION = 0.1;
 export const LINK_FRONT = new THREE.Vector3(0, 0, 1.1);
 export const UNLINKED_SIGNS = /^(bluesky|linkedIn|discord)/i;
 export const FAN_COUNT = 30;

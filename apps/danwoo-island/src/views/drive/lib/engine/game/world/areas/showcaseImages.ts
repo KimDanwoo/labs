@@ -20,7 +20,7 @@ interface ShowcaseImagesOptions {
   readonly mesh: THREE.Object3D;
   readonly shades: Shades;
   readonly currentKey: () => string;
-  readonly siblingKey: () => string;
+  readonly siblingKey?: () => string;
 }
 
 const IMAGE_ROOT = 'danwoo';
@@ -33,7 +33,7 @@ export class ShowcaseImages {
   readonly #mesh: THREE.Object3D;
   readonly #shades: Shades;
   readonly #currentKey: () => string;
-  readonly #siblingKey: () => string;
+  readonly #siblingKey: () => string | null;
   readonly #resources = new Map<string, ImageResource>();
   readonly #loadProgress = uniform(0);
   readonly #slideProgress = uniform(0);
@@ -44,7 +44,7 @@ export class ShowcaseImages {
     this.#mesh = mesh;
     this.#shades = shades;
     this.#currentKey = currentKey;
-    this.#siblingKey = siblingKey;
+    this.#siblingKey = siblingKey ?? (() => null);
     mesh.receiveShadow = true;
     mesh.castShadow = false;
     mesh.visible = false;
@@ -87,7 +87,16 @@ export class ShowcaseImages {
     textures.current.copy(loaded);
     textures.current.needsUpdate = true;
     gsap.to(this.#loadProgress, { value: 1, duration: FADE_IN_DURATION, overwrite: true });
-    this.#load(this.#siblingKey());
+    this.#preloadSibling();
+  }
+
+  #preloadSibling(): void {
+    const sibling = this.#siblingKey();
+    if (sibling) this.#load(sibling);
+  }
+
+  preload(key: string): void {
+    if (key) this.#load(key);
   }
 
   #load(key: string): ImageResource {
@@ -103,9 +112,9 @@ export class ShowcaseImages {
     return resource;
   }
 
-  update(direction: Direction): void {
+  update(direction: Direction, slideDuration: number = SLIDE.duration): void {
     const resource = this.#load(this.#currentKey());
-    if (resource.status === 'loaded') this.#load(this.#siblingKey());
+    if (resource.status === 'loaded') this.#preloadSibling();
     this.#loadProgress.value = resource.status === 'loaded' ? 1 : 0;
 
     const textures = this.#textures;
@@ -118,7 +127,11 @@ export class ShowcaseImages {
       }
     }
 
-    gsap.fromTo(this.#slideProgress, { value: 0 }, { value: 1, ...SLIDE, overwrite: true });
+    gsap.fromTo(
+      this.#slideProgress,
+      { value: 0 },
+      { value: 1, ease: SLIDE.ease, duration: slideDuration, overwrite: true },
+    );
     this.#slideDirection.value = direction === 'next' ? 1 : -1;
   }
 }

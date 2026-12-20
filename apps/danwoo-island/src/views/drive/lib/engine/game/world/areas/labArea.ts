@@ -8,7 +8,7 @@ import { Area } from '@views/drive/lib/engine/game/world/areas/area';
 import { LabScroller } from '@views/drive/lib/engine/game/world/areas/labScroller';
 import { setUpBlackBoard } from '@views/drive/lib/engine/game/world/areas/showcaseBlackBoard';
 import { ShowcaseImages } from '@views/drive/lib/engine/game/world/areas/showcaseImages';
-import { hideIntersectMesh, TitleSign, UrlSign } from '@views/drive/lib/engine/game/world/areas/showcaseSigns';
+import { hideIntersectMesh, UrlSign } from '@views/drive/lib/engine/game/world/areas/showcaseSigns';
 import {
   createHoverMaterials,
   createShades,
@@ -21,7 +21,27 @@ const FEATURED_INDEX = 0;
 const CANDLE = { sway: 0.06, speed: 0.3, frequency: 3, growDuration: 10 } as const;
 const HERBAL_BREW = { center: '#ffb347', rim: '#c2410c', intensity: 1.2 } as const;
 const EMBERS = { colorA: '#ff6b2b', colorB: '#ff4100', intensity: 1.25 } as const;
-const HEAT = { from: '#ff3e00', to: '#ff8641', speed: 0.05 } as const;
+const HEAT = { from: '#ff3e00', to: '#ff8641', speed: 0.05, edge: 1 } as const;
+
+function heatMaterial({ ticker, noises }: Area['game']): THREE.MeshBasicNodeMaterial {
+  const material = new THREE.MeshBasicNodeMaterial({
+    side: THREE.DoubleSide,
+    transparent: true,
+    depthTest: true,
+    depthWrite: false,
+  });
+  const colorEdge = uniform(HEAT.edge);
+  material.outputNode = Fn(() => {
+    const noiseUv = uv().mul(vec2(2, 0.2));
+    noiseUv.y.addAssign(ticker.elapsedScaledUniform.mul(HEAT.speed));
+    const strength = texture(noises.perlin, noiseUv).r.mul(uv().y.pow(2));
+    const emissiveColor = mix(color(HEAT.from), color(HEAT.to), strength.smoothstep(0, colorEdge)).mul(
+      strength.add(1).mul(2),
+    );
+    return vec4(vec3(emissiveColor), strength);
+  })();
+  return material;
+}
 
 function assignMaterial(object: THREE.Object3D, material: THREE.Material): void {
   if (object instanceof THREE.Mesh) object.material = material;
@@ -46,7 +66,7 @@ export class LabArea extends Area {
     });
     assignMaterial(require('arrowPrevious'), inactive);
     assignMaterial(require('arrowNext'), inactive);
-    const title = new TitleSign(require('title'), shades, () => featured?.title ?? '');
+    require('title').visible = false;
     const url = new UrlSign({ group: require('url'), shades, getUrl: () => featured?.url ?? '' });
     hideIntersectMesh(require('intersectUrl'));
     const scroller = new LabScroller({ require, projects, shades });
@@ -55,7 +75,6 @@ export class LabArea extends Area {
     this.#lightCandles();
     this.#heatCauldron();
 
-    title.update('next');
     url.update('next');
     images.update('next');
     scroller.showProject(FEATURED_INDEX);
@@ -122,24 +141,9 @@ export class LabArea extends Area {
   }
 
   #heatCauldron(): void {
-    const { ticker, noises, materials } = this.game;
-    const heatMaterial = new THREE.MeshBasicNodeMaterial({
-      side: THREE.DoubleSide,
-      transparent: true,
-      depthTest: true,
-      depthWrite: false,
-    });
-    heatMaterial.outputNode = Fn(() => {
-      const noiseUv = uv().mul(vec2(2, 0.2));
-      noiseUv.y.addAssign(ticker.elapsedScaledUniform.mul(HEAT.speed));
-      const strength = texture(noises.perlin, noiseUv).r.mul(uv().y.pow(2));
-      const emissiveColor = mix(color(HEAT.from), color(HEAT.to), strength.smoothstep(0, 1)).mul(
-        strength.add(1).mul(2),
-      );
-      return vec4(vec3(emissiveColor), strength);
-    })();
+    const { materials } = this.game;
     const heat = this.requireReference('heat');
-    assignMaterial(heat, heatMaterial);
+    assignMaterial(heat, heatMaterial(this.game));
     heat.castShadow = false;
 
     const palette = materials.get('palette');

@@ -77,4 +77,6 @@ function configureWheel(
   controller.setWheelSideFrictionStiffness(index, settings.sideFrictionStiffness);
   controller.setWheelSuspensionCompression(index, settings.suspensionCompression);
   controller.setWheelSuspensionRelaxation(index, settings.suspensionRelaxation);
+  controller.setWheelSuspensionRestLength(index, settings.suspensionRestLength);
+  controller.setWheelSuspensionStiffness(index, settings.suspensionStiffness);
 }

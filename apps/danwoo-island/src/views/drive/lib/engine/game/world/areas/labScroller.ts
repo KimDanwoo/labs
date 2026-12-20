@@ -9,6 +9,7 @@ import { hideIntersectMesh } from '@views/drive/lib/engine/game/world/areas/show
 import {
   configureImageTexture,
   highlightTextMaterial,
+  MINI_IMAGE_SCREEN_SHARE,
   type Shades,
   showcaseTextCanvas,
   TEXT_DENSITY,
@@ -61,7 +62,7 @@ function miniImageMaterial(loaded: THREE.Texture, shades: Shades): MeshDefaultMa
   const alpha = uniform(0);
   const textureColor = texture(loaded).rgb;
   gsap.to(alpha, { value: 1, duration: MINI_FADE_DURATION, overwrite: true });
-  configureImageTexture(loaded);
+  configureImageTexture(loaded, MINI_IMAGE_SCREEN_SHARE);
   const material = new MeshDefaultMaterial({
     colorNode: textureColor,
     hasWater: false,

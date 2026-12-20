@@ -21,6 +21,9 @@ import {
 } from '@views/drive/lib/engine/game/physics/physicsTypes';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 
+const PAUSE_ABOVE_OVERVIEW = 0.3;
+const SETTLE_STEPS = 180;
+
 function configureBodyDesc(
   desc: ReturnType<typeof bodyDesc>,
   description: PhysicalDescription,
@@ -55,6 +58,7 @@ export class Physics {
   readonly #physicals: Physical[] = [];
   readonly #submerged = new WeakMap<Physical, boolean>();
   readonly #physicalByBody = new Map<number, Physical>();
+  #stepsToSettle = SETTLE_STEPS;
 
   constructor() {
     const game = getGame();
@@ -90,6 +94,7 @@ export class Physics {
 
     this.#physicals.push(physical);
     this.#physicalByBody.set(body.handle, physical);
+    this.#stepsToSettle = SETTLE_STEPS;
     return physical;
   }
 
@@ -129,7 +134,13 @@ export class Physics {
     return rules[rule];
   }
 
+  get isPaused(): boolean {
+    const isOverview = getGame().view.overview.amount > PAUSE_ABOVE_OVERVIEW;
+    return isOverview && this.#stepsToSettle === 0;
+  }
+
   update(): void {
+    if (this.isPaused) return;
     const { ticker, water } = getGame();
     const step = splitStep(ticker.deltaScaled, ticker.scale);
     this.world.timestep = step.scaled;
@@ -140,6 +151,7 @@ export class Physics {
     this.events.trigger('step', step);
     for (const physical of this.#physicals) this.#applyWaterDamping(physical, surfaceElevation);
     this.world.step(this.#eventQueue);
+    this.#stepsToSettle = Math.max(0, this.#stepsToSettle - 1);
     this.#eventQueue.drainContactForceEvents((event) => this.#dispatchContact(event));
   }
 

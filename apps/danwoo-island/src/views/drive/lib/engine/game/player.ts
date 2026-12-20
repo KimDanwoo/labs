@@ -2,20 +2,12 @@ import gsap from 'gsap';
 import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
-import { INPUT_MODE } from '@views/drive/lib/engine/game/inputs/inputTypes';
-import type { SuspensionState } from '@views/drive/lib/engine/game/physics/vehicleConfig';
 import {
   ACTIONS,
   DIE_RESPAWN_DELAY,
-  FLY_BUTTON,
-  FLY_CATEGORY,
-  HONK_DURATION,
-  NIPPLE_JUMP_DURATION,
   numberOrZero,
-  SUSPENSION_ACTIONS,
   UNSTUCK_DELAY,
   WHEEL_COUNT,
-  WHEEL_SUSPENSION_ACTIONS,
   type PlayerSounds,
 } from '@views/drive/lib/engine/game/playerConfig';
 import { readNipple, syncAfterPhysics } from '@views/drive/lib/engine/game/playerControls';
@@ -31,7 +23,6 @@ export class Player {
   steering = 0;
   boosting = 0;
   braking = 0;
-  readonly suspensions: SuspensionState[] = Array.from({ length: WHEEL_COUNT }, (): SuspensionState => 'low');
   readonly position: THREE.Vector3;
   readonly basePosition: THREE.Vector3;
   readonly position2: THREE.Vector2;
@@ -39,7 +30,6 @@ export class Player {
   readonly sounds: PlayerSounds;
   #unstuckDelay: gsap.core.Tween | null = null;
   #respawnSequence = 0;
-  #nippleJumpTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     const game = getGame();
@@ -71,58 +61,10 @@ export class Player {
       const shouldRespawn = this.state === Player.STATE_DEFAULT && action.active;
       if (shouldRespawn) this.respawn();
     });
-    inputs.events.on('honk', (action) => {
-      if (action.active) this.honk();
-    });
-    for (const name of SUSPENSION_ACTIONS) inputs.events.on(name, () => this.#updateSuspensions());
-    inputs.events.on('suspensions', () => {
-      if (inputs.mode === INPUT_MODE.touch) inputs.nipple.jump();
-    });
-    inputs.nipple.events.on('tap', () => this.#nippleJump());
-    inputs.events.on('fly', (action) => {
-      if (action.active) this.#toggleFlight();
-    });
-    inputs.interactiveButtons.events.on(FLY_BUTTON, () => this.#toggleFlight());
-  }
-
-  #toggleFlight(): void {
-    if (this.state !== Player.STATE_DEFAULT) return;
-    getGame().physicalVehicle.flight.toggle();
-  }
-
-  #syncFlyButton(): void {
-    const { inputs } = getGame();
-    const buttons = inputs.interactiveButtons;
-    const shouldShow = inputs.filters.has(FLY_CATEGORY);
-    if (shouldShow === buttons.has(FLY_BUTTON)) return;
-    if (shouldShow) buttons.addItems([FLY_BUTTON]);
-    else buttons.removeItems([FLY_BUTTON]);
   }
 
   #isActive(name: string): boolean {
     return getGame().inputs.actions.get(name)?.active ?? false;
-  }
-
-  #updateSuspensions(): void {
-    if (this.state !== Player.STATE_DEFAULT) return;
-    const isFlying = getGame().physicalVehicle.flight.isActive;
-    if (isFlying) {
-      this.suspensions.fill('low');
-      return;
-    }
-    const activeState: SuspensionState = this.#isActive('suspensions') ? 'high' : 'mid';
-    const raisedWheels = WHEEL_SUSPENSION_ACTIONS.map((names) => names.some((name) => this.#isActive(name)));
-    for (const [index, isRaised] of raisedWheels.entries()) this.suspensions[index] = isRaised ? activeState : 'low';
-
-    const raisedCount = raisedWheels.filter(Boolean).length;
-    if (raisedCount > 0) this.sounds.suspensions.play(raisedCount);
-  }
-
-  #nippleJump(): void {
-    getGame().inputs.nipple.jump();
-    this.suspensions.fill('high');
-    if (this.#nippleJumpTimeout) clearTimeout(this.#nippleJumpTimeout);
-    this.#nippleJumpTimeout = setTimeout(() => this.suspensions.fill('low'), NIPPLE_JUMP_DURATION);
   }
 
   #bindUnstuck(): void {
@@ -159,9 +101,11 @@ export class Player {
   respawn(respawnName?: string | null, callback?: () => void): void {
     const game = getGame();
     this.#respawnSequence += 1;
+    if (game.has('world')) game.world.areas?.projects?.close();
+    if (respawnName) game.audio.preloadAround(game.respawns.getArrival(respawnName).position);
     game.overlay.show(() => {
       callback?.();
-      const respawn = respawnName ? game.respawns.getByName(respawnName) : game.respawns.getClosest(this.position);
+      const respawn = respawnName ? game.respawns.getArrival(respawnName) : game.respawns.getClosest(this.position);
       game.physicalVehicle.moveTo(respawn.position, respawn.rotation);
       this.state = Player.STATE_DEFAULT;
       game.overlay.hide();
@@ -177,21 +121,11 @@ export class Player {
     });
   }
 
-  honk(): void {
-    const wheelIndex = Math.floor(Math.random() * WHEEL_COUNT);
-    const previousState = this.suspensions[wheelIndex] ?? 'low';
-    this.suspensions[wheelIndex] = 'mid';
-    gsap.delayedCall(HONK_DURATION, () => {
-      if (this.suspensions[wheelIndex] === 'mid') this.suspensions[wheelIndex] = previousState;
-    });
-  }
-
   #updatePrePhysics(): void {
     this.accelerating = 0;
     this.steering = 0;
     this.boosting = 0;
     this.braking = 0;
-    this.#syncFlyButton();
     if (this.state !== Player.STATE_DEFAULT) return;
 
     this.#readThrottleInputs();
@@ -209,8 +143,7 @@ export class Player {
     if (this.#isActive('boost')) this.boosting = 1;
     if (!this.#isActive('brake')) return;
     this.braking = 1;
-    const isFlying = getGame().physicalVehicle.flight.isActive;
-    if (!isFlying) this.accelerating = 0;
+    this.accelerating = 0;
   }
 
   #readSteeringInputs(): void {
