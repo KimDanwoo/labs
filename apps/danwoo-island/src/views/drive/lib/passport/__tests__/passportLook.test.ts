@@ -10,9 +10,9 @@ import { stampLook } from '@views/drive/lib/passport/stampLook';
 import { EMPTY_PASSPORT, passportStore, TOAST_KIND } from '@views/drive/model/store/passportStore';
 
 describe('도장 장소 데이터', () => {
-  it('출발점을 뺀 11곳, 핵심 4곳', () => {
+  it('출발점을 뺀 12곳, 핵심 4곳', () => {
     assert.equal(STAMP_PLACES.length, ISLAND_PLACES.length - 1);
-    assert.equal(STAMP_PLACES.length, 11);
+    assert.equal(STAMP_PLACES.length, 12);
     assert.equal(STAMP_PLACES.filter(({ isCore }) => isCore).length, 4);
     assert.ok(STAMP_PLACES.every(({ respawnName }) => respawnName !== START_PLACE));
   });
@@ -79,7 +79,7 @@ describe('여권 문구', () => {
   it('도장 알림은 지금 개수를 함께 보여 준다', () => {
     const toast = { kind: TOAST_KIND.stamp, place: core.respawnName, milestone: MILESTONE.stamp };
     assert.deepEqual(toastCopy(toast, progress, STAMP_PLACES), {
-      label: '핵심 도장 1/4 · 전체 1/11',
+      label: '핵심 도장 1/4 · 전체 1/12',
       title: '유리병 해변',
     });
     assert.equal(toastCopy({ ...toast, place: 'nowhere' }, progress, STAMP_PLACES), null);

@@ -115,6 +115,14 @@ export const ISLAND_PLACES: readonly IslandPlace[] = [
     pointText: '조작법',
     highlight: '키보드·터치·게임패드 조작을 한눈에. 부스트·브레이크·복귀도 여기 적혀 있어요',
   },
+  {
+    name: '썰물 섬',
+    respawnName: 'ebbIslet',
+    description: '물이 빠지면 길이 드러나는 눈 덮인 섬',
+    landmark: { area: 'landing', offset: [-49.5, 12.5], radius: 7, standoff: 4 },
+    highlight:
+      '출발점 서쪽 샤워장 옆 빨간 밸브를 돌리면 바닷물이 빠지며 모래길이 드러나요. 건너가면 눈 내리는 작은 등대 섬이에요',
+  },
   { name: '출발점', respawnName: START_PLACE, description: '처음 출발한 해변' },
 ];
 

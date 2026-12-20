@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import {
   BRIDGES,
+  EBB_ISLET,
   introRingCenter,
   type Point,
   TRACK,
@@ -51,6 +52,19 @@ const OUTPUT = path.resolve(import.meta.dirname, '../../src/views/drive/lib/engi
 const SEED = 20261117;
 
 const GRASSY = 0.5;
+const EBB_CLEARING = { shower: 4, valve: 2, laneHalfWidth: 3.4 } as const;
+
+function isOutsideEbbLanding([x, z]: readonly [number, number, ...number[]]): boolean {
+  const [showerX, showerZ] = EBB_ISLET.shower;
+  const [valveX, valveZ] = EBB_ISLET.valve;
+  const [shoreX] = EBB_ISLET.shore;
+  const isNearShower = Math.hypot(x - showerX, z - showerZ) < EBB_CLEARING.shower;
+  const isNearValve = Math.hypot(x - valveX, z - valveZ) < EBB_CLEARING.valve;
+  const isInLane =
+    x < showerX && x > shoreX - EBB_CLEARING.shower && Math.abs(z - showerZ) < EBB_CLEARING.laneHalfWidth;
+  return !isNearShower && !isNearValve && !isInLane;
+}
+
 const isOnGrass = (point: Point): boolean => sampleTerrain(point).grass > GRASSY;
 export function writeScatter(): void {
   const next = random(SEED);
@@ -116,15 +130,14 @@ export function writeScatter(): void {
       .filter((point) => onLand(point, 1) && trackClearance(point) > CRATE_RING)
       .map(asPlacement),
   };
-  const body = Object.entries(scatterSet)
+  const cleared = Object.entries(scatterSet).map(([name, list]) => [name, list.filter(isOutsideEbbLanding)] as const);
+  const body = cleared
     .map(([name, list]) => `  ${name}: [\n${list.map((item) => `    [${item.join(', ')}],`).join('\n')}\n  ],`)
     .join('\n');
   writeFileSync(
     OUTPUT,
     `export type ScatterPlacement = readonly [x: number, z: number, rotation: number, scale: number];\n\nexport const ISLAND_SCATTER = {\n${body}\n} as const satisfies Record<string, readonly ScatterPlacement[]>;\n`,
   );
-  const summary = Object.entries(scatterSet)
-    .map(([name, list]) => `${name} ${list.length}`)
-    .join(', ');
+  const summary = cleared.map(([name, list]) => `${name} ${list.length}`).join(', ');
   process.stdout.write(`소품 자리를 정했어요: ${summary}\n`);
 }

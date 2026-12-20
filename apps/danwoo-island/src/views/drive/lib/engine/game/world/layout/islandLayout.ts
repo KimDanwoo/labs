@@ -449,6 +449,7 @@ export const RESPAWN_POINTS = {
   career: { area: 'career', offset: [0, 11.4], rotation: 1.57 },
   circuit: { area: 'circuit', offset: [0.7, 15.4], rotation: 0.04 },
   controls: { area: 'landing', offset: [-1, -6.5], rotation: 0 },
+  ebbIslet: { area: 'landing', offset: [-9.05, 5.53], rotation: 2.615 },
   jukebox: { area: 'beachGoal', offset: [23.5, -12], rotation: 3.14 },
   lab: { area: 'lab', offset: [-7, 7], rotation: 1.57 },
   landing: { area: 'landing', offset: [-10.7, -0.5], rotation: -0.23 },
@@ -488,6 +489,13 @@ export function respawnPosition({ area, offset }: RespawnPoint): Point {
   const { placed } = AREA_ANCHORS[area];
   return [placed[0] + offset[0], placed[1] + offset[1]];
 }
+
+export const EBB_ISLET = {
+  islet: [-78, 85.5],
+  shore: [-46.5, 85.5],
+  shower: [-42.5, 85.5],
+  valve: [-48.5, 81.5],
+} as const satisfies Record<string, Point>;
 
 export const INTRO_RING = { center: [-28.4, 73.5], radius: 3.5 } as const satisfies { center: Point; radius: number };
 

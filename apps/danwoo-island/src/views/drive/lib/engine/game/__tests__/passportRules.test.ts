@@ -53,7 +53,7 @@ describe('parseStamps', () => {
     assert.deepEqual(parseStamps(raw, NAMES), { a: null, b: null, c: 12 });
   });
 
-  it('지금 장소 11곳의 id로 저장한 도장은 이름이 바뀌어도 그대로 되읽는다', () => {
+  it('지금 장소 12곳의 id로 저장한 도장은 이름이 바뀌어도 그대로 되읽는다', () => {
     const storedIds = [
       'projects',
       'career',
@@ -66,6 +66,7 @@ describe('parseStamps', () => {
       'achievements',
       'bonfire',
       'controls',
+      'ebbIslet',
     ];
     const placeNames = STAMP_PLACES.map(({ respawnName }) => respawnName);
     assert.deepEqual([...placeNames].sort(), [...storedIds].sort());

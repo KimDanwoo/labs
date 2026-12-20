@@ -38,9 +38,9 @@ function sketchViewBox(points: readonly Point[]): string {
 }
 
 export function islandSketch(): IslandSketch {
-  const spots = STAMP_PLACES.flatMap(({ respawnName, name, isCore }) => {
+  const spots = STAMP_PLACES.flatMap(({ respawnName, name, isCore, landmark }) => {
     if (!isRespawnName(respawnName)) return [];
-    const [x, y] = respawnPosition(RESPAWN_POINTS[respawnName]);
+    const [x, y] = respawnPosition(landmark ? { ...landmark, rotation: 0 } : RESPAWN_POINTS[respawnName]);
     return [{ name: respawnName, label: name, isCore: isCore ?? false, x, y }];
   });
   return {
