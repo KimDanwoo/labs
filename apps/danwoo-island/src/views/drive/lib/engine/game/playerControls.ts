@@ -36,6 +36,7 @@ export function syncAfterPhysics(player: Player): void {
   player.position.copy(vehicle.position);
   player.position2.set(player.position.x, player.position.z);
   view.focusPoint.trackedPosition.copy(player.position);
+  view.focusPoint.trackedVelocity.copy(vehicle.velocity).setLength(vehicle.speed);
   view.flightLift = vehicle.flight.isActive ? Math.max(0, player.position.y - FLIGHT_ALTITUDE.rest) : 0;
 
   const isSpeeding = Boolean(player.boosting && player.accelerating) && vehicle.speed > SPEED_LINES_SPEED;

@@ -2,12 +2,13 @@ import * as THREE from 'three/webgpu';
 
 import type { Action } from '@views/drive/lib/engine/game/inputs/inputTypes';
 import { Pointer } from '@views/drive/lib/engine/game/inputs/pointer';
-import { clamp, lerp, remap } from '@views/drive/lib/engine/game/utilities/maths';
+import { clamp, lerp } from '@views/drive/lib/engine/game/utilities/maths';
 import type { View } from '@views/drive/lib/engine/game/view';
 import {
   FOCUS,
   FOCUS_ACTIONS,
   type FocusPoint,
+  LEAD,
   MAP_DRAG,
   MIN_PAN_TOUCHES,
   SPHERICAL,
@@ -15,6 +16,8 @@ import {
   ZOOM,
   type Zoom,
 } from '@views/drive/lib/engine/game/view/viewConfig';
+
+const leadTarget = new THREE.Vector2();
 
 export function listenFocusActions(view: View): void {
   view.game.inputs.events.on('actionStart', (action) => {
@@ -41,7 +44,7 @@ export function listenZoom(view: View): void {
 }
 
 export function nudgeZoom(zoom: Zoom, amount: number): void {
-  zoom.baseRatio = clamp(zoom.baseRatio + amount, 0, 1);
+  zoom.baseRatio = clamp(zoom.baseRatio + amount, ZOOM.floor, 1);
 }
 
 export function listenMapDrag(view: View): void {
@@ -77,11 +80,23 @@ export function panWithGamepad(view: View, delta: number): void {
   view.focusPoint.position.z += movement.y;
 }
 
-export function followTarget(focusPoint: FocusPoint, delta: number): void {
-  const { position, trackedPosition, magnet } = focusPoint;
+export function damping(rate: number, delta: number): number {
+  return -Math.expm1(-rate * delta);
+}
+
+export function followLag(delta: number): number {
+  return delta / Math.expm1(FOCUS.easingSpeed * delta);
+}
+
+export function followTarget(focusPoint: FocusPoint, delta: number, leadSeconds: number): void {
+  const { position, trackedPosition, trackedVelocity, lead, magnet } = focusPoint;
   if (focusPoint.isTracking) {
-    position.x = trackedPosition.x;
-    position.z = trackedPosition.z;
+    const catchUpSeconds = leadSeconds > 0 ? followLag(delta) : 0;
+    leadTarget.set(trackedVelocity.x, trackedVelocity.z).multiplyScalar(leadSeconds).clampLength(0, LEAD.max);
+    lead.lerp(leadTarget, damping(LEAD.smoothing, delta));
+    position.x = trackedPosition.x + lead.x + trackedVelocity.x * catchUpSeconds;
+    position.z = trackedPosition.z + lead.y + trackedVelocity.z * catchUpSeconds;
+    return;
   }
   if (!magnet.active) return;
   const dx = trackedPosition.x - position.x;
@@ -92,9 +107,8 @@ export function followTarget(focusPoint: FocusPoint, delta: number): void {
 }
 
 export function smoothFocus(focusPoint: FocusPoint, delta: number): number {
-  const { smoothedPosition, position, easing } = focusPoint;
-  const ratio = remap(easing, [0, 1], [1, delta * FOCUS.easingSpeed]);
-  const next = smoothedPosition.clone().lerp(position, ratio);
+  const { smoothedPosition, position } = focusPoint;
+  const next = smoothedPosition.clone().lerp(position, damping(FOCUS.easingSpeed, delta));
   const moved = next.clone().sub(smoothedPosition);
   smoothedPosition.copy(next);
   return Math.hypot(moved.x, moved.z) / delta;

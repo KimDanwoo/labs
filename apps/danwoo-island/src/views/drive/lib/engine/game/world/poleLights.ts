@@ -4,6 +4,7 @@ import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { InstancedGroup, type InstanceReference } from '@views/drive/lib/engine/game/instancedGroup';
+import { LAMP_LOOKS } from '@views/drive/lib/engine/game/localLightsConfig';
 import { createLampPost } from '@views/drive/lib/engine/game/world/islandProps';
 
 const TRAILING_NUMBER = /[0-9]+$/i;
@@ -11,7 +12,7 @@ const FIREFLIES_PER_LIGHT = 5;
 const FIREFLY_SIZE = 0.015;
 const FIREFLY_SEGMENTS = 8;
 const FADE_DURATION = 5;
-const POLE_HALF_SIZE: [number, number, number] = [0.2, 1.7, 0.2];
+const POLE = { halfHeight: 1.7, radius: 0.2 } as const;
 
 function fireflyPositions(references: readonly InstanceReference[]): Float32Array {
   const positions = new Float32Array(references.length * FIREFLIES_PER_LIGHT * 3);
@@ -52,8 +53,10 @@ export class PoleLights {
 
     this.#addColliders();
     this.#addFireflies();
-    game.dayCycles.events.on('night', (isNight) => this.#setLit(isNight));
-    this.#setLit(game.dayCycles.isInInterval('night'));
+    const { local } = game.lighting;
+    local.addLamps(references, LAMP_LOOKS.pole);
+    local.events.on('lit', (isLit) => this.#setLit(isLit));
+    this.#setLit(local.isLit);
   }
 
   #addColliders(): void {
@@ -63,7 +66,7 @@ export class PoleLights {
         type: 'fixed',
         position: reference.position,
         rotation: reference.quaternion,
-        colliders: [{ shape: 'cuboid', parameters: POLE_HALF_SIZE, category: 'object' }],
+        colliders: [{ shape: 'cylinder', parameters: [POLE.halfHeight, POLE.radius], category: 'object' }],
         onCollision: (force, position) => game.audio.groups.get('hitDefault')?.playRandomNext(force, position),
       });
     }
@@ -85,8 +88,8 @@ export class PoleLights {
     game.scene.add(mesh);
   }
 
-  #setLit(isNight: boolean): void {
-    this.#glass.visible = isNight;
-    gsap.to(this.#firefliesScale, { value: isNight ? 1 : 0, duration: FADE_DURATION, overwrite: true });
+  #setLit(isLit: boolean): void {
+    this.#glass.visible = isLit;
+    gsap.to(this.#firefliesScale, { value: isLit ? 1 : 0, duration: FADE_DURATION, overwrite: true });
   }
 }

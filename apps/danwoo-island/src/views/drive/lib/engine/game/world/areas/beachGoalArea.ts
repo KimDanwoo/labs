@@ -2,10 +2,11 @@ import * as THREE from 'three/webgpu';
 
 import { type AudioItem } from '@views/drive/lib/engine/game/audioItem';
 import type { InteractivePoint } from '@views/drive/lib/engine/game/interactivePoint';
+import { BEACH_GOAL_PLACE } from '@views/drive/lib/engine/game/islandPlaces';
 import { JukeboxStation } from '@views/drive/lib/engine/game/jukebox/jukeboxStation';
 import { Area } from '@views/drive/lib/engine/game/world/areas/area';
 import {
-  beachGoalSignTexture,
+  beachGoalSign,
   createScoreboard,
   type Scoreboard,
 } from '@views/drive/lib/engine/game/world/areas/beachGoalBoards';
@@ -23,6 +24,7 @@ import { isBallInGoal, isBallOffPitch } from '@views/drive/lib/engine/game/world
 import {
   createBall,
   createRestartPoint,
+  rebuildRestartPost,
   registerBeachGoalSounds,
 } from '@views/drive/lib/engine/game/world/areas/beachGoalSetup';
 import { rebuildTikiScoreboard } from '@views/drive/lib/engine/game/world/islandReskins';
@@ -79,8 +81,9 @@ export class BeachGoalArea extends Area {
     findChild(this.model, BALL_NODE).userData.preventAutoAdd = true;
     findChild(this.model, SCREEN_NODE).position.x = SCOREBOARD_X;
     rebuildVillageProps(this.model);
-    rebuildBeachGoalSign(this.model, beachGoalSignTexture());
+    rebuildBeachGoalSign(this.model, beachGoalSign());
     removeLaneMarks(this.model);
+    rebuildRestartPost(this.model);
     rebuildJukebox(this.model);
     rebuildTikiScoreboard(this.model);
     addBeachGoalPitch(this.model);
@@ -110,6 +113,7 @@ export class BeachGoalArea extends Area {
     this.#scoreboard.write(this.#goals);
     this.#returnAt = ticker.elapsed + GOAL_PAUSE;
     this.#sounds.goal.play();
+    this.game.passport.stamp(BEACH_GOAL_PLACE);
     const { confetti } = world;
     if (!confetti) return;
     confetti.pop(player.position.clone());

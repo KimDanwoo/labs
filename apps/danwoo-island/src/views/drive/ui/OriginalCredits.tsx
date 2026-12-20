@@ -1,10 +1,8 @@
-import type { ReactElement } from 'react';
-
 import { ORIGIN_URL } from '@views/drive/config/menu';
 
-export function OriginalCredits(): ReactElement {
+export function OriginalCredits() {
   return (
-    <p className="text original-credits">
+    <p className="label">
       원본: Bruno Simon ·{' '}
       <a href={ORIGIN_URL} target="_blank" rel="noopener noreferrer">
         folio-2025

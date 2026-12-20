@@ -17,6 +17,7 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
+import { FRAME_UNIFORMS } from '@views/drive/lib/engine/game/frameUniforms';
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 
 const SPOUTS = [
@@ -58,7 +59,7 @@ function streamMaterial(): THREE.MeshBasicNodeMaterial {
   material.outputNode = Fn(() => {
     const flow = texture(noises.perlin, vec2(uv().x.mul(2).sub(time.mul(STREAM.flow)), uv().y)).r;
     const foam = smoothstep(0.35, 0.7, flow);
-    return vec4(mix(color(COLORS.water), color(COLORS.foam), foam), mix(0.55, 0.95, foam));
+    return vec4(mix(color(COLORS.water), color(COLORS.foam), foam).mul(FRAME_UNIFORMS.seaShade), mix(0.55, 0.95, foam));
   })();
   return material;
 }
@@ -93,7 +94,7 @@ function waterSurface({ radius, surface, tint, isBowl }: Surface): THREE.Mesh {
     const foam = smoothstep(0.16, 0, impactDistance).mul(sin(time.mul(12)).mul(0.2).add(0.6));
     const highlight = band.mul(fade).mul(0.5).add(shimmer.mul(0.12)).add(foam).min(0.9);
     const base = color(COLORS.water);
-    return vec4(mix(base, color(COLORS.foam), highlight), highlight.max(tint));
+    return vec4(mix(base, color(COLORS.foam), highlight).mul(FRAME_UNIFORMS.seaShade), highlight.max(tint));
   })();
   const geometry = new THREE.CircleGeometry(radius, 48);
   geometry.rotateX(-Math.PI / 2);
@@ -121,7 +122,7 @@ function createSplash(): THREE.Mesh {
   })();
   material.outputNode = Fn(() => {
     uv().sub(0.5).length().greaterThan(0.5).discard();
-    return vec4(color(COLORS.foam), phase.oneMinus());
+    return vec4(color(COLORS.foam).mul(FRAME_UNIFORMS.seaShade), phase.oneMinus());
   })();
   material.scaleNode = phase.oneMinus().mul(0.6).add(0.4);
   const splash = new THREE.Mesh(new THREE.PlaneGeometry(SPLASH.size, SPLASH.size), material);

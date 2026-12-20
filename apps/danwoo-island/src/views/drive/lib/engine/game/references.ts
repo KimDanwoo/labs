@@ -2,6 +2,8 @@ import type * as THREE from 'three/webgpu';
 
 const REFERENCE_NAME = /^ref(?:erence)?([^0-9]+)([0-9]+)?$/;
 
+export const isReference = (object: THREE.Object3D): boolean => REFERENCE_NAME.test(object.name);
+
 const lowerFirst = (value: string): string => value.charAt(0).toLowerCase() + value.slice(1);
 
 export class References {

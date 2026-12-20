@@ -37,4 +37,27 @@ describe('Events', () => {
     events.off('ping').trigger('ping');
     assert.equal(count, 10);
   });
+
+  it('guard가 있으면 한 리스너가 던져도 나머지를 계속 부르고 오류를 넘긴다', () => {
+    const caught: unknown[] = [];
+    const events = new Events<{ tick: [] }>((error, listener) => caught.push([error, listener]));
+    const calls: string[] = [];
+    const broken = (): void => {
+      throw new Error('not ready');
+    };
+    events.on('tick', broken, 1);
+    events.on('tick', () => calls.push('render'), 2);
+    events.trigger('tick');
+    assert.deepEqual(calls, ['render']);
+    assert.equal(caught.length, 1);
+    assert.deepEqual(caught[0], [new Error('not ready'), broken]);
+  });
+
+  it('guard가 없으면 리스너의 오류가 그대로 올라온다', () => {
+    const events = new Events<{ tick: [] }>();
+    events.on('tick', () => {
+      throw new Error('not ready');
+    });
+    assert.throws(() => events.trigger('tick'), /not ready/);
+  });
 });

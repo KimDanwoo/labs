@@ -1,8 +1,5 @@
 import type { Vector } from '@dimforge/rapier3d-compat';
-import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import * as THREE from 'three/webgpu';
-
-export type SuspensionState = 'low' | 'mid' | 'high';
 
 export interface VehicleWheel {
   inContact: boolean;
@@ -22,6 +19,8 @@ export interface WheelSettings {
   sideFrictionStiffness: number;
   suspensionCompression: number;
   suspensionRelaxation: number;
+  suspensionRestLength: number;
+  suspensionStiffness: number;
 }
 export type VehicleEvents = {
   stop: [];
@@ -31,6 +30,7 @@ export type VehicleEvents = {
   stuck: [];
   unstuck: [];
   flip: [direction: number];
+  teleport: [position: Vector];
 };
 export const WHEEL_COUNT = 4;
 export const STEERED_WHEELS = [0, 1];
@@ -45,9 +45,9 @@ export const WHEEL_SETTINGS: WheelSettings = {
   sideFrictionStiffness: 3,
   suspensionCompression: 10,
   suspensionRelaxation: 2.7,
+  suspensionRestLength: 0.88,
+  suspensionStiffness: 20,
 };
-export const SUSPENSION_HEIGHTS: Record<SuspensionState, number> = { low: 0.88, mid: 1.23, high: 1.63 };
-export const SUSPENSION_STIFFNESS: Record<SuspensionState, number> = { low: 20, mid: 30, high: 40 };
 export const DRIVE = {
   steeringAmplitude: 0.5,
   engineForceAmplitude: 300,
@@ -72,14 +72,6 @@ export const SPAWN_POSITION = new THREE.Vector3(0, 4, 0);
 export const CHASSIS_FRICTION = 0.4;
 export const DOWN = new THREE.Vector3(0, -1, 0);
 export const UP = new THREE.Vector3(0, 1, 0);
-const SUSPENSION_STATES = new Set<unknown>(['low', 'mid', 'high']);
-function isSuspensionState(value: unknown): value is SuspensionState {
-  return SUSPENSION_STATES.has(value);
-}
-export function suspensionAt(index: number): SuspensionState {
-  const value: unknown = getGame().player.suspensions[index];
-  return isSuspensionState(value) ? value : 'low';
-}
 export function wheelPositions({ offset }: WheelSettings): THREE.Vector3[] {
   return [
     new THREE.Vector3(offset.x, offset.y, offset.z),

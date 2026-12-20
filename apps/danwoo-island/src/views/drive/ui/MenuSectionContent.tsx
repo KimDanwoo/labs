@@ -8,8 +8,8 @@ interface MenuSectionContentProps {
 export function MenuSectionContent({ name }: MenuSectionContentProps) {
   const Content = MENU_SECTION_CONTENTS[name];
   return (
-    <div className={`js-content content ${name}-content`}>
+    <section className={`js-content menu-section ${name}-content`}>
       <Content />
-    </div>
+    </section>
   );
 }

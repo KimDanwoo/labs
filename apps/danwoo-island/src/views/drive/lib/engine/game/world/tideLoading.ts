@@ -1,7 +1,23 @@
-import { color, float, Fn, fwidth, mix, PI, positionGeometry, positionWorld, TWO_PI, uv, vec2, vec4 } from 'three/tsl';
+import {
+  color,
+  float,
+  Fn,
+  fwidth,
+  mix,
+  PI,
+  positionGeometry,
+  positionWorld,
+  TWO_PI,
+  uniform,
+  uv,
+  vec2,
+  vec4,
+} from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
+import { prefersReducedMotion } from '@views/drive/lib/engine/game/utilities/reducedMotion';
+import { ISLAND_COLORS } from '@views/drive/lib/engine/game/world/islandMaterials';
 
 type FloatNode = THREE.Node<'float'>;
 type Vec2Node = THREE.Node<'vec2'>;
@@ -35,30 +51,40 @@ const SEA = {
 const WAVE = {
   width: 7.5,
   height: 1.4,
-  crests: 2.5,
-  amplitude: 0.32,
-  speed: 2.2,
-  stroke: 0.06,
+  crests: 3.5,
+  amplitude: 0.16,
+  speed: 1.1,
+  stroke: 0.045,
   endFade: 0.3,
+  softEdge: 0.04,
   coral: '#FF7A59',
   gold: '#FFD27A',
   teal: '#4FE3D6',
-  head: '#FFF4DC',
   trackIntensity: 0.55,
   trackOpacity: 0.16,
-  activeIntensity: 3.2,
-  activeOpacity: 0.96,
+  activeIntensity: 1.4,
+  activeOpacity: 0.9,
   minimumAntialias: 0.002,
-  headLength: 0.35,
-  headWidth: 0.25,
-  headIntensity: 4,
-  headFadeIn: 0.006,
 } as const;
 
-const FOAM = { color: '#F4FFFB', width: 0.35, minimumWidth: 0.001 } as const;
+const BOAT = {
+  hull: 0.17,
+  keelRatio: 0.55,
+  keel: 0.07,
+  deck: 0.03,
+  mast: 0.015,
+  sail: 0.3,
+  sailWidth: 0.18,
+  color: '#FFF4DC',
+  intensity: 1.2,
+  fadeIn: 0.006,
+} as const;
 
-export const TIDE_REVEAL = { color: FOAM.color, intensity: 1.3 } as const;
-export const TIDE_LABEL = '#F5FCFF';
+const FOAM = { color: ISLAND_COLORS.ink, minimumWidth: 0.001 } as const;
+
+export const TIDE_REVEAL = { color: FOAM.color, intensity: 1 } as const;
+export const TIDE_RENDER_ORDER = { sea: 97, wave: 98 } as const;
+export const TIDE_LAYER = 1;
 
 function causticPattern(offset: Vec2Node, time: FloatNode): FloatNode {
   const point = offset
@@ -92,12 +118,16 @@ function seaColor(offset: Vec2Node, time: FloatNode): ColorNode {
 
 export function tideSeaMaterial(): THREE.MeshBasicNodeMaterial {
   const { reveal, ticker } = getGame();
-  const material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
+  const material = new THREE.MeshBasicNodeMaterial({
+    side: THREE.DoubleSide,
+    depthTest: false,
+    depthWrite: false,
+  });
   material.outputNode = Fn(() => {
-    const offset = positionWorld.xz.sub(reveal.position2Uniform).toVar();
+    const offset = positionWorld.xz.sub(reveal.position2Uniform).div(reveal.scale).toVar();
     const tide = reveal.distanceFrom(positionWorld.xz).toVar();
     tide.lessThan(reveal.distance).discard();
-    const foamWidth = reveal.distance.clamp(0, 1).mul(FOAM.width).max(FOAM.minimumWidth);
+    const foamWidth = reveal.distance.clamp(0, 1).mul(reveal.thickness).max(FOAM.minimumWidth);
     const foam = tide.sub(reveal.distance).div(foamWidth).oneMinus().clamp(0, 1);
     return vec4(mix(seaColor(offset, ticker.elapsedUniform), color(FOAM.color), foam), 1);
   })();
@@ -108,6 +138,32 @@ export function tideWaveGeometry(): THREE.PlaneGeometry {
   return new THREE.PlaneGeometry(WAVE.width, WAVE.height);
 }
 
+function crestAt(along: FloatNode, time: FloatNode): FloatNode {
+  return along.mul(TWO_PI).mul(WAVE.crests).sub(time).sin().mul(WAVE.amplitude).mul(along.mul(PI).sin());
+}
+
+function inside(distance: FloatNode, pixel: FloatNode): FloatNode {
+  return distance.div(pixel).clamp(0, 1);
+}
+
+function boatShape(completion: FloatNode, time: FloatNode): FloatNode {
+  const dx = positionGeometry.x.sub(completion.sub(0.5).mul(WAVE.width)).toVar();
+  const dy = positionGeometry.y.sub(crestAt(completion, time)).toVar();
+  const pixel = fwidth(positionGeometry.x).max(WAVE.minimumAntialias).toVar();
+  const depth = dy
+    .add(BOAT.keel)
+    .div(BOAT.keel + BOAT.deck)
+    .clamp(0, 1);
+  const hullHalf = mix(float(BOAT.hull * BOAT.keelRatio), float(BOAT.hull), depth);
+  const hullHeight = dy.add(BOAT.keel).min(float(BOAT.deck).sub(dy));
+  const hull = inside(hullHalf.sub(dx.abs()), pixel).mul(inside(hullHeight, pixel));
+  const rise = dy.sub(BOAT.deck).div(BOAT.sail).toVar();
+  const sailEdge = rise.oneMinus().mul(BOAT.sailWidth);
+  const sailHeight = rise.min(rise.oneMinus()).mul(BOAT.sail);
+  const sail = inside(dx.sub(BOAT.mast).min(sailEdge.sub(dx)), pixel).mul(inside(sailHeight, pixel));
+  return hull.max(sail).mul(completion.smoothstep(0, BOAT.fadeIn));
+}
+
 function waveGradient(along: FloatNode): ColorNode {
   const warm = mix(color(WAVE.coral), color(WAVE.gold), along.mul(2).clamp(0, 1));
   return mix(warm, color(WAVE.teal), along.sub(0.5).mul(2).clamp(0, 1));
@@ -115,39 +171,31 @@ function waveGradient(along: FloatNode): ColorNode {
 
 export function tideWaveMaterial(progress: FloatNode, opacity: FloatNode): THREE.MeshBasicNodeMaterial {
   const { ticker } = getGame();
-  const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const drift = uniform(prefersReducedMotion() ? 0 : WAVE.speed);
+  const material = new THREE.MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    side: THREE.DoubleSide,
+  });
   material.outputNode = Fn(() => {
     const completion = progress.clamp(0, 1).toVar();
     const along = uv().x.toVar();
     const taper = along.mul(PI).sin().toVar();
-    const crest = along
-      .mul(TWO_PI)
-      .mul(WAVE.crests)
-      .sub(ticker.elapsedUniform.mul(WAVE.speed))
-      .sin()
-      .mul(WAVE.amplitude)
-      .mul(taper);
-    const gap = positionGeometry.y.sub(crest).toVar();
+    const time = ticker.elapsedUniform.mul(drift).toVar();
+    const gap = positionGeometry.y.sub(crestAt(along, time)).toVar();
     const antialias = fwidth(gap).max(WAVE.minimumAntialias);
     const stroke = gap
       .abs()
       .smoothstep(WAVE.stroke, antialias.add(WAVE.stroke))
       .oneMinus()
       .mul(taper.smoothstep(0, WAVE.endFade));
-    const filled = along.lessThan(completion).select(1, 0).toVar();
-    const headAlong = along.sub(completion).mul(WAVE.width).div(WAVE.headLength);
-    const headAcross = gap.div(WAVE.headWidth);
-    const head = headAlong
-      .mul(headAlong)
-      .add(headAcross.mul(headAcross))
-      .negate()
-      .exp()
-      .mul(completion.smoothstep(0, WAVE.headFadeIn))
-      .toVar();
+    const filled = completion.sub(along).div(WAVE.softEdge).clamp(0, 1).toVar();
     const track = color(WAVE.teal).mul(WAVE.trackIntensity);
     const active = waveGradient(along).mul(WAVE.activeIntensity);
-    const light = mix(track, active, filled).add(color(WAVE.head).mul(head).mul(WAVE.headIntensity));
-    const alpha = mix(float(WAVE.trackOpacity), float(WAVE.activeOpacity), filled).mul(stroke).max(head);
+    const boat = boatShape(completion, time).toVar();
+    const light = mix(mix(track, active, filled), color(BOAT.color).mul(BOAT.intensity), boat);
+    const alpha = mix(float(WAVE.trackOpacity), float(WAVE.activeOpacity), filled).mul(stroke).max(boat);
     return vec4(light, alpha.mul(opacity));
   })();
   return material;

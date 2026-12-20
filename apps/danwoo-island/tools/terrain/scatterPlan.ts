@@ -59,10 +59,10 @@ export const THICKET_FLOWERS: Planting = {
   track: 3,
   pad: 2,
 };
-export const BEACH_PALMS = { spacing: 10, jitter: 0.8, beach: [2, 6], track: 4, pad: 3 } as const;
+export const BEACH_PALMS = { spacing: 14, jitter: 0.8, beach: [2, 6], track: 4, pad: 3 } as const;
 export const BEACH_PALM_PAIR: Planting = {
   isTall: true,
-  count: [1, 3],
+  count: [1, 2],
   reach: [0, 2.6],
   gap: 2.2,
   inland: 2,

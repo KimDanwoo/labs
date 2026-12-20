@@ -2,13 +2,16 @@ import { OriginalCredits } from '@views/drive/ui/OriginalCredits';
 
 export function HomeContent() {
   return (
-    <div className="content-inner">
-      <div className="title">Danwoo Island</div>
-      <p className="text">차를 몰고 섬을 돌아다녀요.</p>
-      <p className="text">프로젝트, 블로그 글, 음악이 섬 곳곳에 있어요.</p>
-      <p className="text">가까이 가서 Enter를 누르면 열려요.</p>
-      <p className="text">방향키나 WASD로 달리고, B나 Ctrl로 멈춰요.</p>
+    <>
+      <h2 className="panel-title">Danwoo Island</h2>
+      <p>바다 한가운데 작은 섬에 잘 왔어요. 차를 몰고 천천히 둘러봐요.</p>
+      <p>
+        물가에 떠밀려 온 유리병에는 만든 프로젝트가, 등대의 항해일지에는 지나온 일이 적혀 있어요. 동쪽 해안 서킷에서
+        기록을 재고, 게시판에서 블로그 새 글을 읽고, Danwoo Lab에 들르고, 쥬크박스로 음악을 골라요.
+      </p>
+      <p className="for-keys">방향키로 달리다가 가까이 가서 Enter를 누르면 열려요.</p>
+      <p className="for-touch">화면을 끌어 달리다가 가까이 가서 확인 버튼을 누르면 열려요.</p>
       <OriginalCredits />
-    </div>
+    </>
   );
 }

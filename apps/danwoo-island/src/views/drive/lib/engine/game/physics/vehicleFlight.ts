@@ -15,6 +15,7 @@ import {
 import { edgePush, levelTorque } from '@views/drive/lib/engine/game/physics/hoverForces';
 import { GRAVITY, type PhysicsStep } from '@views/drive/lib/engine/game/physics/physicsTypes';
 import { UP } from '@views/drive/lib/engine/game/physics/vehicleConfig';
+import { CLIMB_ACTION } from '@views/drive/lib/engine/game/playerConfig';
 
 const FLIGHT_PHASE = { grounded: 'grounded', flying: 'flying', landing: 'landing' } as const;
 type FlightPhase = (typeof FLIGHT_PHASE)[keyof typeof FLIGHT_PHASE];
@@ -103,7 +104,7 @@ export class VehicleFlight {
 
   #probeGround(position: Vector, velocity: Vector): number {
     const below = this.#castDown(position.x, position.y, position.z);
-    return Math.max(below, this.#obstacleAhead(position, velocity), getGame().water.surfaceAt(position.x, position.z));
+    return Math.max(below, this.#obstacleAhead(position, velocity), getGame().water.surfaceElevation);
   }
 
   #obstacleAhead(position: Vector, velocity: Vector): number {
@@ -168,7 +169,7 @@ export class VehicleFlight {
 
   #verticalSpeed(elevation: number, delta: number): number {
     const { player, inputs } = getGame();
-    const isClimbing = inputs.actions.get('suspensions')?.active ?? false;
+    const isClimbing = inputs.actions.get(CLIMB_ACTION)?.active ?? false;
     const ground = this.#ground;
     if (this.phase === FLIGHT_PHASE.landing) return landingSpeed({ elevation, ground });
     const input = Number(isClimbing) - player.braking;

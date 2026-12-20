@@ -15,6 +15,7 @@ export const CIRCUIT_DECORATION = {
   clock: box3([-17.8, -1.05, 4.68], [-16.6, 0.6, 6.2]),
   gantry: box3([-14.6, -1.1, -18.3], [-0.1, 4, -14.6]),
   startLights: box3([-11.6, 2.2, -16.9], [-7.8, 3.6, -15.4]),
+  lensSlot: 2,
   tents: box3([-29, -1.1, -27], [-15, 2, -2]),
   dancerBases: [
     [-26.08, -16.23],

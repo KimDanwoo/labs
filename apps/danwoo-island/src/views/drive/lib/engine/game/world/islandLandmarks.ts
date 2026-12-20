@@ -69,6 +69,12 @@ export const LIGHTHOUSE: Landmark = {
   colliders: [collider([1, 4.4, 1], [0, 2.2, 0])],
 };
 
+export const HERO_LIGHTHOUSE: Landmark = {
+  key: 'lighthouse',
+  size: new THREE.Vector3(4.2, 13, 4.2),
+  colliders: [collider([3, 12.4, 3], [0, 6.2, 0])],
+};
+
 const LANDMARKS: readonly PlacedLandmark[] = [
   { pattern: /^refStatuePhysicalDynamic$/, ...SHELL_FOUNTAIN },
   { pattern: /^gamepadPhysicalDynamic/, ...PALM_HAMMOCK, offset: new THREE.Vector3(1, 0, 0) },

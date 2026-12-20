@@ -1,124 +1,90 @@
-import { uniform } from 'three/tsl';
+import gsap from 'gsap';
 import * as THREE from 'three/webgpu';
 
 import content from '@views/drive/lib/engine/data/danwoo';
 import type { ProjectContent } from '@views/drive/lib/engine/data/worldContent';
-import type { Intersect } from '@views/drive/lib/engine/game/rayCursor';
+import { motionSeconds } from '@views/drive/lib/engine/game/utilities/reducedMotion';
+import type { CinematicShot } from '@views/drive/lib/engine/game/view/cinematic';
+import { SPHERICAL } from '@views/drive/lib/engine/game/view/viewConfig';
 import { Area } from '@views/drive/lib/engine/game/world/areas/area';
-import { createAreaPoint, playGroups } from '@views/drive/lib/engine/game/world/areas/areaPoint';
-import { ImagePagination } from '@views/drive/lib/engine/game/world/areas/imagePagination';
-import { ProjectAttributes, type AttributeName } from '@views/drive/lib/engine/game/world/areas/projectAttributes';
-import {
-  adjacentTitles,
-  CHARCOAL_THRESHOLD,
-  charcoalThresholdAt,
-  CINEMATIC_OFFSETS,
-  fireCharcoal,
-  hideForgeTools,
-  landingImageIndex,
-  siblingImage,
-  wrapIndex,
-  type ImageLanding,
-} from '@views/drive/lib/engine/game/world/areas/projectsAreaConfig';
-import { ProjectAdjacents } from '@views/drive/lib/engine/game/world/areas/projectsPanels';
-import { BlackBoard } from '@views/drive/lib/engine/game/world/areas/showcaseBlackBoard';
+import { playGroups } from '@views/drive/lib/engine/game/world/areas/areaPoint';
+import { BottleBeach } from '@views/drive/lib/engine/game/world/areas/bottleBeach';
+import { bottleCaption } from '@views/drive/lib/engine/game/world/areas/bottleRules';
+import { clearPostcardBooth, Postcard } from '@views/drive/lib/engine/game/world/areas/postcardRack';
+import { hideForgeTools } from '@views/drive/lib/engine/game/world/areas/projectsAreaConfig';
 import { ShowcaseImages } from '@views/drive/lib/engine/game/world/areas/showcaseImages';
 import {
   bindShowcaseInputs,
+  showcaseCaption,
   ShowcaseSession,
   type ShowcaseState,
 } from '@views/drive/lib/engine/game/world/areas/showcaseSession';
-import { TitleSign, UrlSign, urlSignIntersect } from '@views/drive/lib/engine/game/world/areas/showcaseSigns';
-import {
-  createHoverMaterials,
-  createShades,
-  type Direction,
-} from '@views/drive/lib/engine/game/world/areas/showcaseVisuals';
+import { UrlSign, urlSignIntersect } from '@views/drive/lib/engine/game/world/areas/showcaseSigns';
+import { createShades } from '@views/drive/lib/engine/game/world/areas/showcaseVisuals';
 import { removeAwardsTable } from '@views/drive/lib/engine/game/world/islandReskins';
 import { rebuildVillageProps } from '@views/drive/lib/engine/game/world/islandVillage';
-import { rebuildProjectsGate } from '@views/drive/lib/engine/game/world/villageStructures';
+
+const INSTANT = 0;
+const ANNOUNCE_DELAY = 0.15;
+const CARD_YAW = SPHERICAL.theta;
+const STAND = { height: 1.75, forward: 0.9 } as const;
+const TUCKED_SCALE = 0.05;
+const RISE = { delay: 0.35, duration: 1.1, ease: 'back.out(1.2)' } as const;
+const SINK = { duration: 0.6, ease: 'power2.in' } as const;
 
 export class ProjectsArea extends Area {
   readonly #projects = content.projects;
   #index = 0;
-  #current: ProjectContent | null = null;
-  #imageIndex = 0;
-  #imageDirection: Direction = 'next';
+  #shown: ProjectContent | null = null;
+  #shot: CinematicShot;
   readonly #shades = createShades();
   readonly #images: ShowcaseImages;
-  readonly #pagination: ImagePagination;
-  readonly #attributes: ProjectAttributes;
-  readonly #adjacents: ProjectAdjacents;
-  readonly #title: TitleSign;
+  readonly #card: Postcard;
   readonly #url: UrlSign;
-  readonly #urlIntersect: Intersect;
-  readonly #blackBoard: BlackBoard;
   readonly #session: ShowcaseSession;
-  readonly #charcoalThreshold = uniform(CHARCOAL_THRESHOLD.initial);
+  readonly #beach: BottleBeach;
+  readonly #setCaption = showcaseCaption();
+  readonly #mouth = new THREE.Vector3();
 
   constructor(model: THREE.Object3D) {
     super(model);
     const require = (name: string): THREE.Object3D => this.requireReference(name);
-    createAreaPoint(this, { text: '프로젝트', align: 'right', onInteract: () => this.open() });
     bindShowcaseInputs({
       isOpen: () => this.#session.isOpen,
-      previous: () => this.previous(),
-      next: () => this.next(),
       openUrl: () => this.#url.open(),
       close: () => this.close(),
     });
-    const hover = createHoverMaterials(this.#shades);
     this.#images = new ShowcaseImages({
       mesh: require('images'),
       shades: this.#shades,
-      currentKey: () => this.#current?.images[this.#imageIndex] ?? '',
-      siblingKey: () =>
-        siblingImage(this.#projects, {
-          index: this.#index,
-          imageIndex: this.#imageIndex,
-          direction: this.#imageDirection,
-        }),
+      currentKey: () => this.#shown?.images[0] ?? '',
     });
-    this.#pagination = new ImagePagination({
-      require,
-      dotReferences: this.references.items.get('intersectPagination') ?? [],
-      hover,
-      onSelect: (index) => this.#changeImage(index),
-      onPrevious: () => this.previous(),
-      onNext: () => this.next(),
-    });
-    this.#attributes = new ProjectAttributes(require('attributes'), this.#shades);
-    this.#adjacents = new ProjectAdjacents({
-      require,
-      shades: this.#shades,
-      hover,
-      onPrevious: () => this.#shiftProject(-1, 'first'),
-      onNext: () => this.#shiftProject(1),
-    });
-    this.#title = new TitleSign(require('title'), this.#shades, () => this.#current?.title ?? '');
-    this.#url = new UrlSign({ group: require('url'), shades: this.#shades, getUrl: () => this.#current?.url ?? '' });
-    this.#urlIntersect = urlSignIntersect(this.#url, require('intersectUrl'));
-    this.#blackBoard = new BlackBoard(require, () => this.#session.isHidden);
-    fireCharcoal(this.game, require('charcoal'), this.#charcoalThreshold);
+    this.#url = new UrlSign({ group: require('url'), shades: this.#shades, getUrl: () => this.#shown?.url ?? '' });
+    const urlIntersect = urlSignIntersect(this.#url, require('intersectUrl'));
+    this.#card = new Postcard(require('images'), [require('url')]);
+    this.#card.group.visible = false;
+    this.objects.hideable = this.objects.hideable.filter((object) => object.parent !== this.#card.group);
+    this.#shot = this.#card.moveTo(this.#card.group.position, CARD_YAW);
     hideForgeTools(require);
     this.#session = new ShowcaseSession({
-      anchor: require('interactivePoint').position,
-      offsets: CINEMATIC_OFFSETS,
+      shot: () => this.#shot,
       shades: this.#shades,
-      blackBoard: this.#blackBoard,
       setIntersectsActive: (isActive) => {
-        this.#pagination.setActive(isActive);
-        this.#adjacents.setActive(isActive);
-        this.#urlIntersect.active = isActive;
+        urlIntersect.active = isActive;
       },
     });
-
-    this.#changeProject(0, { direction: 'next', isSilent: true });
+    this.#beach = new BottleBeach({
+      area: this,
+      projects: this.#projects,
+      onOpen: (index) => this.#openBottle(index),
+      onNear: (index) => this.#images.preload(this.#projects[index]?.images[0] ?? ''),
+    });
+    this.#show(0);
   }
 
   override setObjects(): void {
+    clearPostcardBooth(this.model);
     rebuildVillageProps(this.model);
-    rebuildProjectsGate(this.model);
     removeAwardsTable(this.model);
     super.setObjects();
   }
@@ -131,76 +97,68 @@ export class ProjectsArea extends Area {
     return this.#session.isShown;
   }
 
-  open(): void {
-    this.#session.open();
-  }
-
   close(): void {
-    this.#session.close();
-  }
-
-  previous(): void {
-    if (this.#imageIndex > 0) this.#step(() => this.#changeImage(this.#imageIndex - 1, { direction: 'previous' }));
-    else this.#shiftProject(-1);
-  }
-
-  next(): void {
-    const imageCount = this.#current?.images.length ?? 0;
-    if (this.#imageIndex < imageCount - 1)
-      this.#step(() => this.#changeImage(this.#imageIndex + 1, { direction: 'next' }));
-    else this.#shiftProject(1);
-  }
-
-  #shiftProject(offset: 1 | -1, landing: ImageLanding = 'last'): void {
-    const direction = offset < 0 ? 'previous' : 'next';
-    this.#step(() => this.#changeProject(this.#index + offset, { direction, landing }));
-  }
-
-  #step(change: () => void): void {
     if (this.#session.isHidden) return;
-    change();
-    this.#blackBoard.isActive = false;
+    this.#session.close();
+    this.#setCaption('');
+    this.#sinkCard();
   }
 
-  #changeProject(
-    index: number,
-    {
-      direction,
-      landing = 'last',
-      isSilent = false,
-    }: { direction: Direction; landing?: ImageLanding; isSilent?: boolean },
-  ): void {
-    const count = this.#projects.length;
-    this.#index = wrapIndex(index, count);
-    const current = this.#projects[this.#index] ?? null;
-    this.#current = current;
-
-    this.#attributes.update(() => (this.#current?.attributes ?? {}) satisfies Partial<Record<AttributeName, string>>);
-    this.#adjacents.update(() => adjacentTitles(this.#projects, this.#index));
-    this.#title.update(direction);
-    this.#url.update(direction);
-
-    if (!isSilent) playGroups(this, ['click', 'assemble']);
-    this.#changeImage(landingImageIndex(current, landing, direction), { direction, isSilent });
+  #show(index: number): void {
+    this.#index = index;
+    this.#shown = this.#projects[index] ?? null;
+    this.#images.update('next', INSTANT);
+    this.#url.show();
   }
 
-  #changeImage(
-    imageIndex: number,
-    { direction, isSilent = false }: { direction?: Direction; isSilent?: boolean } = {},
-  ): void {
-    const resolvedDirection = direction ?? (imageIndex > this.#imageIndex ? 'next' : 'previous');
-    this.#imageIndex = imageIndex;
-    this.#imageDirection = resolvedDirection;
-    this.#images.update(resolvedDirection);
-    this.#pagination.update({
-      imageCount: this.#current?.images.length ?? 0,
-      imageIndex,
-      isShown: this.#session.isShown,
+  #openBottle(index: number): void {
+    if (this.#session.isShown) return;
+    this.#show(index);
+    const yaw = this.#beach.viewYaw(index);
+    this.#shot = this.#card.moveTo(this.#standPosition(index, yaw), yaw);
+    this.#beach.uncork(index, () => playGroups(this, ['click', 'slide']));
+    this.#riseCard(index);
+    this.#session.open();
+    gsap.delayedCall(ANNOUNCE_DELAY, () => this.#announce());
+  }
+
+  #standPosition(index: number, yaw: number): THREE.Vector3 {
+    const ground = this.#beach.groundPosition(index);
+    const forward = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(STAND.forward);
+    return ground.add(forward).setY(ground.y + STAND.height);
+  }
+
+  #riseCard(index: number): void {
+    const { group } = this.#card;
+    const stand = group.position.clone();
+    const mouth = this.#beach.mouthPosition(index, this.#mouth);
+    gsap.killTweensOf([group.position, group.scale]);
+    group.position.copy(mouth);
+    group.scale.setScalar(TUCKED_SCALE);
+    group.visible = true;
+    const tween = { delay: motionSeconds(RISE.delay), duration: motionSeconds(RISE.duration), ease: RISE.ease };
+    gsap.to(group.position, { x: stand.x, y: stand.y, z: stand.z, ...tween });
+    gsap.to(group.scale, { x: 1, y: 1, z: 1, ...tween });
+  }
+
+  #sinkCard(): void {
+    const { group } = this.#card;
+    const mouth = this.#beach.mouthPosition(this.#index, this.#mouth);
+    const tween = { duration: motionSeconds(SINK.duration), ease: SINK.ease, overwrite: true };
+    gsap.to(group.position, { x: mouth.x, y: mouth.y, z: mouth.z, ...tween });
+    gsap.to(group.scale, {
+      x: TUCKED_SCALE,
+      y: TUCKED_SCALE,
+      z: TUCKED_SCALE,
+      ...tween,
+      onComplete: () => {
+        group.visible = false;
+      },
     });
-    if (!isSilent) playGroups(this, ['click', 'slide']);
   }
 
-  override update(): void {
-    this.#charcoalThreshold.value = charcoalThresholdAt(this.game.ticker.elapsedScaled);
+  #announce(): void {
+    if (this.#session.isHidden) return;
+    this.#setCaption(bottleCaption(this.#shown, this.#index, this.#beach.count));
   }
 }

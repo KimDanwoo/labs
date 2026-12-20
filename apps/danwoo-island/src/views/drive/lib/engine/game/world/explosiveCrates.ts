@@ -7,7 +7,7 @@ import { InstancedGroup, type InstanceReference } from '@views/drive/lib/engine/
 import type { WorldObject } from '@views/drive/lib/engine/game/objectColliders';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 import { createCoconutCrate } from '@views/drive/lib/engine/game/world/islandProps';
-import { pushOutOfShowerBay } from '@views/drive/lib/engine/game/world/showerBay';
+import { ISLAND_SCATTER } from '@views/drive/lib/engine/game/world/layout/islandScatter';
 
 interface Crate {
   readonly reference: InstanceReference;
@@ -17,8 +17,8 @@ interface Crate {
 }
 
 const CRATE_HALF_SIZE: [number, number, number] = [0.5, 0.5, 0.5];
+const CRATE_REST_HEIGHT = 0.53;
 const FUSE_DELAY = 0.4;
-const HIDDEN_OFFSET = 100;
 const REENABLE_DELAY_FRAMES = 2;
 const EXPLOSION_PATHS = [
   'sounds/explosions/SmallImpactMediumE PE281202.mp3',
@@ -66,13 +66,13 @@ export class ExplosiveCrates {
 
   constructor() {
     const game = getGame();
-    const [base, references] = InstancedGroup.getBaseAndReferencesFromInstances(
-      game.model('explosiveCratesModel').scene.children,
-    );
-    base.castShadow = true;
-    base.receiveShadow = true;
-    game.materials.updateObject(base);
-    for (const reference of references) pushOutOfShowerBay(reference.position);
+    const references = ISLAND_SCATTER.crates.map(([x, z, rotation]) => {
+      const reference: InstanceReference = new THREE.Object3D();
+      reference.position.set(x, CRATE_REST_HEIGHT, z);
+      reference.rotation.y = rotation;
+      reference.needsUpdate = true;
+      return reference;
+    });
     this.instancedGroup = new InstancedGroup(references, createCoconutCrate());
     this.#crates = references.map((reference) => this.#createCrate(reference));
     this.#sounds = registerSounds();
@@ -124,7 +124,8 @@ export class ExplosiveCrates {
       const body = crate.object.physical?.body;
       if (body) game.world.fireballs?.create(body.translation());
       game.objects.disable(crate.object);
-      crate.reference.position.y += HIDDEN_OFFSET;
+      crate.reference.scale.setScalar(0);
+      crate.reference.updateMatrix();
       crate.reference.needsUpdate = true;
     });
   }
@@ -132,6 +133,7 @@ export class ExplosiveCrates {
   reset(): void {
     const game = getGame();
     for (const crate of this.#crates) {
+      crate.reference.scale.setScalar(1);
       game.objects.resetObject(crate.object);
       crate.hasExploded = false;
       game.ticker.wait(REENABLE_DELAY_FRAMES, () => crate.object.physical?.body.setEnabled(true));

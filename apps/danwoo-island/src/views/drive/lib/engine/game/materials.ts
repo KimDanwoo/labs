@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { MeshDefaultMaterial, revealNode } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
+import { ISLAND_COLORS } from '@views/drive/lib/engine/game/world/islandMaterials';
 
 type ConvertibleMaterial = THREE.MeshStandardMaterial | THREE.MeshLambertNodeMaterial;
 
@@ -13,38 +14,17 @@ interface EmissiveGradientOptions {
   isNormalized: boolean;
 }
 
+const { cream, coral, mango, lilac, glass, lagoon } = ISLAND_COLORS;
 const EMISSIVE_GRADIENTS: Record<string, EmissiveGradientOptions> = {
-  emissiveOrangeRadialGradient: { inner: '#ff8641', outer: '#ff3e00', intensity: 1.7, isNormalized: true },
-  emissivePurpleRadialGradient: { inner: '#454bbc', outer: '#ff2eb4', intensity: 1.7, isNormalized: true },
-  emissiveBlueRadialGradient: { inner: '#91f0ff', outer: '#128fff', intensity: 1.7, isNormalized: true },
-  emissiveGreenRadialGradient: { inner: '#f8ffa6', outer: '#74ff00', intensity: 1.5, isNormalized: true },
+  emissiveOrangeRadialGradient: { inner: mango, outer: coral, intensity: 1.7, isNormalized: true },
+  emissivePurpleRadialGradient: { inner: lilac, outer: coral, intensity: 1.7, isNormalized: true },
+  emissiveBlueRadialGradient: { inner: glass, outer: lagoon, intensity: 1.7, isNormalized: true },
+  emissiveGreenRadialGradient: { inner: cream, outer: lagoon, intensity: 1.5, isNormalized: true },
   emissiveWhiteRadialGradient: { inner: '#ffffff', outer: '#666666', intensity: 2.7, isNormalized: false },
 };
 const RED_GRADIENT = { name: 'redGradient', top: '#ff3a3a', bottom: '#721551' } as const;
-const TRAIL_GRADIENT = [
-  { stop: 0, value: '#ffb646' },
-  { stop: 0.5, value: '#ff347e' },
-  { stop: 1, value: '#01005f' },
-] as const;
-const TRAIL_GRADIENT_HEIGHT = 16;
 const RADIAL_GRADIENT_SCALE = 2;
-const LABEL_MATERIALS = new Set(['projectsLabels', 'blackboardLabels']);
-
-function trailGradientTexture(): THREE.Texture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1;
-  canvas.height = TRAIL_GRADIENT_HEIGHT;
-  const context = canvas.getContext('2d');
-  if (!context) throw new Error('2D canvas is not supported');
-  const gradient = context.createLinearGradient(0, 0, 0, TRAIL_GRADIENT_HEIGHT);
-  for (const { stop, value } of TRAIL_GRADIENT) gradient.addColorStop(stop, value);
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, 1, TRAIL_GRADIENT_HEIGHT);
-  const result = new THREE.Texture(canvas);
-  result.colorSpace = THREE.SRGBColorSpace;
-  result.needsUpdate = true;
-  return result;
-}
+const LABEL_MATERIALS = new Set(['blackboardLabels']);
 
 function isConvertible(material: THREE.Material): material is ConvertibleMaterial {
   return material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshLambertNodeMaterial;
@@ -102,7 +82,6 @@ export function normalGradientColor(
 const PALETTE = 'palette';
 
 export class Materials {
-  readonly trailGradient = trailGradientTexture();
   readonly #named = new Map<string, THREE.Material>();
   readonly #unnamed = new WeakMap<THREE.Material, THREE.Material>();
   readonly #emissiveOutputs = new Map<string, THREE.Node<'vec4'>>();

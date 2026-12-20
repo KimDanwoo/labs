@@ -5,6 +5,7 @@ import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { MeshDefaultMaterial } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
+import { CLIMB_ACTION } from '@views/drive/lib/engine/game/playerConfig';
 import { clamp, lerp } from '@views/drive/lib/engine/game/utilities/maths';
 import { islandMaterial, type PartName } from '@views/drive/lib/engine/game/world/islandMaterials';
 import { Deployment, smooth, type Stage, staged } from '@views/drive/lib/engine/game/world/vehicleDeployment';
@@ -173,7 +174,7 @@ export class FlightRotors {
 
   #effort(): number {
     const { player, inputs } = getGame();
-    const isClimbing = inputs.actions.get('suspensions')?.active ?? false;
+    const isClimbing = inputs.actions.get(CLIMB_ACTION)?.active ?? false;
     return clamp(Math.max(Math.abs(player.accelerating), Number(isClimbing)), 0, 1);
   }
 

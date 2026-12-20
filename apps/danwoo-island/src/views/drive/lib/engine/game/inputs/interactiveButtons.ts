@@ -14,7 +14,6 @@ export class InteractiveButtons {
   readonly events = new Events();
   isActive = false;
   readonly #element = requireElement(document, '.js-touch-buttons', HTMLElement);
-  readonly #overlay = requireElement(this.#element, '.js-overlay', HTMLElement);
   readonly #shown = new Set<string>();
   readonly #items = new Map<string, ButtonItem>();
 
@@ -61,10 +60,6 @@ export class InteractiveButtons {
       item.isVisible = shouldShow;
       item.element.classList.toggle(VISIBLE, shouldShow);
     }
-    this.#overlay.classList.toggle(
-      VISIBLE,
-      [...this.#items.values()].some((item) => item.isVisible),
-    );
   }
 
   #setActive(isActive: boolean): void {

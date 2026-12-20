@@ -2,16 +2,13 @@ import type { Track } from '@views/drive/lib/engine/game/tracks';
 import type { Trail } from '@views/drive/lib/engine/game/trails';
 import * as THREE from 'three/webgpu';
 
-export type PaintName = 'coral' | 'red' | 'orange' | 'white' | 'black' | 'flames' | 'abyssal';
+export type PaintName = 'coral' | 'red' | 'orange' | 'white' | 'black' | 'flames' | 'abyssal' | 'passport';
 export interface BlinkerCallbacks {
   left: (action: { active: boolean }) => void;
   right: (action: { active: boolean }) => void;
 }
 export interface Antenna {
-  object: THREE.Object3D;
-  head: THREE.Object3D;
-  headAxle: THREE.Object3D;
-  headReference: THREE.Object3D;
+  spinner: THREE.Object3D;
 }
 export interface BoostTrails {
   left: Trail;
@@ -34,7 +31,6 @@ const PART_NAMES = [
   'stopLights',
   'backLights',
   'wheelContainer',
-  'antenna',
   'cell1',
   'cell2',
   'cell3',
@@ -51,8 +47,23 @@ export const WHEEL_MAX_Y = -0.5;
 export const WHEEL_EASING = 25;
 export const MAIN_TRACK_MAX_ELEVATION = 1.5;
 export const BOOST = { speed: 1.2, easePower: 7 } as const;
-export const TRAIL_OFFSETS = { left: [-1.28, 0.1, -0.55], right: [-1.28, 0.1, 0.55] } as const;
-export const ANTENNA_TARGET = new THREE.Vector3(0, 2, 0);
+export const TRAIL_OFFSETS = { left: [-1.05, -0.75, -0.75], right: [-1.05, -0.75, 0.75] } as const;
+export const GROUNDED_WHEELS = 2;
+export const TOUCHDOWN = { fallSpeed: 1, splash: 2 } as const;
+export const PINWHEEL = {
+  base: [-1.18, 0.3, 0.6],
+  top: [-1.3, 1.42, 0.6],
+  mastRadius: 0.014,
+  blades: ['bunting2', 'bunting4', 'bunting1', 'bunting3'],
+  radius: 0.2,
+  bladeWidth: 0.11,
+  bladeSides: 3,
+  thickness: 0.12,
+  hub: 0.03,
+  hubDepth: 0.06,
+  idleSpin: 1.5,
+  speedSpin: 1.2,
+} as const;
 function enableBackSideShadows(child: THREE.Object3D): void {
   if (!(child instanceof THREE.Mesh)) return;
   if (!(child.material instanceof THREE.Material)) return;

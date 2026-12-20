@@ -13,9 +13,8 @@ import {
   type PropFrame,
   rebuildChild,
 } from '@views/drive/lib/engine/game/world/villageKit';
-import { dotjari, watermelonTray } from '@views/drive/lib/engine/game/world/villageLeisure';
 import { barCounter } from '@views/drive/lib/engine/game/world/villageLounge';
-import { gochujangJar, makgeolliBowl, oilBottle } from '@views/drive/lib/engine/game/world/villagePantry';
+import { gochujangJar, oilBottle } from '@views/drive/lib/engine/game/world/villagePantry';
 import { beachBall, pinwheel } from '@views/drive/lib/engine/game/world/villageToys';
 import {
   candleSticks,
@@ -47,10 +46,6 @@ const clayPot: PropBuilder = (_parts, container) => {
   container.add(islandModelMesh('clayPot', new THREE.Matrix4().makeTranslation(CLAY_POT.center), CLAY_POT.size));
 };
 
-const ukuleleTable: UncollidedBuilder = (_parts, { size, matrix }, container) => {
-  container.add(islandModelMesh('ukuleleTable', matrix, size));
-};
-
 const onFirstCollider =
   (build: (parts: Parts, frame: PropFrame) => void): PropBuilder =>
   (parts, container) =>
@@ -80,20 +75,12 @@ const BUILDERS: readonly Matched<PropBuilder>[] = [
   { pattern: /^sauceKetchupPhysicalDynamic/, build: onFirstCollider(gochujangJar) },
   { pattern: /^sauceMustardPhysicalDynamic/, build: onFirstCollider(oilBottle) },
   { pattern: /^barPhysicalDynamic/, build: barCounter },
-  { pattern: /^cupPhysicalDynamic/, build: onFirstCollider(makgeolliBowl) },
-  {
-    pattern: /^refTvPhysicalDynamic$/,
-    build: (_parts, container) => container.add(islandModelMesh('portalArch', null)),
-  },
   { pattern: /^blowerPhysicalDynamic/, build: modelOnFirstCollider('coconutCrate') },
   { pattern: /^refBallPhysicalDynamic$/, build: onFirstCollider(beachBall) },
 ];
 
 const UNCOLLIDED_BUILDERS: readonly Matched<UncollidedBuilder>[] = [
   { pattern: /^sword$/, build: surfFlag },
-  { pattern: /^Cube006$/, build: ukuleleTable },
-  { pattern: /^Cylinder$/, build: watermelonTray },
-  { pattern: /^Plane005$/, build: dotjari },
   { pattern: /^refFan$/, build: pinwheel },
 ];
 
@@ -117,13 +104,4 @@ export function rebuildVillageProps(model: THREE.Object3D): void {
     const builder = BUILDERS.find(({ pattern }) => pattern.test(child.name));
     if (builder) rebuildChild(child, builder);
   }
-}
-
-export const COCONUT_SIZE = new THREE.Vector3(0.55, 0.48, 0.5);
-
-export function makeCoconut(cookie: THREE.Object3D | undefined): void {
-  if (!(cookie instanceof THREE.Mesh)) return;
-  const coconut = islandModelMesh('coconut', new THREE.Matrix4(), COCONUT_SIZE);
-  cookie.geometry = coconut.geometry;
-  cookie.material = coconut.material;
 }

@@ -13,11 +13,7 @@ export function ControlTabPanel({ name, isDefault = false, children }: ControlTa
       data-tabs-name={name}
       data-tabs-default={isDefault ? '' : undefined}
     >
-      <div className="js-tabs-content-inner list">
-        <table>
-          <tbody>{children}</tbody>
-        </table>
-      </div>
+      {children}
     </div>
   );
 }

@@ -15,6 +15,10 @@ import {
   typeOf,
 } from '@views/drive/lib/engine/game/inputs/gamepadMapping';
 
+function hasGamepad(): boolean {
+  return navigator.getGamepads().some(Boolean);
+}
+
 export class Gamepad {
   readonly events = new Events<{
     down: [ButtonState];
@@ -31,11 +35,19 @@ export class Gamepad {
     BUTTON_NAMES.map((name) => [name, { name, value: 0, pressed: false }]),
   );
 
+  #isConnected = hasGamepad();
+
   constructor() {
     document.documentElement.classList.add(`is-gamepad-${this.type}`);
+    const recount = (): void => {
+      this.#isConnected = hasGamepad();
+    };
+    window.addEventListener('gamepadconnected', recount);
+    window.addEventListener('gamepaddisconnected', recount);
   }
 
   update(): void {
+    if (!this.#isConnected) return;
     const gamepad = lastConnected();
     if (!gamepad) return;
     const mapping = mappingFor(gamepad);

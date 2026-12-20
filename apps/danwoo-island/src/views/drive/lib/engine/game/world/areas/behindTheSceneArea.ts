@@ -5,8 +5,10 @@ import { PortalSlabsGeometry } from '@views/drive/lib/engine/game/geometries/por
 import { requireElement } from '@views/drive/lib/engine/game/utilities/requireElement';
 import { Area } from '@views/drive/lib/engine/game/world/areas/area';
 import { BlogBoard } from '@views/drive/lib/engine/game/world/areas/blogBoard';
+import { postCard } from '@views/drive/lib/engine/game/world/areas/blogPostCard';
 import { rebuildBuildingSite } from '@views/drive/lib/engine/game/world/islandStructures';
 import { placedInArea } from '@views/drive/lib/engine/game/world/layout/areaPlacement';
+import { passportStore } from '@views/drive/model/store/passportStore';
 
 const SLAB_SIZE = 1.5;
 const SLAB_COLUMNS = 6;
@@ -53,7 +55,9 @@ export class BehindTheSceneArea extends Area {
     });
     scene.add(board.group);
     this.objects.hideable.push(board.group);
-    void board.load();
+    const loadPosts = (): Promise<void> =>
+      board.load().then(() => passportStore.publish({ posts: board.posts, renderPost: postCard }));
+    void loadPosts();
 
     const { interactiveButtons } = inputs;
     interactivePoints.create({
@@ -62,7 +66,7 @@ export class BehindTheSceneArea extends Area {
       align: 'right',
       state: 'concealed',
       onInteract: () => {
-        if (!board.isReady) void board.load();
+        if (!board.isReady) void loadPosts();
         modals.open('blog');
       },
       onReveal: () => interactiveButtons.addItems(['interact']),

@@ -10,9 +10,6 @@ import {
   ICE_FRICTION_SLIP,
   JUST_TOUCHED_WINDOW,
   STEERED_WHEELS,
-  SUSPENSION_HEIGHTS,
-  SUSPENSION_STIFFNESS,
-  suspensionAt,
   WHEEL_COUNT,
   WHEEL_SETTINGS,
   type VehicleWheel,
@@ -66,11 +63,8 @@ export function driveController(
   for (const index of STEERED_WHEELS) controller.setWheelSteering(index, steer);
 
   for (let index = 0; index < WHEEL_COUNT; index += 1) {
-    const suspension = suspensionAt(index);
     controller.setWheelBrake(index, brake);
     controller.setWheelEngineForce(index, engineForce);
-    controller.setWheelSuspensionRestLength(index, SUSPENSION_HEIGHTS[suspension]);
-    controller.setWheelSuspensionStiffness(index, SUSPENSION_STIFFNESS[suspension]);
     const groundObject = controller.wheelGroundObject(index);
     const isOverWater = groundObject && game.world.waterSurface;
     if (isOverWater) {

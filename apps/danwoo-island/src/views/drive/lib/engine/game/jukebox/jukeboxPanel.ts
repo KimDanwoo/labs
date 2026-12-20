@@ -2,6 +2,7 @@ import type { JukeboxTrack } from '@views/drive/lib/engine/data/worldContent';
 import type { JukeboxPlayer } from '@views/drive/lib/engine/game/jukebox/jukeboxPlayer';
 import type { JukeboxState, JukeboxStatus } from '@views/drive/lib/engine/game/jukebox/jukeboxTypes';
 import { createElement } from '@views/drive/lib/engine/game/utilities/createElement';
+import { lineIcon } from '@views/drive/lib/engine/game/utilities/lineIcon';
 import { requireElement } from '@views/drive/lib/engine/game/utilities/requireElement';
 
 const STATUS_TEXT = {
@@ -18,7 +19,6 @@ const MILLISECONDS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
 const ACTIVE_CLASS = 'is-active';
 const PLAYING_CLASS = 'is-playing';
-const STARTING_CLASS = 'is-starting';
 
 function formatDuration(milliseconds: number): string {
   const totalSeconds = Math.round(milliseconds / MILLISECONDS_PER_SECOND);
@@ -26,8 +26,12 @@ function formatDuration(milliseconds: number): string {
   return `${Math.floor(totalSeconds / SECONDS_PER_MINUTE)}:${seconds}`;
 }
 
-function iconButton(className: string, label: string): HTMLButtonElement {
-  const button = createElement('button', `jukebox-button ${className}`, [createElement('span', 'jukebox-icon')]);
+function iconButton(className: string, label: string, icons: readonly string[]): HTMLButtonElement {
+  const button = createElement(
+    'button',
+    `jukebox-button btn btn-icon ${className}`,
+    icons.map((icon) => lineIcon(icon, `icon icon-${icon}`)),
+  );
   button.type = 'button';
   button.setAttribute('aria-label', label);
   return button;
@@ -38,10 +42,10 @@ function trackItem(track: JukeboxTrack, index: number): HTMLLIElement {
   cover.src = track.artwork;
   cover.alt = '';
   cover.loading = 'lazy';
-  const button = createElement('button', 'jukebox-track', [
+  const button = createElement('button', 'jukebox-track card', [
     cover,
     createElement('span', 'jukebox-track-title', [track.title]),
-    createElement('span', 'jukebox-track-duration', [formatDuration(track.durationMs)]),
+    createElement('span', 'jukebox-track-duration label', [formatDuration(track.durationMs)]),
   ]);
   button.type = 'button';
   button.dataset.index = String(index);
@@ -52,11 +56,11 @@ export class JukeboxPanel {
   readonly #player: JukeboxPlayer;
   readonly #root: HTMLElement;
   readonly #cover = createElement('img', 'jukebox-cover');
-  readonly #status = createElement('span', 'jukebox-status');
-  readonly #title = createElement('strong', 'jukebox-title');
+  readonly #status = createElement('span', 'label');
+  readonly #title = createElement('strong', 'jukebox-title subhead');
   readonly #progress = createElement('span', 'jukebox-progress-bar');
-  readonly #toggle = iconButton('is-toggle', '재생');
-  readonly #source = createElement('a', 'jukebox-source', ['SoundCloud에서 듣기']);
+  readonly #toggle = iconButton('btn-primary', '재생', ['play', 'pause']);
+  readonly #source = createElement('a', 'jukebox-source label', ['SoundCloud에서 듣기', lineIcon('external')]);
   readonly #items: HTMLLIElement[];
   #renderedIndex: number | null | undefined;
 
@@ -74,16 +78,16 @@ export class JukeboxPanel {
   }
 
   #mountNowPlaying(container: HTMLElement): void {
-    const previous = iconButton('is-previous', '이전 곡');
-    const next = iconButton('is-next', '다음 곡');
-    const stop = createElement('button', 'jukebox-stop', ['쥬크박스 끄기']);
+    const previous = iconButton('', '이전 곡', ['previous']);
+    const next = iconButton('', '다음 곡', ['next']);
+    const stop = createElement('button', 'jukebox-stop btn', ['쥬크박스 끄기']);
     stop.type = 'button';
     previous.addEventListener('click', () => this.#player.previous());
     this.#toggle.addEventListener('click', () => this.#player.toggle());
     next.addEventListener('click', () => this.#player.next());
     stop.addEventListener('click', () => this.#player.stop());
     container.replaceChildren(
-      createElement('div', 'jukebox-disc', [this.#cover]),
+      createElement('div', 'jukebox-disc', [lineIcon('note'), this.#cover]),
       createElement('div', 'jukebox-meta', [
         this.#status,
         this.#title,
@@ -107,7 +111,6 @@ export class JukeboxPanel {
     const track = trackIndex === null ? null : this.#player.tracks[trackIndex];
     const isPlaying = status === 'playing';
     this.#root.classList.toggle(PLAYING_CLASS, isPlaying);
-    this.#root.classList.toggle(STARTING_CLASS, status === 'starting' || status === 'loading');
     this.#status.textContent = STATUS_TEXT[status];
     this.#title.textContent = track?.title ?? `${this.#player.tracks.length}곡`;
     this.#progress.style.transform = `scaleX(${progress})`;

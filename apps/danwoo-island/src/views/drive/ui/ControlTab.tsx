@@ -1,16 +1,15 @@
+import type { ControlTab as Tab } from '@views/drive/config/controls';
+import { LineIcon } from '@views/drive/ui/LineIcon';
+
 interface ControlTabProps {
-  name: string;
-  label: string;
+  tab: Tab;
 }
 
-export function ControlTab({ name, label }: ControlTabProps) {
+export function ControlTab({ tab: { name, label, icon } }: ControlTabProps) {
   return (
-    <button className="js-tabs-navigation-item tab" data-tabs-name={name}>
-      <div className="active-background" />
-      <span className="icon-container">
-        <span className={`icon icon-${name}`} />
-      </span>
-      <span className="label">{label}</span>
+    <button type="button" className="js-tabs-navigation-item tab" data-tabs-name={name}>
+      <LineIcon name={icon} />
+      {label}
     </button>
   );
 }

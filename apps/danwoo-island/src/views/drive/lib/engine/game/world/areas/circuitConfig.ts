@@ -1,10 +1,13 @@
 import type { RigidBody } from '@dimforge/rapier3d-compat';
 import type { AudioItem } from '@views/drive/lib/engine/game/audioItem';
 import type { WorldObject } from '@views/drive/lib/engine/game/objectColliders';
+import { ISLAND_COLORS } from '@views/drive/lib/engine/game/world/islandMaterials';
 import * as THREE from 'three/webgpu';
 
-export type CircuitState = 'pending' | 'starting' | 'running' | 'ending';
-export type RaceOutcome = 'finished' | 'aborted';
+export const RACE_OUTCOME = { finished: 'finished', aborted: 'aborted' } as const;
+export type RaceOutcome = (typeof RACE_OUTCOME)[keyof typeof RACE_OUTCOME];
+export const DRIVING_FILTER = { racing: 'racing', wandering: 'wandering' } as const;
+export type DrivingFilter = (typeof DRIVING_FILTER)[keyof typeof DRIVING_FILTER];
 export interface Checkpoint {
   readonly position: THREE.Vector3;
   readonly rotation: number;
@@ -36,25 +39,46 @@ export interface Podium {
   readonly viewFocusPosition: THREE.Vector3;
   confettiIndex: number;
 }
-export const CHECKPOINT = { radius: 2, respawnOffset: 3, respawnElevation: 4 } as const;
-export const DOOR = { size: 2, intensity: 2, speed: 0.2, targetColor: '#32ffc1', reachedColor: '#cbff62' } as const;
-export const COUNTDOWN_INTERVAL = 2;
+export const CHECKPOINT = { radius: 2, respawnOffset: 3, respawnElevation: 4, maxStep: 10 } as const;
+export const DOOR = {
+  size: 2,
+  post: 0.18,
+  beam: [1.7, 1.88],
+  flagSpacing: 0.55,
+  flagLength: 0.42,
+  flutter: 0.08,
+  flutterSpeed: 3.2,
+  flagShift: 1.7,
+  shading: 0.7,
+  wood: ISLAND_COLORS.bamboo,
+  beamColor: ISLAND_COLORS.cream,
+  flags: [ISLAND_COLORS.coral, ISLAND_COLORS.sunny, ISLAND_COLORS.teal],
+  targetOpacity: 1,
+  reachedOpacity: 0.45,
+} as const;
+export const COUNT_MODE = { full: 'full', quick: 'quick' } as const;
+export type CountMode = (typeof COUNT_MODE)[keyof typeof COUNT_MODE];
+export const COUNT_IN = {
+  full: { steps: ['3', '2', '1'], interval: 2 },
+  quick: { steps: ['준비'], interval: 1.2 },
+} as const satisfies Record<CountMode, { steps: readonly string[]; interval: number }>;
+export const GO_LABEL = '출발!';
+export const LIGHT_COUNT = 3;
+export const PHASE_TIMEOUT = { starting: 6, ending: 9 } as const;
 export const LIGHT_STEP = 0.01;
 export const OBSTACLE = { frequency: 1.25, amplitude: 5 } as const;
 export const BOUNDS_THRESHOLD = 0;
 export const RESPAWN_UNLOCK_DELAY = 2;
 export const FINISH_DELAY: Record<RaceOutcome, number> = { finished: 4, aborted: 1 };
 export const APPLAUSE_DELAY = 2;
-export const END_MODAL_DELAY = 1;
 export const PODIUM_FOCUS_OFFSET = new THREE.Vector3(-4, 0, -3);
 export const PODIUM_CONFETTI_DELAY = { min: 2, spread: 3 } as const;
-export const TIMER_PLAYER_OFFSET = { x: -2, z: 1 } as const;
 export const BANNER = { speed: 10, phase: 0.5, base: 0.5, amplitude: 0.5 } as const;
 export const RACE_WEATHER = { humidity: 0, electricField: 0, clouds: 0, wind: 0 } as const;
 export const RACE_DAY = { progress: 0.2, fogNearRatio: 0.65, fogFarRatio: 1.25 } as const;
 export const RESTART_ACTION = {
   name: 'circuitRestart',
-  categories: ['racing'],
+  categories: [DRIVING_FILTER.racing],
   keys: ['Keyboard.KeyR', 'Gamepad.select'],
 };
 export function requireMesh(object: THREE.Object3D): THREE.Mesh {

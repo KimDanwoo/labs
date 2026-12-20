@@ -1,28 +1,20 @@
 import type { GamepadControl } from '@views/drive/config/controls';
-import { PlaystationKey } from '@views/drive/ui/PlaystationKey';
 
 interface GamepadControlRowProps {
   control: GamepadControl;
 }
 
 export function GamepadControlRow({ control }: GamepadControlRowProps) {
-  if (control.kind === 'shared')
-    return (
-      <tr>
-        <td>
-          <span className="key">{control.key}</span>
-        </td>
-        <td>{control.action}</td>
-      </tr>
-    );
-
   return (
-    <tr>
-      <td>
-        <span className="is-gamepad-button is-xbox key">{control.xbox}</span>{' '}
-        <PlaystationKey button={control.playstation} />
-      </td>
-      <td>{control.action}</td>
-    </tr>
+    <div className="key-row">
+      <span className="key-combo">
+        {control.kind === 'shared' && <kbd className="keycap">{control.key}</kbd>}
+        {control.kind === 'paired' && <kbd className="is-gamepad-button is-xbox keycap">{control.xbox}</kbd>}
+        {control.kind === 'paired' && (
+          <kbd className="is-gamepad-button is-playstation keycap">{control.playstation}</kbd>
+        )}
+      </span>
+      <span>{control.action}</span>
+    </div>
   );
 }

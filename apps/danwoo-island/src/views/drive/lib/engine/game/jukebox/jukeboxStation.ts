@@ -45,7 +45,8 @@ export class JukeboxStation {
     this.player = new JukeboxPlayer({
       tracks: content.tracks,
       music: audio,
-      announce: (title) => notifications.show(nowPlayingNotice(title), { type: 'song', duration: NOTICE_DURATION }),
+      announce: (title) =>
+        notifications.show(nowPlayingNotice(title), { type: 'song', duration: NOTICE_DURATION, key: title }),
     });
     this.#panel = new JukeboxPanel({ element: modal.element, player: this.player });
     if (!prefersDataSaving()) runWhenIdle(() => void this.player.prepare(), PREWARM);

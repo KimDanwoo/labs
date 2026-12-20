@@ -3,6 +3,49 @@ import { MeshDefaultMaterial } from '@views/drive/lib/engine/game/materials/mesh
 import { attribute, uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
+export const ISLAND_COLORS = {
+  leafShadow: '#2f7d3f',
+  leafDeep: '#4b9e47',
+  leafMid: '#58ab48',
+  leafLight: '#7cc254',
+  leafBright: '#8fcc56',
+  leafPale: '#9bd07c',
+  leafTip: '#b9dc74',
+  leafDry: '#e3dc98',
+  leafTeal: '#3f8f6a',
+  leafOlive: '#4a8f2e',
+  leafSun: '#a3bf5a',
+  fleckLight: '#a5d667',
+  fleckDark: '#3a8743',
+  shell: '#fff6e6',
+  coralSand: '#f2a48e',
+  pebble: '#c4ae93',
+  deckLight: '#ecd1a2',
+  deckDark: '#c29a70',
+  asphalt: '#716960',
+  plankton: '#3df5e2',
+  planktonDeep: '#2fc4ea',
+  teal: '#36AFC0',
+  coral: '#F47F75',
+  sunny: '#F6CF68',
+  cream: '#FFF1D6',
+  lilac: '#AA91CC',
+  orchid: '#f59ac0',
+  lagoon: '#49BDC5',
+  mango: '#F4B94F',
+  glass: '#bfe3ea',
+  paper: '#FBF3E4',
+  paperEdge: '#DCC594',
+  ink: '#173F49',
+  inkLagoon: '#167A85',
+  stampCore: '#D9442E',
+  curbTeal: '#4FB3A6',
+  signalGlass: '#2F7E86',
+  dune: '#C9B28A',
+  duneShade: '#B39A74',
+  bamboo: '#D7B66F',
+} as const;
+
 const SHADES = {
   stone: '#a39a90',
   stoneDark: '#857c74',
@@ -12,28 +55,30 @@ const SHADES = {
   thatch: '#d6a548',
   thatchRope: '#a3772c',
   iron: '#3b3a3f',
-  glass: '#bfe3ea',
+  glass: ISLAND_COLORS.glass,
   earth: '#b9956b',
-  basalt: '#625b58',
-  basaltDark: '#423d3c',
-  neonBoard: '#2a2230',
+  dune: ISLAND_COLORS.dune,
+  duneShade: ISLAND_COLORS.duneShade,
   metalDark: '#3a3a40',
   cabinetWood: '#8a4f2c',
   grille: '#c9b48a',
   timber: '#bb8650',
-  slate: '#2f3a33',
-  bunting1: '#36AFC0',
-  bunting2: '#F47F75',
-  bunting3: '#F6CF68',
-  bunting4: '#FFF1D6',
-  bunting5: '#AA91CC',
+  paperBoard: ISLAND_COLORS.paper,
+  paperEdge: ISLAND_COLORS.paperEdge,
+  signalGlass: ISLAND_COLORS.signalGlass,
+  bunting1: ISLAND_COLORS.teal,
+  bunting2: ISLAND_COLORS.coral,
+  bunting3: ISLAND_COLORS.sunny,
+  bunting4: ISLAND_COLORS.cream,
+  bunting5: ISLAND_COLORS.lilac,
   bronze: '#b0803a',
-  bamboo: '#D7B66F',
+  bamboo: ISLAND_COLORS.bamboo,
   coconutShell: '#76503A',
   palmLeaf: '#398767',
   sand: '#F1DEB7',
-  lagoon: '#49BDC5',
-  mango: '#F4B94F',
+  lagoon: ISLAND_COLORS.lagoon,
+  lagoonDeep: '#14658b',
+  mango: ISLAND_COLORS.mango,
   pineapple: '#EDBC46',
   terracotta: '#c46a43',
 } as const;
@@ -61,8 +106,11 @@ export function isVertexColored(name: PartName): name is ShadeName {
   return !isGlow(name) && !SIGNAGE_FACES.has(name);
 }
 export function paintVertices(geometry: THREE.BufferGeometry, name: ShadeName): void {
+  paintColor(geometry, SHADES[name]);
+}
+export function paintColor(geometry: THREE.BufferGeometry, shade: THREE.ColorRepresentation): void {
   const { count } = geometry.getAttribute('position');
-  const { r, g, b } = new THREE.Color(SHADES[name]);
+  const { r, g, b } = new THREE.Color(shade);
   const colors = new Float32Array(count * 3);
   for (let index = 0; index < count; index += 1) colors.set([r, g, b], index * 3);
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));

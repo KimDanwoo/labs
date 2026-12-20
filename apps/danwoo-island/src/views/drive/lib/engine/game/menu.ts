@@ -1,8 +1,15 @@
 import { Events } from '@views/drive/lib/engine/game/events';
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
-import { INPUT_MODE } from '@views/drive/lib/engine/game/inputs/inputTypes';
-import { isShown, type PanelState } from '@views/drive/lib/engine/game/panelState';
+import {
+  afterAnimations,
+  isShown,
+  onNextFrame,
+  PANEL_STATE,
+  type PanelState,
+} from '@views/drive/lib/engine/game/panelState';
+import { isRacing } from '@views/drive/lib/engine/game/raceState';
 import { Tabs } from '@views/drive/lib/engine/game/tabs';
+import { focusInside, rememberFocus } from '@views/drive/lib/engine/game/utilities/focusReturn';
 import { requireElement } from '@views/drive/lib/engine/game/utilities/requireElement';
 
 type PanelEvents = { open: []; close: []; opened: []; closed: [] };
@@ -23,14 +30,6 @@ const GAMEPAD_ACTIONS = [
   { name: 'next', categories: ['menu'], keys: ['Gamepad.r1'] },
   { name: 'prev', categories: ['menu'], keys: ['Gamepad.l1'] },
 ];
-
-function isRacing(): boolean {
-  return getGame().world.areas?.circuit?.isRacing ?? false;
-}
-
-function onNextFrame(callback: () => void): void {
-  requestAnimationFrame(() => requestAnimationFrame(callback));
-}
 
 function createItem(navigationElement: HTMLElement, contents: readonly HTMLElement[]): MenuItem {
   const name = navigationElement.dataset.name ?? '';
@@ -53,17 +52,18 @@ function createItem(navigationElement: HTMLElement, contents: readonly HTMLEleme
 export class Menu {
   readonly events = new Events<PanelEvents>();
   readonly items = new Map<string, MenuItem>();
-  state: PanelState = 'closed';
+  state: PanelState = PANEL_STATE.closed;
   readonly #element = requireElement(document, '.js-menu', HTMLElement);
   readonly #default: MenuItem;
   #current: MenuItem | null = null;
+  #transition = 0;
+  #returnFocus: (() => void) | null = null;
 
   constructor() {
     this.#bindTrigger();
     this.#bindClose();
     this.#default = this.#createItems();
     this.#bindGamepad();
-    this.#element.addEventListener('transitionend', () => this.#onTransitionEnd());
   }
 
   #createItems(): MenuItem {
@@ -92,19 +92,28 @@ export class Menu {
     return first;
   }
 
-  #onTransitionEnd(): void {
-    const current = this.#current;
-    if (!current) return;
-    if (this.state === 'opening') {
-      this.state = 'open';
-      this.events.trigger('opened');
-      current.events.trigger('opened');
-    } else if (this.state === 'closing') {
-      this.state = 'closed';
-      this.events.trigger('closed');
-      current.events.trigger('closed');
-      this.#element.classList.remove('is-displayed');
-    }
+  #settle(state: PanelState, finish: () => void): void {
+    this.#transition += 1;
+    const transition = this.#transition;
+    afterAnimations(this.#element, () => {
+      const isCurrent = transition === this.#transition && this.state === state;
+      if (isCurrent) finish();
+    });
+  }
+
+  #finishOpening(): void {
+    this.state = PANEL_STATE.open;
+    this.events.trigger('opened');
+    this.#current?.events.trigger('opened');
+  }
+
+  #finishClosing(): void {
+    this.state = PANEL_STATE.closed;
+    this.events.trigger('closed');
+    this.#current?.events.trigger('closed');
+    this.#element.classList.remove('is-displayed');
+    this.#returnFocus?.();
+    this.#returnFocus = null;
   }
 
   #bindTrigger(): void {
@@ -113,7 +122,9 @@ export class Menu {
       event.preventDefault();
       this.open(isRacing() ? 'circuit' : null);
     });
-    trigger.addEventListener('keydown', (event) => event.preventDefault());
+    trigger.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') event.preventDefault();
+    });
   }
 
   #bindClose(): void {
@@ -139,6 +150,10 @@ export class Menu {
   }
 
   open(name: string | null = null): void {
+    if (getGame().has('world')) this.#open(name);
+  }
+
+  #open(name: string | null): void {
     const game = getGame();
     const item = this.items.get(name ?? this.#current?.name ?? this.#default.name);
     if (!item) return;
@@ -147,22 +162,26 @@ export class Menu {
 
     game.audio.groups.get('click')?.play(true);
     this.#switchItem(item);
-
+    if (!isShown(this.state)) this.#show();
     this.#announceOpen(item);
+  }
 
-    if (isShown(this.state)) return;
-    this.state = 'opening';
+  #show(): void {
+    this.#returnFocus ??= rememberFocus(this.#element);
+    this.state = PANEL_STATE.opening;
     this.#element.classList.add('is-displayed');
-    onNextFrame(() => this.#element.classList.add('is-visible'));
+    this.#transition += 1;
+    const transition = this.#transition;
+    onNextFrame(() => {
+      if (transition !== this.#transition) return;
+      this.#element.classList.add('is-visible');
+      this.#settle(PANEL_STATE.opening, () => this.#finishOpening());
+    });
   }
 
   #announceOpen(item: MenuItem): void {
-    const game = getGame();
-    const { mainFocus } = item;
-    const shouldFocusMain = mainFocus && game.inputs.mode !== INPUT_MODE.touch;
-    if (shouldFocusMain) requestAnimationFrame(() => mainFocus.focus());
-    game.inputs.filters.clear();
-    game.inputs.filters.add('menu');
+    const panel = this.#element.querySelector<HTMLElement>('[role="dialog"]') ?? this.#element;
+    requestAnimationFrame(() => focusInside(panel, item.mainFocus ?? item.navigationElement));
     this.events.trigger('open');
     item.events.trigger('open');
   }
@@ -184,15 +203,10 @@ export class Menu {
     if (!this.#current) return;
     getGame().audio.groups.get('click')?.play(false);
     this.#element.classList.remove('is-visible');
-    this.state = 'closing';
+    this.state = PANEL_STATE.closing;
+    this.#settle(PANEL_STATE.closing, () => this.#finishClosing());
     this.events.trigger('close');
     this.#current.isOpen = false;
     this.#current.events.trigger('close');
-  }
-
-  preopen(): void {
-    for (const item of this.items.values()) {
-      if (item.navigationElement.dataset.preopen !== undefined) this.open(item.name);
-    }
   }
 }

@@ -14,6 +14,7 @@ import {
   mul,
   sin,
   smoothstep,
+  texture,
   uv,
   vec2,
   vec3,
@@ -37,6 +38,7 @@ const PERLIN_OFFSET = 0.5;
 const HASH_SEED_X = vec2(127.1, 311.7);
 const HASH_SEED_Y = vec2(269.5, 183.3);
 const HASH_SCALE = 43758.5453123;
+const BASE_LEVEL = float(0);
 
 const hash = Fn(([value]: [Vec2Node]): Vec2Node => {
   const seeded = vec2(dot(value, HASH_SEED_X), dot(value, HASH_SEED_Y));
@@ -155,6 +157,10 @@ export class Noises {
   readonly voronoi: THREE.Texture;
   readonly perlin: THREE.Texture;
   readonly hash: THREE.Texture;
+
+  sample(map: THREE.Texture, at: Vec2Node): THREE.TextureNode {
+    return texture(map, at).level(BASE_LEVEL);
+  }
 
   constructor() {
     this.voronoi = bakeTexture(vec4(voronoi(uv(), float(VORONOI_REPEAT)), 0));

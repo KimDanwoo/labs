@@ -5,6 +5,15 @@ const EDITABLE = 'input, textarea, [contenteditable]';
 const isTypingIntoField = (event: KeyboardEvent): boolean =>
   document.activeElement?.matches(EDITABLE) === true && event.code !== 'Escape';
 
+const ACTIVATABLE = 'button, a[href], summary, [role="button"]';
+const ACTIVATION_KEYS = new Set(['Enter', 'NumpadEnter', 'Space']);
+
+const isActivatingControl = (event: KeyboardEvent): boolean => {
+  const isActivationKey = ACTIVATION_KEYS.has(event.code);
+  const isOnControl = document.activeElement?.matches(ACTIVATABLE) === true;
+  return isActivationKey && isOnControl && !event.defaultPrevented;
+};
+
 export class Keyboard {
   readonly events = new Events<{ down: [code: string, key: string]; up: [code: string, key?: string] }>();
   #pressed: string[] = [];
@@ -22,6 +31,7 @@ export class Keyboard {
 
   #handleKeyDown = (event: KeyboardEvent): void => {
     if (isTypingIntoField(event)) return;
+    if (isActivatingControl(event)) return;
     this.#pressed.push(event.code, event.key);
     this.events.trigger('down', event.code, event.key);
   };

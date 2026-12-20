@@ -6,14 +6,15 @@ import { KeyControlRow } from '@views/drive/ui/KeyControlRow';
 
 export function ControlsContent() {
   return (
-    <div className="content-inner">
-      <div className="js-tabs tabs">
-        <div className="js-tabs-navigation tabs-navigation">
-          {CONTROL_TABS.map(({ name, label }) => (
-            <ControlTab key={name} name={name} label={label} />
+    <>
+      <h2 className="panel-title">조작법</h2>
+      <div className="js-tabs">
+        <div className="js-tabs-navigation tab-bar is-sub">
+          {CONTROL_TABS.map((tab) => (
+            <ControlTab key={tab.name} tab={tab} />
           ))}
         </div>
-        <div className="js-tabs-content text text-small tabs-content">
+        <div className="js-tabs-content">
           <ControlTabPanel name="mouse-keyboard" isDefault>
             {KEYBOARD_CONTROLS.map((control) => (
               <KeyControlRow key={control.action} control={control} />
@@ -31,6 +32,6 @@ export function ControlsContent() {
           </ControlTabPanel>
         </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -1,0 +1,164 @@
+/* 첫 화면: 섬 위에 놓인 엽서 한 장 */
+.island-intro {
+  z-index: 4;
+  text-align: center;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 0 var(--s-4) calc(var(--hud-bottom) + var(--s-6));
+  display: flex;
+  position: fixed;
+  inset: 0;
+}
+
+.island-intro[hidden] {
+  display: none;
+}
+
+.island-intro::after {
+  content: '';
+  pointer-events: none;
+  background: var(--veil);
+  opacity: 0;
+  transition: opacity var(--dur-enter) var(--ease);
+  position: absolute;
+  inset: 0;
+}
+
+.island-intro.is-veiled::after {
+  opacity: 1;
+}
+
+.island-intro-copy {
+  opacity: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--panel-pad);
+  transition:
+    opacity var(--dur-enter) var(--ease),
+    translate var(--dur-enter) var(--ease);
+  display: flex;
+  translate: 0 var(--rise);
+}
+
+.island-intro.is-waiting .island-intro-copy {
+  opacity: 1;
+  translate: none;
+}
+
+.island-intro.is-preparing .island-intro-copy {
+  opacity: 1;
+  translate: none;
+}
+
+.island-intro-start[aria-busy='true'] {
+  cursor: progress;
+}
+
+.island-intro-status {
+  visibility: hidden;
+  opacity: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  height: 0;
+  transition:
+    height var(--dur-enter) var(--ease),
+    margin-top var(--dur-enter) var(--ease),
+    opacity var(--dur-state) var(--ease),
+    visibility var(--dur-state) var(--ease);
+  display: flex;
+  overflow: hidden;
+}
+
+.island-intro.is-preparing .island-intro-status {
+  visibility: visible;
+  opacity: 1;
+  height: calc(var(--fs-secondary) * var(--lh-secondary) + var(--s-2) + var(--s-1));
+  margin-top: var(--s-3);
+}
+
+.island-intro-progress {
+  background: var(--paper-edge);
+  border-radius: var(--r-round);
+  width: 100%;
+  height: var(--s-1);
+  position: relative;
+  overflow: hidden;
+}
+
+.island-intro-progress::after {
+  content: '';
+  background: linear-gradient(90deg, transparent, var(--lagoon) 30% 70%, transparent);
+  border-radius: inherit;
+  width: 50%;
+  animation: intro-progress calc(var(--dur-enter) * 5) linear infinite;
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+
+@keyframes intro-progress {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 200% 0;
+  }
+}
+
+.island-intro.is-descending .island-intro-copy {
+  pointer-events: none;
+}
+
+.island-intro-start {
+  border-radius: var(--r-round);
+  min-height: calc(var(--hit) + var(--s-2));
+  margin-top: var(--s-3);
+  padding: 0 var(--s-6);
+  font-size: var(--fs-subhead);
+}
+
+.island-intro-start .keycap {
+  border-radius: var(--r-round);
+}
+
+.island-intro-skip {
+  opacity: 0;
+  padding: var(--s-1) var(--s-3);
+  transition: opacity var(--dur-enter) var(--ease);
+  position: absolute;
+  bottom: var(--hud-bottom);
+}
+
+.island-intro.is-descending .island-intro-skip {
+  opacity: 1;
+  transition-delay: var(--dur-enter);
+}
+
+.island-intro[inert] .island-intro-skip {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island-intro.is-descending .island-intro-skip {
+    opacity: 0;
+  }
+
+  .island-intro-status {
+    transition: none;
+  }
+
+  .island-intro-progress::after {
+    background: var(--lagoon);
+    width: 100%;
+    opacity: var(--dimmed);
+    animation: none;
+  }
+}

@@ -5,6 +5,7 @@ import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { MeshDefaultMaterial } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 import { lerp, remapClamp } from '@views/drive/lib/engine/game/utilities/maths';
+import { SCREEN_RIGHT } from '@views/drive/lib/engine/game/view/viewConfig';
 
 const COUNT = 2 ** 11;
 const VERTICES_PER_LINE = 4;
@@ -97,7 +98,7 @@ export class RainLines {
       const newPosition = attribute('position', 'vec3').toVar();
       const offset = attribute('offset', 'vec2');
       const random = attribute('random', 'float');
-      const tangent = vec2(0.707, -0.707);
+      const tangent = vec2(...SCREEN_RIGHT);
 
       newPosition.xz.mulAssign(this.#size);
       newPosition.xz.subAssign(this.#center);

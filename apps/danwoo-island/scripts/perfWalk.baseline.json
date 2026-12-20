@@ -1,0 +1,27 @@
+{
+  "high/lab/noon": {
+    "drawCalls": 183,
+    "triangles": 467600,
+    "renderPasses": 18
+  },
+  "high/projects/night": {
+    "drawCalls": 187,
+    "triangles": 493484,
+    "renderPasses": 18
+  },
+  "high/lab/night": {
+    "drawCalls": 188,
+    "triangles": 453215,
+    "renderPasses": 18
+  },
+  "high/map/noon": {
+    "drawCalls": 343,
+    "triangles": 1059293,
+    "renderPasses": 17
+  },
+  "low/map/noon": {
+    "drawCalls": 288,
+    "triangles": 987197,
+    "renderPasses": 3
+  }
+}

@@ -7,6 +7,7 @@ import {
   type Point,
   TRACK,
 } from '../../src/views/drive/lib/engine/game/world/layout/islandLayout';
+import { arrivalGarden, isOffArrivalLane, isOutsideArrivalGarden } from './arrivalGarden';
 import { landDistance, respawnDistance, trackClearance } from './fields';
 import { GLADES, GROVES } from './groves';
 import { random } from './random';
@@ -87,11 +88,23 @@ export function writeScatter(): void {
     START_GARDEN[kind].map(([x, z]): Point => [ringX + x, ringZ + z]);
   const plant = asPlant(next);
   const scatterSet = {
-    palms: [...trees.filter((point) => landDistance(point) < PALM_COAST), ...inStartGarden('palms')].map(plant),
+    palms: [
+      ...trees.filter((point) => landDistance(point) < PALM_COAST),
+      ...inStartGarden('palms'),
+      ...arrivalGarden('palms').filter(isOffArrivalLane),
+    ].map(plant),
     jungle: trees.filter((point) => landDistance(point) >= PALM_COAST).map(plant),
-    rocks: [...rocks, ...inStartGarden('rocks')].map(plant),
-    bushes: [...bushes, ...inStartGarden('bushes')].map(plant),
-    flowers: [...flowers, ...inStartGarden('flowers')].filter(isOnGrass).map(plant),
+    rocks: [...rocks, ...inStartGarden('rocks'), ...arrivalGarden('rocks').filter(isOffArrivalLane)].map(plant),
+    bushes: [
+      ...bushes
+        .filter(isOffArrivalLane)
+        .map(plant)
+        .filter(([x, z]) => isOutsideArrivalGarden([x, z])),
+      ...[...inStartGarden('bushes'), ...arrivalGarden('bushes')].map(plant),
+    ],
+    ferns: arrivalGarden('ferns').map(plant),
+    monsteras: arrivalGarden('monsteras').map(plant),
+    flowers: [...flowers, ...inStartGarden('flowers'), ...arrivalGarden('flowers')].filter(isOnGrass).map(plant),
     lights: padCorners()
       .filter((point) => hasRoom(point, { inland: 1, track: 3, pad: -0.5 }))
       .map(asPlacement),

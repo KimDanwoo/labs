@@ -1,33 +1,41 @@
 import gsap from 'gsap';
 import * as THREE from 'three/webgpu';
 
-const CINEMATIC = { inSeconds: 1.5, outSeconds: 1, nonIdealRatioOffset: 10 } as const;
+export interface CinematicShot {
+  readonly target: THREE.Vector3;
+  readonly toward: THREE.Vector3;
+  readonly width: number;
+  readonly height: number;
+}
+
+const CINEMATIC = { inSeconds: 1.5, outSeconds: 1 } as const;
+const FILL = { landscapeWidth: 0.6, portraitWidth: 0.85, height: 0.62, raise: 0.04 } as const;
+const PORTRAIT_BELOW = 1;
+const UP = new THREE.Vector3(0, 1, 0);
+
+function shotDistance(camera: THREE.PerspectiveCamera, { width, height }: CinematicShot): number {
+  const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const isPortrait = camera.aspect < PORTRAIT_BELOW;
+  const widthFill = isPortrait ? FILL.portraitWidth : FILL.landscapeWidth;
+  const byWidth = width / widthFill / (2 * halfHeight * camera.aspect);
+  const byHeight = height / FILL.height / (2 * halfHeight);
+  return Math.max(byWidth, byHeight);
+}
 
 export class Cinematic {
   active = false;
   progress = 0;
-  readonly #position = new THREE.Vector3();
-  readonly #target = new THREE.Vector3();
+  #shot: CinematicShot | null = null;
+  readonly #aim = new THREE.Vector3();
   readonly #dummy: THREE.PerspectiveCamera;
-  readonly #ratioOverflow: () => number;
 
-  constructor(camera: THREE.PerspectiveCamera, ratioOverflow: () => number) {
+  constructor(camera: THREE.PerspectiveCamera) {
     this.#dummy = camera.clone();
-    this.#ratioOverflow = ratioOverflow;
   }
 
-  start = (position: THREE.Vector3, target: THREE.Vector3): void => {
+  start = (shot: CinematicShot): void => {
     this.active = true;
-    this.#position.copy(position);
-    this.#target.copy(target);
-    const overflow = this.#ratioOverflow();
-    if (overflow > 0) {
-      const pullBack = this.#position
-        .clone()
-        .sub(this.#target)
-        .setLength(overflow * CINEMATIC.nonIdealRatioOffset);
-      this.#position.add(pullBack);
-    }
+    this.#shot = shot;
     gsap.to(this, { progress: 1, duration: CINEMATIC.inSeconds, ease: 'power2.inOut', overwrite: true });
   };
 
@@ -36,10 +44,14 @@ export class Cinematic {
     gsap.to(this, { progress: 0, duration: CINEMATIC.outSeconds, ease: 'power2.inOut', overwrite: true });
   };
 
-  blendInto(camera: THREE.Camera): void {
+  blendInto(camera: THREE.PerspectiveCamera): void {
+    const shot = this.#shot;
+    if (!shot) return;
     if (this.progress <= 0) return;
-    this.#dummy.position.copy(this.#position);
-    this.#dummy.lookAt(this.#target);
+    const distance = shotDistance(camera, shot);
+    const raise = distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 2 * FILL.raise;
+    this.#dummy.position.copy(shot.target).addScaledVector(shot.toward, distance);
+    this.#dummy.lookAt(this.#aim.copy(shot.target).addScaledVector(UP, -raise));
     camera.position.lerp(this.#dummy.position, this.progress);
     camera.quaternion.slerp(this.#dummy.quaternion, this.progress);
   }

@@ -8,16 +8,16 @@ interface KeyControlRowProps {
 
 export function KeyControlRow({ control }: KeyControlRowProps) {
   return (
-    <tr>
-      <td>
+    <div className="key-row">
+      <span className="key-combo">
         {control.keys.map((key, index) => (
           <Fragment key={key}>
             {index > 0 && control.joiner}
-            <span className="key">{key}</span>
+            <kbd className="keycap">{key}</kbd>
           </Fragment>
         ))}
-      </td>
-      <td>{control.action}</td>
-    </tr>
+      </span>
+      <span>{control.action}</span>
+    </div>
   );
 }

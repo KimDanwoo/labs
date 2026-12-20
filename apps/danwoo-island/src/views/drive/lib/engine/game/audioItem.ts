@@ -29,12 +29,14 @@ export interface SoundPlayer {
   volume(volume: number): unknown;
   mute(isMuted: boolean): unknown;
   pos(x: number, y: number, z: number): unknown;
+  state(): 'unloaded' | 'loading' | 'loaded';
 }
 
 export interface SoundHost {
   isInitiated: () => boolean;
   elapsed: () => number;
   createPlayer: (options: HowlOptions) => SoundPlayer;
+  onPlay?: (item: AudioItem) => void;
 }
 
 interface VectorLike {
@@ -47,6 +49,7 @@ const DEFAULT_VOLUME = 0.5;
 export const DEFAULT_ANTI_SPAM = 0.1;
 const SOUND_POOL = 2;
 const AUDIBLE_VOLUME = 0.01;
+const loadsByPath = new Map<string, Promise<void>>();
 
 export function isVectorLike(value: unknown): value is VectorLike {
   return typeof value === 'object' && value !== null && 'x' in value && 'y' in value && 'z' in value;
@@ -82,7 +85,7 @@ function resolveSoundOptions(options: SoundOptions) {
     autoplay: options.autoplay ?? false,
     rate: options.rate ?? 1,
     antiSpam: options.antiSpam ?? DEFAULT_ANTI_SPAM,
-    isEager: options.preload ?? true,
+    isEager: options.preload ?? false,
   };
 }
 
@@ -92,6 +95,7 @@ export class AudioItem {
   readonly distanceFade: number | null;
   readonly autoplay: boolean;
   readonly id: number;
+  readonly path: string;
   rate: number;
   volume: number;
   playing: boolean;
@@ -103,20 +107,21 @@ export class AudioItem {
   #loading: Promise<void> | null = null;
   readonly isEager: boolean;
   #lastPlay = -Infinity;
+  #hasQueuedPlay = false;
+  #hasFailed = false;
   #appliedRate = Number.NaN;
   #appliedVolume = Number.NaN;
 
   constructor(options: SoundOptions, group: AudioGroup, host: SoundHost) {
-    const isInitiated = host.isInitiated();
     const { volume, loop, autoplay, rate, antiSpam, isEager } = resolveSoundOptions(options);
-    const isPlaying = isInitiated && autoplay;
     this.#group = group;
     this.#host = host;
     this.id = group.items.length;
+    this.path = options.path;
     this.howl = host.createPlayer({
       src: [worldAsset(options.path)],
       pool: SOUND_POOL,
-      autoplay: isPlaying,
+      autoplay: false,
       loop,
       volume,
       preload: false,
@@ -134,30 +139,58 @@ export class AudioItem {
     this.#onPlay = options.onPlay ?? null;
     this.isEager = isEager;
     this.autoplay = autoplay;
-    this.playing = isPlaying;
-    if (isPlaying) void this.load();
+    this.playing = false;
   }
 
   load(): Promise<void> {
-    this.#loading ??= new Promise((resolve) => {
-      this.howl.once('load', () => resolve());
-      this.howl.once('loaderror', () => resolve());
-      this.howl.load();
-    });
+    this.#loading ??= this.#loadAfterSameFile();
     return this.#loading;
   }
 
+  #loadAfterSameFile(): Promise<void> {
+    const earlier = loadsByPath.get(this.path);
+    const loading = earlier ? earlier.then(() => this.#fetch()) : this.#fetch();
+    loadsByPath.set(this.path, loading);
+    return loading;
+  }
+
+  #fetch(): Promise<void> {
+    return new Promise((resolve) => {
+      this.howl.once('load', () => {
+        this.#hasQueuedPlay = false;
+        resolve();
+      });
+      this.howl.once('loaderror', () => {
+        this.#hasFailed = true;
+        this.#hasQueuedPlay = false;
+        this.playing = false;
+        resolve();
+      });
+      this.howl.load();
+    });
+  }
+
+  get isSilent(): boolean {
+    return !this.playing && !this.howl.playing();
+  }
+
   play(...args: unknown[]): void {
-    if (!this.#host.isInitiated()) return;
+    const canPlay = this.#host.isInitiated() && !this.#hasFailed;
+    if (!canPlay) return;
     void this.load();
     const isWithinAntiSpam = this.#antiSpam && this.#host.elapsed() - this.#lastPlay < this.#antiSpam;
     if (isWithinAntiSpam) return;
+    const isNotLoaded = this.howl.state() !== 'loaded';
+    const hasQueuedPlay = isNotLoaded && this.#hasQueuedPlay;
+    if (hasQueuedPlay) return;
+    this.#hasQueuedPlay = isNotLoaded;
 
     this.#onPlay?.(this, ...args);
     this.howl.play();
     this.#lastPlay = this.#host.elapsed();
     this.playing = true;
     this.#group.lastPlayedId = this.id;
+    this.#host.onPlay?.(this);
   }
 
   firstPosition(): THREE.Vector3 {

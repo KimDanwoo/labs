@@ -31,7 +31,7 @@ export function surfFlag(_parts: Parts, { size, matrix }: PropFrame, container: 
 
 export function slateBoards(parts: Parts, container: THREE.Object3D): void {
   for (const { size, matrix } of collidersOf(container)) {
-    parts.box('slate', [size.x * 0.7, size.y * 0.86, size.z * 0.9], { matrix });
+    parts.box('paperBoard', [size.x * 0.7, size.y * 0.86, size.z * 0.9], { matrix });
     parts.box('wood', [size.x * 0.8, 0.08, size.z], { position: [0, size.y * 0.45, 0], matrix });
     parts.box('wood', [size.x * 0.8, 0.08, size.z], { position: [0, -size.y * 0.45, 0], matrix });
   }

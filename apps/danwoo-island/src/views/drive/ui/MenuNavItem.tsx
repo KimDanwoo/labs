@@ -1,5 +1,5 @@
 import type { MenuSection } from '@views/drive/config/menu';
-import { worldAsset } from '@views/drive/config/worldAsset';
+import { LineIcon } from '@views/drive/ui/LineIcon';
 
 interface MenuNavItemProps {
   section: MenuSection;
@@ -7,12 +7,9 @@ interface MenuNavItemProps {
 
 export function MenuNavItem({ section: { name, label, icon } }: MenuNavItemProps) {
   return (
-    <button className="js-navigation-item item" data-name={name} aria-label={label} title={label}>
-      <div className="button-inner">
-        <div className="icon-container">
-          <img src={worldAsset(icon)} alt="" loading="lazy" />
-        </div>
-      </div>
+    <button type="button" className="js-navigation-item tab" data-name={name}>
+      <LineIcon name={icon} />
+      {label}
     </button>
   );
 }

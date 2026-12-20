@@ -18,10 +18,12 @@ import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { MeshDefaultMaterial, revealNode } from '@views/drive/lib/engine/game/materials/meshDefaultMaterial';
+import { passportInkPaint } from '@views/drive/lib/engine/game/world/passportInk';
 import {
   type BlinkerCallbacks,
   type PaintName,
   BLINK_INTERVAL,
+  findParts,
 } from '@views/drive/lib/engine/game/world/visualVehicleParts';
 
 function flamesPaint(red: THREE.Material): THREE.Material | undefined {
@@ -79,6 +81,7 @@ export function createPaints(model: THREE.Object3D): Partial<Record<PaintName, T
     black: isIsland ? materials.createGradient('islandGraphite', '#434b53', '#171c23') : black,
     flames: flamesPaint(red),
     abyssal: abyssalPaint(),
+    passport: passportInkPaint(findParts(model).get('bodyPainted')),
   };
 }
 

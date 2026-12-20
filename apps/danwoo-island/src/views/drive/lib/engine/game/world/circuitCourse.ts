@@ -17,12 +17,12 @@ const CHECKPOINT = /^refCheckpoints/;
 const OBSTACLE = /^refObstacles/;
 const LOOSE_OBJECT = /^refObjects/;
 const SAMPLE_SPACING = 1;
-const CHECKPOINT_COUNT = 10;
+const CHECKPOINT_COUNT = 6;
 const CHECKPOINT_MARGIN = 4;
 const JUMP_RUN_UP = 14;
-const RAIL = { gap: 1.6, height: 1.5 } as const;
+const RAIL = { gap: 1.6, height: 1.5, lean: 0.5, friction: 0 } as const;
 const OBSTACLE_SPACING = 8;
-const OBSTACLE_START: Point = [30, -82];
+const OBSTACLE_START: Point = [80.5, 14];
 const LOOSE_OBJECT_SHOULDER = 3.5;
 const PAD_WIDTH = 3;
 
@@ -113,7 +113,10 @@ function rebuildRoad(model: THREE.Object3D, samples: readonly TrackSample[], toL
 function railsGeometry(samples: readonly TrackSample[]): THREE.BufferGeometry {
   const offset = TRACK.width / 2 + RAIL.gap;
   const walls = [-offset, offset].map((side) =>
-    stripGeometry(samples, { from: { offset: side, height: 0 }, to: { offset: side, height: RAIL.height } }),
+    stripGeometry(samples, {
+      from: { offset: side, height: 0 },
+      to: { offset: side + Math.sign(side) * RAIL.lean, height: RAIL.height },
+    }),
   );
   const positions = walls.flatMap((wall) => [...(wall.attributes.position?.array ?? [])]);
   const count = walls[0]?.attributes.position?.count ?? 0;
@@ -132,7 +135,11 @@ function rebuildRails(model: THREE.Object3D, samples: readonly TrackSample[], to
   if (!(rails instanceof THREE.Mesh)) throw new Error('서킷 레일을 찾지 못했어요.');
   const geometry = localGeometry(railsGeometry(samples), toLocal, rails);
   rails.geometry = geometry;
-  for (const child of rails.children) if (child instanceof THREE.Mesh) child.geometry = geometry.clone();
+  for (const child of rails.children) {
+    if (!(child instanceof THREE.Mesh)) continue;
+    child.geometry = geometry.clone();
+    child.userData.friction = RAIL.friction;
+  }
 }
 
 function rebuildCheckpoints(model: THREE.Object3D, samples: readonly TrackSample[], toLocal: THREE.Matrix4): void {

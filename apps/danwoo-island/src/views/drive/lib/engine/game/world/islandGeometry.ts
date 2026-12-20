@@ -1,6 +1,7 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three/webgpu';
 
+import { TAU } from '@views/drive/lib/engine/game/utilities/maths';
 import {
   isGlow,
   islandMaterialByKey,
@@ -11,8 +12,7 @@ import {
 } from '@views/drive/lib/engine/game/world/islandMaterials';
 
 export const OCTAGON = 8;
-export const FULL_TURN = Math.PI * 2;
-export const QUARTER_TURN = FULL_TURN / 4;
+export const QUARTER_TURN = TAU / 4;
 export type Triple = readonly [number, number, number];
 
 export interface PartTransform {
@@ -169,8 +169,9 @@ export function createParts(): Parts {
       mesh.castShadow = !isShadowless;
       mesh.userData.preventShadow = isShadowless;
       mesh.receiveShadow = true;
+      matrix.decompose(mesh.position, mesh.quaternion, mesh.scale);
+      mesh.updateMatrix();
       mesh.matrixAutoUpdate = false;
-      mesh.matrix.copy(matrix);
       group.add(mesh);
     }
     return group;

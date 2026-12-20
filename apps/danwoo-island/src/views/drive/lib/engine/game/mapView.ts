@@ -7,10 +7,10 @@ import {
   FLIGHT,
   FRAME_INSETS,
   HIDDEN_CLASS,
-  LABEL_FLIP_MARGIN,
-  LABEL_LEFT_CLASS,
   PAN_REACH,
+  WIDE_HUD,
 } from '@views/drive/lib/engine/game/mapConfig';
+import { motionSeconds } from '@views/drive/lib/engine/game/utilities/reducedMotion';
 import type { OverviewFrame, ScreenInsets } from '@views/drive/lib/engine/game/view/overviewFrame';
 
 export function mapInsets(width: number, height: number): ScreenInsets {
@@ -18,14 +18,16 @@ export function mapInsets(width: number, height: number): ScreenInsets {
   const isShort = height <= COMPACT_SCREEN.height;
   const isShortAndWide = isShort && !isNarrow;
   if (isShortAndWide) return FRAME_INSETS.short;
-  return isNarrow ? FRAME_INSETS.compact : FRAME_INSETS.wide;
+  if (isNarrow) return FRAME_INSETS.compact;
+  const extra = width >= WIDE_HUD.width ? Math.max(0, width * WIDE_HUD.insetRatio - WIDE_HUD.baseInset) : 0;
+  return { ...FRAME_INSETS.wide, right: FRAME_INSETS.wide.right + extra };
 }
 
 export function flyFocus(target: THREE.Vector3, duration: number): void {
   gsap.to(getGame().view.focusPoint.position, {
     x: target.x,
     z: target.z,
-    duration,
+    duration: motionSeconds(duration),
     ease: FLIGHT.ease,
     overwrite: true,
   });
@@ -39,24 +41,24 @@ export function panWithin(bounds: OverviewFrame, focus: THREE.Vector3): void {
   position.z = bounds.center.z + offset.y;
 }
 
-export function placeOnScreen(
-  element: HTMLElement,
-  world: THREE.Vector3,
-  projected: THREE.Vector3,
-  placements: WeakMap<HTMLElement, string>,
-): void {
+export interface ScreenSpot {
+  x: number;
+  y: number;
+  readonly isVisible: boolean;
+}
+
+export function screenSpot(world: THREE.Vector3, projected: THREE.Vector3): ScreenSpot {
   const { camera } = getGame().view;
   const { width, height } = getGame().viewport;
   projected.copy(world).project(camera);
   const isVisible = projected.z < 1 && Math.abs(projected.x) < 1.1 && Math.abs(projected.y) < 1.1;
-  const x = (projected.x * 0.5 + 0.5) * width;
-  const y = (-projected.y * 0.5 + 0.5) * height;
-  const placement = isVisible ? `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)` : HIDDEN_CLASS;
+  return { x: (projected.x * 0.5 + 0.5) * width, y: (-projected.y * 0.5 + 0.5) * height, isVisible };
+}
+
+export function placeAtSpot(element: HTMLElement, spot: ScreenSpot, placements: WeakMap<HTMLElement, string>): void {
+  const placement = spot.isVisible ? `translate3d(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px, 0)` : HIDDEN_CLASS;
   if (placements.get(element) === placement) return;
   placements.set(element, placement);
-  element.classList.toggle(HIDDEN_CLASS, !isVisible);
-  const isNearRightEdge = x > width - LABEL_FLIP_MARGIN;
-  const hasLeftLabel = isNearRightEdge || element.dataset.labelSide === 'left';
-  element.classList.toggle(LABEL_LEFT_CLASS, hasLeftLabel);
-  if (isVisible) element.style.transform = placement;
+  element.classList.toggle(HIDDEN_CLASS, !spot.isVisible);
+  if (spot.isVisible) element.style.transform = placement;
 }

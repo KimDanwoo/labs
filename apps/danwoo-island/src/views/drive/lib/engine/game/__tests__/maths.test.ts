@@ -5,7 +5,6 @@ import {
   circleIntersectsPolygon,
   remap,
   remapClamp,
-  segmentCircleIntersection,
   smallestAngle,
 } from '@views/drive/lib/engine/game/utilities/maths';
 
@@ -25,18 +24,6 @@ describe('maths', () => {
 
   it('가장 짧은 회전 방향의 각도 차를 준다', () => {
     assert.ok(Math.abs(smallestAngle(0, (3 * Math.PI) / 2) + Math.PI / 2) < 1e-9);
-  });
-
-  it('선분과 원의 교점을 찾는다', () => {
-    const hits = segmentCircleIntersection({ x: -2, y: 0 }, { x: 2, y: 0 }, { center: { x: 0, y: 0 }, radius: 1 });
-    assert.deepEqual(hits, [
-      { x: -1, y: 0 },
-      { x: 1, y: 0 },
-    ]);
-    assert.deepEqual(
-      segmentCircleIntersection({ x: -2, y: 5 }, { x: 2, y: 5 }, { center: { x: 0, y: 0 }, radius: 1 }),
-      [],
-    );
   });
 
   it('원이 다각형과 겹치는지 꼭짓점·변·내부 순으로 판정한다', () => {

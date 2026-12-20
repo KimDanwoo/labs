@@ -64,6 +64,7 @@ export const CATEGORIES: Record<CollisionCategory, number> = {
   object: ((GROUPS.all | GROUPS.object) << MEMBERSHIP_SHIFT) | GROUPS.all | GROUPS.bumper,
   bumper: (GROUPS.bumper << MEMBERSHIP_SHIFT) | GROUPS.object,
 };
+export const SOLID_QUERY_GROUPS = (GROUPS.all << MEMBERSHIP_SHIFT) | GROUPS.object;
 export const DEFAULTS = {
   waterGravityMultiplier: -1.5,
   damping: 0.1,

@@ -1,6 +1,13 @@
 import { Events } from '@views/drive/lib/engine/game/events';
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
-import { isShown, type PanelState } from '@views/drive/lib/engine/game/panelState';
+import {
+  afterAnimations,
+  isShown,
+  onNextFrame,
+  PANEL_STATE,
+  type PanelState,
+} from '@views/drive/lib/engine/game/panelState';
+import { focusInside, rememberFocus } from '@views/drive/lib/engine/game/utilities/focusReturn';
 import { requireElement } from '@views/drive/lib/engine/game/utilities/requireElement';
 
 type PanelEvents = { open: []; close: []; opened: []; closed: [] };
@@ -13,17 +20,15 @@ export interface ModalItem {
   isOpen: boolean;
 }
 
-function onNextFrame(callback: () => void): void {
-  requestAnimationFrame(() => requestAnimationFrame(callback));
-}
-
 export class Modals {
   readonly events = new Events<PanelEvents>();
   readonly items = new Map<string, ModalItem>();
-  state: PanelState = 'closed';
+  state: PanelState = PANEL_STATE.closed;
   readonly #element = requireElement(document, '.js-modals', HTMLElement);
   #current: ModalItem | null = null;
   #pending: string | null = null;
+  #transition = 0;
+  #returnFocus: (() => void) | null = null;
 
   constructor() {
     this.#bindClose();
@@ -37,30 +42,42 @@ export class Modals {
         isOpen: false,
       });
     }
-    this.#preopen();
-    this.#element.addEventListener('transitionend', () => this.#onTransitionEnd());
   }
 
-  #onTransitionEnd(): void {
+  #settle(state: PanelState, finish: () => void): void {
+    this.#transition += 1;
+    const transition = this.#transition;
+    afterAnimations(this.#element, () => {
+      const isCurrent = transition === this.#transition && this.state === state;
+      if (isCurrent) finish();
+    });
+  }
+
+  #finishOpening(): void {
     const current = this.#current;
     if (!current) return;
-    if (this.state === 'opening') {
-      this.state = 'open';
-      this.events.trigger('opened');
-      current.events.trigger('opened');
-      return;
-    }
-    if (this.state !== 'closing') return;
+    this.state = PANEL_STATE.open;
+    this.events.trigger('opened');
+    current.events.trigger('opened');
+  }
 
-    this.state = 'closed';
+  #finishClosing(): void {
+    const current = this.#current;
+    if (!current) return;
+    this.state = PANEL_STATE.closed;
     this.events.trigger('closed');
     current.events.trigger('closed');
     current.element.classList.remove('is-displayed');
     this.#current = null;
     const pending = this.#pending;
     this.#pending = null;
-    if (pending) this.open(pending);
-    else this.#element.classList.remove('is-displayed');
+    if (pending) {
+      this.open(pending);
+      return;
+    }
+    this.#element.classList.remove('is-displayed');
+    this.#returnFocus?.();
+    this.#returnFocus = null;
   }
 
   #bindClose(): void {
@@ -84,7 +101,7 @@ export class Modals {
       this.close();
       return;
     }
-    if (this.state === 'closing') {
+    if (this.state === PANEL_STATE.closing) {
       this.#pending = name;
       return;
     }
@@ -93,19 +110,22 @@ export class Modals {
 
   #show(item: ModalItem): void {
     const game = getGame();
+    this.#returnFocus ??= rememberFocus(this.#element);
     game.audio.groups.get('click')?.play(true);
     this.#element.classList.add('is-displayed');
     item.element.classList.add('is-displayed');
+    this.state = PANEL_STATE.opening;
+    this.#current = item;
+    item.isOpen = true;
+    this.#transition += 1;
+    const transition = this.#transition;
     onNextFrame(() => {
+      if (transition !== this.#transition) return;
       this.#element.classList.add('is-visible');
-      item.mainFocus?.focus();
+      focusInside(item.element, item.mainFocus);
+      this.#settle(PANEL_STATE.opening, () => this.#finishOpening());
     });
 
-    this.state = 'opening';
-    this.#current = item;
-    game.inputs.filters.clear();
-    game.inputs.filters.add('modal');
-    item.isOpen = true;
     this.events.trigger('open');
     item.events.trigger('open');
   }
@@ -115,15 +135,10 @@ export class Modals {
     if (!this.#current) return;
     getGame().audio.groups.get('click')?.play(false);
     this.#element.classList.remove('is-visible');
-    this.state = 'closing';
+    this.state = PANEL_STATE.closing;
     this.#current.isOpen = false;
+    this.#settle(PANEL_STATE.closing, () => this.#finishClosing());
     this.events.trigger('close');
     this.#current.events.trigger('close');
-  }
-
-  #preopen(): void {
-    for (const item of this.items.values()) {
-      if (item.element.dataset.preopen !== undefined) this.open(item.name);
-    }
   }
 }

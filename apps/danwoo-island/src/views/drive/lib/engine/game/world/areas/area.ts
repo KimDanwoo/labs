@@ -10,7 +10,7 @@ import { circleIntersectsPolygon } from '@views/drive/lib/engine/game/utilities/
 type AreaEvents = { boundingIn: []; boundingOut: []; frustumIn: []; frustumOut: [] };
 
 interface AreaFrustum {
-  readonly position: THREE.Vector2;
+  readonly center: THREE.Vector2;
   readonly radius: number;
   isIn: boolean | null;
   alwaysVisible: boolean;
@@ -87,6 +87,7 @@ export class Area {
     const reference = this.references.items.get('zoneBounding')?.[0];
     if (!reference) return;
     const zone = this.game.zones.create('cylinder', reference.position.clone(), reference.scale.x);
+    this.game.view.frameArea(zone.position, zone.radius);
     zone.events.on('enter', () => {
       this.isIn = true;
       this.events.trigger('boundingIn');
@@ -101,7 +102,7 @@ export class Area {
     const reference = this.references.items.get('zoneFrustum')?.[0];
     if (!reference) return null;
     return {
-      position: new THREE.Vector2(reference.position.x, reference.position.z),
+      center: new THREE.Vector2(reference.position.x, reference.position.z),
       radius: reference.scale.x,
       isIn: null,
       alwaysVisible: false,
@@ -111,13 +112,7 @@ export class Area {
   #testFrustum(): void {
     const { frustum } = this;
     if (!frustum) return;
-    const { quad2 } = this.game.view.optimalArea;
-    const isVisible =
-      frustum.alwaysVisible ||
-      circleIntersectsPolygon(
-        { center: frustum.position, radius: frustum.radius },
-        quad2.map(({ offseted }) => offseted),
-      );
+    const isVisible = frustum.alwaysVisible || circleIntersectsPolygon(frustum, this.game.view.optimalArea.corners);
     if (isVisible === frustum.isIn) return;
 
     for (const object3D of this.objects.hideable) object3D.visible = isVisible;

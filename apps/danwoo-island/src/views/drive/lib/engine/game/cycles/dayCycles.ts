@@ -14,6 +14,10 @@ interface DayPreset {
   fogColorB: THREE.Color;
   fogNearRatio: number;
   fogFarRatio: number;
+  glintColor: THREE.Color;
+  lampGlow: number;
+  plankton: number;
+  seaShade: number;
 }
 
 type DayInterval = 'night' | 'deepNight';
@@ -26,15 +30,10 @@ interface PresetColors {
   shadow: string;
   fogA: string;
   fogB: string;
+  glint: string;
 }
 
-interface PresetNumbers {
-  electricField: number;
-  temperature: number;
-  lightIntensity: number;
-  fogNearRatio: number;
-  fogFarRatio: number;
-}
+type PresetNumbers = Omit<DayPreset, 'lightColor' | 'shadowColor' | 'fogColorA' | 'fogColorB' | 'glintColor'>;
 
 const preset = (colors: PresetColors, numbers: PresetNumbers): DayPreset => ({
   ...numbers,
@@ -42,47 +41,60 @@ const preset = (colors: PresetColors, numbers: PresetNumbers): DayPreset => ({
   shadowColor: new THREE.Color(colors.shadow),
   fogColorA: new THREE.Color(colors.fogA),
   fogColorB: new THREE.Color(colors.fogB),
+  glintColor: new THREE.Color(colors.glint),
 });
 
 const PRESETS = {
   day: preset(
-    { light: '#fff5e6', shadow: '#8aaee8', fogA: '#82d5e5', fogB: '#c9eaf4' },
+    { light: '#fff5e6', shadow: '#8aaee8', fogA: '#82d5e5', fogB: '#c9eaf4', glint: '#000000' },
     {
       electricField: 0,
       temperature: 5,
       lightIntensity: 1.2,
       fogNearRatio: 0.315,
       fogFarRatio: 1.25,
+      lampGlow: 0,
+      plankton: 0,
+      seaShade: 1,
     },
   ),
   dusk: preset(
-    { light: '#ffb49c', shadow: '#7a88b8', fogA: '#f5a593', fogB: '#f3bdb4' },
+    { light: '#ffbd85', shadow: '#4a4f8a', fogA: '#e98d6a', fogB: '#d9a6b4', glint: '#ff9d57' },
     {
       electricField: 0.25,
       temperature: 0,
-      lightIntensity: 1.2,
-      fogNearRatio: 0,
-      fogFarRatio: 1.25,
+      lightIntensity: 1,
+      fogNearRatio: 0.38,
+      fogFarRatio: 1.32,
+      lampGlow: 0.55,
+      plankton: 0,
+      seaShade: 0.78,
     },
   ),
   night: preset(
-    { light: '#4c6ca6', shadow: '#3d528e', fogA: '#0e2546', fogB: '#1c3a66' },
+    { light: '#5c8aff', shadow: '#273b7d', fogA: '#0a1a33', fogB: '#16304f', glint: '#bfe9ff' },
     {
       electricField: 1,
       temperature: -7.5,
-      lightIntensity: 3.8,
-      fogNearRatio: -0.85,
-      fogFarRatio: 1,
+      lightIntensity: 0.42,
+      fogNearRatio: 0.08,
+      fogFarRatio: 1.18,
+      lampGlow: 1.3,
+      plankton: 1,
+      seaShade: 0.4,
     },
   ),
   dawn: preset(
-    { light: '#ffe0bb', shadow: '#95accb', fogA: '#f5d1b2', fogB: '#d2e4ed' },
+    { light: '#ffe8d2', shadow: '#6f9fc2', fogA: '#f4c9c2', fogB: '#bfe1e6', glint: '#ffc4a3' },
     {
       electricField: 0.25,
       temperature: 0,
-      lightIntensity: 1.2,
-      fogNearRatio: 0.3,
-      fogFarRatio: 1.25,
+      lightIntensity: 1.1,
+      fogNearRatio: 0.42,
+      fogFarRatio: 1.3,
+      lampGlow: 0.3,
+      plankton: 0,
+      seaShade: 0.86,
     },
   ),
 } satisfies Record<string, DayPreset>;

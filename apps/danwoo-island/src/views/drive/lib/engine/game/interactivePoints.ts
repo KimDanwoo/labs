@@ -1,38 +1,46 @@
-import gsap from 'gsap';
-import { color, uniform, vec2 } from 'three/tsl';
+import { uniform, vec2 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
 import { getGame } from '@views/drive/lib/engine/game/gameContext';
 import { InteractivePoint } from '@views/drive/lib/engine/game/interactivePoint';
 import {
+  discMaterials,
   type InteractivePointOptions,
+  labelMaterials,
+  type PointColors,
   type PointRegistry,
   type SharedParts,
 } from '@views/drive/lib/engine/game/interactivePointShared';
-import { createKeyIcon, KEY_ICON_SCALE } from '@views/drive/lib/engine/game/keyIcon';
-import { lastVisiblePoint, nearbyPoints, needsRetest } from '@views/drive/lib/engine/game/pointProximity';
+import type { ScreenRect } from '@views/drive/lib/engine/game/labelSpacing';
+import { paperColors } from '@views/drive/lib/engine/game/paperTheme';
+import { crowdedPoints, nearestVisiblePoint, needsRetest } from '@views/drive/lib/engine/game/pointProximity';
+import type { LabelledSpot } from '@views/drive/lib/engine/game/respawnAim';
 import { TICK_ORDER } from '@views/drive/lib/engine/game/tickOrder';
 
 export class InteractivePoints implements PointRegistry {
   readonly #items: InteractivePoint[] = [];
   readonly #shared: SharedParts;
   #activeItem: InteractivePoint | null = null;
+  #peeked: InteractivePoint | null = null;
+  #interactionCount = 0;
   #isTemporarilyHidden = true;
   #needsTest = false;
+  #labelRects: readonly ScreenRect[] = [];
 
   constructor() {
     const game = getGame();
     const plane = new THREE.PlaneGeometry(2, 2);
     const label = new THREE.PlaneGeometry(1, 1, 1, 1);
     label.translate(0.5, 0, 0);
-    const frontColor = uniform(color('#177f8b'));
+    const { paper, edge, ink: frontColor } = paperColors();
+    const colors: PointColors = { frontColor, backColor: paper, edgeColor: edge };
     this.#shared = {
       plane,
       label,
-      frontColor,
-      backColor: uniform(color('#ffffff')),
+      ...colors,
+      labelMaterials: labelMaterials(colors),
+      discMaterials: discMaterials(colors),
       playerPosition: uniform(vec2()),
-      keyIcon: createKeyIcon(plane, frontColor),
       sounds: {
         reveal: game.audio.register({
           group: 'reveal',
@@ -50,12 +58,16 @@ export class InteractivePoints implements PointRegistry {
     };
     this.#bindInteract();
     game.ticker.events.on('tick', () => this.update(), TICK_ORDER.interactivePoints);
+    game.viewport.events.on('change', () => {
+      for (const item of this.#items) item.fit();
+    });
   }
 
   #bindInteract(): void {
     const { inputs } = getGame();
     const interactWithActive = (): void => {
       if (this.#activeItem?.state === 'open') this.#activeItem.interact();
+      else if (this.#peeked) getGame().guide.nudgeCloser(this.#peeked.text);
     };
     inputs.events.on('interact', (action) => {
       if (action.active) interactWithActive();
@@ -67,6 +79,28 @@ export class InteractivePoints implements PointRegistry {
     const item = new InteractivePoint(this, this.#shared, options, this.#isTemporarilyHidden);
     this.#items.push(item);
     return item;
+  }
+
+  get activeText(): string | null {
+    return this.#activeItem?.state === 'open' ? this.#activeItem.text : null;
+  }
+
+  get labelRects(): readonly ScreenRect[] {
+    return this.#labelRects;
+  }
+
+  get interactionCount(): number {
+    return this.#interactionCount;
+  }
+
+  noteInteraction(item: InteractivePoint): void {
+    this.#interactionCount += 1;
+    getGame().passport.stampPoint(item);
+  }
+
+  reachableSpots(): LabelledSpot[] {
+    const shown = this.#items.filter(({ recoveryState }) => recoveryState !== 'hidden');
+    return shown.map(({ position, text, place, reach }) => ({ x: position.x, z: position.y, text, place, reach }));
   }
 
   isActive(item: InteractivePoint): boolean {
@@ -97,38 +131,8 @@ export class InteractivePoints implements PointRegistry {
     this.#needsTest = true;
   }
 
-  growKeyIcon(): void {
-    const { keyIcon } = this.#shared;
-    keyIcon.visible = true;
-    keyIcon.scale.setScalar(0);
-    const scale = KEY_ICON_SCALE;
-    gsap.to(keyIcon.scale, {
-      x: scale,
-      y: scale,
-      z: scale,
-      ease: 'elastic.out(1.3,0.8)',
-      duration: 1.5,
-      delay: 0.6,
-      overwrite: true,
-    });
-  }
-
-  shrinkKeyIcon(): void {
-    const { keyIcon } = this.#shared;
-    gsap.to(keyIcon.scale, {
-      x: 0,
-      y: 0,
-      z: 0,
-      ease: 'power2.in',
-      duration: 0.6,
-      overwrite: true,
-      onComplete: () => {
-        keyIcon.visible = false;
-      },
-    });
-  }
-
   update(): void {
+    this.#labelRects = this.#items.flatMap((item) => item.screenLabel() ?? []);
     const { player } = getGame();
     const { playerPosition } = this.#shared;
     const traveled = playerPosition.value.distanceTo(player.position2);
@@ -136,20 +140,25 @@ export class InteractivePoints implements PointRegistry {
     this.#needsTest = false;
     playerPosition.value.copy(player.position2);
 
-    const nearby = nearbyPoints(this.#items, player.position2);
-    this.#concealLeftItems(nearby);
-
-    const nextActive = lastVisiblePoint(nearby);
-    if (!nextActive) {
-      this.#activeItem = null;
-      return;
-    }
-    this.#activate(nextActive);
+    const approach = nearestVisiblePoint(this.#items, player.position2);
+    const nextActive = approach?.isInRange ? approach.item : null;
+    this.#concealLeftItems(nextActive);
+    if (nextActive) this.#activate(nextActive);
+    else this.#activeItem = null;
+    this.#peekAt(nextActive ? null : (approach?.item ?? null));
+    const crowded = crowdedPoints(this.#items, player.position2);
+    for (const item of this.#items) item.setMuted(crowded.has(item));
   }
 
-  #concealLeftItems(nearby: InteractivePoint[]): void {
+  #peekAt(item: InteractivePoint | null): void {
+    if (this.#peeked !== item) this.#peeked?.unpeek();
+    this.#peeked = item;
+    item?.peek();
+  }
+
+  #concealLeftItems(staying: InteractivePoint | null): void {
     for (const item of this.#items) {
-      if (nearby.includes(item)) continue;
+      if (item === staying) continue;
       if (!item.isIn) continue;
       item.isIn = false;
       if (item.state !== 'hidden') item.conceal();

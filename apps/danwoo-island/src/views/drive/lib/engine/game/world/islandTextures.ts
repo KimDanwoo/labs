@@ -13,11 +13,8 @@ const ISLAND_TEXTURES = new Map<string, string>(
     circuitWebgl: 'areas/island/circuitWebgl.webp',
     circuitWebgpu: 'areas/island/circuitWebgpu.webp',
     circuitThreejs: 'areas/island/circuitThreejs.webp',
-    cookieBanner: 'areas/island/cookieBanner.webp',
-    projectsCarpet: 'areas/island/projectsCarpet.webp',
     labCarpet: 'areas/island/labCarpet.webp',
     blackboardLabels: 'areas/island/blackboardLabels.webp',
-    projectsLabels: 'areas/island/projectsLabels.webp',
   }),
 );
 
@@ -26,7 +23,7 @@ const resourceName = (materialName: string): string =>
 
 export function islandTextureResources(cacheBuster: string): ResourceSpec[] {
   return [...ISLAND_TEXTURES].map(([materialName, path]) =>
-    textureResource(resourceName(materialName), `${path}${cacheBuster}`, 'texture'),
+    textureResource(resourceName(materialName), `${path}${cacheBuster}`),
   );
 }
 

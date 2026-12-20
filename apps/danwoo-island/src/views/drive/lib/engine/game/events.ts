@@ -2,6 +2,8 @@ type EventArguments = readonly unknown[];
 type Listener<A extends EventArguments> = (...args: A) => void;
 type ListenersByOrder<A extends EventArguments> = Map<number, Listener<A>[]>;
 
+type ListenerGuard = (error: unknown, listener: object) => void;
+
 const DEFAULT_ORDER = 1;
 
 const byOrder = <A extends EventArguments>(listeners: ListenersByOrder<A>): ListenersByOrder<A> =>
@@ -9,6 +11,11 @@ const byOrder = <A extends EventArguments>(listeners: ListenersByOrder<A>): List
 
 export class Events<TEvents extends Record<string, EventArguments> = Record<string, unknown[]>> {
   #listeners: { [K in keyof TEvents]?: ListenersByOrder<TEvents[K]> } = {};
+  readonly #guard: ListenerGuard | null;
+
+  constructor(guard: ListenerGuard | null = null) {
+    this.#guard = guard;
+  }
 
   on<K extends keyof TEvents>(name: K, listener: Listener<TEvents[K]>, order = DEFAULT_ORDER): this {
     const listeners = this.#listeners[name] ?? new Map();
@@ -35,8 +42,22 @@ export class Events<TEvents extends Record<string, EventArguments> = Record<stri
   }
 
   trigger<K extends keyof TEvents>(name: K, ...args: TEvents[K]): this {
+    if (this.#guard) return this.#triggerGuarded(this.#guard, name, args);
     for (const sameOrder of this.#listeners[name]?.values() ?? []) {
       for (const listener of sameOrder) Reflect.apply(listener, this, args);
+    }
+    return this;
+  }
+
+  #triggerGuarded<K extends keyof TEvents>(guard: ListenerGuard, name: K, args: TEvents[K]): this {
+    for (const sameOrder of this.#listeners[name]?.values() ?? []) {
+      for (const listener of sameOrder) {
+        try {
+          Reflect.apply(listener, this, args);
+        } catch (error) {
+          guard(error, listener);
+        }
+      }
     }
     return this;
   }
