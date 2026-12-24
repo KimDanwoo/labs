@@ -9,6 +9,14 @@ export const PROJECTS: Project[] = [
     image: '/projects/cheongyeon-saju.webp',
   },
   {
+    title: '집이룸',
+    description: '수도권 아파트 실거래가를 비교해요',
+    href: 'https://zipiroom.danwoo.dev/',
+    scope: ['프론트엔드', 'API 서버', '공공데이터 수집', '클라우드 배포'],
+    image: '/projects/zipiroom.webp',
+    imagePosition: 'center',
+  },
+  {
     title: 'Dansoon',
     description: '프론트엔드 개발 기록을 모아요',
     href: 'https://danwoo.dev/',
